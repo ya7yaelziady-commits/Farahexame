@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم — الفيروز في العلوم والكيمياء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="exam-config.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #e6f7f5 0%, #f1f5f9 260px, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 64px;
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* ================= CUSTOM FLOATING TOASTS ================= */
+    .toast-host {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 430px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #fff;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+      animation: toastIn 0.24s cubic-bezier(.22,1,.36,1);
+      backdrop-filter: blur(8px);
+    }
+    .toast.success { background: linear-gradient(135deg, #0f766e, #16a34a); }
+    .toast.error   { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+    .toast.warn    { background: linear-gradient(135deg, #b45309, #d97706); }
+    .toast.info    { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+    .toast-close {
+      background: rgba(255,255,255,0.22);
+      border: none;
+      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-14px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ================= SLIM GLASSY HEADER ================= */
+    .topbar {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #115e59 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 60;
+    }
+    .brand-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .avatar-trigger {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2.5px solid #fef08a;
+      background: rgba(255,255,255,0.18);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      overflow: visible;
+      transition: transform 0.16s;
+    }
+    .avatar-trigger:hover { transform: scale(1.05); }
+    .hdr-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+    .hdr-avatar-fallback { font-size: 1.35rem; line-height: 1; }
+    .avatar-cam-dot {
+      position: absolute;
+      bottom: -3px;
+      left: -3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fef08a;
+      color: #0f172a;
+      font-size: 0.68rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0f766e;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .brand-text { min-width: 0; }
+    .brand-text h1 { font-size: 1.04rem; font-weight: 900; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { display: flex; align-items: center; gap: 6px; font-size: 0.77rem; opacity: 0.93; font-weight: 600; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; flex-shrink: 0; }
+
+    /* Dropdown Menu System */
+    .menu-wrap { position: relative; display: inline-block; }
+    .menu-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.38);
+      border-radius: 13px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .menu-btn:hover { background: rgba(255,255,255,0.28); }
+
+    .dropdown-panel {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 7px);
+      min-width: 242px;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
+      padding: 6px;
+      z-index: 300;
+      animation: fadePop 0.14s ease-out;
+    }
+    @keyframes fadePop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .dd-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      text-decoration: none;
+      transition: 0.14s;
+    }
+    .dd-item:hover { background: #f0fdfa; color: var(--primary); }
+    .dd-item.danger { color: #dc2626; }
+    .dd-item.danger:hover { background: #fef2f2; }
+    .dd-sep { height: 1px; background: #e2e8f0; margin: 4px 6px; }
+
+    /* ================= SEGMENTED MODE BAR ================= */
+    .seg-bar {
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 15px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.89rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: 0.18s;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .seg-cnt { background: #f1f5f9; color: #334155; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; }
+    .seg-btn.active .seg-cnt { background: var(--primary-light); color: var(--primary-dark); }
+
+    /* ================= CARDS & INPUTS ================= */
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px 15px;
+      box-shadow: 0 5px 16px rgba(15, 23, 42, 0.045);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .login-card { max-width: 400px; margin: 44px auto; text-align: center; padding: 26px 20px; }
+    .login-card h2 { color: var(--primary); font-weight: 900; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 0.88rem; font-weight: 600; margin-bottom: 16px; }
+
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+      transition: 0.15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; }
+    .btn-primary:hover { filter: brightness(0.95); }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-violet { background: #7c3aed; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border-strong); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: #f8fafc; }
+    .btn-soft { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    .btn-soft:hover { background: #e2e8f0; }
+    .btn-sm { padding: 5px 10px; font-size: 0.77rem; border-radius: 9px; }
+    .btn-reactivate-sm { background: #dbeafe; color: #1d4ed8; }
+    .btn-danger-sm { background: #fee2e2; color: #b91c1c; }
+    .btn-profile-sm { background: #ede9fe; color: #6d28d9; }
+    .btn-wa-sm { background: #dcfce7; color: #15803d; }
+
+    /* ================= COMPACT NAVIGATION ================= */
+    .nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 9px; }
+    .nav-row:last-child { margin-bottom: 0; }
+    .nav-label { font-size: 0.77rem; font-weight: 900; color: var(--muted); min-width: 56px; }
+
+    .chip-scroll { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .pill:hover { border-color: var(--primary); background: #f0fdfa; }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pill .c { background: rgba(0,0,0,0.09); padding: 0 6px; border-radius: 999px; font-size: 0.71rem; }
+    .pill.active .c { background: rgba(255,255,255,0.24); color: #fff; }
+
+    /* Exam Icon Cards */
+    .exam-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 9px; }
+    .exam-mini-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: 0.16s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .exam-mini-card:hover { border-color: #0d9488; background: #fff; }
+    .exam-mini-card.active {
+      background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border-color: #0f766e;
+      box-shadow: 0 5px 14px rgba(15, 118, 110, 0.14);
+    }
+    .emc-head { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+    .emc-title { font-weight: 900; font-size: 0.85rem; color: #0f172a; line-height: 1.4; }
+    .emc-meta { font-size: 0.74rem; font-weight: 800; color: #475569; display: flex; flex-wrap: wrap; gap: 7px; }
+
+    /* ================= 4-KPI STRIP ================= */
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 420px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-mini {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-mini .v { font-size: 1.24rem; font-weight: 900; color: var(--primary); line-height: 1.2; }
+    .kpi-mini .l { font-size: 0.73rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .kpi-mini.green .v { color: #16a34a; }
+    .kpi-mini.blue .v { color: #0284c7; }
+    .kpi-mini.red .v { color: #dc2626; }
+    .kpi-mini.violet .v { color: #7c3aed; }
+
+    /* ================= TOOLBAR ================= */
+    .context-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .toolbar-search { flex: 1; min-width: 190px; }
+    .toolbar-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .adv-filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    @media (max-width: 560px) { .adv-filters { grid-template-columns: 1fr; } }
+
+    /* ================= RESPONSIVE STUDENTS LIST (TABLE ON DESKTOP, CARDS ON MOBILE) ================= */
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th {
+      background: #0f766e;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 10px 9px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 9px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.84rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #f8fafc; }
+    .sub-txt { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* Mobile Cards View (zero horizontal scroll cutoff!) */
+    .mobile-cards { display: none; flex-direction: column; gap: 9px; }
+    .stu-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+    }
+    .stu-card.expired-card { border-color: #fecaca; background: #fffbfb; }
+    .sc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .sc-name-row { display: flex; align-items: center; gap: 7px; }
+    .sc-idx {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sc-name { font-weight: 900; font-size: 0.94rem; color: #0f172a; line-height: 1.3; }
+    .sc-score-box { text-align: left; flex-shrink: 0; }
+    .sc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.76rem; color: #475569; font-weight: 700; }
+    .sc-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .sc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    @media (max-width: 740px) {
+      .desktop-table-wrap { display: none !important; }
+      .mobile-cards { display: flex !important; }
+    }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+    .b-done { background: #dcfce7; color: #166534; }
+    .b-prog { background: #fef3c7; color: #92400e; }
+    .b-exp  { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .b-react { background: #dbeafe; color: #1d4ed8; }
+    .b-exc { background: #ccfbf1; color: #115e59; }
+    .b-good { background: #dbeafe; color: #1e40af; }
+    .b-weak { background: #fee2e2; color: #991b1b; }
+    .b-closed { background: #fee2e2; color: #b91c1c; }
+    .b-open { background: #dcfce7; color: #15803d; }
+    .b-sched { background: #fef3c7; color: #92400e; }
+
+    .att-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .att-chip { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 5px; font-size: 0.71rem; font-weight: 800; color: #334155; }
+    .att-chip.last { background: #ccfbf1; border-color: #0f766e; color: #115e59; }
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-weight: 700; font-size: 0.88rem; }
+
+    .portfolio-exam-list { display: flex; flex-direction: column; gap: 4px; }
+    .p-exam-pill { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 8px; font-size: 0.76rem; line-height: 1.4; }
+    .p-exam-pill strong { color: #0f766e; }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 1000;
+    }
+    .modal-backdrop.top-confirm { z-index: 2500; }
+    .modal {
+      background: #fff;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 740px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 54px rgba(0,0,0,0.28);
+      animation: fadePop 0.16s ease-out;
+    }
+    .modal.modal-sm { max-width: 460px; }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+    .modal-head h3 { font-size: 0.98rem; font-weight: 900; }
+    .modal textarea {
+      width: 100%;
+      min-height: 115px;
+      padding: 11px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    /* Custom Confirm Dialog */
+    .confirm-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #f0fdfa;
+      color: #0f766e;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      border: 2px solid #99f6e4;
+    }
+    .confirm-icon.danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+    /* Control Center Grid */
+    .cp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+    .cp-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .cp-box label { font-size: 0.81rem; font-weight: 800; color: #334155; }
+    .cp-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cp-num { width: 72px; text-align: center; padding: 6px 8px; }
+    .cp-chip-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cp-chip-btn:hover { background: #ccfbf1; border-color: #0f766e; color: #115e59; }
+
+    .mini-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .mini-seg button {
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }
+    .mini-seg button.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .sched-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .sched-grid { grid-template-columns: 1fr; } }
+
+    .qcount-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Shared Modal Details */
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+    .compare-box { border-radius: 13px; padding: 11px 13px; border: 1.5px solid #e2e8f0; max-height: 260px; overflow-y: auto; }
+    .compare-box.present { background: #f0fdf4; border-color: #bbf7d0; }
+    .compare-box.absent { background: #fef2f2; border-color: #fecaca; }
+    .compare-box h4 { font-size: 0.88rem; margin-bottom: 7px; }
+    .compare-box ul { padding-right: 17px; font-size: 0.84rem; font-weight: 700; }
+
+    .gm-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+    .gm-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 11px; padding: 8px 11px; font-weight: 800; font-size: 0.88rem; }
+    .gm-add-row { display: flex; gap: 7px; margin-bottom: 10px; }
+    .roster-editor-box { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 13px; padding: 11px; margin: 10px 0; }
+    .chk-row { display: flex; align-items: center; gap: 8px; background: #fffbeb; border: 1px solid #fde68a; padding: 8px 11px; border-radius: 11px; font-size: 0.83rem; font-weight: 700; color: #78350f; margin: 8px 0; cursor: pointer; }
+    .chk-row input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
+
+    .sp-header-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .sp-stat { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 11px; padding: 9px; text-align: center; }
+    .sp-stat .k { font-size: 0.75rem; color: #115e59; font-weight: 700; }
+    .sp-stat .v { font-size: 1.05rem; font-weight: 900; color: #0f766e; }
+    .sp-exam-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 11px 13px; margin-bottom: 9px; }
+    .sp-exam-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .sp-attempt-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 6px 10px; margin-top: 5px; font-size: 0.81rem; font-weight: 700; }
+    .sp-attempt-row.latest { border-color: #0f766e; background: #f0fdfa; }
+
+    .ak-item { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 11px; padding: 10px 12px; margin-bottom: 8px; }
+    .ak-q { font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 5px; }
+    .ak-ans { font-weight: 800; font-size: 0.84rem; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 9px; border-radius: 8px; display: inline-block; }
+
+    .radar-item { background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 11px; padding: 10px 13px; margin-bottom: 8px; }
+    .radar-bar { height: 8px; background: #fee2e2; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .radar-fill { height: 100%; background: #dc2626; border-radius: 999px; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin: 8px 0 12px; }
+    .theme-option { border: 2px solid #cbd5e1; border-radius: 12px; padding: 9px; cursor: pointer; text-align: center; font-weight: 800; font-size: 0.82rem; }
+    .theme-option.active { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18); }
+    .theme-swatch { height: 22px; border-radius: 7px; margin-bottom: 5px; }
+    .preview-box { border: 1.5px dashed #94a3b8; border-radius: 13px; padding: 11px; background: #f8fafc; margin: 9px 0 12px; }
+    .avatar-preview { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2.5px solid #0f766e; background: #e2e8f0; }
+    .banner-preview { width: 100%; max-height: 140px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 8px; }
+    .quick-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+
+    /* ================= PAGINATION BAR (20 PER PAGE) ================= */
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+    }
+    .pg-info { font-size: 0.8rem; font-weight: 800; color: #475569; }
+    .pg-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .pg-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.14s;
+    }
+    .pg-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: #f0fdfa; }
+    .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 8px rgba(15,118,110,0.22); }
+    .pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .greeting-status-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 10px;
+      margin-top: 7px;
+      background: #f0fdfa;
+      color: #115e59;
+      border: 1px solid #99f6e4;
+    }
+    .greeting-status-pill.expired { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  </style>
+</head>
+<body>
+  <!-- FLOATING TOAST HOST -->
+  <div id="toastHost" class="toast-host"></div>
+
+  <div class="container">
+    <!-- ================= SLIM CLEAN HEADER WITH DIRECT AVATAR UPLOAD ================= -->
+    <header class="topbar">
+      <div class="brand-left">
+        <button id="hdrAvatarBtn" type="button" class="avatar-trigger" title="اضغط لرفع أو تغيير صورتك الشخصية">
+          <img id="hdrTeacherAvatar" class="hdr-avatar hidden" alt="صورة الأستاذ" />
+          <span id="hdrAvatarFallback" class="hdr-avatar-fallback">👨‍🏫</span>
+          <span class="avatar-cam-dot">📷</span>
+        </button>
+        <div class="brand-text">
+          <h1 id="dashBrandTitle">الفيروز في العلوم والكيمياء</h1>
+          <div class="brand-sub">
+            <span class="live-dot"></span>
+            <span id="dashTeacherName">الأستاذ يحيى علي الزيادي</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="headerMenuWrap" class="menu-wrap hidden">
+        <button id="mainMenuBtn" class="menu-btn" type="button">☰ القائمة</button>
+        <div id="mainMenuDropdown" class="dropdown-panel hidden">
+          <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
+          <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 صورتك وثيم المناسبات</span></button>
+          <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل روابط الامتحانات</span></button>
+          <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
+          <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
+          <button type="button" class="dd-item" id="openPassModalBtn"><span>🔑 تغيير كلمة المرور</span></button>
+          <div class="dd-sep"></div>
+          <button type="button" class="dd-item danger" id="logoutBtn"><span>🚪 تسجيل الخروج</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================= LOGIN VIEW ================= -->
+    <section id="loginView" class="card login-card">
+      <h2>🔒 دخول المعلم</h2>
+      <p>أدخل كلمة المرور لفتح لوحة متابعة الامتحانات والمجموعات.</p>
+      <input type="password" id="passInput" class="input" placeholder="كلمة المرور" style="margin-bottom:12px; text-align:center;" />
+      <div id="passError" style="color:#dc2626; font-weight:700; font-size:0.86rem; margin-bottom:10px; display:none;">كلمة المرور غير صحيحة!</div>
+      <button id="loginBtn" type="button" class="btn btn-primary" style="width:100%;">دخول</button>
+    </section>
+
+    <!-- ================= DASHBOARD VIEW ================= -->
+    <main id="dashboardView" class="hidden">
+      <div class="seg-bar">
+        <button id="modeExamsBtn" class="seg-btn active" type="button">
+          <span>📋 الامتحانات</span>
+          <span id="modeExamsCount" class="seg-cnt">0</span>
+        </button>
+        <button id="modePortfolioBtn" class="seg-btn" type="button">
+          <span>👤 السجل الشامل</span>
+          <span id="modeStudentsCount" class="seg-cnt">0</span>
+        </button>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 1: CLEAN EXAMS & GROUPS VIEW                               -->
+      <!-- =============================================================== -->
+      <div id="examsModeView">
+        <section class="card">
+          <div class="nav-row">
+            <span class="nav-label">المرحلة:</span>
+            <div id="stageTabs" class="chip-scroll"></div>
+          </div>
+          <div class="nav-row">
+            <span class="nav-label">الصف:</span>
+            <div id="gradesStrip" class="chip-scroll"></div>
+          </div>
+          <div class="nav-row">
+            <span class="nav-label">المجموعة:</span>
+            <div id="groupTabs" class="chip-scroll"></div>
+          </div>
+          <div id="unitRow" class="nav-row hidden">
+            <span class="nav-label">الوحدة:</span>
+            <div id="unitTabs" class="chip-scroll"></div>
+          </div>
+          <div id="examCardsGrid" class="exam-strip"></div>
+        </section>
+
+        <section class="kpi-strip">
+          <div class="kpi-mini"><div id="kpiTotal" class="v">0</div><div class="l">دخلوا</div></div>
+          <div class="kpi-mini green"><div id="kpiDone" class="v">0</div><div class="l">أنهوا</div></div>
+          <div class="kpi-mini blue"><div id="kpiAvg" class="v">—</div><div class="l">المتوسط</div></div>
+          <div class="kpi-mini red" id="kpiFourthCard"><div id="kpiFourthVal" class="v">—</div><div id="kpiFourthLbl" class="l">أعلى درجة</div></div>
+        </section>
+
+        <section class="card">
+          <div id="contextStrip" class="context-strip">
+            <span id="tableContextBanner">📋 اختر اختباراً لعرض نتائجه</span>
+            <div id="quickLinkBar" class="hidden" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span id="quickStatusBadge" class="badge b-open">🟢 مفتوح</span>
+              <a id="quickPreviewExamBtn" href="#" target="_blank" class="btn btn-sm btn-profile-sm hidden" title="فتح الاختبار بوضع المعلم (محاولات لا نهائية)">👑 تجربة</a>
+              <button id="quickCopyLinkBtn" type="button" class="btn btn-soft btn-sm">📋 نسخ الرابط</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="searchInput" class="input toolbar-search" placeholder="🔎 ابحث بالاسم أو الكود..." />
+            <div class="toolbar-btns">
+              <button id="openExamControlBtn" type="button" class="btn btn-primary hidden">⚙️ تحكم الاختبار</button>
+              <button id="toggleFiltersBtn" type="button" class="btn btn-outline">🔽 تصفية</button>
+              <div class="menu-wrap">
+                <button id="actionsMenuBtn" type="button" class="btn btn-outline">⚡ إجراءات ▾</button>
+                <div id="actionsDropdown" class="dropdown-panel hidden">
+                  <button type="button" class="dd-item" id="openAbsentBtn"><span>🔍 كشف الغائبين (أوتوماتيك)</span></button>
+                  <button type="button" class="dd-item" id="bulkReactivateBtn"><span>🔄 تنشيط الكل (+1 محاولة)</span></button>
+                  <button type="button" class="dd-item" id="finalizeAllExpiredBtn"><span>⏱️ تثبيت كل المنتهي وقتهم</span></button>
+                  <div class="dd-sep"></div>
+                  <button type="button" class="dd-item" id="ddAnswerKeyBtn"><span>📄 نموذج الإجابة السري</span></button>
+                  <button type="button" class="dd-item" id="ddRadarBtn"><span>🎯 رادار أصعب الأسئلة</span></button>
+                  <div class="dd-sep"></div>
+                  <button type="button" class="dd-item" id="exportCurrentCsvBtn"><span>📥 تصدير شيت Excel</span></button>
+                  <button type="button" class="dd-item" id="exportAllGroupsBtn"><span>📑 شيت منفصل لكل مجموعة</span></button>
+                  <button type="button" class="dd-item" id="copySummaryBtn"><span>🏆 نسخ لوحة الشرف</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="advFiltersBox" class="adv-filters hidden">
+            <select id="statusFilter" class="input">
+              <option value="all">كل الحالات</option>
+              <option value="completed">أنهى الاختبار</option>
+              <option value="in_progress">جاري الحل الآن</option>
+              <option value="expired">انتهى وقته بدون تسليم</option>
+              <option value="reactivated">مُعاد تنشيطه</option>
+            </select>
+            <select id="tierFilter" class="input">
+              <option value="all">كل المستويات</option>
+              <option value="excellent">متفوق (≥ 80%)</option>
+              <option value="good">جيد (60% - 79%)</option>
+              <option value="weak">ضعيف (&lt; 60%)</option>
+            </select>
+            <select id="sortSelect" class="input">
+              <option value="latest">الأحدث تسليماً</option>
+              <option value="score_desc">الأعلى درجة</option>
+              <option value="score_asc">الأقل درجة</option>
+              <option value="name">الاسم أبجدياً</option>
+            </select>
+          </div>
+
+          <!-- DESKTOP TABLE -->
+          <div class="table-wrap desktop-table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:40px;">#</th>
+                  <th>الطالب والمجموعة</th>
+                  <th>الحالة والمحاولات</th>
+                  <th>الدرجة</th>
+                  <th style="width:145px;">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTbody">
+                <tr><td colspan="5" class="empty-state">⏳ جاري التحميل من Cloud Firestore...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- MOBILE CARDS (Zero Horizontal Cutoff!) -->
+          <div id="resultsMobileCards" class="mobile-cards" style="margin-top:10px;"></div>
+          <div id="resultsPaginationBar" class="pagination-bar hidden"></div>
+        </section>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 2: COMPREHENSIVE STUDENT PORTFOLIO                          -->
+      <!-- =============================================================== -->
+      <div id="portfolioModeView" class="hidden">
+        <section class="kpi-strip">
+          <div class="kpi-mini violet"><div id="pkpiStudents" class="v">0</div><div class="l">الطلاب</div></div>
+          <div class="kpi-mini"><div id="pkpiExams" class="v">0</div><div class="l">الامتحانات</div></div>
+          <div class="kpi-mini blue"><div id="pkpiAttempts" class="v">0</div><div class="l">المحاولات</div></div>
+          <div class="kpi-mini green"><div id="pkpiAvg" class="v">—</div><div class="l">المتوسط</div></div>
+        </section>
+
+        <section class="card">
+          <div class="toolbar">
+            <input type="text" id="pSearchInput" class="input toolbar-search" placeholder="🔎 ابحث باسم الطالب أو الكود..." />
+            <div class="toolbar-btns">
+              <button id="togglePFiltersBtn" type="button" class="btn btn-outline">🔽 تصفية</button>
+              <button id="exportPortfolioCsvBtn" type="button" class="btn btn-success">📥 تصدير Excel</button>
+            </div>
+          </div>
+
+          <div id="pAdvFiltersBox" class="hidden" style="padding-top:10px; margin-top:8px; border-top:1px dashed #cbd5e1;">
+            <div class="adv-filters" style="padding-top:0; margin-top:0; border:none;">
+              <select id="pGradeFilter" class="input"><option value="all">كل الصفوف</option></select>
+              <select id="pGroupFilter" class="input"><option value="all">كل المجموعات</option></select>
+              <select id="pSortSelect" class="input">
+                <option value="exams_desc">الأكثر امتحانات</option>
+                <option value="avg_desc">الأعلى متوسطاً</option>
+                <option value="avg_asc">الأقل متوسطاً</option>
+                <option value="attempts_desc">الأكثر محاولات</option>
+                <option value="name">الاسم أبجدياً</option>
+              </select>
+            </div>
+            <label class="chk-row" style="margin-top:8px;">
+              <input type="checkbox" id="pMergeByNameChk" checked />
+              <span>دمج سجلات نفس الطالب تلقائياً بالاسم الثلاثي في نفس الصف حتى لو غيّر الكود</span>
+            </label>
+          </div>
+
+          <div class="table-wrap desktop-table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:40px;">#</th>
+                  <th>الطالب والصف</th>
+                  <th>الامتحانات والمتوسط</th>
+                  <th>سجل امتحاناته ومحاولاته</th>
+                  <th style="width:95px;">السجل</th>
+                </tr>
+              </thead>
+              <tbody id="portfolioTbody">
+                <tr><td colspan="5" class="empty-state">⏳ جاري تجميع السجل الشامل...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="portfolioMobileCards" class="mobile-cards" style="margin-top:10px;"></div>
+          <div id="portfolioPaginationBar" class="pagination-bar hidden"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM CONFIRM MODAL (Replaces Browser Confirm Permanently!)          -->
+  <!-- ===================================================================== -->
+  <div id="customConfirmModal" class="modal-backdrop top-confirm hidden">
+    <div class="modal modal-sm" style="text-align:center;">
+      <div id="confirmIcon" class="confirm-icon">❓</div>
+      <h3 id="confirmTitle" style="font-size:1.08rem; font-weight:900; color:#0f172a; margin-bottom:6px;">تأكيد الإجراء</h3>
+      <p id="confirmMsg" style="font-size:0.89rem; color:#475569; font-weight:700; margin-bottom:18px; line-height:1.65;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+        <button id="confirmOkBtn" type="button" class="btn btn-primary">✓ تأكيد</button>
+        <button id="confirmCancelBtn" type="button" class="btn btn-outline">✕ إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 0: EXAM FULL CONTROL CENTER                                      -->
+  <!-- ===================================================================== -->
+  <div id="examControlModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="cpExamTitle" style="color:#0f766e;">⚙️ التحكم في الاختبار</h3>
+          <div id="cpExamSub" style="font-size:0.77rem; color:#64748b; font-weight:700;"></div>
+        </div>
+        <button id="closeExamControlBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px;">
+        <a id="openExamLink" href="#" target="_blank" class="btn btn-violet btn-sm hidden">👑 تجربة الاختبار (بلا حدود)</a>
+        <button id="copyExamLinkBtn" type="button" class="btn btn-primary btn-sm hidden">📋 نسخ الرابط</button>
+        <button id="openAnswerKeyBtn" type="button" class="btn btn-violet btn-sm">📄 نموذج الإجابة</button>
+        <button id="openRadarBtn" type="button" class="btn btn-amber btn-sm">🎯 رادار الأصعب</button>
+      </div>
+
+      <div class="cp-grid">
+        <!-- 1. Open / Close -->
+        <div class="cp-box">
+          <label>🔒 ظهور الأسئلة وحالة الاختبار:</label>
+          <div class="cp-inline">
+            <span id="examStatusBadge" class="badge b-open">🟢 مفتوح</span>
+            <button id="toggleExamClosedBtn" type="button" class="btn btn-outline btn-sm">🔒 إغلاق</button>
+          </div>
+        </div>
+
+        <!-- 2. Show / Hide Error Review -->
+        <div class="cp-box">
+          <label>👁️ مراجعة الأخطاء والإجابات للطلاب:</label>
+          <div class="cp-inline">
+            <span id="reviewStatusBadge" class="badge b-closed">🙈 مخفية</span>
+            <button id="toggleReviewBtn" type="button" class="btn btn-outline btn-sm">👁️ إظهار</button>
+          </div>
+        </div>
+
+        <!-- 3. Timer System: Whole Exam OR Per-Question Pressure Mode -->
+        <div class="cp-box" style="grid-column: 1 / -1;">
+          <label>⏱️ نظام المؤقت الزمني (شامل للاختبار أو محدد لكل سؤال):</label>
+          <div class="mini-seg">
+            <button type="button" id="tmTotalBtn" class="active">⏱️ وقت شامل للاختبار</button>
+            <button type="button" id="tmPerQBtn">⚡ وقت محدد لكل سؤال</button>
+          </div>
+
+          <div id="tmTotalWrap" class="cp-inline" style="margin-top:4px;">
+            <span style="font-size:0.8rem; font-weight:800;">المدة بالدقائق:</span>
+            <input type="number" id="examDurationInput" class="input cp-num" min="5" max="180" value="40" />
+            <button type="button" class="cp-chip-btn dur-preset" data-min="10">10د</button>
+            <button type="button" class="cp-chip-btn dur-preset" data-min="20">20د</button>
+            <button type="button" class="cp-chip-btn dur-preset" data-min="30">30د</button>
+            <button type="button" class="cp-chip-btn dur-preset" data-min="40">40د</button>
+            <button id="saveTimerSettingsBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ المؤقت</button>
+          </div>
+
+          <div id="tmPerQWrap" class="cp-inline hidden" style="margin-top:4px;">
+            <span style="font-size:0.8rem; font-weight:800;">وقت السؤال بالثواني:</span>
+            <input type="number" id="questionSecInput" class="input cp-num" min="15" max="600" value="60" />
+            <button type="button" class="cp-chip-btn qsec-preset" data-sec="45">45ث</button>
+            <button type="button" class="cp-chip-btn qsec-preset" data-sec="60">1 دقيقة</button>
+            <button type="button" class="cp-chip-btn qsec-preset" data-sec="90">1.5 دقيقة</button>
+            <button type="button" class="cp-chip-btn qsec-preset" data-sec="120">2 دقيقة</button>
+            <button id="saveTimerPerQBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ المؤقت</button>
+          </div>
+          <div style="font-size:0.74rem; color:#64748b; font-weight:700;">في وضع «وقت محدد لكل سؤال» يختفي السؤال فور انتهاء ثوانيه وينتقل للتالي تلقائياً.</div>
+        </div>
+
+        <!-- 4. MCQ & Essay Count Controls -->
+        <div class="cp-box">
+          <label>📝 تحديد عدد الاختياري والمقالي (0 = عرض الكل):</label>
+          <div class="qcount-grid">
+            <div>
+              <div style="font-size:0.74rem; font-weight:800; color:#64748b; margin-bottom:3px;">عدد الأختر:</div>
+              <input type="number" id="mcqLimitInput" class="input" min="0" max="100" value="0" style="text-align:center; padding:6px;" />
+            </div>
+            <div>
+              <div style="font-size:0.74rem; font-weight:800; color:#64748b; margin-bottom:3px;">عدد المقالي:</div>
+              <input type="number" id="essayLimitInput" class="input" min="0" max="50" value="0" style="text-align:center; padding:6px;" />
+            </div>
+          </div>
+          <button id="saveQuestionLimitsBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ عدد الأسئلة</button>
+        </div>
+
+        <!-- 5. Default Attempts -->
+        <div class="cp-box">
+          <label>🔢 عدد المحاولات الافتراضي للجميع:</label>
+          <div class="cp-inline">
+            <input type="number" id="examDefaultMaxInput" class="input cp-num" min="1" max="20" value="1" />
+            <button id="saveExamPolicyBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ العدد</button>
+          </div>
+        </div>
+
+        <!-- 6. Clean Responsive Schedule -->
+        <div class="cp-box" style="grid-column: 1 / -1;">
+          <label>⏰ جدولة الفتح والإغلاق التلقائي (اختياري):</label>
+          <div class="sched-grid">
+            <div>
+              <div style="font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">يفتح من:</div>
+              <input type="datetime-local" id="schedStartInput" class="input" style="padding:7px 9px; font-size:0.82rem;" />
+            </div>
+            <div>
+              <div style="font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">يُغلق عند:</div>
+              <input type="datetime-local" id="schedEndInput" class="input" style="padding:7px 9px; font-size:0.82rem;" />
+            </div>
+          </div>
+          <div class="cp-inline" style="margin-top:4px;">
+            <button id="saveScheduleBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ الجدولة</button>
+            <button id="clearScheduleBtn" type="button" class="btn btn-outline btn-sm">✕ إلغاء الجدولة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: BRANDING & OCCASIONS                                          -->
+  <!-- ===================================================================== -->
+  <div id="brandingModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">🎨 صورتك الشخصية وثيمات المناسبات</h3>
+        <button id="closeBrandingBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div class="preview-box">
+        <div style="font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:8px;">1) صورتك الشخصية (تظهر في لوحة التحكم والامتحانات وشهادة الطالب):</div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <img id="avatarPreviewImg" class="avatar-preview hidden" alt="معاينة الصورة" />
+          <div id="avatarPlaceholder" class="avatar-preview" style="display:flex; align-items:center; justify-content:center; font-size:1.5rem;">👨‍🏫</div>
+          <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:180px;">
+            <input type="file" id="avatarFileInput" accept="image/*" class="input" style="padding:6px;" />
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button id="removeAvatarBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة</button>
+              <span style="font-size:0.75rem; color:#64748b; font-weight:700;">تُضغط وتُحفظ تلقائياً</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:6px;">2) ثيم وألوان الامتحانات:</div>
+      <div id="themeGrid" class="theme-grid">
+        <div class="theme-option active" data-theme="turquoise">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#0f766e,#0d9488);"></div>
+          💎 الفيروزي
+        </div>
+        <div class="theme-option" data-theme="ramadan">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#1e1b4b,#b45309);"></div>
+          🌙 رمضان الذهبي
+        </div>
+        <div class="theme-option" data-theme="eid">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#7c3aed,#db2777);"></div>
+          🎉 ثيم العيد
+        </div>
+        <div class="theme-option" data-theme="exam_night">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);"></div>
+          🌟 ليلة الامتحان
+        </div>
+      </div>
+
+      <div class="preview-box">
+        <div style="font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:6px;">3) صورة تهنئة للمناسبات (رمضان / العيد — اختياري):</div>
+        <input type="file" id="bannerFileInput" accept="image/*" class="input" style="padding:6px;" />
+        <img id="bannerPreviewImg" class="banner-preview hidden" alt="معاينة البانر" />
+        <div style="margin-top:6px;">
+          <button id="removeBannerBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة صورة المناسبة</button>
+        </div>
+      </div>
+
+      <div class="preview-box" style="margin-bottom:12px;">
+        <label for="greetingTextInput" style="display:block; font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:5px;">4) شريط الرسالة المتحركة أعلى الامتحان (يتحرك من الشمال لليمين):</label>
+        <input type="text" id="greetingTextInput" class="input" placeholder="مثال: كل عام وأنتم بخير 🌙 بالتوفيق يا أبطال الفيروز في العلوم والكيمياء!" />
+        <label class="chk-row">
+          <input type="checkbox" id="showGreetingChk" />
+          <span>تفعيل إظهار الرسالة المتحركة / صورة المناسبة للطلاب</span>
+        </label>
+
+        <div style="font-size:0.82rem; font-weight:800; color:#334155; margin:8px 0 6px;">⏳ مدة بقاء الرسالة قبل الاختفاء تلقائياً:</div>
+        <div class="mini-seg" style="margin-bottom:8px;">
+          <button type="button" id="greetPermBtn" class="active">♾️ إبقاء الرسالة دائماً</button>
+          <button type="button" id="greetTimedBtn">⏳ تحديد مدة بالساعات</button>
+        </div>
+
+        <div id="greetHoursWrap" class="cp-inline hidden">
+          <span style="font-size:0.8rem; font-weight:800;">تختفي بعد:</span>
+          <input type="number" id="greetingHoursInput" class="input cp-num" min="1" max="720" value="24" />
+          <span style="font-size:0.8rem; font-weight:800;">ساعة</span>
+          <button type="button" class="cp-chip-btn gh-preset" data-h="6">6 س</button>
+          <button type="button" class="cp-chip-btn gh-preset" data-h="12">12 س</button>
+          <button type="button" class="cp-chip-btn gh-preset" data-h="24">24 س (يوم)</button>
+          <button type="button" class="cp-chip-btn gh-preset" data-h="48">48 س (يومان)</button>
+          <button type="button" class="cp-chip-btn gh-preset" data-h="72">72 س</button>
+          <button type="button" class="cp-chip-btn gh-preset" data-h="168">أسبوع</button>
+        </div>
+        <div id="greetingStatusInfo" class="greeting-status-pill hidden"></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="saveBrandingBtn" type="button" class="btn btn-success">💾 حفظ وتطبيق على كل الامتحانات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SECRET ANSWER KEY                                             -->
+  <!-- ===================================================================== -->
+  <div id="answerKeyModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="akModalTitle" style="color:#6d28d9;">📄 نموذج الإجابة السري للمعلم</h3>
+        <button id="closeAnswerKeyBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button id="printAnswerKeyBtn" type="button" class="btn btn-primary btn-sm">🖨️ طباعة / حفظ PDF</button>
+        <button id="copyAnswerKeyBtn" type="button" class="btn btn-success btn-sm">📋 نسخ للواتساب</button>
+      </div>
+      <div id="akModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: HARDEST QUESTIONS RADAR                                       -->
+  <!-- ===================================================================== -->
+  <div id="radarModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:#b45309;">🎯 رادار أصعب الأسئلة</h3>
+        <button id="closeRadarBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <p style="font-size:0.84rem; color:#475569; font-weight:600; margin-bottom:10px;">
+        أكثر الأسئلة التي أخطأ فيها الطلاب في هذا الاختبار لمراجعتها وشرحها على البروجكتور.
+      </p>
+      <div id="radarModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: INDIVIDUAL REACTIVATION                                       -->
+  <!-- ===================================================================== -->
+  <div id="reactivateModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 style="color:#1d4ed8;">🔄 إعادة تنشيط محاولات الطالب</h3>
+        <button id="closeReactivateBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div id="reactivateStudentInfo" style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:12px; padding:11px; margin-bottom:11px; font-weight:700; font-size:0.88rem;"></div>
+
+      <div class="quick-btn-row">
+        <button id="reactPlusOneBtn" type="button" class="btn btn-primary">+1 محاولة إضافية</button>
+        <button id="reactPlusTwoBtn" type="button" class="btn btn-violet">+2 محاولتين</button>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-top:10px;">
+        <label for="reactCustomMaxInput" style="font-weight:800; font-size:0.85rem; white-space:nowrap;">الإجمالي يدوياً:</label>
+        <input type="number" id="reactCustomMaxInput" class="input" min="1" max="20" style="width:80px; text-align:center;" />
+        <button id="reactSaveCustomBtn" type="button" class="btn btn-success">💾 حفظ</button>
+      </div>
+
+      <div id="reactUnlockStuckWrap" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1.5px dashed #cbd5e1;">
+        <p style="font-size:0.82rem; color:#b45309; font-weight:700; margin-bottom:7px;">⚠️ الطالب لم يُكمل محاولته السابقة أو انتهى وقته:</p>
+        <button id="reactUnlockStuckBtn" type="button" class="btn btn-amber" style="width:100%;">🔓 فك القفل والسماح بدخول محاولة جديدة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: STUDENT PORTFOLIO DETAIL                                      -->
+  <!-- ===================================================================== -->
+  <div id="studentModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="spModalTitle" style="color:#6d28d9;">👤 السجل الشامل للطالب</h3>
+        <button id="closeStudentModalBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div id="spModalBody"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <a id="spWhatsappBtn" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="flex:1;">📲 إرسال التقرير الشامل واتساب</a>
+        <button id="spCopyBtn" type="button" class="btn btn-primary">📋 نسخ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: GROUP & STUDENT ROSTER MANAGER                                -->
+  <!-- ===================================================================== -->
+  <div id="groupMgrModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">⚙️ إدارة المجموعات وقوائم الطلاب</h3>
+        <button id="closeGroupMgrBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <label for="gmGradeSelect" style="display:block; font-weight:800; font-size:0.86rem; margin-bottom:5px;">اختر الصف الدراسي:</label>
+      <select id="gmGradeSelect" class="input" style="margin-bottom:10px;"></select>
+      <div class="gm-add-row">
+        <input type="text" id="gmNewGroupInput" class="input" placeholder="اسم المجموعة الجديدة (مثال: بنات السبت)" />
+        <button id="gmAddBtn" type="button" class="btn btn-primary">+ إضافة</button>
+      </div>
+      <div id="gmList" class="gm-list"></div>
+
+      <div id="gmRosterEditor" class="roster-editor-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <strong id="gmRosterTitle" style="color:#0f766e; font-size:0.88rem;">📋 قائمة طلاب المجموعة</strong>
+          <button id="gmCloseRosterBtn" type="button" class="btn btn-outline btn-sm">إخفاء</button>
+        </div>
+        <p style="font-size:0.79rem; color:#475569; margin-bottom:6px;">اكتب كل طالب في سطر بصيغة <strong>الكود - الاسم الثلاثي</strong> (مثال: <code>101 - أحمد محمد علي</code>):</p>
+        <textarea id="gmRosterTextarea" placeholder="101 - أحمد محمد علي&#10;102 - سارة محمود حسن"></textarea>
+        <button id="gmApplyRosterBtn" type="button" class="btn btn-primary btn-sm">✓ تطبيق القائمة</button>
+      </div>
+
+      <label class="chk-row" style="background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">
+        <input type="checkbox" id="gmRequireCodeChk" />
+        <span>🔐 <strong>الدخول بالكود المسجّل فقط:</strong> يتحقق من الكود ويسحب الاسم والمجموعة تلقائياً ويمنع غير المسجلين</span>
+      </label>
+      <label class="chk-row">
+        <input type="checkbox" id="gmAllowManualChk" />
+        <span>السماح للطالب بكتابة اسم مجموعة أخرى يدوياً</span>
+      </label>
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="gmSaveBtn" type="button" class="btn btn-success">💾 حفظ في السحابة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 7: ABSENTEE CHECKER                                              -->
+  <!-- ===================================================================== -->
+  <div id="absentModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">🔍 كشف الغائبين</h3>
+        <button id="closeAbsentBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <p id="absentContextNote" style="font-size:0.86rem; color:#0f766e; font-weight:800; margin-bottom:5px;"></p>
+      <p id="absentRosterHint" style="font-size:0.82rem; color:#475569; font-weight:600; margin-bottom:7px;"></p>
+      <textarea id="rosterInput" placeholder="101 - أحمد محمد علي&#10;102 - سارة محمود حسن"></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="runAbsentCheckBtn" type="button" class="btn btn-primary">⚡ فحص الآن</button>
+        <button id="copyAbsentBtn" type="button" class="btn btn-success hidden">📲 نسخ الغائبين للواتساب</button>
+      </div>
+      <div id="absentResultsWrap" class="compare-grid hidden">
+        <div class="compare-box present">
+          <h4 id="presentTitle" style="color:#166534;">✅ دخلوا (0)</h4>
+          <ul id="presentList"></ul>
+        </div>
+        <div class="compare-box absent">
+          <h4 id="absentTitle" style="color:#991b1b;">❌ غائبون (0)</h4>
+          <ul id="absentList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 8: LINKS DIRECTORY                                               -->
+  <!-- ===================================================================== -->
+  <div id="linksDirModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">🔗 دليل روابط الامتحانات</h3>
+        <button id="closeLinksDirBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div id="linksDirBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 9: CHANGE PASSWORD                                               -->
+  <!-- ===================================================================== -->
+  <div id="passModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">🔑 تغيير كلمة مرور لوحة التحكم</h3>
+        <button id="closePassModalBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
+        <input type="password" id="oldPassInput" class="input" placeholder="كلمة المرور الحالية" />
+        <input type="password" id="newPassInput" class="input" placeholder="كلمة المرور الجديدة (4+ أحرف/أرقام)" />
+        <input type="password" id="confirmPassInput" class="input" placeholder="تأكيد كلمة المرور الجديدة" />
+      </div>
+      <div id="passChangeErr" style="color:#dc2626; font-weight:700; font-size:0.84rem; margin-bottom:10px; display:none;"></div>
+      <button id="saveNewPassBtn" type="button" class="btn btn-success" style="width:100%;">💾 حفظ كلمة المرور الجديدة</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 10: ESSAY QUICK REVIEW                                           -->
+  <!-- ===================================================================== -->
+  <div id="essayReviewModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="erModalTitle" style="color:#7c3aed;">✍️ مراجعة الأسئلة المقالية</h3>
+        <button id="closeEssayReviewBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div id="erStudentSummary" style="background:#f5f3ff; border:1.5px solid #ddd6fe; border-radius:11px; padding:9px 12px; margin-bottom:10px; font-weight:700; font-size:0.86rem; color:#4c1d95;"></div>
+      <div id="erListBody"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <button id="saveEssayReviewBtn" type="button" class="btn btn-success">💾 اعتماد الدرجات وتحديث النتيجة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 11: TEACHER & INTERFACE IDENTITY SETTINGS                        -->
+  <!-- ===================================================================== -->
+  <div id="identityModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">🪪 بيانات المعلم وواجهة الامتحان</h3>
+        <button id="closeIdentityBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <p style="font-size:0.82rem; color:#475569; font-weight:700; margin-bottom:12px;">
+        عدّل اسم المنظومة أو اسمك أو رقم موبايلك هنا فيتغيّر تلقائياً في لوحة التحكم وفي واجهة جميع الامتحانات وشهادات التقدير ورسائل الواتساب.
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+        <div>
+          <label for="idBrandNameInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">🏷️ اسم المنظومة / عنوان الواجهة الرئيسي:</label>
+          <input type="text" id="idBrandNameInput" class="input" placeholder="مثال: الفيروز في العلوم والكيمياء" />
+        </div>
+        <div>
+          <label for="idTeacherNameInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">👨‍🏫 اسم المعلم:</label>
+          <input type="text" id="idTeacherNameInput" class="input" placeholder="مثال: الأستاذ يحيى علي الزيادي" />
+        </div>
+        <div>
+          <label for="idTeacherPhoneInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">📞 رقم الموبايل / الواتساب:</label>
+          <input type="text" id="idTeacherPhoneInput" class="input" dir="ltr" style="text-align:right;" placeholder="01004999884" />
+        </div>
+        <div>
+          <label for="idHeroSubtitleInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">✨ عنوان ترحيبي موحّد بواجهة الامتحان (اختياري):</label>
+          <input type="text" id="idHeroSubtitleInput" class="input" placeholder="اتركه فارغاً لاستخدام عنوان كل امتحان الافتراضي" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="saveIdentityBtn" type="button" class="btn btn-success" style="flex:1;">💾 حفظ وتطبيق فوراً</button>
+        <button id="resetIdentityDefaultBtn" type="button" class="btn btn-outline btn-sm">↩️ الافتراضي</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CFG = window.FAYROZ_EXAM_CONFIG || {};
+    const COLS = CFG.collections || {
+      settings: "fayroz_exam_settings",
+      catalog: "fayroz_exams_catalog",
+      submissions: "fayroz_exam_submissions",
+      legacy: "fayroz_exam_u2_results"
+    };
+    const STAGES = CFG.stages || [];
+    let activeTeacherPassword = String(CFG.teacherPassword || "01004999884");
+    let requireRegisteredCode = false;
+    let essayReviewTarget = null;
+    let soundEnabled = localStorage.getItem("fayroz_sound_notify") !== "0";
+    let initialLoadDone = false;
+    let knownCompletedIds = new Set();
+
+    const GRADES_MAP = {};
+    STAGES.forEach((st) => {
+      st.grades.forEach((g) => {
+        GRADES_MAP[g.id] = { ...g, stageId: st.id, stageName: st.name, color: st.color, light: st.light };
+      });
+    });
+
+    let db = null;
+    let catalogById = {};
+    let newSubmissions = [];
+    let legacySubmissions = [];
+    let allSubmissions = [];
+    let groupsByGrade = JSON.parse(JSON.stringify(CFG.defaultGroups || {}));
+    let rostersByGrade = {};
+    let allowManualGroup = false;
+    let brandingConfig = {
+      teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
+      showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
+      brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: ""
+    };
+
+    function getBrandName() { return (brandingConfig.brandName && brandingConfig.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
+    function getTeacherName() { return (brandingConfig.teacherName && brandingConfig.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي"; }
+    function getTeacherPhone() { return (brandingConfig.teacherPhone && brandingConfig.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884"; }
+
+    function applyDashboardIdentity() {
+      const b = getBrandName();
+      const t = getTeacherName();
+      document.getElementById("dashBrandTitle").textContent = b;
+      document.getElementById("dashTeacherName").textContent = t;
+      document.title = `لوحة التحكم — ${b}`;
+    }
+
+    function makeTeacherPreviewToken(pass) {
+      const str = "FAYROZ_ADMIN_PREVIEW::" + String(pass || CFG.teacherPassword || "01004999884").trim();
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "ADM" + (h >>> 0).toString(36).toUpperCase();
+    }
+
+    function buildTeacherPreviewHref(href) {
+      if (!href) return "";
+      const sep = href.includes("?") ? "&" : "?";
+      return `${href}${sep}teacher_try=${encodeURIComponent(makeTeacherPreviewToken(activeTeacherPassword))}`;
+    }
+    const PAGE_SIZE = 20;
+    let resultsCurrentPage = 1;
+    let portfolioCurrentPage = 1;
+
+    let activeMode = "exams";
+    let activeStageId = "prep";
+    let activeGradeId = "prep1";
+    let activeGroup = "all";
+    let activeUnit = "all";
+    let activeExamId = "";
+    let selectedTimerMode = "total";
+    let lastAbsentList = [];
+    let reactivateTarget = null;
+    let lastStudentReportText = "";
+    let lastAnswerKeyText = "";
+    let lastAnswerKeyObj = null;
+
+    // =========================================================================
+    // CUSTOM TOAST & CONFIRM SYSTEM (Zero Native Browser Popups!)
+    // =========================================================================
+    function showToast(message, type = "success", duration = 3200) {
+      const host = document.getElementById("toastHost");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" class="toast-close">✕</button>`;
+      const close = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+      el.querySelector(".toast-close").addEventListener("click", close);
+      host.appendChild(el);
+      setTimeout(close, duration);
+    }
+
+    function showConfirm({ title = "تأكيد الإجراء", message = "", confirmText = "✓ تأكيد", danger = false, icon = "❓" }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("customConfirmModal");
+        const ic = document.getElementById("confirmIcon");
+        const okBtn = document.getElementById("confirmOkBtn");
+        const cancelBtn = document.getElementById("confirmCancelBtn");
+
+        ic.textContent = danger ? "⚠️" : icon;
+        ic.className = "confirm-icon" + (danger ? " danger" : "");
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMsg").textContent = message;
+        okBtn.textContent = confirmText;
+        okBtn.className = "btn " + (danger ? "btn-danger" : "btn-primary");
+
+        const cleanup = (ans) => {
+          modal.classList.add("hidden");
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(ans);
+        };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        modal.classList.remove("hidden");
+      });
+    }
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function updateSoundPill() {
+      const pill = document.getElementById("soundStatePill");
+      pill.textContent = soundEnabled ? "مفعّل" : "مقفول";
+      pill.className = "badge " + (soundEnabled ? "b-done" : "b-closed");
+    }
+    updateSoundPill();
+    document.getElementById("toggleSoundBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("fayroz_sound_notify", soundEnabled ? "1" : "0");
+      updateSoundPill();
+      showToast(soundEnabled ? "🔔 تم تفعيل صوت تنبيه التسليمات الجديدة" : "🔕 تم كتم صوت التنبيهات", "info");
+    });
+
+    // Dropdowns
+    function closeAllDropdowns() {
+      document.querySelectorAll(".dropdown-panel").forEach(el => el.classList.add("hidden"));
+    }
+    document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) closeAllDropdowns(); });
+
+    function wireDropdown(btnId, panelId) {
+      const btn = document.getElementById(btnId);
+      const panel = document.getElementById(panelId);
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasHidden = panel.classList.contains("hidden");
+        closeAllDropdowns();
+        if (wasHidden) panel.classList.remove("hidden");
+      });
+    }
+    wireDropdown("mainMenuBtn", "mainMenuDropdown");
+    wireDropdown("actionsMenuBtn", "actionsDropdown");
+
+    document.getElementById("toggleFiltersBtn").addEventListener("click", () => document.getElementById("advFiltersBox").classList.toggle("hidden"));
+    document.getElementById("togglePFiltersBtn").addEventListener("click", () => document.getElementById("pAdvFiltersBox").classList.toggle("hidden"));
+
+    function initFirebase() {
+      const fc = CFG.firebaseConfig || {};
+      if (!fc.apiKey || !fc.projectId || typeof firebase === "undefined") {
+        showToast("لم يتم العثور على إعدادات Firebase في exam-config.js", "error");
+        return false;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(fc);
+      db = firebase.firestore();
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function normalizeArabic(str) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(str || "").trim()
+        .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)))
+        .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+        .replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function normalizeDigitsOnly(str) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(str || "").replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d))).replace(/\D+/g, "");
+    }
+
+    function normalizeCodeKey(raw) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(raw || "").trim()
+        .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)))
+        .replace(/[\s\-_\/\\.#$[\]]+/g, "").toUpperCase();
+    }
+
+    function parseRosterEntry(rawLine) {
+      const s = String(rawLine || "").trim();
+      const parts = s.split(/\s*[-–—|,\t:]\s*/).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const d0 = normalizeDigitsOnly(parts[0]);
+        const d1 = normalizeDigitsOnly(parts[1]);
+        if (d0.length >= 2 && d0.length >= d1.length) return { code: parts[0], name: parts.slice(1).join(" ") };
+        if (d1.length >= 2) return { code: parts[1], name: parts[0] };
+      }
+      return { code: "", name: s };
+    }
+
+    function getTierInfo(pct) {
+      if (pct >= 80) return { key: "excellent", label: "متفوق", cls: "b-exc" };
+      if (pct >= 60) return { key: "good", label: "جيد", cls: "b-good" };
+      return { key: "weak", label: "ضعيف", cls: "b-weak" };
+    }
+
+    function getGradeLabelDash(pct) {
+      if (pct >= 90) return "🏆 عبقري متفوق (امتياز)";
+      if (pct >= 80) return "🌟 ممتاز جداً";
+      if (pct >= 70) return "👍 جيد جداً";
+      if (pct >= 60) return "📘 جيد";
+      return "💪 يحتاج لمراجعة الأفكار العليا";
+    }
+
+    // ================= AUTO-EXPIRED IN-PROGRESS DETECTION =================
+    function isRowExpired(r) {
+      if (!r || r.status !== "in_progress") return false;
+      const started = Number(r.startedAtMs) || 0;
+      if (!started) return false;
+      const ex = catalogById[r.examId] || {};
+      let allowedMs = (Number(ex.durationMinutes) || 40) * 60 * 1000;
+      if (ex.timerMode === "per_question") {
+        const qSec = Number(ex.questionTimeSeconds) || 60;
+        const qCount = Number(ex.totalQuestions) || Number(r.total) || 30;
+        allowedMs = qSec * qCount * 1000;
+      }
+      return (Date.now() - started) > (allowedMs + 120000); // +2 min grace
+    }
+
+    function getAttemptsHistory(r) {
+      if (Array.isArray(r.attemptsHistory) && r.attemptsHistory.length > 0) return r.attemptsHistory;
+      if (r.status === "completed") {
+        return [{
+          attemptNumber: 1,
+          score: Number(r.score) || 0,
+          total: Number(r.total) || 30,
+          percentage: Number(r.percentage) || 0,
+          grade: r.grade || "",
+          timeSpent: r.timeSpent || "—",
+          reason: r.reason || "إتمام الاختبار",
+          dateStr: r.dateStr || "—",
+          finishedAtMs: r.finishedAtMs || 0
+        }];
+      }
+      return [];
+    }
+
+    function getEffectiveMaxForRow(r) {
+      const cat = catalogById[r.examId] || {};
+      return Math.max(Number(cat.defaultMaxAttempts) || 1, Number(r.maxAttempts) || 1, 1);
+    }
+
+    function getAttemptsUsed(r) {
+      return typeof r.attemptsUsed === "number" ? r.attemptsUsed : getAttemptsHistory(r).length;
+    }
+
+    function resolveExamHref(ex) {
+      if (!ex) return "";
+      if (ex.examUrl && /^https?:\/\//i.test(ex.examUrl)) return ex.examUrl;
+      const rel = ex.filePath || ex.fileName || "";
+      if (!rel) return "";
+      if (/^https?:\/\//i.test(rel)) return rel;
+      return window.location.href.replace(/[^/]*$/, "") + rel.replace(/^\/+/, "");
+    }
+
+    function getUnitLabelForExam(ex) {
+      if (!ex) return "";
+      if (ex.unitName && String(ex.unitName).trim()) return String(ex.unitName).trim();
+      if (ex.unitId && String(ex.unitId).trim()) return String(ex.unitId).trim();
+      return "";
+    }
+
+    function getExamLiveStatus(ex) {
+      if (!ex) return { label: "🟢 مفتوح", cls: "b-open" };
+      if (ex.isClosed === true) return { label: "🔴 مغلق", cls: "b-closed" };
+      const now = Date.now();
+      if (ex.scheduleStart && !isNaN(Date.parse(ex.scheduleStart)) && now < Date.parse(ex.scheduleStart)) return { label: "⏰ لم يبدأ", cls: "b-sched" };
+      if (ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd)) && now > Date.parse(ex.scheduleEnd)) return { label: "🔴 منتهي", cls: "b-closed" };
+      return { label: "🟢 مفتوح", cls: "b-open" };
+    }
+
+    function getExamTimerBadgeText(ex) {
+      if (!ex) return "40د";
+      if (ex.timerMode === "per_question") {
+        const s = Number(ex.questionTimeSeconds) || 60;
+        return s % 60 === 0 ? `⚡ ${s / 60}د/سؤال` : `⚡ ${s}ث/سؤال`;
+      }
+      return `⏱️ ${Number(ex.durationMinutes) || 40}د`;
+    }
+
+    function getSavedRosterFor(gradeId, groupName) {
+      if (!gradeId || !groupName || groupName === "all") return [];
+      const gMap = rostersByGrade[gradeId];
+      return (gMap && Array.isArray(gMap[groupName])) ? gMap[groupName].filter(Boolean) : [];
+    }
+
+    function computeRosterMatches(rosterLines, rows) {
+      const present = [];
+      const absent = [];
+      rosterLines.forEach((line) => {
+        const parsed = parseRosterEntry(line);
+        const normName = normalizeArabic(parsed.name || line);
+        const codeKey = normalizeCodeKey(parsed.code);
+        const lineDigits = normalizeDigitsOnly(parsed.code || line);
+        const match = rows.find((r) => {
+          const rName = normalizeArabic(r.studentName);
+          const rKey = normalizeCodeKey(r.studentKey || r.studentPhone);
+          const rPhoneDigits = normalizeDigitsOnly(r.studentPhone || r.studentKey);
+          if (codeKey && rKey && (rKey === codeKey || (lineDigits.length >= 6 && rPhoneDigits && (rPhoneDigits.includes(lineDigits) || lineDigits.includes(rPhoneDigits))))) return true;
+          if (!codeKey && lineDigits.length >= 6 && rPhoneDigits && (rPhoneDigits.includes(lineDigits) || lineDigits.includes(rPhoneDigits))) return true;
+          if (rKey && normalizeCodeKey(line) === rKey) return true;
+          if (rName && normName.length >= 3 && (rName === normName || rName.includes(normName) || normName.includes(rName))) return true;
+          return false;
+        });
+        if (match) present.push({ line, match });
+        else absent.push(line);
+      });
+      return { present, absent };
+    }
+
+    function mergeAllSubmissions() {
+      const seen = new Set();
+      const merged = [];
+      newSubmissions.forEach((r) => {
+        const k = `${r.examId || ""}__${r.studentKey || r._docId}`;
+        seen.add(k);
+        merged.push(r);
+      });
+      legacySubmissions.forEach((r) => {
+        const k = `${r.examId}__${r.studentKey || r._docId}`;
+        if (!seen.has(k)) merged.push(r);
+      });
+      allSubmissions = merged;
+
+      // Live notification when a new student completes an exam while dashboard is open
+      if (!initialLoadDone) {
+        allSubmissions.forEach(r => { if (r.status === "completed") knownCompletedIds.add(`${r._docId}_${r.finishedAtMs || 0}`); });
+        initialLoadDone = true;
+      } else {
+        allSubmissions.forEach(r => {
+          if (r.status === "completed") {
+            const sig = `${r._docId}_${r.finishedAtMs || 0}`;
+            if (!knownCompletedIds.has(sig)) {
+              knownCompletedIds.add(sig);
+              playChime();
+              showToast(`🎉 سلّم الطالب «${r.studentName}» — الدرجة ${r.score}/${r.total || 30} (${r.percentage}%)`, "success", 4500);
+            }
+          }
+        });
+      }
+      renderAll();
+    }
+
+    function applyDashboardHeaderAvatar() {
+      const img = document.getElementById("hdrTeacherAvatar");
+      const fb = document.getElementById("hdrAvatarFallback");
+      if (brandingConfig.teacherAvatar) {
+        img.src = brandingConfig.teacherAvatar;
+        img.classList.remove("hidden");
+        fb.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        fb.classList.remove("hidden");
+      }
+    }
+
+    function startRealtimeListeners() {
+      if (!initFirebase()) return;
+      document.getElementById("headerMenuWrap").classList.remove("hidden");
+
+      db.collection(COLS.settings).doc("groups_v1").onSnapshot((doc) => {
+        if (doc.exists) {
+          const d = doc.data() || {};
+          if (d.byGrade) {
+            Object.keys(d.byGrade).forEach((gid) => {
+              if (Array.isArray(d.byGrade[gid])) groupsByGrade[gid] = d.byGrade[gid];
+            });
+          }
+          if (d.rosters && typeof d.rosters === "object") rostersByGrade = d.rosters;
+          allowManualGroup = d.allowManualGroup === true;
+          requireRegisteredCode = d.requireRegisteredCode === true;
+          renderAll();
+        }
+      }, () => {});
+
+      db.collection(COLS.settings).doc("security_v1").onSnapshot((doc) => {
+        if (doc.exists && doc.data().teacherPassword && String(doc.data().teacherPassword).trim().length >= 4) {
+          activeTeacherPassword = String(doc.data().teacherPassword).trim();
+          renderExamCards();
+        }
+      }, () => {});
+
+      db.collection(COLS.settings).doc("branding_v1").onSnapshot((doc) => {
+        if (doc.exists) {
+          brandingConfig = { ...brandingConfig, ...(doc.data() || {}) };
+          applyDashboardHeaderAvatar();
+          applyDashboardIdentity();
+        }
+      }, () => {});
+
+      db.collection(COLS.catalog).onSnapshot((snap) => {
+        catalogById = {};
+        snap.forEach((doc) => { catalogById[doc.id] = { examId: doc.id, ...doc.data() }; });
+        renderAll();
+      }, () => {});
+
+      db.collection(COLS.submissions).onSnapshot((snap) => {
+        newSubmissions = [];
+        snap.forEach((doc) => { newSubmissions.push({ _docId: doc.id, _col: COLS.submissions, ...doc.data() }); });
+        mergeAllSubmissions();
+      }, () => {
+        document.getElementById("resultsTbody").innerHTML = `<tr><td colspan="5" class="empty-state" style="color:#dc2626;">⚠️ تعذر الاتصال بـ Firestore.</td></tr>`;
+      });
+
+      if (COLS.legacy) {
+        db.collection(COLS.legacy).onSnapshot((snap) => {
+          legacySubmissions = [];
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            legacySubmissions.push({
+              _docId: doc.id, _col: COLS.legacy,
+              examId: "prep3_u2_hots_2027", gradeId: "prep3",
+              gradeName: "الصف الثالث الإعدادي",
+              examTitle: "اختبار المتفوقين — الوحدة الثانية (الكهربية والمغناطيسية)",
+              lessonsBreakdown: [
+                { id: 1, name: "الدرس الأول", got: d.l1Score || 0, max: 10 },
+                { id: 2, name: "الدرس الثاني", got: d.l2Score || 0, max: 12 },
+                { id: 3, name: "الدرس الثالث", got: d.l3Score || 0, max: 8 }
+              ],
+              ...d
+            });
+          });
+          mergeAllSubmissions();
+        }, () => {});
+      }
+    }
+
+    // Mode Switching
+    function switchMode(mode) {
+      activeMode = mode;
+      document.getElementById("modeExamsBtn").classList.toggle("active", mode === "exams");
+      document.getElementById("modePortfolioBtn").classList.toggle("active", mode === "portfolio");
+      document.getElementById("examsModeView").classList.toggle("hidden", mode !== "exams");
+      document.getElementById("portfolioModeView").classList.toggle("hidden", mode !== "portfolio");
+      if (mode === "portfolio") renderPortfolioView();
+    }
+    document.getElementById("modeExamsBtn").addEventListener("click", () => switchMode("exams"));
+    document.getElementById("modePortfolioBtn").addEventListener("click", () => switchMode("portfolio"));
+
+    // Navigation Rendering
+    function getExamsForGrade(gradeId) {
+      const map = {};
+      Object.values(catalogById).forEach((ex) => { if (ex.gradeId === gradeId) map[ex.examId] = ex; });
+      allSubmissions.forEach((s) => {
+        if (s.gradeId === gradeId && s.examId && !map[s.examId]) {
+          map[s.examId] = {
+            examId: s.examId, gradeId,
+            gradeName: s.gradeName || (GRADES_MAP[gradeId] && GRADES_MAP[gradeId].name) || gradeId,
+            examTitle: s.examTitle || s.examId,
+            totalQuestions: s.total || 30, durationMinutes: 40, timerMode: "total", questionTimeSeconds: 60,
+            defaultMaxAttempts: 1, isClosed: false, showReviewToStudents: false,
+            unitId: s.unitId || "", unitName: s.unitName || "", examUrl: s.examUrl || "",
+            filePath: s.filePath || "", fileName: s.fileName || (s.examId === "prep3_u2_hots_2027" ? "fayroz_exam.html" : "")
+          };
+        }
+      });
+      return Object.values(map).sort((a, b) => ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0));
+    }
+
+    function renderStageAndGrades() {
+      const stWrap = document.getElementById("stageTabs");
+      stWrap.innerHTML = "";
+      STAGES.forEach((st) => {
+        const gIds = st.grades.map(g => g.id);
+        const cnt = allSubmissions.filter(s => gIds.includes(s.gradeId)).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (st.id === activeStageId ? " active" : "");
+        if (st.id === activeStageId) { btn.style.background = st.color; btn.style.borderColor = st.color; }
+        btn.innerHTML = `<span>${escapeHtml(st.name.replace("المرحلة ", ""))}</span><span class="c">${cnt}</span>`;
+        btn.addEventListener("click", () => {
+          activeStageId = st.id; activeGradeId = st.grades[0].id;
+          activeGroup = "all"; activeUnit = "all"; activeExamId = ""; resultsCurrentPage = 1;
+          renderAll();
+        });
+        stWrap.appendChild(btn);
+      });
+
+      const stage = STAGES.find(s => s.id === activeStageId) || STAGES[0];
+      const gWrap = document.getElementById("gradesStrip");
+      gWrap.innerHTML = "";
+      stage.grades.forEach((g) => {
+        const cnt = allSubmissions.filter(s => s.gradeId === g.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (g.id === activeGradeId ? " active" : "");
+        if (g.id === activeGradeId) { btn.style.background = stage.color; btn.style.borderColor = stage.color; }
+        btn.innerHTML = `<span>${escapeHtml(g.shortName || g.name)}</span><span class="c">${cnt}</span>`;
+        btn.addEventListener("click", () => {
+          activeGradeId = g.id; activeGroup = "all"; activeUnit = "all"; activeExamId = ""; resultsCurrentPage = 1;
+          renderAll();
+        });
+        gWrap.appendChild(btn);
+      });
+    }
+
+    function renderGroupTabs() {
+      const wrap = document.getElementById("groupTabs");
+      const gradeRows = allSubmissions.filter(s => s.gradeId === activeGradeId);
+      const configuredGroups = groupsByGrade[activeGradeId] || [];
+      const submittedGroups = gradeRows.map(r => (r.studentGroup || "").trim()).filter(Boolean);
+      const uniqueGroups = [...new Set([...configuredGroups, ...submittedGroups])];
+      if (activeGroup !== "all" && !uniqueGroups.includes(activeGroup)) activeGroup = "all";
+
+      wrap.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "pill" + (activeGroup === "all" ? " active" : "");
+      allBtn.innerHTML = `<span>الكل</span><span class="c">${gradeRows.length}</span>`;
+      allBtn.addEventListener("click", () => { activeGroup = "all"; resultsCurrentPage = 1; renderGroupTabs(); renderExamCards(); renderKPIsAndTable(); });
+      wrap.appendChild(allBtn);
+
+      uniqueGroups.forEach((gName) => {
+        const cnt = gradeRows.filter(r => (r.studentGroup || "").trim() === gName).length;
+        const rLen = getSavedRosterFor(activeGradeId, gName).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (activeGroup === gName ? " active" : "");
+        btn.innerHTML = `<span>${escapeHtml(gName)}</span><span class="c">${rLen ? `${cnt}/${rLen}` : cnt}</span>`;
+        btn.addEventListener("click", () => { activeGroup = gName; resultsCurrentPage = 1; renderGroupTabs(); renderExamCards(); renderKPIsAndTable(); });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderExamCards() {
+      const allGradeExams = getExamsForGrade(activeGradeId);
+      const units = [...new Set(allGradeExams.map(getUnitLabelForExam).filter(Boolean))];
+      const uRow = document.getElementById("unitRow");
+      const uTabs = document.getElementById("unitTabs");
+
+      if (units.length > 1) {
+        uRow.classList.remove("hidden");
+        if (activeUnit !== "all" && !units.includes(activeUnit)) activeUnit = "all";
+        uTabs.innerHTML = "";
+        const uAll = document.createElement("button");
+        uAll.type = "button"; uAll.className = "pill" + (activeUnit === "all" ? " active" : ""); uAll.textContent = "كل الوحدات";
+        uAll.addEventListener("click", () => { activeUnit = "all"; activeExamId = ""; renderExamCards(); renderKPIsAndTable(); });
+        uTabs.appendChild(uAll);
+        units.forEach((u) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "pill" + (activeUnit === u ? " active" : ""); b.textContent = u;
+          b.addEventListener("click", () => { activeUnit = u; activeExamId = ""; renderExamCards(); renderKPIsAndTable(); });
+          uTabs.appendChild(b);
+        });
+      } else {
+        activeUnit = "all";
+        uRow.classList.add("hidden");
+      }
+
+      const exams = activeUnit === "all" ? allGradeExams : allGradeExams.filter(e => getUnitLabelForExam(e) === activeUnit);
+      if (!activeExamId || (activeExamId !== "all" && !exams.some(e => e.examId === activeExamId))) {
+        activeExamId = exams.length > 0 ? exams[0].examId : "all";
+      }
+
+      const grid = document.getElementById("examCardsGrid");
+      grid.innerHTML = "";
+      if (!exams.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1; padding:12px;">لا توجد اختبارات مسجلة لهذا الصف بعد.</div>`;
+      } else {
+        const savedRoster = getSavedRosterFor(activeGradeId, activeGroup);
+        exams.forEach((ex) => {
+          const exRows = allSubmissions.filter(s =>
+            s.gradeId === activeGradeId && s.examId === ex.examId &&
+            (activeGroup === "all" || (s.studentGroup || "").trim() === activeGroup)
+          );
+          const st = getExamLiveStatus(ex);
+          const uLbl = getUnitLabelForExam(ex);
+          const tmTxt = getExamTimerBadgeText(ex);
+          let metaHtml = `<span>👤 ${exRows.length} طالب</span><span>${tmTxt}</span>`;
+          if (savedRoster.length > 0) {
+            const { absent } = computeRosterMatches(savedRoster, exRows);
+            metaHtml = `<span>✅ ${exRows.length}</span><span style="color:#dc2626;">❌ غاب ${absent.length}</span><span>${tmTxt}</span>`;
+          }
+          const card = document.createElement("div");
+          card.className = "exam-mini-card" + (activeExamId === ex.examId ? " active" : "");
+          card.innerHTML = `
+            <div class="emc-head">
+              <span class="badge b-react">${escapeHtml(uLbl || "اختبار")}</span>
+              <span class="badge ${st.cls}">${st.label}</span>
+            </div>
+            <div class="emc-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
+            <div class="emc-meta">${metaHtml}</div>
+          `;
+          card.addEventListener("click", () => { activeExamId = ex.examId; resultsCurrentPage = 1; renderExamCards(); renderKPIsAndTable(); });
+          grid.appendChild(card);
+        });
+      }
+
+      const selectedEx = exams.find(e => e.examId === activeExamId);
+      const ctrlBtn = document.getElementById("openExamControlBtn");
+      const quickBar = document.getElementById("quickLinkBar");
+      if (selectedEx) {
+        ctrlBtn.classList.remove("hidden");
+        const st = getExamLiveStatus(selectedEx);
+        const qBadge = document.getElementById("quickStatusBadge");
+        qBadge.className = "badge " + st.cls;
+        qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}`;
+        quickBar.classList.remove("hidden");
+        syncExamControlModalFields(selectedEx);
+      } else {
+        ctrlBtn.classList.add("hidden");
+        quickBar.classList.add("hidden");
+      }
+    }
+
+    function setTimerModeUI(mode) {
+      selectedTimerMode = mode === "per_question" ? "per_question" : "total";
+      document.getElementById("tmTotalBtn").classList.toggle("active", selectedTimerMode === "total");
+      document.getElementById("tmPerQBtn").classList.toggle("active", selectedTimerMode === "per_question");
+      document.getElementById("tmTotalWrap").classList.toggle("hidden", selectedTimerMode !== "total");
+      document.getElementById("tmPerQWrap").classList.toggle("hidden", selectedTimerMode !== "per_question");
+    }
+    document.getElementById("tmTotalBtn").addEventListener("click", () => setTimerModeUI("total"));
+    document.getElementById("tmPerQBtn").addEventListener("click", () => setTimerModeUI("per_question"));
+
+    function syncExamControlModalFields(ex) {
+      if (!ex) return;
+      const st = getExamLiveStatus(ex);
+      document.getElementById("cpExamTitle").textContent = `⚙️ ${ex.examTitle || ex.examId}`;
+      document.getElementById("cpExamSub").textContent = `📁 ${ex.filePath || ex.fileName || "—"}`;
+      const badge = document.getElementById("examStatusBadge");
+      badge.className = "badge " + st.cls;
+      badge.textContent = st.label;
+      document.getElementById("toggleExamClosedBtn").textContent = ex.isClosed === true ? "🔓 فتح الاختبار" : "🔒 إغلاق الاختبار";
+
+      setTimerModeUI(ex.timerMode || "total");
+      document.getElementById("examDurationInput").value = Math.max(5, Number(ex.durationMinutes) || 40);
+      document.getElementById("questionSecInput").value = Math.max(15, Number(ex.questionTimeSeconds) || 60);
+      document.getElementById("mcqLimitInput").value = Math.max(0, Number(ex.mcqLimit) || 0);
+      document.getElementById("essayLimitInput").value = Math.max(0, Number(ex.essayLimit) || 0);
+      document.getElementById("examDefaultMaxInput").value = Math.max(1, Number(ex.defaultMaxAttempts) || 1);
+
+      const showRev = ex.showReviewToStudents === true;
+      const rBadge = document.getElementById("reviewStatusBadge");
+      rBadge.className = "badge " + (showRev ? "b-open" : "b-closed");
+      rBadge.textContent = showRev ? "👁️ ظاهرة للطلاب" : "🙈 مخفية";
+      document.getElementById("toggleReviewBtn").textContent = showRev ? "🙈 إخفاء" : "👁️ إظهار للطلاب";
+
+      document.getElementById("schedStartInput").value = ex.scheduleStart || "";
+      document.getElementById("schedEndInput").value = ex.scheduleEnd || "";
+
+      const href = resolveExamHref(ex);
+      const openLink = document.getElementById("openExamLink");
+      const copyBtn = document.getElementById("copyExamLinkBtn");
+      const quickPrev = document.getElementById("quickPreviewExamBtn");
+      if (href) {
+        openLink.href = buildTeacherPreviewHref(href);
+        openLink.setAttribute("data-clean-url", href);
+        openLink.classList.remove("hidden");
+        copyBtn.classList.remove("hidden");
+        quickPrev.href = buildTeacherPreviewHref(href);
+        quickPrev.classList.remove("hidden");
+      } else {
+        openLink.classList.add("hidden");
+        copyBtn.classList.add("hidden");
+        quickPrev.classList.add("hidden");
+      }
+    }
+
+    const examControlModal = document.getElementById("examControlModal");
+    document.getElementById("openExamControlBtn").addEventListener("click", () => {
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      if (ex) { syncExamControlModalFields(ex); examControlModal.classList.remove("hidden"); }
+    });
+    document.getElementById("closeExamControlBtn").addEventListener("click", () => examControlModal.classList.add("hidden"));
+
+    document.getElementById("quickCopyLinkBtn").addEventListener("click", () => {
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      const href = resolveExamHref(ex);
+      if (!href) return;
+      navigator.clipboard.writeText(href).then(() => showToast("📋 تم نسخ رابط الاختبار بنجاح!", "success")).catch(() => showToast("تعذر النسخ التلقائي", "error"));
+    });
+
+    async function updateSelectedExamCatalog(fields, msg) {
+      if (!db || !activeExamId || activeExamId === "all") return;
+      try {
+        await db.collection(COLS.catalog).doc(activeExamId).set({
+          examId: activeExamId, gradeId: activeGradeId, ...fields,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        if (msg) showToast(msg, "success");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    }
+
+    document.getElementById("toggleExamClosedBtn").addEventListener("click", () => {
+      const next = !((catalogById[activeExamId] || {}).isClosed === true);
+      updateSelectedExamCatalog({ isClosed: next }, next ? "🔒 تم إغلاق الاختبار ومنع الدخول" : "🔓 تم فتح الاختبار للطلاب");
+    });
+    document.querySelectorAll(".dur-preset").forEach((b) => {
+      b.addEventListener("click", () => { document.getElementById("examDurationInput").value = b.getAttribute("data-min"); });
+    });
+    document.querySelectorAll(".qsec-preset").forEach((b) => {
+      b.addEventListener("click", () => { document.getElementById("questionSecInput").value = b.getAttribute("data-sec"); });
+    });
+    document.getElementById("saveTimerSettingsBtn").addEventListener("click", () => {
+      const mins = Math.max(5, Math.min(180, parseInt(document.getElementById("examDurationInput").value, 10) || 40));
+      updateSelectedExamCatalog({ timerMode: "total", durationMinutes: mins }, `⏱️ تم ضبط المؤقت الشامل على (${mins} دقيقة)`);
+    });
+    document.getElementById("saveTimerPerQBtn").addEventListener("click", () => {
+      const secs = Math.max(15, Math.min(600, parseInt(document.getElementById("questionSecInput").value, 10) || 60));
+      updateSelectedExamCatalog({ timerMode: "per_question", questionTimeSeconds: secs }, `⚡ تم تفعيل مؤقت (${secs} ثانية لكل سؤال)`);
+    });
+    document.getElementById("saveQuestionLimitsBtn").addEventListener("click", () => {
+      const mcqL = Math.max(0, parseInt(document.getElementById("mcqLimitInput").value, 10) || 0);
+      const essL = Math.max(0, parseInt(document.getElementById("essayLimitInput").value, 10) || 0);
+      updateSelectedExamCatalog({ mcqLimit: mcqL, essayLimit: essL }, `📝 تم حفظ حدود الأسئلة (أختر: ${mcqL || "الكل"} • مقالي: ${essL || "الكل"})`);
+    });
+    document.getElementById("saveExamPolicyBtn").addEventListener("click", () => {
+      const val = Math.max(1, Math.min(20, parseInt(document.getElementById("examDefaultMaxInput").value, 10) || 1));
+      updateSelectedExamCatalog({ defaultMaxAttempts: val }, `✅ تم ضبط المحاولات الافتراضية إلى (${val})`);
+    });
+    document.getElementById("toggleReviewBtn").addEventListener("click", () => {
+      const next = !((catalogById[activeExamId] || {}).showReviewToStudents === true);
+      updateSelectedExamCatalog({ showReviewToStudents: next }, next ? "👁️ تم إظهار مراجعة الأخطاء للطلاب" : "🙈 تم إخفاء الإجابات عن الطلاب");
+    });
+    document.getElementById("saveScheduleBtn").addEventListener("click", () => {
+      const st = document.getElementById("schedStartInput").value || "";
+      const en = document.getElementById("schedEndInput").value || "";
+      if (st && en && Date.parse(en) <= Date.parse(st)) { showToast("⚠️ وقت الإغلاق يجب أن يكون بعد وقت الفتح", "warn"); return; }
+      updateSelectedExamCatalog({ scheduleStart: st, scheduleEnd: en }, "⏰ تم حفظ مواعيد الجدولة التلقائية");
+    });
+    document.getElementById("clearScheduleBtn").addEventListener("click", () => {
+      document.getElementById("schedStartInput").value = "";
+      document.getElementById("schedEndInput").value = "";
+      updateSelectedExamCatalog({ scheduleStart: "", scheduleEnd: "" }, "✅ تم إلغاء الجدولة التلقائية");
+    });
+
+    // ================= FINALIZE EXPIRED ATTEMPT HELPER =================
+    async function finalizeExpiredRow(r) {
+      if (!db || !r) return;
+      const total = Number(r.total) || 30;
+      const partial = (typeof r.partialScore === "number") ? r.partialScore : (Number(r.score) || 0);
+      const pct = total > 0 ? Math.round((partial / total) * 100) : 0;
+      const grade = getGradeLabelDash(pct);
+      const hist = getAttemptsHistory(r).slice();
+      const attemptNum = r.currentAttemptNumber || (hist.length + 1);
+      const ex = catalogById[r.examId] || {};
+      const durLbl = ex.timerMode === "per_question" ? "انتهى وقت الأسئلة" : `${Number(ex.durationMinutes) || 40} دقيقة (انتهى الوقت)`;
+      hist.push({
+        attemptNumber: attemptNum,
+        score: partial,
+        total,
+        percentage: pct,
+        grade,
+        timeSpent: durLbl,
+        reason: "انتهاء الوقت بدون تسليم",
+        dateStr: r.dateStr || new Date().toLocaleString("ar-EG"),
+        finishedAtMs: Date.now()
+      });
+      await db.collection(r._col || COLS.submissions).doc(r._docId).set({
+        status: "completed",
+        score: partial,
+        total,
+        percentage: pct,
+        grade,
+        timeSpent: durLbl,
+        reason: "انتهاء الوقت بدون تسليم",
+        attemptsUsed: hist.length,
+        attemptsHistory: hist,
+        finishedAtMs: Date.now(),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+
+    document.getElementById("finalizeAllExpiredBtn").addEventListener("click", async () => {
+      closeAllDropdowns();
+      const expiredRows = getRowsByCurrentScope().filter(isRowExpired);
+      if (!expiredRows.length) { showToast("لا توجد محاولات منتهية الوقت حالياً في هذا القسم.", "info"); return; }
+      const ok = await showConfirm({
+        title: "تثبيت المحاولات المنتهية الوقت",
+        message: `سيتم تحويل (${expiredRows.length}) طالب انتهى وقت اختبارهم بدون تسليم إلى حالة «منتهي» بدرجتهم الجزئية المسجلة.`,
+        confirmText: "✓ تثبيت الجميع",
+        icon: "⏱️"
+      });
+      if (!ok) return;
+      try {
+        for (const r of expiredRows) await finalizeExpiredRow(r);
+        showToast(`✅ تم تثبيت (${expiredRows.length}) محاولة منتهية الوقت بنجاح!`, "success");
+      } catch (err) { showToast("⚠️ تعذر التثبيت: " + err.message, "error"); }
+    });
+
+    // ================= FILTERING, KPIs & DUAL RENDER (TABLE + MOBILE CARDS) =================
+    function getRowsByCurrentScope() {
+      const allGradeExams = getExamsForGrade(activeGradeId);
+      const unitExamIds = activeUnit === "all" ? null : new Set(allGradeExams.filter(e => getUnitLabelForExam(e) === activeUnit).map(e => e.examId));
+      return allSubmissions.filter((s) => {
+        if (s.gradeId !== activeGradeId) return false;
+        if (activeGroup !== "all" && (s.studentGroup || "").trim() !== activeGroup) return false;
+        if (unitExamIds && !unitExamIds.has(s.examId)) return false;
+        if (activeExamId && activeExamId !== "all" && s.examId !== activeExamId) return false;
+        return true;
+      });
+    }
+
+    function getFilteredRows() {
+      const q = normalizeArabic(document.getElementById("searchInput").value);
+      const status = document.getElementById("statusFilter").value;
+      const tier = document.getElementById("tierFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      const rows = getRowsByCurrentScope().filter((r) => {
+        const expired = isRowExpired(r);
+        const used = getAttemptsUsed(r);
+        const maxA = getEffectiveMaxForRow(r);
+        const isReactivated = r.status !== "in_progress" && used < maxA;
+
+        if (status === "completed" && r.status !== "completed") return false;
+        if (status === "in_progress" && (r.status !== "in_progress" || expired)) return false;
+        if (status === "expired" && !expired) return false;
+        if (status === "reactivated" && !isReactivated) return false;
+        if (tier !== "all") {
+          if (r.status !== "completed") return false;
+          if (getTierInfo(Number(r.percentage) || 0).key !== tier) return false;
+        }
+        if (q) {
+          const hay = normalizeArabic(`${r.studentName || ""} ${r.studentPhone || ""} ${r.studentKey || ""} ${r.studentGroup || ""}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        if (sort === "score_desc") return (Number(b.score) || -1) - (Number(a.score) || -1);
+        if (sort === "score_asc") return (Number(a.score) || 999) - (Number(b.score) || 999);
+        if (sort === "name") return String(a.studentName || "").localeCompare(String(b.studentName || ""), "ar");
+        return Number(b.finishedAtMs || b.startedAtMs || 0) - Number(a.finishedAtMs || a.startedAtMs || 0);
+      });
+      return rows;
+    }
+
+    function buildParentWhatsappLink(r) {
+      const total = r.total || 30;
+      const hist = getAttemptsHistory(r);
+      const histLine = hist.length > 1 ? `📜 *المحاولات:* ${hist.map((h, i) => `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}`).join(" | ")}` : "";
+      const msg = [
+        `🌟 *نتيجة ${r.examTitle || "الاختبار"} — ${getBrandName()}*`,
+        `🎓 *الصف:* ${r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || ""}`,
+        `👤 *الطالب:* ${r.studentName} (${r.studentGroup || ""})`,
+        `🎯 *الدرجة:* ${r.score} / ${total} (${r.percentage}%)`,
+        histLine,
+        `🏅 *التقدير:* ${r.grade}`,
+        `— ${getTeacherName()} (${getTeacherPhone()})`
+      ].filter(Boolean).join("\n");
+      const digits = normalizeDigitsOnly(r.studentPhone || r.studentKey);
+      return /^01[0125]\d{8}$/.test(digits) ? `https://wa.me/2${digits}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    async function handleDeleteRow(r) {
+      const ok = await showConfirm({
+        title: "حذف محاولة الطالب",
+        message: `هل تريد حذف سجل الطالب «${r.studentName}» من هذا الاختبار نهائياً؟`,
+        confirmText: "🗑️ نعم، احذف",
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        await db.collection(r._col || COLS.submissions).doc(r._docId).delete();
+        showToast(`🗑️ تم حذف سجل «${r.studentName}» بنجاح`, "info");
+      } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
+    }
+
+    function renderPaginationControls(containerId, totalItems, currentPage, onPageChange) {
+      const bar = document.getElementById(containerId);
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      if (totalItems <= PAGE_SIZE) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+      bar.classList.remove("hidden");
+      const startItem = (currentPage - 1) * PAGE_SIZE + 1;
+      const endItem = Math.min(totalItems, currentPage * PAGE_SIZE);
+
+      let btnsHtml = `<button type="button" class="pg-btn" data-p="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>السابق</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+          btnsHtml += `<button type="button" class="pg-btn ${p === currentPage ? "active" : ""}" data-p="${p}">${p}</button>`;
+        } else if (Math.abs(p - currentPage) === 2) {
+          btnsHtml += `<span style="padding:0 3px; color:#64748b; font-weight:800;">…</span>`;
+        }
+      }
+      btnsHtml += `<button type="button" class="pg-btn" data-p="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>التالي</button>`;
+
+      bar.innerHTML = `<span class="pg-info">عرض ${startItem}–${endItem} من ${totalItems} (صفحة ${currentPage} من ${totalPages})</span><div class="pg-btns">${btnsHtml}</div>`;
+      bar.querySelectorAll(".pg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const targetP = parseInt(b.getAttribute("data-p"), 10);
+          if (!isNaN(targetP) && targetP >= 1 && targetP <= totalPages && targetP !== currentPage) {
+            onPageChange(targetP);
+          }
+        });
+      });
+    }
+
+    function renderKPIsAndTable() {
+      const scopeRows = getRowsByCurrentScope();
+      const doneRows = scopeRows.filter(r => r.status === "completed");
+      document.getElementById("kpiTotal").textContent = scopeRows.length;
+      document.getElementById("kpiDone").textContent = doneRows.length;
+      document.getElementById("kpiAvg").textContent = doneRows.length > 0
+        ? `${Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length)}%`
+        : "—";
+
+      const savedRoster = getSavedRosterFor(activeGradeId, activeGroup);
+      const k4Card = document.getElementById("kpiFourthCard");
+      const k4Val = document.getElementById("kpiFourthVal");
+      const k4Lbl = document.getElementById("kpiFourthLbl");
+      if (savedRoster.length > 0 && activeExamId && activeExamId !== "all") {
+        const { absent } = computeRosterMatches(savedRoster, scopeRows);
+        k4Card.className = "kpi-mini red"; k4Val.textContent = absent.length; k4Lbl.textContent = "غائبون";
+      } else {
+        k4Card.className = "kpi-mini green";
+        if (doneRows.length > 0) {
+          const maxRow = doneRows.reduce((best, r) => ((Number(r.score) || 0) > (Number(best.score) || 0) ? r : best), doneRows[0]);
+          k4Val.textContent = `${maxRow.score}/${maxRow.total || 30}`;
+        } else { k4Val.textContent = "—"; }
+        k4Lbl.textContent = "أعلى درجة";
+      }
+
+      const gInfo = GRADES_MAP[activeGradeId];
+      const grpText = activeGroup === "all" ? "كل المجموعات" : activeGroup;
+      const rows = getFilteredRows();
+      document.getElementById("tableContextBanner").textContent = `📋 ${gInfo ? gInfo.shortName : ""} • ${grpText} (${rows.length} طالب)`;
+
+      const tbody = document.getElementById("resultsTbody");
+      const mobWrap = document.getElementById("resultsMobileCards");
+      tbody.innerHTML = "";
+      mobWrap.innerHTML = "";
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">لا توجد تسليمات في هذا القسم حتى الآن.</td></tr>`;
+        mobWrap.innerHTML = `<div class="empty-state">لا توجد تسليمات في هذا القسم حتى الآن.</div>`;
+        renderPaginationControls("resultsPaginationBar", 0, 1, () => {});
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (resultsCurrentPage > totalPages) resultsCurrentPage = totalPages;
+      if (resultsCurrentPage < 1) resultsCurrentPage = 1;
+      const startIdx = (resultsCurrentPage - 1) * PAGE_SIZE;
+      const pageRows = rows.slice(startIdx, startIdx + PAGE_SIZE);
+
+      renderPaginationControls("resultsPaginationBar", rows.length, resultsCurrentPage, (newP) => {
+        resultsCurrentPage = newP;
+        renderKPIsAndTable();
+        window.scrollTo({ top: document.getElementById("contextStrip").offsetTop - 16, behavior: "smooth" });
+      });
+
+      pageRows.forEach((r, localIdx) => {
+        const idx = startIdx + localIdx;
+        const isDone = r.status === "completed";
+        const expired = isRowExpired(r);
+        const isInProg = r.status === "in_progress" && !expired;
+        const pct = Number(r.percentage) || 0;
+        const total = r.total || 30;
+        const tier = getTierInfo(pct);
+        const hist = getAttemptsHistory(r);
+        const used = getAttemptsUsed(r);
+        const maxA = getEffectiveMaxForRow(r);
+        const isReactivated = r.status !== "in_progress" && used < maxA;
+        const switches = Number(r.tabSwitches) || 0;
+        const hasEssays = Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0;
+        const partial = (typeof r.partialScore === "number") ? r.partialScore : null;
+
+        let stBadge = "";
+        if (expired) {
+          stBadge = `<span class="badge b-exp">⏱️ انتهى الوقت (حل ${r.answeredCount || 0}/${total})</span>`;
+        } else if (isInProg) {
+          stBadge = `<span class="badge b-prog">⏳ جاري الحل (${r.answeredCount || 0}/${total})</span>`;
+        } else if (isReactivated) {
+          stBadge = `<span class="badge b-react">🔄 مُنشّط</span>`;
+        } else {
+          stBadge = `<span class="badge b-done">✅ أنهى</span>`;
+        }
+
+        const cheatTag = switches > 0 ? `<span class="badge b-weak">⚠️ خرج ${switches}×</span>` : "";
+
+        let scoreHtml = `<span style="color:#94a3b8;">—</span>`;
+        if (isDone || hist.length > 0) {
+          const latest = hist.length > 0 ? hist[hist.length - 1] : { score: r.score, total, percentage: pct };
+          const chips = hist.length > 1
+            ? `<div class="att-chips">${hist.map((h, i) => `<span class="att-chip ${i === hist.length - 1 ? "last" : ""}">م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}</span>`).join("")}</div>`
+            : "";
+          scoreHtml = `<div><strong style="color:#0f766e; font-size:0.96rem;">${latest.score}/${latest.total}</strong> <span class="badge ${tier.cls}">${latest.percentage}%</span></div>${chips}`;
+        } else if (expired && partial !== null) {
+          scoreHtml = `<div><strong style="color:#b91c1c; font-size:0.88rem;">جزئي: ${partial}/${total}</strong></div>`;
+        }
+
+        // ---- Desktop Table Row ----
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>
+            <div style="font-weight:900; color:#0f172a;">${escapeHtml(r.studentName || "—")}</div>
+            <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
+          </td>
+          <td>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${stBadge} <span class="badge ${isReactivated ? "b-react" : "b-done"}">${used}/${maxA}</span> ${cheatTag}</div>
+            <div class="sub-txt">${expired ? "لم يُسلّم قبل انتهاء الوقت" : escapeHtml(r.timeSpent || "—")} • ${escapeHtml(r.dateStr || "")}</div>
+          </td>
+          <td>${scoreHtml}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:5px;">
+              ${hasEssays ? `<button type="button" class="btn btn-sm btn-amber essay-btn" style="background:#fef3c7;color:#92400e;" title="مراجعة المقالي">✍️</button>` : ""}
+              <button type="button" class="btn btn-sm btn-reactivate-sm react-btn" title="إعادة تنشيط">🔄</button>
+              <div class="menu-wrap">
+                <button type="button" class="btn btn-sm btn-soft row-more-btn">•••</button>
+                <div class="dropdown-panel hidden" style="min-width:185px;">
+                  ${expired ? `<button type="button" class="dd-item fin-btn"><span>🔒 تثبيت النتيجة الجزئية</span></button>` : ""}
+                  <button type="button" class="dd-item prof-btn"><span>👤 ملف الطالب الشامل</span></button>
+                  ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="dd-item"><span>📲 إرسال لولي الأمر</span></a>` : ""}
+                  <div class="dd-sep"></div>
+                  <button type="button" class="dd-item danger del-btn"><span>🗑️ حذف المحاولة</span></button>
+                </div>
+              </div>
+            </div>
+          </td>
+        `;
+        const eBtn = tr.querySelector(".essay-btn"); if (eBtn) eBtn.addEventListener("click", () => openEssayReviewModal(r));
+        tr.querySelector(".react-btn").addEventListener("click", () => openReactivateModal(r));
+        const mBtn = tr.querySelector(".row-more-btn"); const mPanel = tr.querySelector(".dropdown-panel");
+        mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) mPanel.classList.remove("hidden"); });
+        const fBtn = tr.querySelector(".fin-btn");
+        if (fBtn) fBtn.addEventListener("click", async () => { closeAllDropdowns(); await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
+        tr.querySelector(".prof-btn").addEventListener("click", () => { closeAllDropdowns(); openStudentPortfolioByRow(r); });
+        tr.querySelector(".del-btn").addEventListener("click", () => { closeAllDropdowns(); handleDeleteRow(r); });
+        tbody.appendChild(tr);
+
+        // ---- Mobile Card (Full Visibility — Zero Horizontal Scroll!) ----
+        const card = document.createElement("div");
+        card.className = "stu-card" + (expired ? " expired-card" : "");
+        card.innerHTML = `
+          <div class="sc-top">
+            <div class="sc-name-row">
+              <span class="sc-idx">${idx + 1}</span>
+              <div>
+                <div class="sc-name">${escapeHtml(r.studentName || "—")}</div>
+                <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
+              </div>
+            </div>
+            <div class="sc-score-box">${scoreHtml}</div>
+          </div>
+          <div class="sc-meta">
+            ${stBadge}
+            <span class="badge ${isReactivated ? "b-react" : "b-done"}">محاولات ${used}/${maxA}</span>
+            ${cheatTag}
+          </div>
+          <div class="sc-foot">
+            <span class="sub-txt">${expired ? "انتهى الوقت قبل التسليم" : escapeHtml(r.timeSpent || "—")} • ${escapeHtml(r.dateStr || "")}</span>
+            <div class="sc-actions">
+              ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn" style="background:#fef3c7;color:#92400e;">✍️ مقالي</button>` : ""}
+              ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn">🔒 تثبيت</button>` : ""}
+              <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
+              <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤</button>
+              ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm">📲</a>` : ""}
+              <button type="button" class="btn btn-sm btn-danger-sm del-m-btn">🗑️</button>
+            </div>
+          </div>
+        `;
+        const emBtn = card.querySelector(".essay-m-btn"); if (emBtn) emBtn.addEventListener("click", () => openEssayReviewModal(r));
+        const fmBtn = card.querySelector(".fin-m-btn"); if (fmBtn) fmBtn.addEventListener("click", async () => { await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
+        card.querySelector(".react-m-btn").addEventListener("click", () => openReactivateModal(r));
+        card.querySelector(".prof-m-btn").addEventListener("click", () => openStudentPortfolioByRow(r));
+        card.querySelector(".del-m-btn").addEventListener("click", () => handleDeleteRow(r));
+        mobWrap.appendChild(card);
+      });
+    }
+
+    // Bulk Reactivation
+    document.getElementById("bulkReactivateBtn").addEventListener("click", async () => {
+      closeAllDropdowns();
+      if (!db) return;
+      const rows = getFilteredRows();
+      if (!rows.length) { showToast("لا يوجد طلاب معروضون لتنشيطهم.", "warn"); return; }
+      const ok = await showConfirm({
+        title: "تنشيط جماعي للطلاب",
+        message: `هل تريد إعادة تنشيط كل الطلاب المعروضين (${rows.length} طالب) ومنح كل طالب (+1 محاولة إضافية) وفك أي محاولة معلقة؟`,
+        confirmText: "🔄 تنشيط الكل",
+        icon: "🔄"
+      });
+      if (!ok) return;
+      try {
+        for (let i = 0; i < rows.length; i += 400) {
+          const batch = db.batch();
+          rows.slice(i, i + 400).forEach((r) => {
+            const hist = getAttemptsHistory(r);
+            const used = hist.length;
+            const nextMax = Math.max(used, getEffectiveMaxForRow(r)) + 1;
+            const ref = db.collection(COLS.submissions).doc(`${r.examId}__${r.studentKey || r._docId}`);
+            const payload = {
+              examId: r.examId, gradeId: r.gradeId,
+              gradeName: r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || "",
+              stageId: r.stageId || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].stageId) || "",
+              examTitle: r.examTitle || "",
+              studentKey: r.studentKey || r._docId,
+              studentName: r.studentName || "",
+              studentPhone: r.studentPhone || "",
+              studentGroup: r.studentGroup || "",
+              attemptsUsed: used, maxAttempts: nextMax, attemptsHistory: hist,
+              status: used > 0 ? "completed" : "reactivated",
+              reactivatedAtMs: Date.now(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (r._col === COLS.legacy) Object.assign(payload, { score: r.score || 0, total: r.total || 30, percentage: r.percentage || 0, grade: r.grade || "", lessonsBreakdown: r.lessonsBreakdown || [], timeSpent: r.timeSpent || "—", dateStr: r.dateStr || "—", reason: r.reason || "" });
+            batch.set(ref, payload, { merge: true });
+          });
+          await batch.commit();
+        }
+        showToast(`✅ تم تنشيط (${rows.length} طالب) بنجاح!`, "success");
+      } catch (err) { showToast("⚠️ تعذر التنشيط: " + err.message, "error"); }
+    });
+
+    // Secret Answer Key Modal
+    const answerKeyModal = document.getElementById("answerKeyModal");
+    function openAnswerKeyModal() {
+      closeAllDropdowns(); examControlModal.classList.add("hidden");
+      const ex = catalogById[activeExamId];
+      if (!ex) { showToast("اختر اختباراً محدداً أولاً.", "warn"); return; }
+      lastAnswerKeyObj = ex;
+      document.getElementById("akModalTitle").textContent = `📄 نموذج الإجابة: ${ex.examTitle || ex.examId}`;
+      const body = document.getElementById("akModalBody");
+      const ak = Array.isArray(ex.answerKey) ? ex.answerKey : [];
+      if (!ak.length) {
+        body.innerHTML = `<div class="empty-state" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; color:#92400e;">ℹ️ افتح رابط الامتحان المحدّث مرة واحدة بعد رفعه ليرفع نموذج إجابته السري تلقائياً هنا.</div>`;
+        lastAnswerKeyText = "";
+      } else {
+        body.innerHTML = ak.map((item, i) => `
+          <div class="ak-item">
+            <div style="font-size:0.74rem; color:#0369a1; font-weight:800;">${escapeHtml(item.lessonName || "")}</div>
+            <div class="ak-q">${i + 1}) ${escapeHtml(item.text)}</div>
+            <div class="ak-ans">✅ ${escapeHtml(item.correctAnswer)}</div>
+          </div>
+        `).join("");
+        const lines = [`📘 *نموذج الإجابة الرسمي — ${ex.examTitle || ex.examId}*`, `${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()})`, "——————————————"];
+        ak.forEach((item, i) => lines.push(`*س${i + 1}:* ${item.text}\n✅ *الإجابة:* ${item.correctAnswer}`));
+        lastAnswerKeyText = lines.join("\n\n");
+      }
+      answerKeyModal.classList.remove("hidden");
+    }
+    document.getElementById("openAnswerKeyBtn").addEventListener("click", openAnswerKeyModal);
+    document.getElementById("ddAnswerKeyBtn").addEventListener("click", openAnswerKeyModal);
+    document.getElementById("closeAnswerKeyBtn").addEventListener("click", () => answerKeyModal.classList.add("hidden"));
+    document.getElementById("copyAnswerKeyBtn").addEventListener("click", () => {
+      if (!lastAnswerKeyText) { showToast("لا يوجد نموذج إجابة لنسخه حالياً.", "warn"); return; }
+      navigator.clipboard.writeText(lastAnswerKeyText).then(() => showToast("✅ تم نسخ نموذج الإجابة للواتساب!", "success")).catch(() => showToast("تعذر النسخ التلقائي", "error"));
+    });
+    document.getElementById("printAnswerKeyBtn").addEventListener("click", () => {
+      if (!lastAnswerKeyObj || !Array.isArray(lastAnswerKeyObj.answerKey) || !lastAnswerKeyObj.answerKey.length) { showToast("لا يوجد نموذج إجابة لطباعته.", "warn"); return; }
+      const ex = lastAnswerKeyObj;
+      const win = window.open("", "_blank");
+      if (!win) { showToast("يرجى السماح بالنوافذ المنبثقة للطباعة.", "warn"); return; }
+      const rowsHtml = ex.answerKey.map((item, i) => `<div class="q-row"><div class="q-txt"><strong>${i + 1})</strong> ${escapeHtml(item.text)}</div><div class="q-ans">✓ الإجابة الصحيحة: ${escapeHtml(item.correctAnswer)}</div></div>`).join("");
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>نموذج الإجابة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#0f172a;line-height:1.65}.hdr{border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}.q-row{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:8px;page-break-inside:avoid}.q-ans{color:#15803d;font-weight:bold}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 18px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div><div class="hdr"><div><h2 style="margin:0;color:#0f766e;font-size:18px;">${escapeHtml(getBrandName())} — نموذج الإجابة</h2><p style="margin:4px 0 0;font-size:13px;">${escapeHtml(ex.examTitle)} (${escapeHtml(ex.gradeName || "")})</p></div><div style="text-align:left;font-size:13px;font-weight:bold;">${escapeHtml(getTeacherName())}<br/>${escapeHtml(getTeacherPhone())}</div></div>${rowsHtml}</body></html>`);
+      win.document.close();
+    });
+
+    // Radar Modal
+    const radarModal = document.getElementById("radarModal");
+    function openRadarModal() {
+      closeAllDropdowns(); examControlModal.classList.add("hidden");
+      const ex = catalogById[activeExamId] || {};
+      const scopeRows = getRowsByCurrentScope().filter(r => r.status === "completed");
+      const body = document.getElementById("radarModalBody");
+      const akMap = {}; (ex.answerKey || []).forEach(q => { akMap[String(q.id)] = q; });
+      const withData = scopeRows.filter(r => Array.isArray(r.wrongQuestionIds));
+      if (!withData.length) {
+        body.innerHTML = `<div class="empty-state" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; color:#92400e;">ℹ️ لا توجد بيانات أخطاء مرصودة بعد في هذا الاختبار.</div>`;
+      } else {
+        const counts = {};
+        withData.forEach(r => (r.wrongQuestionIds || []).forEach(qid => { const k = String(qid); counts[k] = (counts[k] || 0) + 1; }));
+        const ranked = Object.entries(counts).map(([qid, cnt]) => ({ qid, cnt, pct: Math.round((cnt / withData.length) * 100) })).sort((a, b) => b.cnt - a.cnt);
+        body.innerHTML = !ranked.length
+          ? `<div class="empty-state" style="color:#15803d;">🌟 لم يخطئ الطلاب في أي سؤال!</div>`
+          : ranked.slice(0, 10).map((it, i) => {
+              const qObj = akMap[it.qid];
+              return `<div class="radar-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;"><strong style="color:#991b1b;">#${i + 1} — سؤال (${escapeHtml(it.qid)})</strong><span class="badge b-weak">خطأ ${it.cnt}/${withData.length} (${it.pct}%)</span></div>${qObj ? `<div style="font-size:0.84rem;font-weight:700;margin-bottom:3px;">${escapeHtml(qObj.text)}</div><div style="font-size:0.8rem;font-weight:800;color:#15803d;">✅ ${escapeHtml(qObj.correctAnswer)}</div>` : ""}<div class="radar-bar"><div class="radar-fill" style="width:${it.pct}%"></div></div></div>`;
+            }).join("");
+      }
+      radarModal.classList.remove("hidden");
+    }
+    document.getElementById("openRadarBtn").addEventListener("click", openRadarModal);
+    document.getElementById("ddRadarBtn").addEventListener("click", openRadarModal);
+    document.getElementById("closeRadarBtn").addEventListener("click", () => radarModal.classList.add("hidden"));
+
+    // Branding & Direct Avatar Upload Modal
+    const brandingModal = document.getElementById("brandingModal");
+    let draftBranding = {};
+    function compressImageFile(file, maxW, maxH, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * ratio);
+            canvas.height = Math.round(img.height * ratio);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject; img.src = ev.target.result;
+        };
+        reader.onerror = reject; reader.readAsDataURL(file);
+      });
+    }
+    function setGreetingDurationModeUI(isPermanent) {
+      draftBranding.greetingPermanent = !!isPermanent;
+      document.getElementById("greetPermBtn").classList.toggle("active", !!isPermanent);
+      document.getElementById("greetTimedBtn").classList.toggle("active", !isPermanent);
+      document.getElementById("greetHoursWrap").classList.toggle("hidden", !!isPermanent);
+    }
+
+    function updateGreetingStatusInfo() {
+      const el = document.getElementById("greetingStatusInfo");
+      if (!draftBranding.showGreeting) {
+        el.classList.add("hidden");
+        return;
+      }
+      if (draftBranding.greetingPermanent !== false) {
+        el.className = "greeting-status-pill";
+        el.textContent = "♾️ الحالة: الرسالة ستبقى ظاهرة للطلاب دائماً حتى تقوم بإيقافها.";
+        el.classList.remove("hidden");
+      } else {
+        const exp = Number(draftBranding.greetingExpiresAtMs) || 0;
+        if (exp > Date.now()) {
+          const remMs = exp - Date.now();
+          const h = Math.floor(remMs / 3600000);
+          const m = Math.floor((remMs % 3600000) / 60000);
+          el.className = "greeting-status-pill";
+          el.textContent = `⏳ متبقي لاختفاء الرسالة تلقائياً: ${h} ساعة و ${m} دقيقة (اضغط حفظ لإعادة حساب المدة من الآن).`;
+        } else if (exp > 0) {
+          el.className = "greeting-status-pill expired";
+          el.textContent = "🔴 انتهت مدة عرض الرسالة واختفت عن الطلاب — اضغط «حفظ» لتجديدها بمدة جديدة.";
+        } else {
+          const hrs = Math.max(1, parseInt(document.getElementById("greetingHoursInput").value, 10) || 24);
+          el.className = "greeting-status-pill";
+          el.textContent = `⏳ ستختفي الرسالة تلقائياً بعد (${hrs} ساعة) من لحظة الضغط على «حفظ».`;
+        }
+        el.classList.remove("hidden");
+      }
+    }
+
+    function refreshBrandingPreview() {
+      const avImg = document.getElementById("avatarPreviewImg");
+      const avPh = document.getElementById("avatarPlaceholder");
+      if (draftBranding.teacherAvatar) { avImg.src = draftBranding.teacherAvatar; avImg.classList.remove("hidden"); avPh.classList.add("hidden"); }
+      else { avImg.classList.add("hidden"); avPh.classList.remove("hidden"); }
+      const bImg = document.getElementById("bannerPreviewImg");
+      if (draftBranding.occasionBanner) { bImg.src = draftBranding.occasionBanner; bImg.classList.remove("hidden"); }
+      else { bImg.classList.add("hidden"); }
+      document.querySelectorAll(".theme-option").forEach(el => el.classList.toggle("active", el.getAttribute("data-theme") === (draftBranding.theme || "turquoise")));
+      document.getElementById("greetingTextInput").value = draftBranding.greetingText || "";
+      document.getElementById("showGreetingChk").checked = draftBranding.showGreeting === true;
+      document.getElementById("greetingHoursInput").value = Math.max(1, Number(draftBranding.greetingDurationHours) || 24);
+      setGreetingDurationModeUI(draftBranding.greetingPermanent !== false);
+      updateGreetingStatusInfo();
+    }
+
+    document.getElementById("greetPermBtn").addEventListener("click", () => { setGreetingDurationModeUI(true); updateGreetingStatusInfo(); });
+    document.getElementById("greetTimedBtn").addEventListener("click", () => { setGreetingDurationModeUI(false); updateGreetingStatusInfo(); });
+    document.getElementById("showGreetingChk").addEventListener("change", (e) => { draftBranding.showGreeting = e.target.checked; updateGreetingStatusInfo(); });
+    document.getElementById("greetingHoursInput").addEventListener("input", () => { draftBranding.greetingExpiresAtMs = 0; updateGreetingStatusInfo(); });
+    document.querySelectorAll(".gh-preset").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.getElementById("greetingHoursInput").value = b.getAttribute("data-h");
+        draftBranding.greetingExpiresAtMs = 0;
+        updateGreetingStatusInfo();
+      });
+    });
+    function openBrandingModal() {
+      if (!db) return;
+      closeAllDropdowns();
+      draftBranding = JSON.parse(JSON.stringify(brandingConfig));
+      document.getElementById("avatarFileInput").value = "";
+      document.getElementById("bannerFileInput").value = "";
+      refreshBrandingPreview();
+      brandingModal.classList.remove("hidden");
+    }
+    document.getElementById("openBrandingBtn").addEventListener("click", openBrandingModal);
+    document.getElementById("hdrAvatarBtn").addEventListener("click", openBrandingModal);
+    document.getElementById("closeBrandingBtn").addEventListener("click", () => brandingModal.classList.add("hidden"));
+    document.querySelectorAll(".theme-option").forEach(el => el.addEventListener("click", () => { draftBranding.theme = el.getAttribute("data-theme"); refreshBrandingPreview(); }));
+    document.getElementById("avatarFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try { draftBranding.teacherAvatar = await compressImageFile(f, 240, 240, 0.82); refreshBrandingPreview(); showToast("📸 تم تجهيز صورتك! اضغط «حفظ» لتطبيقها", "info"); }
+      catch (err) { showToast("تعذّر قراءة الصورة.", "error"); }
+    });
+    document.getElementById("removeAvatarBtn").addEventListener("click", () => { draftBranding.teacherAvatar = ""; document.getElementById("avatarFileInput").value = ""; refreshBrandingPreview(); });
+    document.getElementById("bannerFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try { draftBranding.occasionBanner = await compressImageFile(f, 720, 360, 0.78); draftBranding.showGreeting = true; refreshBrandingPreview(); }
+      catch (err) { showToast("تعذّر قراءة الصورة.", "error"); }
+    });
+    document.getElementById("removeBannerBtn").addEventListener("click", () => { draftBranding.occasionBanner = ""; document.getElementById("bannerFileInput").value = ""; refreshBrandingPreview(); });
+    document.getElementById("saveBrandingBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const btn = document.getElementById("saveBrandingBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+      try {
+        draftBranding.greetingText = document.getElementById("greetingTextInput").value.trim();
+        draftBranding.showGreeting = document.getElementById("showGreetingChk").checked;
+        const hrs = Math.max(1, Math.min(720, parseInt(document.getElementById("greetingHoursInput").value, 10) || 24));
+        draftBranding.greetingDurationHours = hrs;
+        if (draftBranding.greetingPermanent !== false) {
+          draftBranding.greetingPermanent = true;
+          draftBranding.greetingExpiresAtMs = 0;
+        } else {
+          draftBranding.greetingPermanent = false;
+          draftBranding.greetingExpiresAtMs = draftBranding.showGreeting ? (Date.now() + hrs * 3600 * 1000) : 0;
+        }
+        await db.collection(COLS.settings).doc("branding_v1").set({ ...draftBranding, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        brandingConfig = JSON.parse(JSON.stringify(draftBranding));
+        applyDashboardHeaderAvatar();
+        showToast("✅ تم حفظ صورتك ومظهر المناسبات وتطبيقها فوراً!", "success");
+        brandingModal.classList.add("hidden");
+      } catch (err) { showToast("⚠️ تعذّر الحفظ: " + err.message, "error"); }
+      finally { btn.disabled = false; btn.textContent = "💾 حفظ وتطبيق على كل الامتحانات"; }
+    });
+
+    // Reactivation Modal
+    const reactivateModal = document.getElementById("reactivateModal");
+    function openReactivateModal(r) {
+      reactivateTarget = r;
+      const used = getAttemptsUsed(r);
+      const maxA = getEffectiveMaxForRow(r);
+      const hist = getAttemptsHistory(r);
+      document.getElementById("reactivateStudentInfo").innerHTML = `
+        <div>👤 <strong>${escapeHtml(r.studentName)}</strong> (${escapeHtml(r.studentPhone || r.studentKey)})</div>
+        <div>🔢 المحاولات: <strong style="color:#0f766e;">${used}</strong> من <strong style="color:#1d4ed8;">${maxA}</strong></div>
+        <div style="font-size:0.8rem; color:#475569; margin-top:3px;">${hist.length ? hist.map((h, i) => `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}`).join(" | ") : "لا توجد محاولات مكتملة"}</div>
+      `;
+      document.getElementById("reactCustomMaxInput").value = Math.max(used + 1, maxA + 1);
+      document.getElementById("reactUnlockStuckWrap").classList.toggle("hidden", r.status !== "in_progress");
+      reactivateModal.classList.remove("hidden");
+    }
+    async function applyReactivation(newMax, clearStuck) {
+      if (!db || !reactivateTarget) return;
+      const r = reactivateTarget;
+      const hist = getAttemptsHistory(r);
+      const used = hist.length;
+      const finalMax = Math.max(1, Number(newMax) || (used + 1));
+      try {
+        const payload = {
+          examId: r.examId, gradeId: r.gradeId,
+          gradeName: r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || "",
+          stageId: r.stageId || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].stageId) || "",
+          examTitle: r.examTitle || "",
+          studentKey: r.studentKey || r._docId,
+          studentName: r.studentName || "",
+          studentPhone: r.studentPhone || "",
+          studentGroup: r.studentGroup || "",
+          attemptsUsed: used, maxAttempts: finalMax, attemptsHistory: hist,
+          reactivatedAtMs: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (clearStuck || r.status === "in_progress") payload.status = used > 0 ? "completed" : "reactivated";
+        else if (used === 0) payload.status = "reactivated";
+        if (r._col === COLS.legacy) Object.assign(payload, { score: r.score || 0, total: r.total || 30, percentage: r.percentage || 0, grade: r.grade || "", lessonsBreakdown: r.lessonsBreakdown || [], timeSpent: r.timeSpent || "—", dateStr: r.dateStr || "—", reason: r.reason || "", status: "completed" });
+        await db.collection(COLS.submissions).doc(`${r.examId}__${r.studentKey || r._docId}`).set(payload, { merge: true });
+        reactivateModal.classList.add("hidden");
+        showToast(`✅ تم تنشيط «${r.studentName}» (المتاح الآن: ${finalMax} محاولات)`, "success");
+      } catch (err) { showToast("⚠️ تعذر التحديث: " + err.message, "error"); }
+    }
+    document.getElementById("closeReactivateBtn").addEventListener("click", () => reactivateModal.classList.add("hidden"));
+    document.getElementById("reactPlusOneBtn").addEventListener("click", () => applyReactivation(Math.max(getAttemptsUsed(reactivateTarget), getEffectiveMaxForRow(reactivateTarget)) + 1, false));
+    document.getElementById("reactPlusTwoBtn").addEventListener("click", () => applyReactivation(Math.max(getAttemptsUsed(reactivateTarget), getEffectiveMaxForRow(reactivateTarget)) + 2, false));
+    document.getElementById("reactSaveCustomBtn").addEventListener("click", () => applyReactivation(parseInt(document.getElementById("reactCustomMaxInput").value, 10), false));
+    document.getElementById("reactUnlockStuckBtn").addEventListener("click", () => applyReactivation(Math.max(getAttemptsUsed(reactivateTarget) + 1, getEffectiveMaxForRow(reactivateTarget)), true));
+
+    // Portfolio View (Desktop Table + Mobile Cards)
+    function buildStudentPortfolios() {
+      const mergeByName = document.getElementById("pMergeByNameChk").checked;
+      const profilesMap = {};
+      allSubmissions.forEach((r) => {
+        const keyNorm = String(r.studentKey || r._docId || "").trim().toUpperCase();
+        const nameNorm = normalizeArabic(r.studentName || "");
+        const gradeId = r.gradeId || "unknown";
+        let profileId = keyNorm ? `${gradeId}__KEY__${keyNorm}` : `${gradeId}__NAME__${nameNorm}`;
+        if (mergeByName && nameNorm.length >= 5) {
+          const existing = Object.values(profilesMap).find(p => p.gradeId === gradeId && p.nameNorm === nameNorm);
+          if (existing) profileId = existing.profileId;
+        }
+        if (!profilesMap[profileId]) {
+          profilesMap[profileId] = {
+            profileId, studentName: r.studentName || "غير معروف", nameNorm, gradeId,
+            gradeName: r.gradeName || (GRADES_MAP[gradeId] && GRADES_MAP[gradeId].name) || gradeId,
+            phones: new Set(), groups: new Set(), exams: []
+          };
+        }
+        const p = profilesMap[profileId];
+        if (r.studentName && r.studentName.length > p.studentName.length) p.studentName = r.studentName;
+        if (r.studentPhone || r.studentKey) p.phones.add(r.studentPhone || r.studentKey);
+        if (r.studentGroup) p.groups.add(r.studentGroup);
+        const hist = getAttemptsHistory(r);
+        const latest = hist.length > 0 ? hist[hist.length - 1] : null;
+        p.exams.push({
+          examId: r.examId,
+          examTitle: r.examTitle || (catalogById[r.examId] && catalogById[r.examId].examTitle) || r.examId,
+          status: r.status, expired: isRowExpired(r),
+          attemptsUsed: hist.length, maxAttempts: getEffectiveMaxForRow(r), attemptsHistory: hist,
+          latestScore: latest ? latest.score : null, latestTotal: latest ? latest.total : (r.total || 30), latestPct: latest ? latest.percentage : null,
+          lastTs: Number(r.finishedAtMs || r.startedAtMs || 0)
+        });
+      });
+      return Object.values(profilesMap).map((p) => {
+        p.exams.sort((a, b) => b.lastTs - a.lastTs);
+        const done = p.exams.filter(e => e.latestPct !== null);
+        const totalAttempts = p.exams.reduce((s, e) => s + Math.max(e.attemptsUsed, e.status === "in_progress" ? 1 : 0), 0);
+        const avgPct = done.length ? Math.round(done.reduce((s, e) => s + e.latestPct, 0) / done.length) : null;
+        return { ...p, phonesList: [...p.phones], groupsList: [...p.groups], examsCount: p.exams.length, totalAttempts, avgPct };
+      });
+    }
+
+    function renderPortfolioView() {
+      const allP = buildStudentPortfolios();
+      document.getElementById("modeStudentsCount").textContent = allP.length;
+
+      const gSel = document.getElementById("pGradeFilter"); const curG = gSel.value;
+      gSel.innerHTML = `<option value="all">كل الصفوف</option>`;
+      STAGES.forEach((st) => {
+        const og = document.createElement("optgroup"); og.label = st.name;
+        st.grades.forEach((g) => {
+          const opt = document.createElement("option"); opt.value = g.id;
+          opt.textContent = `${g.shortName} (${allP.filter(p => p.gradeId === g.id).length})`;
+          og.appendChild(opt);
+        });
+        gSel.appendChild(og);
+      });
+      if ([...gSel.options].some(o => o.value === curG)) gSel.value = curG;
+
+      const grpSel = document.getElementById("pGroupFilter"); const curGrp = grpSel.value;
+      const grps = [...new Set(allP.flatMap(p => p.groupsList))].sort();
+      grpSel.innerHTML = `<option value="all">كل المجموعات</option>`;
+      grps.forEach((g) => { const opt = document.createElement("option"); opt.value = g; opt.textContent = g; grpSel.appendChild(opt); });
+      if ([...grpSel.options].some(o => o.value === curGrp)) grpSel.value = curGrp;
+
+      const q = normalizeArabic(document.getElementById("pSearchInput").value);
+      const sort = document.getElementById("pSortSelect").value;
+      const list = allP.filter((p) => {
+        if (gSel.value !== "all" && p.gradeId !== gSel.value) return false;
+        if (grpSel.value !== "all" && !p.groupsList.includes(grpSel.value)) return false;
+        if (q && !normalizeArabic(`${p.studentName} ${p.phonesList.join(" ")} ${p.gradeName} ${p.groupsList.join(" ")}`).includes(q)) return false;
+        return true;
+      }).sort((a, b) => {
+        if (sort === "avg_desc") return (b.avgPct ?? -1) - (a.avgPct ?? -1);
+        if (sort === "avg_asc") return (a.avgPct ?? 999) - (b.avgPct ?? 999);
+        if (sort === "attempts_desc") return b.totalAttempts - a.totalAttempts;
+        if (sort === "name") return a.studentName.localeCompare(b.studentName, "ar");
+        return b.examsCount - a.examsCount || (b.avgPct ?? -1) - (a.avgPct ?? -1);
+      });
+
+      const withAvg = list.filter(p => p.avgPct !== null);
+      document.getElementById("pkpiStudents").textContent = list.length;
+      document.getElementById("pkpiExams").textContent = list.reduce((s, p) => s + p.examsCount, 0);
+      document.getElementById("pkpiAttempts").textContent = list.reduce((s, p) => s + p.totalAttempts, 0);
+      document.getElementById("pkpiAvg").textContent = withAvg.length ? `${Math.round(withAvg.reduce((s, p) => s + p.avgPct, 0) / withAvg.length)}%` : "—";
+
+      const tbody = document.getElementById("portfolioTbody");
+      const mobWrap = document.getElementById("portfolioMobileCards");
+      tbody.innerHTML = ""; mobWrap.innerHTML = "";
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">لا يوجد طلاب مطابقون للبحث.</td></tr>`;
+        mobWrap.innerHTML = `<div class="empty-state">لا يوجد طلاب مطابقون للبحث.</div>`;
+        renderPaginationControls("portfolioPaginationBar", 0, 1, () => {});
+        return;
+      }
+
+      const pTotalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (portfolioCurrentPage > pTotalPages) portfolioCurrentPage = pTotalPages;
+      if (portfolioCurrentPage < 1) portfolioCurrentPage = 1;
+      const pStartIdx = (portfolioCurrentPage - 1) * PAGE_SIZE;
+      const pageList = list.slice(pStartIdx, pStartIdx + PAGE_SIZE);
+
+      renderPaginationControls("portfolioPaginationBar", list.length, portfolioCurrentPage, (newP) => {
+        portfolioCurrentPage = newP;
+        renderPortfolioView();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      pageList.forEach((p, localIdx) => {
+        const idx = pStartIdx + localIdx;
+        const tier = p.avgPct !== null ? getTierInfo(p.avgPct) : null;
+        const examsHtml = p.exams.map((ex) => {
+          const attTxt = ex.attemptsHistory.length
+            ? ex.attemptsHistory.map((h, i) => `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}`).join(" | ")
+            : (ex.expired ? "انتهى الوقت بدون تسليم" : "جاري الحل");
+          return `<div class="p-exam-pill"><strong>${escapeHtml(ex.examTitle)}</strong><br/><span>${escapeHtml(attTxt)}</span></div>`;
+        }).join("");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>
+            <div style="font-weight:900;">${escapeHtml(p.studentName)}</div>
+            <div class="sub-txt">${escapeHtml(p.gradeName)} • ${escapeHtml(p.groupsList.join(" / "))}</div>
+            <div class="sub-txt" dir="ltr" style="text-align:right;">${escapeHtml(p.phonesList.join(" / "))}</div>
+          </td>
+          <td>
+            <div><span class="badge b-react">${p.examsCount} اختبار</span> <span class="badge b-prog">${p.totalAttempts} محاولة</span></div>
+            <div style="margin-top:4px;">${tier ? `<strong style="color:#0f766e;">${p.avgPct}%</strong> <span class="badge ${tier.cls}">${tier.label}</span>` : "—"}</div>
+          </td>
+          <td><div class="portfolio-exam-list">${examsHtml}</div></td>
+          <td><button type="button" class="btn btn-sm btn-profile-sm open-sp-btn">📄 فتح</button></td>
+        `;
+        tr.querySelector(".open-sp-btn").addEventListener("click", () => openStudentPortfolioModal(p));
+        tbody.appendChild(tr);
+
+        const card = document.createElement("div");
+        card.className = "stu-card";
+        card.innerHTML = `
+          <div class="sc-top">
+            <div class="sc-name-row">
+              <span class="sc-idx">${idx + 1}</span>
+              <div>
+                <div class="sc-name">${escapeHtml(p.studentName)}</div>
+                <div class="sub-txt">${escapeHtml(p.gradeName)} • ${escapeHtml(p.groupsList.join(" / "))}</div>
+              </div>
+            </div>
+            <div class="sc-score-box">${tier ? `<strong style="color:#0f766e;">${p.avgPct}%</strong><br/><span class="badge ${tier.cls}">${tier.label}</span>` : "—"}</div>
+          </div>
+          <div class="portfolio-exam-list">${examsHtml}</div>
+          <div class="sc-foot">
+            <span class="sub-txt">${p.examsCount} اختبار • ${p.totalAttempts} محاولة</span>
+            <button type="button" class="btn btn-sm btn-profile-sm open-sp-m-btn">📄 فتح السجل</button>
+          </div>
+        `;
+        card.querySelector(".open-sp-m-btn").addEventListener("click", () => openStudentPortfolioModal(p));
+        mobWrap.appendChild(card);
+      });
+    }
+
+    function openStudentPortfolioByRow(r) {
+      const portfolios = buildStudentPortfolios();
+      const keyNorm = String(r.studentKey || r._docId || "").trim().toUpperCase();
+      const nameNorm = normalizeArabic(r.studentName || "");
+      const found = portfolios.find(p => p.gradeId === r.gradeId && (p.phonesList.some(ph => String(ph).trim().toUpperCase() === keyNorm || normalizeDigitsOnly(ph) === normalizeDigitsOnly(keyNorm)) || p.nameNorm === nameNorm));
+      if (found) openStudentPortfolioModal(found);
+    }
+
+    const studentModal = document.getElementById("studentModal");
+    function openStudentPortfolioModal(p) {
+      document.getElementById("spModalTitle").textContent = `👤 ${p.studentName}`;
+      const examsHtml = p.exams.map((ex, idx) => {
+        const atts = ex.attemptsHistory.length
+          ? ex.attemptsHistory.map((h, i) => `<div class="sp-attempt-row ${i === ex.attemptsHistory.length - 1 ? "latest" : ""}"><span>م#${h.attemptNumber || (i + 1)}</span><strong style="color:#0f766e;">${h.score}/${h.total} (${h.percentage}%)</strong><span style="color:#64748b;">${escapeHtml(h.dateStr || "")}</span></div>`).join("")
+          : `<div class="sp-attempt-row">${ex.expired ? "⏱️ انتهى الوقت بدون تسليم" : "⏳ جاري الحل"}</div>`;
+        return `<div class="sp-exam-card"><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div>${atts}</div>`;
+      }).join("");
+      document.getElementById("spModalBody").innerHTML = `
+        <div class="sp-header-grid">
+          <div class="sp-stat"><div class="k">الصف والمجموعة</div><div class="v" style="font-size:0.86rem;">${escapeHtml(p.gradeName)}<br/>${escapeHtml(p.groupsList.join(" / "))}</div></div>
+          <div class="sp-stat"><div class="k">الكود / الموبايل</div><div class="v" style="font-size:0.88rem;" dir="ltr">${escapeHtml(p.phonesList.join(" / "))}</div></div>
+          <div class="sp-stat"><div class="k">الامتحانات / المحاولات</div><div class="v">${p.examsCount} / ${p.totalAttempts}</div></div>
+          <div class="sp-stat"><div class="k">المتوسط العام</div><div class="v">${p.avgPct !== null ? p.avgPct + "%" : "—"}</div></div>
+        </div>
+        ${examsHtml}
+      `;
+      const lines = [`📊 *التقرير الشامل — ${getBrandName()}*`, `👤 *الطالب:* ${p.studentName}`, `🎓 *الصف:* ${p.gradeName} (${p.groupsList.join(" / ")})`, `📈 *المتوسط العام:* ${p.avgPct !== null ? p.avgPct + "%" : "—"}`, "——————————————"];
+      p.exams.forEach((ex, i) => lines.push(`${i + 1}) *${ex.examTitle}*: ${ex.attemptsHistory.map((h, k) => `م${h.attemptNumber || (k + 1)}: ${h.score}/${h.total}`).join(" | ") || "لم يسلّم"}`));
+      lines.push(`— ${getTeacherName()} (${getTeacherPhone()})`);
+      lastStudentReportText = lines.join("\n");
+      const d = p.phonesList.map(normalizeDigitsOnly).find(x => /^01[0125]\d{8}$/.test(x));
+      document.getElementById("spWhatsappBtn").href = d ? `https://wa.me/2${d}?text=${encodeURIComponent(lastStudentReportText)}` : `https://wa.me/?text=${encodeURIComponent(lastStudentReportText)}`;
+      studentModal.classList.remove("hidden");
+    }
+    document.getElementById("closeStudentModalBtn").addEventListener("click", () => studentModal.classList.add("hidden"));
+    document.getElementById("spCopyBtn").addEventListener("click", () => navigator.clipboard.writeText(lastStudentReportText).then(() => showToast("✅ تم نسخ التقرير الشامل!", "success")));
+
+    document.getElementById("exportPortfolioCsvBtn").addEventListener("click", () => {
+      const list = buildStudentPortfolios();
+      if (!list.length) { showToast("لا يوجد طلاب لتصديرهم.", "warn"); return; }
+      const lines = [["#", "اسم الطالب", "الكود / الموبايل", "الصف", "المجموعة", "عدد الامتحانات", "إجمالي المحاولات", "المتوسط %", "التفاصيل"].join(",")];
+      list.forEach((p, i) => {
+        const det = p.exams.map(ex => `[${ex.examTitle}: ${ex.attemptsHistory.map((h, k) => `م${h.attemptNumber || (k + 1)}:${h.score}/${h.total}`).join(" | ")}]`).join(" — ");
+        lines.push([i + 1, p.studentName, `'${p.phonesList.join(" / ")}`, p.gradeName, p.groupsList.join(" / "), p.examsCount, p.totalAttempts, p.avgPct ?? "", det].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `السجل_الشامل_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+      showToast("📥 تم تحميل ملف السجل الشامل!", "success");
+    });
+
+    ["pSearchInput", "pGradeFilter", "pGroupFilter", "pSortSelect", "pMergeByNameChk"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => { portfolioCurrentPage = 1; renderPortfolioView(); });
+      document.getElementById(id).addEventListener("change", () => { portfolioCurrentPage = 1; renderPortfolioView(); });
+    });
+
+    // CSV & Honor Roll Exports
+    function downloadCsvForRows(rows, filename) {
+      const lines = [["#", "الصف", "الاختبار", "المجموعة", "الطالب", "الكود/الموبايل", "الحالة", "المحاولات", "الدرجة", "من", "النسبة %", "خروج", "كل المحاولات", "الوقت", "التاريخ"].join(",")];
+      rows.forEach((r, i) => {
+        const hist = getAttemptsHistory(r);
+        const hStr = hist.map((h, k) => `م${h.attemptNumber || (k + 1)}: ${h.score}/${h.total}`).join(" | ");
+        const stTxt = r.status === "completed" ? "أنهى" : (isRowExpired(r) ? "انتهى الوقت" : "جاري الحل");
+        lines.push([i + 1, r.gradeName || "", r.examTitle || "", r.studentGroup || "", r.studentName || "", `'${r.studentPhone || r.studentKey || ""}`, stTxt, `${getAttemptsUsed(r)}/${getEffectiveMaxForRow(r)}`, hist.length ? r.score : (r.partialScore ?? ""), r.total || 30, hist.length ? r.percentage : "", Number(r.tabSwitches) || 0, hStr, r.timeSpent || "", r.dateStr || ""].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+
+    document.getElementById("exportCurrentCsvBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const rows = getFilteredRows();
+      if (!rows.length) { showToast("لا توجد بيانات لتصديرها.", "warn"); return; }
+      const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].shortName) || activeGradeId;
+      downloadCsvForRows(rows, `درجات_${gName}_${new Date().toISOString().slice(0,10)}.csv`);
+      showToast("📥 تم تحميل شيت الدرجات!", "success");
+    });
+
+    document.getElementById("exportAllGroupsBtn").addEventListener("click", async () => {
+      closeAllDropdowns();
+      const base = allSubmissions.filter(s => s.gradeId === activeGradeId && (!activeExamId || activeExamId === "all" || s.examId === activeExamId));
+      if (!base.length) { showToast("لا توجد درجات لهذا القسم.", "warn"); return; }
+      const map = {};
+      base.forEach(r => { const g = (r.studentGroup || "بدون_مجموعة").trim(); (map[g] = map[g] || []).push(r); });
+      const keys = Object.keys(map);
+      const ok = await showConfirm({
+        title: "تصدير شيت لكل مجموعة",
+        message: `سيتم تحميل (${keys.length}) ملف Excel منفصل (ملف مستقل لكل مجموعة). هل تريد المتابعة؟`,
+        confirmText: "📥 تحميل الكل",
+        icon: "📑"
+      });
+      if (!ok) return;
+      keys.forEach((k, idx) => setTimeout(() => downloadCsvForRows(map[k], `درجات_${k.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0,10)}.csv`), idx * 350));
+      showToast(`📑 جاري تحميل ${keys.length} ملفات...`, "success");
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const done = getFilteredRows().filter(r => r.status === "completed").sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      if (!done.length) { showToast("لا توجد نتائج مكتملة بعد.", "warn"); return; }
+      const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
+      const lines = [`🏆 *لوحة شرف ${gName} (${activeGroup === "all" ? "كل المجموعات" : activeGroup})*`, `${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()})`, "——————————————"];
+      done.slice(0, 10).forEach((r, i) => lines.push(`${i + 1}) ${r.studentName} — *${r.score}/${r.total || 30}* (${r.percentage}%)`));
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("🏆 تم نسخ لوحة الشرف للواتساب!", "success"));
+    });
+
+    document.getElementById("copyExamLinkBtn").addEventListener("click", () => {
+      const link = document.getElementById("openExamLink").getAttribute("data-clean-url") || "";
+      if (!link) return;
+      navigator.clipboard.writeText(link).then(() => showToast("📋 تم نسخ رابط الطلاب بنجاح!", "success"));
+    });
+
+    ["searchInput", "statusFilter", "tierFilter", "sortSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => { resultsCurrentPage = 1; renderKPIsAndTable(); });
+      document.getElementById(id).addEventListener("change", () => { resultsCurrentPage = 1; renderKPIsAndTable(); });
+    });
+
+    // Group & Roster Manager Modal
+    const groupMgrModal = document.getElementById("groupMgrModal");
+    const gmGradeSelect = document.getElementById("gmGradeSelect");
+    const gmRosterEditor = document.getElementById("gmRosterEditor");
+    const gmRosterTextarea = document.getElementById("gmRosterTextarea");
+    let draftGroupsByGrade = {}; let draftRostersByGrade = {}; let editingRosterGroup = null;
+
+    function renderGmList() {
+      const gid = gmGradeSelect.value;
+      const arr = draftGroupsByGrade[gid] || [];
+      const list = document.getElementById("gmList");
+      list.innerHTML = "";
+      if (!arr.length) { list.innerHTML = `<div class="empty-state" style="padding:12px;">لا توجد مجموعات بعد.</div>`; return; }
+      arr.forEach((gName, idx) => {
+        const rArr = (draftRostersByGrade[gid] && draftRostersByGrade[gid][gName]) || [];
+        const row = document.createElement("div");
+        row.className = "gm-item";
+        row.innerHTML = `<span>${idx + 1}) ${escapeHtml(gName)}</span><div style="display:flex;gap:5px;"><button type="button" class="btn btn-sm btn-profile-sm r-btn">📋 الطلاب (${rArr.length})</button><button type="button" class="btn btn-sm btn-danger-sm d-btn">حذف</button></div>`;
+        row.querySelector(".r-btn").addEventListener("click", () => {
+          editingRosterGroup = gName;
+          document.getElementById("gmRosterTitle").textContent = `📋 طلاب: ${gName}`;
+          gmRosterTextarea.value = rArr.join("\n");
+          gmRosterEditor.classList.remove("hidden");
+        });
+        row.querySelector(".d-btn").addEventListener("click", () => {
+          draftGroupsByGrade[gid].splice(idx, 1);
+          if (editingRosterGroup === gName) gmRosterEditor.classList.add("hidden");
+          renderGmList();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("openGroupMgrBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      draftGroupsByGrade = JSON.parse(JSON.stringify(groupsByGrade));
+      draftRostersByGrade = JSON.parse(JSON.stringify(rostersByGrade || {}));
+      editingRosterGroup = null; gmRosterEditor.classList.add("hidden");
+      gmGradeSelect.innerHTML = "";
+      STAGES.forEach((st) => {
+        const og = document.createElement("optgroup"); og.label = st.name;
+        st.grades.forEach((g) => { const opt = document.createElement("option"); opt.value = g.id; opt.textContent = g.name; og.appendChild(opt); });
+        gmGradeSelect.appendChild(og);
+      });
+      gmGradeSelect.value = activeGradeId;
+      document.getElementById("gmRequireCodeChk").checked = requireRegisteredCode;
+      document.getElementById("gmAllowManualChk").checked = allowManualGroup;
+      renderGmList();
+      groupMgrModal.classList.remove("hidden");
+    });
+    document.getElementById("closeGroupMgrBtn").addEventListener("click", () => groupMgrModal.classList.add("hidden"));
+    document.getElementById("gmCloseRosterBtn").addEventListener("click", () => gmRosterEditor.classList.add("hidden"));
+    gmGradeSelect.addEventListener("change", () => { editingRosterGroup = null; gmRosterEditor.classList.add("hidden"); renderGmList(); });
+    document.getElementById("gmAddBtn").addEventListener("click", () => {
+      const gid = gmGradeSelect.value;
+      const val = document.getElementById("gmNewGroupInput").value.trim();
+      if (val.length < 2) return;
+      (draftGroupsByGrade[gid] = draftGroupsByGrade[gid] || []);
+      if (!draftGroupsByGrade[gid].includes(val)) draftGroupsByGrade[gid].push(val);
+      document.getElementById("gmNewGroupInput").value = "";
+      renderGmList();
+    });
+    document.getElementById("gmApplyRosterBtn").addEventListener("click", () => {
+      if (!editingRosterGroup) return;
+      const gid = gmGradeSelect.value;
+      const lines = gmRosterTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      (draftRostersByGrade[gid] = draftRostersByGrade[gid] || {})[editingRosterGroup] = [...new Set(lines)];
+      gmRosterEditor.classList.add("hidden");
+      renderGmList();
+      showToast("✓ تم تحديث القائمة (اضغط حفظ في السحابة)", "info");
+    });
+    document.getElementById("gmSaveBtn").addEventListener("click", async () => {
+      if (!db) return;
+      if (!gmRosterEditor.classList.contains("hidden") && editingRosterGroup) {
+        const gid = gmGradeSelect.value;
+        const lines = gmRosterTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        (draftRostersByGrade[gid] = draftRostersByGrade[gid] || {})[editingRosterGroup] = [...new Set(lines)];
+      }
+      const btn = document.getElementById("gmSaveBtn"); btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+      try {
+        await db.collection(COLS.settings).doc("groups_v1").set({
+          byGrade: draftGroupsByGrade, rosters: draftRostersByGrade,
+          allowManualGroup: document.getElementById("gmAllowManualChk").checked,
+          requireRegisteredCode: document.getElementById("gmRequireCodeChk").checked,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        groupsByGrade = JSON.parse(JSON.stringify(draftGroupsByGrade));
+        rostersByGrade = JSON.parse(JSON.stringify(draftRostersByGrade));
+        allowManualGroup = document.getElementById("gmAllowManualChk").checked;
+        requireRegisteredCode = document.getElementById("gmRequireCodeChk").checked;
+        renderAll();
+        showToast("✅ تم حفظ المجموعات وقوائم الطلاب في السحابة!", "success");
+        groupMgrModal.classList.add("hidden");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+      finally { btn.disabled = false; btn.textContent = "💾 حفظ في السحابة"; }
+    });
+
+    // Absentee Modal
+    const absentModal = document.getElementById("absentModal");
+    function runAbsentCheck() {
+      const rawLines = document.getElementById("rosterInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!rawLines.length) { showToast("الصق قائمة الطلاب أولاً.", "warn"); return; }
+      const { present, absent } = computeRosterMatches(rawLines, getRowsByCurrentScope());
+      lastAbsentList = absent;
+      document.getElementById("presentTitle").textContent = `✅ دخلوا (${present.length})`;
+      document.getElementById("absentTitle").textContent = `❌ غائبون (${absent.length})`;
+      document.getElementById("presentList").innerHTML = present.length ? present.map(x => `<li>${escapeHtml(x.line)} (${x.match.status === "completed" ? `${x.match.score}/${x.match.total || 30}` : (isRowExpired(x.match) ? "انتهى الوقت" : "جاري الحل")})</li>`).join("") : "<li>لا يوجد</li>";
+      document.getElementById("absentList").innerHTML = absent.length ? absent.map(x => `<li>${escapeHtml(x)}</li>`).join("") : "<li>ممتاز! الجميع دخلوا.</li>";
+      document.getElementById("absentResultsWrap").classList.remove("hidden");
+      document.getElementById("copyAbsentBtn").classList.toggle("hidden", !absent.length);
+    }
+    document.getElementById("openAbsentBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
+      document.getElementById("absentContextNote").textContent = `📌 ${gName} — ${activeGroup === "all" ? "كل المجموعات" : activeGroup}`;
+      const saved = getSavedRosterFor(activeGradeId, activeGroup);
+      if (saved.length) {
+        document.getElementById("rosterInput").value = saved.join("\n");
+        document.getElementById("absentRosterHint").textContent = `✅ تم فحص قائمة «${activeGroup}» المحفوظة تلقائياً (${saved.length} طالب):`;
+        absentModal.classList.remove("hidden");
+        runAbsentCheck();
+      } else {
+        document.getElementById("absentRosterHint").textContent = "الصق الأسماء أو الأكواد (أو احفظها من ☰ القائمة ← المجموعات والطلاب للفحص التلقائي):";
+        document.getElementById("absentResultsWrap").classList.add("hidden");
+        document.getElementById("copyAbsentBtn").classList.add("hidden");
+        absentModal.classList.remove("hidden");
+      }
+    });
+    document.getElementById("closeAbsentBtn").addEventListener("click", () => absentModal.classList.add("hidden"));
+    document.getElementById("runAbsentCheckBtn").addEventListener("click", runAbsentCheck);
+    document.getElementById("copyAbsentBtn").addEventListener("click", () => {
+      if (!lastAbsentList.length) return;
+      const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
+      const msg = [`⚠️ *طلاب ${gName} ${activeGroup === "all" ? "" : `(${activeGroup})`} الغائبون عن الاختبار:*`, ...lastAbsentList.map((n, i) => `${i + 1}) ${n}`), "", `— ${getTeacherName()} (${getTeacherPhone()})`].join("\n");
+      navigator.clipboard.writeText(msg).then(() => showToast("📲 تم نسخ قائمة الغائبين للواتساب!", "success"));
+    });
+
+    // Links Directory Modal
+    const linksDirModal = document.getElementById("linksDirModal");
+    document.getElementById("openLinksDirBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const body = document.getElementById("linksDirBody");
+      const parts = [];
+      STAGES.forEach((st) => {
+        st.grades.forEach((g) => {
+          const exs = getExamsForGrade(g.id);
+          if (!exs.length) return;
+          const items = exs.map((ex) => {
+            const href = resolveExamHref(ex);
+            const previewHref = buildTeacherPreviewHref(href);
+            return `<div class="sp-attempt-row"><div><strong>${escapeHtml(ex.examTitle || ex.examId)}</strong><div class="sub-txt" dir="ltr" style="text-align:right;">📁 ${escapeHtml(ex.filePath || ex.fileName || "")}</div></div><div style="display:flex;gap:5px;">${href ? `<a href="${escapeHtml(previewHref)}" target="_blank" class="btn btn-sm btn-profile-sm" title="تجربة بوضع المعلم (محاولات لا نهائية)">👑 تجربة</a><button type="button" class="btn btn-sm btn-primary copy-dir" data-url="${escapeHtml(href)}">📋 نسخ للطلاب</button>` : ""}</div></div>`;
+          }).join("");
+          parts.push(`<div class="sp-exam-card"><div class="sp-exam-top"><strong style="color:${st.color};">🎓 ${escapeHtml(g.name)}</strong><span class="badge b-done">${exs.length}</span></div>${items}</div>`);
+        });
+      });
+      body.innerHTML = parts.length ? parts.join("") : `<div class="empty-state">لا توجد روابط مسجلة بعد.</div>`;
+      body.querySelectorAll(".copy-dir").forEach(b => b.addEventListener("click", () => navigator.clipboard.writeText(b.getAttribute("data-url")).then(() => showToast("📋 تم نسخ الرابط!", "success"))));
+      linksDirModal.classList.remove("hidden");
+    });
+    document.getElementById("closeLinksDirBtn").addEventListener("click", () => linksDirModal.classList.add("hidden"));
+
+    // Password Change Modal
+    const passModal = document.getElementById("passModal");
+    document.getElementById("openPassModalBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      ["oldPassInput", "newPassInput", "confirmPassInput"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("passChangeErr").style.display = "none";
+      passModal.classList.remove("hidden");
+    });
+    document.getElementById("closePassModalBtn").addEventListener("click", () => passModal.classList.add("hidden"));
+    document.getElementById("saveNewPassBtn").addEventListener("click", async () => {
+      const oldP = document.getElementById("oldPassInput").value.trim();
+      const newP = document.getElementById("newPassInput").value.trim();
+      const confP = document.getElementById("confirmPassInput").value.trim();
+      const errEl = document.getElementById("passChangeErr");
+      if (oldP !== activeTeacherPassword) { errEl.textContent = "❌ كلمة المرور الحالية غير صحيحة."; errEl.style.display = "block"; return; }
+      if (newP.length < 4) { errEl.textContent = "⚠️ 4 أحرف أو أرقام على الأقل."; errEl.style.display = "block"; return; }
+      if (newP !== confP) { errEl.textContent = "⚠️ التأكيد غير متطابق."; errEl.style.display = "block"; return; }
+      errEl.style.display = "none";
+      const btn = document.getElementById("saveNewPassBtn"); btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+      try {
+        await db.collection(COLS.settings).doc("security_v1").set({ teacherPassword: newP, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        activeTeacherPassword = newP;
+        showToast("🔑 تم تغيير كلمة المرور بنجاح!", "success");
+        passModal.classList.add("hidden");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+      finally { btn.disabled = false; btn.textContent = "💾 حفظ كلمة المرور الجديدة"; }
+    });
+
+    // Essay Quick Review Modal
+    const essayReviewModal = document.getElementById("essayReviewModal");
+    function openEssayReviewModal(r) {
+      essayReviewTarget = r;
+      const essays = Array.isArray(r.essayAnswers) ? r.essayAnswers : [];
+      document.getElementById("erModalTitle").textContent = `✍️ مقالي — ${r.studentName}`;
+      document.getElementById("erStudentSummary").textContent = `👤 ${r.studentName} • الدرجة الحالية: ${r.score}/${r.total} (${r.percentage}%)`;
+      const body = document.getElementById("erListBody");
+      body.innerHTML = essays.map((es, i) => {
+        const maxS = Number(es.maxScore) || 1;
+        const curS = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+        return `
+          <div class="ak-item">
+            <div class="ak-q">${i + 1}) ${escapeHtml(es.text)} <span class="badge b-react">من ${maxS}</span></div>
+            <div style="background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;margin:5px 0;font-size:0.86rem;"><strong>إجابة الطالب:</strong> ${escapeHtml(es.studentAnswer || "—")}</div>
+            <div class="ak-ans" style="margin-bottom:7px;">✅ النموذجية: ${escapeHtml(es.modelAnswer || "—")}</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <input type="number" step="0.5" min="0" max="${maxS}" value="${curS}" class="input er-inp" data-i="${i}" style="width:74px;padding:5px;text-align:center;" />
+              <button type="button" class="btn btn-sm btn-wa-sm er-q" data-i="${i}" data-v="${maxS}">✓ كاملة</button>
+              <button type="button" class="btn btn-sm btn-reactivate-sm er-q" data-i="${i}" data-v="${maxS / 2}">½ نصف</button>
+              <button type="button" class="btn btn-sm btn-danger-sm er-q" data-i="${i}" data-v="0">✕ صفر</button>
+            </div>
+          </div>`;
+      }).join("");
+      body.querySelectorAll(".er-q").forEach(b => b.addEventListener("click", () => {
+        const inp = body.querySelector(`.er-inp[data-i="${b.getAttribute("data-i")}"]`);
+        if (inp) inp.value = b.getAttribute("data-v");
+      }));
+      essayReviewModal.classList.remove("hidden");
+    }
+    document.getElementById("closeEssayReviewBtn").addEventListener("click", () => essayReviewModal.classList.add("hidden"));
+    document.getElementById("saveEssayReviewBtn").addEventListener("click", async () => {
+      if (!db || !essayReviewTarget) return;
+      const r = essayReviewTarget;
+      const essays = JSON.parse(JSON.stringify(r.essayAnswers || []));
+      let oldSum = 0, newSum = 0;
+      document.querySelectorAll("#erListBody .er-inp").forEach((inp) => {
+        const i = parseInt(inp.getAttribute("data-i"), 10);
+        const es = essays[i]; if (!es) return;
+        const maxS = Number(es.maxScore) || 1;
+        oldSum += typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+        const v = Math.max(0, Math.min(maxS, parseFloat(inp.value) || 0));
+        newSum += v; es.teacherScore = v; es.reviewed = true;
+      });
+      const mcq = typeof r.mcqScore === "number" ? r.mcqScore : Math.max(0, (Number(r.score) || 0) - oldSum);
+      const total = Number(r.total) || 30;
+      const newScore = Math.round((mcq + newSum) * 10) / 10;
+      const newPct = total > 0 ? Math.round((newScore / total) * 100) : 0;
+      const newGrade = getGradeLabelDash(newPct);
+      const hist = getAttemptsHistory(r).slice();
+      if (hist.length) hist[hist.length - 1] = { ...hist[hist.length - 1], score: newScore, percentage: newPct, grade: newGrade };
+      try {
+        await db.collection(r._col || COLS.submissions).doc(r._docId).set({
+          score: newScore, mcqScore: mcq, essayScore: newSum, percentage: newPct, grade: newGrade,
+          essayAnswers: essays, attemptsHistory: hist, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(`✅ تم تحديث درجة الطالب إلى (${newScore}/${total} — ${newPct}%)!`, "success");
+        essayReviewModal.classList.add("hidden");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    });
+
+    // Identity & Interface Modal
+    const identityModal = document.getElementById("identityModal");
+    document.getElementById("openIdentityBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      document.getElementById("idBrandNameInput").value = getBrandName();
+      document.getElementById("idTeacherNameInput").value = getTeacherName();
+      document.getElementById("idTeacherPhoneInput").value = getTeacherPhone();
+      document.getElementById("idHeroSubtitleInput").value = brandingConfig.heroSubtitle || "";
+      identityModal.classList.remove("hidden");
+    });
+    document.getElementById("closeIdentityBtn").addEventListener("click", () => identityModal.classList.add("hidden"));
+    document.getElementById("resetIdentityDefaultBtn").addEventListener("click", () => {
+      document.getElementById("idBrandNameInput").value = CFG.brandName || "الفيروز في العلوم والكيمياء";
+      document.getElementById("idTeacherNameInput").value = CFG.teacherName || "الأستاذ يحيى علي الزيادي";
+      document.getElementById("idTeacherPhoneInput").value = CFG.teacherPhoneDisplay || "01004999884";
+      document.getElementById("idHeroSubtitleInput").value = "";
+      showToast("↩️ تم تعبئة البيانات الافتراضية — اضغط «حفظ» لتطبيقها", "info");
+    });
+    document.getElementById("saveIdentityBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const brandVal = document.getElementById("idBrandNameInput").value.trim();
+      const teacherVal = document.getElementById("idTeacherNameInput").value.trim();
+      const phoneVal = document.getElementById("idTeacherPhoneInput").value.trim();
+      const heroVal = document.getElementById("idHeroSubtitleInput").value.trim();
+      if (brandVal.length < 2 || teacherVal.length < 2) {
+        showToast("⚠️ يرجى كتابة اسم المنظومة واسم المعلم بشكل صحيح.", "warn");
+        return;
+      }
+      const btn = document.getElementById("saveIdentityBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+      try {
+        const patch = {
+          brandName: brandVal,
+          teacherName: teacherVal,
+          teacherPhone: phoneVal,
+          heroSubtitle: heroVal,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection(COLS.settings).doc("branding_v1").set(patch, { merge: true });
+        brandingConfig = { ...brandingConfig, brandName: brandVal, teacherName: teacherVal, teacherPhone: phoneVal, heroSubtitle: heroVal };
+        applyDashboardIdentity();
+        showToast("✅ تم حفظ وتحديث بيانات المعلم والواجهة على كل الامتحانات!", "success");
+        identityModal.classList.add("hidden");
+      } catch (err) {
+        showToast("⚠️ تعذّر الحفظ: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ وتطبيق فوراً";
+      }
+    });
+
+    // Master Render & Auth
+    function renderAll() {
+      document.getElementById("modeExamsCount").textContent = allSubmissions.length;
+      document.getElementById("modeStudentsCount").textContent = buildStudentPortfolios().length;
+      renderStageAndGrades();
+      renderGroupTabs();
+      renderExamCards();
+      renderKPIsAndTable();
+      if (activeMode === "portfolio") renderPortfolioView();
+    }
+
+    // Periodic refresh every 60s so expired timers flip automatically without manual reload
+    setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) renderKPIsAndTable(); }, 60000);
+
+    function unlockDashboard() {
+      sessionStorage.setItem("fayroz_exam_admin_v7", "1");
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      startRealtimeListeners();
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      closeAllDropdowns();
+      const ok = await showConfirm({
+        title: "تسجيل الخروج",
+        message: "هل تريد تسجيل الخروج من لوحة التحكم الآن؟",
+        confirmText: "🚪 خروج",
+        danger: true
+      });
+      if (!ok) return;
+      sessionStorage.removeItem("fayroz_exam_admin_v7");
+      window.location.reload();
+    });
+
+    async function fetchCloudPasswordBeforeLogin() {
+      try {
+        if (!db && !initFirebase()) return activeTeacherPassword;
+        const doc = await db.collection(COLS.settings).doc("security_v1").get();
+        if (doc.exists && doc.data().teacherPassword && String(doc.data().teacherPassword).trim().length >= 4) {
+          activeTeacherPassword = String(doc.data().teacherPassword).trim();
+        }
+      } catch (e) {}
+      return activeTeacherPassword;
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const val = document.getElementById("passInput").value.trim();
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
+      try {
+        const expected = await fetchCloudPasswordBeforeLogin();
+        if (val === expected) { document.getElementById("passError").style.display = "none"; unlockDashboard(); }
+        else { document.getElementById("passError").style.display = "block"; }
+      } finally { btn.disabled = false; btn.textContent = "دخول"; }
+    });
+
+    document.getElementById("passInput").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
+    if (sessionStorage.getItem("fayroz_exam_admin_v7") === "1") unlockDashboard();
+  </script>
+</body>
+</html>
