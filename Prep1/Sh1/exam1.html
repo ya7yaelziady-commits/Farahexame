@@ -73,55 +73,137 @@
     .toast-close { background: rgba(255,255,255,0.22); border: none; color: #fff; width: 24px; height: 24px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0; }
     @keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* Structured Symmetrical Grid Header */
     .brand-header {
       background: var(--header-grad);
       color: #fff;
-      border-radius: 20px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.2);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      border-radius: 22px;
+      padding: 18px 18px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      display: grid;
+      grid-template-columns: 1fr;
       gap: 12px;
+      text-align: center;
     }
-    .brand-left { display: flex; align-items: center; gap: 13px; flex: 1; min-width: 240px; }
+    .brand-top-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
     .teacher-avatar {
-      width: 62px;
-      height: 62px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid #fef08a;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.24);
       background: rgba(255,255,255,0.2);
-      flex-shrink: 0;
     }
-    .brand-title h1 { font-size: 1.38rem; font-weight: 900; line-height: 1.3; }
-    .brand-title p { font-size: 0.92rem; opacity: 0.95; font-weight: 600; }
+    .brand-title { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .brand-title h1 { font-size: 1.38rem; font-weight: 900; line-height: 1.3; letter-spacing: 0.1px; }
+    .brand-title p { font-size: 0.92rem; opacity: 0.95; font-weight: 700; line-height: 1.5; max-width: 640px; }
+
     .grade-chip-top {
-      display: inline-block;
-      background: rgba(255,255,255,0.2);
-      border: 1px solid rgba(255,255,255,0.4);
-      padding: 2px 12px;
-      border-radius: 999px;
-      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.34);
+      padding: 7px 14px;
+      border-radius: 13px;
+      font-size: 0.87rem;
       font-weight: 800;
-      margin-top: 5px;
+      line-height: 1.45;
     }
     .teacher-badge {
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 14px;
-      padding: 8px 14px;
-      text-align: center;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.2);
+      border: 1px solid rgba(255,255,255,0.26);
+      border-radius: 13px;
+      padding: 9px 14px;
+      text-align: right;
     }
-    .teacher-badge .name { font-weight: 800; font-size: 0.94rem; display: block; }
-    .teacher-badge .phone { font-size: 0.88rem; font-weight: 700; direction: ltr; display: inline-block; color: #fef08a; }
+    .teacher-badge .name { font-weight: 800; font-size: 0.91rem; display: block; }
+    .teacher-badge .phone {
+      font-size: 0.88rem;
+      font-weight: 800;
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #fef08a;
+      background: rgba(255,255,255,0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    @media (max-width: 440px) {
+      .teacher-badge { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 5px; }
+    }
 
-    .occasion-card { background: #fff; border: 2px solid #fde68a; border-radius: 18px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 8px 20px rgba(217, 119, 6, 0.12); }
+    /* Smooth Left-to-Right Arabic Marquee Ticker */
+    .occasion-card {
+      background: #fff;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.12);
+    }
     .occasion-banner-img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
-    .occasion-greeting-txt { padding: 12px 16px; text-align: center; font-weight: 900; font-size: 1rem; color: #92400e; background: linear-gradient(135deg, #fffbeb, #fef3c7); }
+    .occasion-ticker-bar {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      min-height: 44px;
+      overflow: hidden;
+      position: relative;
+    }
+    .ticker-tag {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 6px 12px;
+      margin: 5px 8px 5px 0;
+      border-radius: 10px;
+      flex-shrink: 0;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
+    }
+    .ticker-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      padding: 8px 0;
+      direction: ltr;
+    }
+    .occasion-greeting-txt {
+      display: inline-block;
+      white-space: nowrap;
+      direction: rtl;
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: #92400e;
+      will-change: transform;
+      animation: fayrozTickerLTR 14s linear infinite;
+    }
+    .occasion-ticker-bar:hover .occasion-greeting-txt,
+    .occasion-ticker-bar:active .occasion-greeting-txt {
+      animation-play-state: paused;
+    }
+    @keyframes fayrozTickerLTR {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100vw); }
+    }
 
     .card { background: var(--card); border-radius: 20px; padding: 24px 22px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
 
@@ -284,23 +366,28 @@
 
   <div class="container">
     <header class="brand-header">
-      <div class="brand-left">
+      <div class="brand-top-grid">
         <img id="hdrTeacherAvatar" class="teacher-avatar hidden" alt="صورة الأستاذ" />
         <div class="brand-title">
           <h1 id="hdrBrand">الفيروز في العلوم والكيمياء</h1>
           <p id="hdrTitle"></p>
-          <span id="hdrGradeChip" class="grade-chip-top"></span>
         </div>
       </div>
+      <div id="hdrGradeChip" class="grade-chip-top"></div>
       <div class="teacher-badge">
-        <span class="name" id="hdrTeacher">إعداد: الأستاذ يحيى علي الزيادي</span>
+        <span class="name" id="hdrTeacher">👨‍🏫 إعداد: الأستاذ يحيى علي الزيادي</span>
         <span class="phone" id="hdrPhone">📞 01004999884</span>
       </div>
     </header>
 
     <section id="occasionCard" class="occasion-card hidden">
       <img id="occasionImg" class="occasion-banner-img hidden" alt="تهنئة" />
-      <div id="occasionText" class="occasion-greeting-txt hidden"></div>
+      <div id="occasionTickerBar" class="occasion-ticker-bar hidden">
+        <span class="ticker-tag">📢 إعلان</span>
+        <div class="ticker-viewport">
+          <div id="occasionText" class="occasion-greeting-txt"></div>
+        </div>
+      </div>
     </section>
 
     <section id="closedScreen" class="card hidden">
@@ -677,11 +764,25 @@
 
       const occCard = document.getElementById("occasionCard");
       const occImg = document.getElementById("occasionImg");
+      const occBar = document.getElementById("occasionTickerBar");
       const occTxt = document.getElementById("occasionText");
-      if (brandingData.showGreeting && (brandingData.occasionBanner || brandingData.greetingText)) {
+      const isPermanent = brandingData.greetingPermanent !== false;
+      const expMs = Number(brandingData.greetingExpiresAtMs) || 0;
+      const isExpired = !isPermanent && expMs > 0 && Date.now() >= expMs;
+
+      if (brandingData.showGreeting && !isExpired && (brandingData.occasionBanner || brandingData.greetingText)) {
         occCard.classList.remove("hidden");
-        if (brandingData.occasionBanner) { occImg.src = brandingData.occasionBanner; occImg.classList.remove("hidden"); } else occImg.classList.add("hidden");
-        if (brandingData.greetingText) { occTxt.textContent = brandingData.greetingText; occTxt.classList.remove("hidden"); } else occTxt.classList.add("hidden");
+        if (brandingData.occasionBanner) { occImg.src = brandingData.occasionBanner; occImg.classList.remove("hidden"); }
+        else occImg.classList.add("hidden");
+        if (brandingData.greetingText) {
+          occTxt.textContent = brandingData.greetingText;
+          // Adaptive marquee duration based on text length
+          const durSec = Math.max(11, Math.min(28, Math.round(9 + brandingData.greetingText.length * 0.14)));
+          occTxt.style.animationDuration = durSec + "s";
+          occBar.classList.remove("hidden");
+        } else {
+          occBar.classList.add("hidden");
+        }
       } else {
         occCard.classList.add("hidden");
       }
