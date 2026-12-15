@@ -359,12 +359,39 @@
       .question-text { font-size: 1.04rem; }
       .option-item { padding: 12px 13px; font-size: 0.94rem; }
     }
+
+    .teacher-preview-banner {
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      color: #fff;
+      border: 2px solid #fde047;
+      border-radius: 15px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.87rem;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-teacher-retry {
+      background: linear-gradient(135deg, #6d28d9, #7c3aed);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
   <div id="toastHost" class="toast-host"></div>
 
   <div class="container">
+    <div id="teacherPreviewBanner" class="teacher-preview-banner hidden">
+      <span>👑 وضع تجربة المعلم — محاولات لا نهائية مفتوحة لك فقط (تجاربك لا تُسجّل في درجات الطلاب)</span>
+    </div>
     <header class="brand-header">
       <div class="brand-top-grid">
         <img id="hdrTeacherAvatar" class="teacher-avatar hidden" alt="صورة الأستاذ" />
@@ -393,7 +420,7 @@
     <section id="closedScreen" class="card hidden">
       <div id="closedBannerMsg" class="closed-banner">
         🔒 تم إغلاق هذا الاختبار حالياً من قِبل الأستاذ يحيى علي الزيادي.<br/>
-        <span style="font-size:0.9rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: 01004999884</span>
+        <span style="font-size:0.9rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: ${escapeHtmlSafe(getTeacherPhone())}</span>
       </div>
     </section>
 
@@ -405,7 +432,7 @@
 
       <div id="reactivatedBanner" class="reactivated-banner hidden"></div>
 
-      <h2 style="font-size:1.24rem; font-weight:900; color:var(--primary); margin-bottom:6px;">تحدي المتفوقين الشامل — الفصل الدراسي الأول 🌟</h2>
+      <h2 id="heroSubtitleEl" style="font-size:1.24rem; font-weight:900; color:var(--primary); margin-bottom:6px;">تحدي المتفوقين الشامل — الفصل الدراسي الأول 🌟</h2>
       <p id="startInstructionText" style="color:#475569; font-weight:600; font-size:0.94rem;">اختر مجموعتك وأدخل اسمك ثلاثياً ورقم الموبايل أو الكود؛ تُسجّل درجتك تلقائياً في ملفك الشامل لدى الأستاذ يحيى علي الزيادي.</p>
 
       <div class="exam-meta-grid">
@@ -487,7 +514,7 @@
 
       <div id="essayBox" class="essay-box hidden">
         <textarea id="essayInput" placeholder="اكتب إجابتك العلمية هنا بوضوح..."></textarea>
-        <div class="essay-hint">✍️ سؤال مقالي: تُقيّم إجابتك مبدئياً بالكلمات العلمية الأساسية ويراجعها الأستاذ يحيى علي الزيادي.</div>
+        <div id="essayHintEl" class="essay-hint">✍️ سؤال مقالي: تُقيّم إجابتك مبدئياً بالكلمات العلمية الأساسية ويراجعها الأستاذ يحيى علي الزيادي.</div>
       </div>
 
       <button id="nextBtn" class="btn btn-primary" disabled>السؤال التالي ⟵</button>
@@ -508,6 +535,7 @@
       <div id="syncStatusBox" class="sync-status hidden"></div>
       <button id="retrySyncBtn" class="btn btn-retry hidden">🔄 إعادة محاولة حفظ النتيجة في السجل السحابي</button>
 
+      <button id="teacherRetryNowBtn" type="button" class="btn btn-teacher-retry hidden">🔄 إعادة تجربة الاختبار فوراً (محاولات لا نهائية للمعلم)</button>
       <button id="downloadCertBtn" class="btn btn-cert">🏅 تحميل شهادة التقدير كصورة فخمة للمشاركة</button>
 
       <div id="attemptsHistoryBox" class="history-box hidden">
@@ -541,7 +569,7 @@
       </a>
     </section>
 
-    <footer class="footer-note">
+    <footer id="footerNoteEl" class="footer-note">
       الفيروز في العلوم والكيمياء — الأستاذ يحيى علي الزيادي | 01004999884
     </footer>
   </div>
@@ -637,7 +665,71 @@
     let requireRegisteredCode = false;
     let gradeRosterEntries = [];
     let verifiedStudent = null;
-    let brandingData = { teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "", showGreeting: false };
+    let brandingData = {
+      teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
+      showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
+      brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: ""
+    };
+    const DEFAULT_HERO_SUBTITLE = "تحدي المتفوقين الشامل — الفصل الدراسي الأول 🌟";
+    let isTeacherPreview = false;
+
+    function getBrandName() { return (brandingData.brandName && brandingData.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
+    function getTeacherName() { return (brandingData.teacherName && brandingData.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي"; }
+    function getTeacherPhone() { return (brandingData.teacherPhone && brandingData.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884"; }
+    function getTeacherWhatsapp() {
+      const digits = normalizeDigitsOnly(getTeacherPhone());
+      if (/^01[0125]\d{8}$/.test(digits)) return "2" + digits;
+      if (/^201[0125]\d{8}$/.test(digits)) return digits;
+      return digits || TEACHER_WHATSAPP;
+    }
+
+    function makeTeacherPreviewToken(pass) {
+      const str = "FAYROZ_ADMIN_PREVIEW::" + String(pass || CFG.teacherPassword || "01004999884").trim();
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "ADM" + (h >>> 0).toString(36).toUpperCase();
+    }
+
+    async function checkTeacherPreviewMode() {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = (params.get("teacher_try") || "").trim();
+      const sessFlag = sessionStorage.getItem("fayroz_teacher_preview_ok") === "1";
+
+      if (urlToken) {
+        let expectedPass = String(CFG.teacherPassword || "01004999884").trim();
+        if (isCloudReady && db) {
+          try {
+            const secDoc = await db.collection(COLS.settings).doc("security_v1").get();
+            if (secDoc.exists && secDoc.data().teacherPassword && String(secDoc.data().teacherPassword).trim().length >= 4) {
+              expectedPass = String(secDoc.data().teacherPassword).trim();
+            }
+          } catch (e) {}
+        }
+        const validCloud = urlToken === makeTeacherPreviewToken(expectedPass);
+        const validFallback = urlToken === makeTeacherPreviewToken(CFG.teacherPassword || "01004999884");
+        if (validCloud || validFallback) {
+          isTeacherPreview = true;
+          try { sessionStorage.setItem("fayroz_teacher_preview_ok", "1"); } catch (e) {}
+        }
+        // Always clean teacher_try from address bar so copying URL never leaks token!
+        try {
+          params.delete("teacher_try");
+          const cleanQs = params.toString();
+          const cleanUrl = window.location.origin + window.location.pathname + (cleanQs ? "?" + cleanQs : "");
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch (e) {}
+      } else if (sessFlag) {
+        isTeacherPreview = true;
+      }
+
+      if (isTeacherPreview) {
+        document.getElementById("teacherPreviewBanner").classList.remove("hidden");
+        document.getElementById("metaAttempts").textContent = "∞ مفتوحة للمعلم";
+      }
+    }
 
     function escapeHtmlSafe(str) {
       return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -762,6 +854,23 @@
       if (brandingData.teacherAvatar) { av.src = brandingData.teacherAvatar; av.classList.remove("hidden"); }
       else { av.classList.add("hidden"); }
 
+      // Apply live editable Identity & Interface strings
+      const bName = getBrandName();
+      const tName = getTeacherName();
+      const tPhone = getTeacherPhone();
+      document.getElementById("hdrBrand").textContent = bName;
+      document.getElementById("hdrTeacher").textContent = "👨‍🏫 إعداد: " + tName;
+      document.getElementById("hdrPhone").textContent = "📞 " + tPhone;
+      document.title = `${EXAM_META.examTitle} | ${bName}`;
+      document.getElementById("heroSubtitleEl").textContent = (brandingData.heroSubtitle && brandingData.heroSubtitle.trim()) ? brandingData.heroSubtitle.trim() : DEFAULT_HERO_SUBTITLE;
+      document.getElementById("essayHintEl").textContent = `✍️ سؤال مقالي: تُقيّم إجابتك مبدئياً بالكلمات العلمية الأساسية ويراجعها ${tName}.`;
+      document.getElementById("footerNoteEl").textContent = `${bName} — ${tName} | ${tPhone}`;
+      if (!requireRegisteredCode) {
+        document.getElementById("startInstructionText").textContent = `اختر مجموعتك وأدخل اسمك ثلاثياً ورقم الموبايل أو الكود؛ تُسجّل درجتك تلقائياً في ملفك الشامل لدى ${tName}.`;
+      }
+      const waBtnEl = document.getElementById("whatsappBtn");
+      if (waBtnEl) waBtnEl.textContent = `📲 إرسال النتيجة إلى ${tName} عبر واتساب (اختياري)`;
+
       const occCard = document.getElementById("occasionCard");
       const occImg = document.getElementById("occasionImg");
       const occBar = document.getElementById("occasionTickerBar");
@@ -830,7 +939,7 @@
           isExamClosed = false; closedReasonText = "";
           if (d.isClosed === true) {
             isExamClosed = true;
-            closedReasonText = "🔒 تم إغلاق هذا الاختبار حالياً من قِبل الأستاذ يحيى علي الزيادي.";
+            closedReasonText = `🔒 تم إغلاق هذا الاختبار حالياً من قِبل ${getTeacherName()}.`;
           } else {
             const now = Date.now();
             if (d.scheduleStart && !isNaN(Date.parse(d.scheduleStart)) && now < Date.parse(d.scheduleStart)) {
@@ -893,7 +1002,7 @@
       const found = gradeRosterEntries.find((e) => (e.codeKey && e.codeKey === key) || (digits.length >= 6 && e.code && normalizeDigitsOnly(e.code) === digits));
       if (!found) {
         verifiedStudent = null; codeVerifiedBox.classList.add("hidden");
-        showStartError("❌ هذا الكود غير مسجّل في قائمة طلاب هذا الصف. تواصل مع الأستاذ يحيى علي الزيادي (01004999884).");
+        showStartError(`❌ هذا الكود غير مسجّل في قائمة طلاب هذا الصف. تواصل مع ${getTeacherName()} (${getTeacherPhone()}).`);
         return null;
       }
       startError.style.display = "none";
@@ -1068,8 +1177,8 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && state && !examScreen.classList.contains("hidden")) {
         state.tabSwitches = (Number(state.tabSwitches) || 0) + 1;
-        saveActiveState();
-        if (isCloudReady && db && state.studentKey) {
+        if (!isTeacherPreview) saveActiveState();
+        if (!isTeacherPreview && isCloudReady && db && state.studentKey) {
           db.collection(COLS.submissions).doc(getSubmissionDocId(state.studentKey)).update({
             tabSwitches: state.tabSwitches,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1132,9 +1241,9 @@
       } else {
         state.currentIndex++;
         state.questionStartTimeMs = Date.now();
-        saveActiveState();
+        if (!isTeacherPreview) saveActiveState();
         const runningScore = computeRunningPartialScore();
-        if (isCloudReady && db && state.studentKey) {
+        if (!isTeacherPreview && isCloudReady && db && state.studentKey) {
           db.collection(COLS.submissions).doc(getSubmissionDocId(state.studentKey)).update({
             answeredCount: state.answers.length,
             partialScore: runningScore,
@@ -1282,6 +1391,19 @@
     }
 
     retrySyncBtn.addEventListener("click", () => { if (lastShownResult) saveFinalResultToFirestore(lastShownResult); });
+    document.getElementById("teacherRetryNowBtn").addEventListener("click", () => {
+      if (!isTeacherPreview) return;
+      clearInterval(timerInterval);
+      state = null;
+      resultScreen.classList.add("hidden");
+      examScreen.classList.add("hidden");
+      closedScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      startBtn.disabled = false;
+      startBtn.textContent = "👑 ابدأ تجربة جديدة الآن (محاولات لا نهائية)";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("👑 جاهز لتجربة جديدة بلا حدود!", "info", 2200);
+    });
 
     function renderReviewSection(res) {
       const btn = document.getElementById("toggleReviewListBtn");
@@ -1289,7 +1411,7 @@
       const hiddenNote = document.getElementById("reviewHiddenNote");
       const items = Array.isArray(res.reviewItems) ? res.reviewItems : [];
 
-      if (showReviewToStudents && items.length > 0) {
+      if ((showReviewToStudents || isTeacherPreview) && items.length > 0) {
         btn.classList.remove("hidden");
         hiddenNote.classList.add("hidden");
         wrap.innerHTML = items.map((it, i) => `
@@ -1334,9 +1456,9 @@
 
         ctx.direction = "rtl"; ctx.textAlign = "center";
         ctx.fillStyle = "#ffffff"; ctx.font = "900 38px Cairo, Tahoma, Arial";
-        ctx.fillText(CFG.brandName || "الفيروز في العلوم والكيمياء", 600, 118);
+        ctx.fillText(getBrandName(), 600, 118);
         ctx.fillStyle = "#fef08a"; ctx.font = "700 22px Cairo, Tahoma, Arial";
-        ctx.fillText("تحت إشراف: الأستاذ يحيى علي الزيادي  |  01004999884", 600, 160);
+        ctx.fillText(`تحت إشراف: ${getTeacherName()}  |  ${getTeacherPhone()}`, 600, 160);
 
         ctx.fillStyle = "#b45309"; ctx.font = "900 48px Cairo, Tahoma, Arial";
         ctx.fillText("شهادة تقدير وتفوق", 600, 265);
@@ -1344,7 +1466,7 @@
         ctx.beginPath(); ctx.moveTo(410, 286); ctx.lineTo(790, 286); ctx.stroke();
 
         ctx.fillStyle = "#334155"; ctx.font = "700 26px Cairo, Tahoma, Arial";
-        ctx.fillText("تتشرف منظومة الفيروز في العلوم والكيمياء بتكريم الطالب / الطالبة:", 600, 342);
+        ctx.fillText(`تتشرف منظومة ${getBrandName()} بتكريم الطالب / الطالبة:`, 600, 342);
         ctx.fillStyle = t.primary; ctx.font = "900 46px Cairo, Tahoma, Arial";
         ctx.fillText(res.studentName || "—", 600, 412);
         ctx.fillStyle = "#475569"; ctx.font = "700 24px Cairo, Tahoma, Arial";
@@ -1362,7 +1484,7 @@
         ctx.fillStyle = "#475569"; ctx.font = "700 21px Cairo, Tahoma, Arial"; ctx.textAlign = "right";
         ctx.fillText(`التاريخ: ${res.dateStr || ""}`, 1100, 748);
         ctx.textAlign = "left"; ctx.fillStyle = "#0f172a"; ctx.font = "800 23px Cairo, Tahoma, Arial";
-        ctx.fillText("توقيع المعلم: أ/ يحيى علي الزيادي", 100, 748);
+        ctx.fillText(`توقيع المعلم: ${getTeacherName()}`, 100, 748);
         ctx.fillStyle = t.primary; ctx.font = "700 19px Cairo, Tahoma, Arial";
         ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", 100, 780);
 
@@ -1397,7 +1519,8 @@
       document.getElementById("resGrade").textContent = res.gradeName || EXAM_META.gradeName;
       document.getElementById("resGroup").textContent = res.studentGroup;
       document.getElementById("resPhone").textContent = res.studentPhone || res.studentKey || "—";
-      document.getElementById("resAttempts").textContent = `${attemptsUsed} من ${maxAttempts}`;
+      document.getElementById("resAttempts").textContent = isTeacherPreview ? "∞ وضع المعلم (بلا حدود)" : `${attemptsUsed} من ${maxAttempts}`;
+      document.getElementById("teacherRetryNowBtn").classList.toggle("hidden", !isTeacherPreview);
       document.getElementById("resTime").textContent = res.timeSpent;
 
       const histBox = document.getElementById("attemptsHistoryBox");
@@ -1436,7 +1559,7 @@
         `🎯 *درجة آخر محاولة (م${attemptsUsed}):* ${res.score} / ${res.total} (${res.percentage}%)`,
         histSummary, `🏅 *التقدير:* ${res.grade}`, `⏱️ *الوقت المستغرق:* ${res.timeSpent}`
       ].filter(Boolean).join("\n");
-      document.getElementById("whatsappBtn").href = `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
+      document.getElementById("whatsappBtn").href = `https://wa.me/${getTeacherWhatsapp()}?text=${encodeURIComponent(waMsg)}`;
 
       const syncBox = document.getElementById("syncStatusBox");
       if (triggerSync) saveFinalResultToFirestore(res);
@@ -1455,7 +1578,7 @@
           if (prefill.studentGroup && [...groupSelect.options].some(o => o.value === prefill.studentGroup)) groupSelect.value = prefill.studentGroup;
         }
       }
-      reactivatedBanner.textContent = `✅ تم إعادة تنشيط الاختبار لك بواسطة الأستاذ يحيى علي الزيادي! يمكنك الآن بدء المحاولة رقم (${used + 1} من ${maxAllowed}).`;
+      reactivatedBanner.textContent = `✅ تم إعادة تنشيط الاختبار لك بواسطة ${getTeacherName()}! يمكنك الآن بدء المحاولة رقم (${used + 1} من ${maxAllowed}).`;
       reactivatedBanner.classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1550,11 +1673,47 @@
         startedAtMs: state.startTimeMs, dateStr: nowStr
       };
 
+      if (isTeacherPreview) {
+        showResultScreen(finalResult, false, "👑 تجربة المعلم مكتملة — لم تُحفظ في سجل درجات الطلاب ويمكنك الإعادة بلا حدود!");
+        return;
+      }
       try { localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(finalResult)); localStorage.removeItem(STORAGE_KEY_ACTIVE); } catch (e) {}
       showResultScreen(finalResult, true);
     }
 
     startBtn.addEventListener("click", async () => {
+      if (isTeacherPreview) {
+        startError.style.display = "none";
+        const tNameVal = (studentNameInput.value.trim() || `${getTeacherName()} (تجربة)`);
+        const tPhoneVal = (studentPhoneInput.value.trim() || getTeacherPhone());
+        const tGrpVal = (groupSelect.value && groupSelect.value !== "__OTHER__") ? groupSelect.value : "تجربة المعلم";
+        await syncExamCatalogAndPolicy();
+        const preparedQuestions = prepareShuffledExam();
+        state = {
+          studentKey: "TEACHER_PREVIEW",
+          studentName: tNameVal,
+          studentPhone: tPhoneVal,
+          studentGroup: tGrpVal,
+          attemptNumber: 1,
+          maxAttempts: 9999,
+          timerMode: liveTimerMode,
+          durationMinutes: liveDurationMinutes,
+          questionTimeSeconds: liveQuestionSeconds,
+          tabSwitches: 0,
+          previousHistory: [],
+          startTimeMs: Date.now(),
+          questionStartTimeMs: Date.now(),
+          currentIndex: 0,
+          questions: preparedQuestions,
+          answers: []
+        };
+        startScreen.classList.add("hidden");
+        closedScreen.classList.add("hidden");
+        examScreen.classList.remove("hidden");
+        renderQuestion();
+        startTimer();
+        return;
+      }
       let name = "", rawPhone = "", selectedGroup = "", key = "";
       if (requireRegisteredCode) {
         const v = verifiedStudent || verifyRegisteredCode();
@@ -1577,7 +1736,7 @@
         try {
           await syncExamCatalogAndPolicy();
           if (isExamClosed) {
-            document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: 01004999884</span>`;
+            document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: ${escapeHtmlSafe(getTeacherPhone())}</span>`;
             startScreen.classList.add("hidden"); closedScreen.classList.remove("hidden"); return;
           }
           const docId = getSubmissionDocId(key);
@@ -1650,7 +1809,18 @@
 
     // Startup Sequence
     (async function init() {
-      await Promise.all([loadBranding(), syncExamCatalogAndPolicy(), loadGradeGroupsAndRoster()]);
+      await Promise.all([checkTeacherPreviewMode(), loadBranding(), syncExamCatalogAndPolicy(), loadGradeGroupsAndRoster()]);
+
+      if (isTeacherPreview) {
+        // Teacher preview bypasses all locks, schedules, code-only mode, and prior done records
+        codeModeWrap.classList.add("hidden");
+        standardFieldsWrap.classList.remove("hidden");
+        studentNameInput.value = `${getTeacherName()} (تجربة)`;
+        studentPhoneInput.value = getTeacherPhone();
+        startBtn.textContent = "👑 ابدأ تجربة الاختبار الآن (محاولات لا نهائية)";
+        showToast("👑 تم فتح الاختبار بوضع المعلم — محاولات لا نهائية!", "info", 3200);
+        return;
+      }
 
       try {
         const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
@@ -1699,7 +1869,7 @@
       } catch (e) {}
 
       if (isExamClosed) {
-        document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: 01004999884</span>`;
+        document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: ${escapeHtmlSafe(getTeacherPhone())}</span>`;
         startScreen.classList.add("hidden"); closedScreen.classList.remove("hidden");
       }
     })();
