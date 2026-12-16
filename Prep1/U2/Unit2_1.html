@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الاختبار المجمع الأول (Unit 2-1) — شامل الوحدة الثانية: مجالات القوى — الصف الأول الإعدادي | الفيروز في العلوم والكيمياء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/Farahexame/exam-config.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --header-grad: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #115e59 100%);
+      --bg-grad: linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 55%, #e2e8f0 100%);
+      --accent: #d97706;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+      padding: 16px 12px 44px;
+      user-select: none;
+    }
+    .container { max-width: 830px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Custom Floating Toasts (No Browser Alerts!) */
+    .toast-host {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 430px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.24);
+      animation: toastIn 0.22s ease-out;
+    }
+    .toast.success { background: linear-gradient(135deg, #0f766e, #16a34a); }
+    .toast.error   { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+    .toast.warn    { background: linear-gradient(135deg, #b45309, #d97706); }
+    .toast.info    { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+    .toast-close { background: rgba(255,255,255,0.22); border: none; color: #fff; width: 24px; height: 24px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Structured Symmetrical Grid Header */
+    .brand-header {
+      background: var(--header-grad);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 18px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      text-align: center;
+    }
+    .brand-top-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .teacher-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fef08a;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.24);
+      background: rgba(255,255,255,0.2);
+    }
+    .brand-title { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .brand-title h1 { font-size: 1.38rem; font-weight: 900; line-height: 1.3; letter-spacing: 0.1px; }
+    .brand-title p { font-size: 0.92rem; opacity: 0.95; font-weight: 700; line-height: 1.5; max-width: 640px; }
+
+    .grade-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.34);
+      padding: 7px 14px;
+      border-radius: 13px;
+      font-size: 0.87rem;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .teacher-badge {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.2);
+      border: 1px solid rgba(255,255,255,0.26);
+      border-radius: 13px;
+      padding: 9px 14px;
+      text-align: right;
+    }
+    .teacher-badge .name { font-weight: 800; font-size: 0.91rem; display: block; }
+    .teacher-badge .phone {
+      font-size: 0.88rem;
+      font-weight: 800;
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #fef08a;
+      background: rgba(255,255,255,0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    @media (max-width: 440px) {
+      .teacher-badge { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 5px; }
+    }
+
+    /* Smooth Left-to-Right Arabic Marquee Ticker */
+    .occasion-card {
+      background: #fff;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.12);
+    }
+    .occasion-banner-img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+    .occasion-ticker-bar {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      min-height: 44px;
+      overflow: hidden;
+      position: relative;
+    }
+    .ticker-tag {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 6px 12px;
+      margin: 5px 8px 5px 0;
+      border-radius: 10px;
+      flex-shrink: 0;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
+    }
+    .ticker-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      padding: 8px 0;
+      direction: ltr;
+    }
+    .occasion-greeting-txt {
+      display: inline-block;
+      white-space: nowrap;
+      direction: rtl;
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: #92400e;
+      will-change: transform;
+      animation: fayrozTickerLTR 14s linear infinite;
+    }
+    .occasion-ticker-bar:hover .occasion-greeting-txt,
+    .occasion-ticker-bar:active .occasion-greeting-txt {
+      animation-play-state: paused;
+    }
+    @keyframes fayrozTickerLTR {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100vw); }
+    }
+
+    .card { background: var(--card); border-radius: 20px; padding: 24px 22px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
+
+    .locked-grade-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: var(--primary-light); border: 1.5px solid var(--primary); border-radius: 14px;
+      padding: 10px 15px; margin-bottom: 14px; font-weight: 800; color: var(--primary-dark); font-size: 0.94rem;
+    }
+    .locked-grade-banner .tag { background: var(--primary); color: #fff; padding: 3px 12px; border-radius: 999px; font-size: 0.85rem; }
+
+    .reactivated-banner { background: #f0fdf4; border: 2px solid #86efac; color: #166534; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-weight: 800; font-size: 0.94rem; }
+    .closed-banner { background: #fef2f2; border: 2px solid #fca5a5; color: #991b1b; border-radius: 16px; padding: 24px 18px; text-align: center; font-weight: 800; font-size: 1.05rem; }
+
+    .code-verified-box { background: #f0fdf4; border: 2px solid #86efac; border-radius: 14px; padding: 12px 15px; margin-bottom: 14px; color: #166534; font-weight: 800; font-size: 0.94rem; }
+    .code-lookup-row { display: flex; gap: 8px; }
+    .code-lookup-row input { flex: 1; }
+
+    .exam-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 18px; }
+    .meta-pill { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 11px; text-align: center; }
+    .meta-pill .val { font-size: 1.08rem; font-weight: 900; color: var(--primary); display: block; }
+    .meta-pill .lbl { font-size: 0.81rem; color: var(--muted); font-weight: 700; }
+
+    .rules-box { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 13px 17px; margin-bottom: 18px; }
+    .rules-box h3 { color: #92400e; font-size: 0.98rem; margin-bottom: 6px; }
+    .rules-box ul { padding-right: 18px; color: #78350f; font-size: 0.9rem; font-weight: 600; }
+    .rules-box li { margin-bottom: 4px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-weight: 800; margin-bottom: 5px; font-size: 0.93rem; color: var(--text); }
+    .form-group input, .form-group select {
+      width: 100%; padding: 11px 13px; border: 2px solid var(--border); border-radius: 12px;
+      font-family: inherit; font-size: 0.96rem; font-weight: 700; outline: none; background: #fff; transition: 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12); }
+    .error-msg { color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; display: none; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px 18px; border: none; border-radius: 14px;
+      font-family: inherit; font-size: 1.02rem; font-weight: 800; cursor: pointer;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--header-grad); color: #fff; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .btn-cert { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.28); margin-top: 10px; }
+    .btn-whatsapp { background: #16a34a; color: #fff; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25); margin-top: 10px; }
+    .btn-retry { background: #d97706; color: #fff; margin-top: 8px; }
+    .btn-outline-check { background: #eff6ff; color: #1d4ed8; border: 2px solid #bfdbfe; margin-top: 10px; }
+    .btn-review-toggle { background: #f5f3ff; color: #6d28d9; border: 2px solid #ddd6fe; margin-top: 10px; }
+    .btn-inline { width: auto; padding: 10px 16px; font-size: 0.92rem; }
+
+    .exam-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 14px; border-bottom: 2px solid #f1f5f9;
+    }
+    .q-counter { background: var(--primary-light); color: var(--primary-dark); padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.93rem; }
+    .lesson-tag { background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; }
+    .attempt-pill { background: #fef3c7; color: #92400e; padding: 5px 11px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; }
+    .timer-box {
+      background: #0f172a; color: #fff; padding: 7px 15px; border-radius: 12px;
+      font-weight: 900; font-size: 1.04rem; direction: ltr; letter-spacing: 0.8px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .timer-box.perq { background: #7c3aed; }
+    .timer-box.urgent { background: var(--danger) !important; animation: pulse 0.9s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+    .progress-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar { height: 100%; width: 0%; background: var(--header-grad); transition: width 0.35s ease; }
+    .qtimer-wrap { width: 100%; height: 6px; background: #ede9fe; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .qtimer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #7c3aed, #ec4899); transition: width 0.5s linear; }
+    .qtimer-bar.urgent { background: #dc2626; }
+
+    .question-text { font-size: 1.13rem; font-weight: 800; color: var(--text); margin-bottom: 15px; line-height: 1.85; }
+    .svg-container { width: 100%; max-width: 480px; margin: 0 auto 18px; background: #fff; border-radius: 14px; padding: 6px; }
+    .svg-container svg { width: 100%; height: auto; display: block; }
+
+    .options-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 20px; }
+    .option-item {
+      display: flex; align-items: center; gap: 12px; padding: 13px 15px;
+      border: 2px solid #cbd5e1; border-radius: 14px; background: #f8fafc;
+      cursor: pointer; transition: all 0.18s ease; font-weight: 700; font-size: 0.99rem; line-height: 1.6;
+    }
+    .option-item:hover { border-color: var(--primary); background: var(--primary-light); }
+    .option-item.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14); }
+    .opt-letter {
+      min-width: 32px; height: 32px; border-radius: 10px; background: #fff; border: 2px solid #94a3b8;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #334155; font-size: 0.92rem;
+    }
+    .option-item.selected .opt-letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .essay-box { margin-bottom: 20px; }
+    .essay-box textarea {
+      width: 100%; min-height: 125px; padding: 13px 15px; border: 2px solid var(--border);
+      border-radius: 14px; font-family: inherit; font-size: 1rem; font-weight: 700;
+      outline: none; resize: vertical; background: #f8fafc; user-select: text;
+    }
+    .essay-box textarea:focus { border-color: var(--primary); background: #fff; }
+    .essay-hint { font-size: 0.83rem; color: #0369a1; font-weight: 700; margin-top: 6px; }
+    .no-back-note { text-align: center; font-size: 0.83rem; color: #b45309; font-weight: 700; margin-top: 10px; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border: 2px solid #99f6e4; border-radius: 18px; margin-bottom: 18px;
+    }
+    .score-circle {
+      width: 132px; height: 132px; border-radius: 50%; background: var(--header-grad); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 0 auto 14px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+    }
+    .score-circle .big { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+    .score-circle .small { font-size: 0.9rem; opacity: 0.92; font-weight: 700; }
+    .grade-badge {
+      display: inline-block; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b;
+      padding: 5px 18px; border-radius: 999px; font-weight: 900; font-size: 1.04rem; margin-bottom: 10px;
+    }
+    .student-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+    .summary-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 13px; }
+    .summary-box .k { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .summary-box .v { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+
+    .history-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 14px; margin: 14px 0; }
+    .history-box h4 { font-size: 0.92rem; color: var(--primary); margin-bottom: 8px; }
+    .history-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .history-chip { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 5px 11px; font-size: 0.84rem; font-weight: 800; color: #334155; }
+    .history-chip.latest { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+
+    .breakdown-list { display: flex; flex-direction: column; gap: 9px; margin: 14px 0 18px; }
+    .breakdown-item { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; }
+    .breakdown-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.92rem; margin-bottom: 6px; }
+    .mini-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .mini-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .review-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .rev-item { border-radius: 13px; padding: 12px 14px; border: 1.5px solid #e2e8f0; background: #f8fafc; }
+    .rev-item.ok { border-color: #bbf7d0; background: #f0fdf4; }
+    .rev-item.bad { border-color: #fecaca; background: #fef2f2; }
+    .rev-q { font-weight: 800; font-size: 0.92rem; color: #0f172a; margin-bottom: 5px; }
+    .rev-a { font-size: 0.85rem; font-weight: 700; }
+
+    .sync-status { padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 0.91rem; text-align: center; margin-bottom: 14px; }
+    .sync-sending { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .sync-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .sync-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    .footer-note { text-align: center; margin-top: 22px; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+    @media (max-width: 520px) {
+      .brand-title h1 { font-size: 1.15rem; }
+      .card { padding: 18px 14px; }
+      .question-text { font-size: 1.04rem; }
+      .option-item { padding: 12px 13px; font-size: 0.94rem; }
+    }
+
+    .teacher-preview-banner {
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      color: #fff;
+      border: 2px solid #fde047;
+      border-radius: 15px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.87rem;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-teacher-retry {
+      background: linear-gradient(135deg, #6d28d9, #7c3aed);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toastHost" class="toast-host"></div>
+
+  <div class="container">
+    <div id="teacherPreviewBanner" class="teacher-preview-banner hidden">
+      <span>👑 وضع تجربة المعلم — محاولات لا نهائية مفتوحة لك فقط (تجاربك لا تُسجّل في درجات الطلاب)</span>
+    </div>
+    <header class="brand-header">
+      <div class="brand-top-grid">
+        <img id="hdrTeacherAvatar" class="teacher-avatar hidden" alt="صورة الأستاذ" />
+        <div class="brand-title">
+          <h1 id="hdrBrand">الفيروز في العلوم والكيمياء</h1>
+          <p id="hdrTitle"></p>
+        </div>
+      </div>
+      <div id="hdrGradeChip" class="grade-chip-top"></div>
+      <div class="teacher-badge">
+        <span class="name" id="hdrTeacher">👨‍🏫 إعداد: الأستاذ يحيى علي الزيادي</span>
+        <span class="phone" id="hdrPhone">📞 01004999884</span>
+      </div>
+    </header>
+
+    <section id="occasionCard" class="occasion-card hidden">
+      <img id="occasionImg" class="occasion-banner-img hidden" alt="تهنئة" />
+      <div id="occasionTickerBar" class="occasion-ticker-bar hidden">
+        <span class="ticker-tag">📢 إعلان</span>
+        <div class="ticker-viewport">
+          <div id="occasionText" class="occasion-greeting-txt"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="closedScreen" class="card hidden">
+      <div id="closedBannerMsg" class="closed-banner">
+        🔒 تم إغلاق هذا الاختبار حالياً من قِبل الأستاذ يحيى علي الزيادي.<br/>
+        <span style="font-size:0.9rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: 01004999884</span>
+      </div>
+    </section>
+
+    <section id="startScreen" class="card">
+      <div class="locked-grade-banner">
+        <span>🎓 هذا الاختبار مخصص تلقائياً لـ:</span>
+        <span id="lockedGradeBadge" class="tag"></span>
+      </div>
+
+      <div id="reactivatedBanner" class="reactivated-banner hidden"></div>
+
+      <h2 id="heroSubtitleEl" style="font-size:1.24rem; font-weight:900; color:var(--primary); margin-bottom:6px;">الاختبار المجمع الأول (Unit 2-1) — شامل الوحدة الثانية: مجالات القوى (الصف الأول الإعدادي) 🏆</h2>
+      <p id="startInstructionText" style="color:#475569; font-weight:600; font-size:0.94rem;">اختر مجموعتك وأدخل اسمك ثلاثياً ورقم الموبايل أو الكود؛ تُسجّل درجتك تلقائياً في ملفك الشامل لدى الأستاذ يحيى علي الزيادي.</p>
+
+      <div class="exam-meta-grid">
+        <div class="meta-pill"><span class="val" id="metaCount">30 سؤالاً</span><span class="lbl">25 اختياري + 5 أسئلة قصيرة (تصحيح تلقائي 100%)</span></div>
+        <div class="meta-pill"><span class="val" id="metaDuration">40 دقيقة</span><span class="lbl" id="metaDurationLbl">مؤقت زمني تلقائي</span></div>
+        <div class="meta-pill"><span class="val">بدون رجوع</span><span class="lbl">سؤال واحد في كل شاشة</span></div>
+        <div class="meta-pill"><span class="val" id="metaAttempts">محاولة واحدة</span><span class="lbl">تحت إشراف المعلم سحابياً</span></div>
+      </div>
+
+      <div class="rules-box">
+        <h3>⚠️ تعليمات هامة قبل الدخول:</h3>
+        <ul>
+          <li>بمجرد الضغط على <strong>«السؤال التالي»</strong> يختفي السؤال نهائياً ولا يمكن الرجوع إليه مرة أخرى.</li>
+          <li id="timerRuleLi">يُغلق الاختبار تلقائياً فور انتهاء الوقت المحدد وتُحتسب الإجابات التي تم تسليمها فقط.</li>
+          <li>تجنّب الخروج من شاشة الاختبار أثناء الحل (يتم رصد الالتزام تلقائياً).</li>
+          <li>احتفظ بنفس <strong>الكود أو رقم الموبايل</strong> في كل الامتحانات ليتجمع ملفك الشامل تلقائياً.</li>
+        </ul>
+      </div>
+
+      <div id="codeModeWrap" class="hidden">
+        <div class="form-group">
+          <label for="codeLookupInput">🔐 أدخل كودك المسجّل لدى الأستاذ للتحقق من اسمك ومجموعتك *</label>
+          <div class="code-lookup-row">
+            <input type="text" id="codeLookupInput" placeholder="اكتب الكود أو رقم الموبايل المسجل" dir="ltr" style="text-align:right;" />
+            <button type="button" id="verifyCodeBtn" class="btn btn-primary btn-inline">🔍 تحقق</button>
+          </div>
+        </div>
+        <div id="codeVerifiedBox" class="code-verified-box hidden"></div>
+      </div>
+
+      <div id="standardFieldsWrap">
+        <div class="form-group">
+          <label for="studentName">اسم الطالب ثلاثياً *</label>
+          <input type="text" id="studentName" placeholder="مثال: أحمد محمد علي" autocomplete="name" />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="studentPhone">رقم الموبايل أو كود الطالب *</label>
+            <input type="text" id="studentPhone" placeholder="مثال: 010xxxxxxxx أو الكود" dir="ltr" style="text-align:right;" />
+          </div>
+          <div class="form-group">
+            <label for="studentGroupSelect">اختر مجموعتك *</label>
+            <select id="studentGroupSelect">
+              <option value="">⏳ جاري تحميل مجموعات الصف...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="customGroupWrap" class="form-group hidden">
+          <label for="customGroupInput">اكتب اسم مجموعتك *</label>
+          <input type="text" id="customGroupInput" placeholder="مثال: مجموعة السبت والثلاثاء" />
+        </div>
+      </div>
+
+      <div id="startError" class="error-msg"></div>
+
+      <button id="startBtn" class="btn btn-primary">🚀 ابدأ الاختبار الآن</button>
+    </section>
+
+    <section id="examScreen" class="card hidden">
+      <div class="exam-topbar">
+        <span id="qCounter" class="q-counter">سؤال 1 من 30</span>
+        <span id="attemptPill" class="attempt-pill">المحاولة #1</span>
+        <span id="lessonTag" class="lesson-tag">القسم</span>
+        <div id="timerBox" class="timer-box"><span id="timerIcon">⏱️</span> <span id="timerText">40:00</span></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div id="qTimerWrap" class="qtimer-wrap hidden">
+        <div id="qTimerBar" class="qtimer-bar"></div>
+      </div>
+
+      <div id="questionText" class="question-text"></div>
+      <div id="svgBox" class="svg-container hidden"></div>
+      <div id="optionsList" class="options-list"></div>
+
+      <div id="essayBox" class="essay-box hidden">
+        <textarea id="essayInput" placeholder="اكتب الرقم أو الرمز أو المصطلح العلمي هنا..."></textarea>
+        <div id="essayHintEl" class="essay-hint">✍️ إجابة قصيرة (رقم / رمز / مصطلح علمي): تُصحَّح تلقائياً بدقة 100% فور التسليم.</div>
+      </div>
+
+      <button id="nextBtn" class="btn btn-primary" disabled>السؤال التالي ⟵</button>
+      <div class="no-back-note">⚠️ تنبيه: بالضغط على «السؤال التالي» يتم تثبيت إجابتك ولا يمكنك الرجوع لهذا السؤال مرة أخرى.</div>
+    </section>
+
+    <section id="resultScreen" class="card hidden">
+      <div class="result-hero">
+        <div class="score-circle">
+          <span id="finalScoreBig" class="big">0/30</span>
+          <span id="finalPercentSmall" class="small">0%</span>
+        </div>
+        <div id="gradeBadge" class="grade-badge">التقدير</div>
+        <h2 style="font-size:1.22rem; font-weight:900; color:#0f172a;">شهادة إتمام الاختبار (آخر محاولة)</h2>
+        <p id="finishReasonText" style="font-size:0.89rem; color:#475569; font-weight:700; margin-top:4px;"></p>
+      </div>
+
+      <div id="syncStatusBox" class="sync-status hidden"></div>
+      <button id="retrySyncBtn" class="btn btn-retry hidden">🔄 إعادة محاولة حفظ النتيجة في السجل السحابي</button>
+
+      <button id="teacherRetryNowBtn" type="button" class="btn btn-teacher-retry hidden">🔄 إعادة تجربة الاختبار فوراً (محاولات لا نهائية للمعلم)</button>
+      <button id="downloadCertBtn" class="btn btn-cert">🏅 تحميل شهادة التقدير كصورة فخمة للمشاركة</button>
+
+      <div id="attemptsHistoryBox" class="history-box hidden">
+        <h4>📜 سجل محاولاتك في هذا الاختبار:</h4>
+        <div id="attemptsHistoryChips" class="history-chips"></div>
+      </div>
+
+      <div class="student-summary">
+        <div class="summary-box"><div class="k">اسم الطالب</div><div id="resName" class="v">—</div></div>
+        <div class="summary-box"><div class="k">الصف الدراسي</div><div id="resGrade" class="v">—</div></div>
+        <div class="summary-box"><div class="k">المجموعة</div><div id="resGroup" class="v">—</div></div>
+        <div class="summary-box"><div class="k">الموبايل / الكود</div><div id="resPhone" class="v" dir="ltr" style="text-align:right;">—</div></div>
+        <div class="summary-box"><div class="k">عدد المحاولات</div><div id="resAttempts" class="v">—</div></div>
+        <div class="summary-box"><div class="k">الوقت المستغرق</div><div id="resTime" class="v">—</div></div>
+      </div>
+
+      <h3 style="font-size:1.02rem; font-weight:900; color:var(--primary); margin-top:12px;">📊 تحليل الأداء حسب الأقسام (آخر محاولة):</h3>
+      <div id="breakdownList" class="breakdown-list"></div>
+
+      <button id="toggleReviewListBtn" class="btn btn-review-toggle hidden">👁️ عرض مراجعة أخطائك والإجابات الصحيحة</button>
+      <div id="reviewListWrap" class="review-list hidden"></div>
+      <div id="reviewHiddenNote" style="text-align:center; font-size:0.84rem; color:#64748b; font-weight:700; margin-top:8px;">
+        🔒 الإجابات الصحيحة مخفية حالياً بأمر المعلم لحين انتهاء جميع المجموعات.
+      </div>
+
+      <button id="checkReactivationBtn" class="btn btn-outline-check">🔄 تحديث الحالة (التحقق من إعادة التنشيط أو إتاحة المراجعة)</button>
+      <div id="reactivationCheckMsg" style="text-align:center; font-size:0.86rem; font-weight:700; margin-top:6px; color:#475569;"></div>
+
+      <a id="whatsappBtn" class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
+        📲 إرسال النتيجة للأستاذ يحيى علي الزيادي عبر واتساب (اختياري)
+      </a>
+    </section>
+
+    <footer id="footerNoteEl" class="footer-note">
+      الفيروز في العلوم والكيمياء — الأستاذ يحيى علي الزيادي | 01004999884
+    </footer>
+  </div>
+
+  <script>
+    const EXAM_META = {
+      "examId": "prep1_u2_unit2_1",
+      "gradeId": "prep1",
+      "gradeName": "الصف الأول الإعدادي",
+      "stageId": "prep",
+      "termId": "term1",
+      "termName": "الترم الأول",
+      "unitId": "U2",
+      "unitName": "U2 • الوحدة الثانية",
+      "examTitle": "الاختبار المجمع الأول (Unit 2-1) — شامل الوحدة الثانية: مجالات القوى",
+      "durationMinutes": 40,
+      "fileName": "Unit2_1.html",
+      "filePath": "Prep1/U2/Unit2_1.html",
+      "lessons": [
+            {
+                  "id": 1,
+                  "name": "الدرس الأول: القوى الكهربية",
+                  "max": 10
+            },
+            {
+                  "id": 2,
+                  "name": "الدرس الثاني: القوى المغناطيسية",
+                  "max": 10
+            },
+            {
+                  "id": 3,
+                  "name": "الدرس الثالث: قوى الجاذبية",
+                  "max": 10
+            }
+      ]
+};
+    const RAW_QUESTIONS = [{"id": 1, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "<svg viewBox=\"0 0 420 175\" xmlns=\"http://www.w3.org/2000/svg\" dir=\"ltr\">\n  <rect width=\"420\" height=\"175\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"210\" y=\"20\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#0f766e\">ترتيب أربع مواد في السلسلة الكهروستاتيكية (من الأعلى للأسفل)<\/text>\n  <!-- Vertical arrow showing easier electron loss -->\n  <line x1=\"68\" y1=\"150\" x2=\"68\" y2=\"42\" stroke=\"#0f766e\" stroke-width=\"2.6\"/>\n  <polygon points=\"68,36 62,47 74,47\" fill=\"#0f766e\"/>\n  <text x=\"36\" y=\"96\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#0f766e\">أسهل فقداً<\/text>\n  <text x=\"36\" y=\"110\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#0f766e\">للإلكترونات<\/text>\n  <!-- 4 stacked blocks -->\n  <rect x=\"115\" y=\"34\" width=\"250\" height=\"26\" rx=\"7\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"240\" y=\"51\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#991b1b\">(1) الزجاج<\/text>\n  <rect x=\"115\" y=\"66\" width=\"250\" height=\"26\" rx=\"7\" fill=\"#fef3c7\" stroke=\"#d97706\" stroke-width=\"1.8\"/>\n  <text x=\"240\" y=\"83\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#92400e\">(2) الصوف<\/text>\n  <rect x=\"115\" y=\"98\" width=\"250\" height=\"26\" rx=\"7\" fill=\"#e0f2fe\" stroke=\"#0284c7\" stroke-width=\"1.8\"/>\n  <text x=\"240\" y=\"115\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#0369a1\">(3) الحرير<\/text>\n  <rect x=\"115\" y=\"130\" width=\"250\" height=\"26\" rx=\"7\" fill=\"#ede9fe\" stroke=\"#7c3aed\" stroke-width=\"1.8\"/>\n  <text x=\"240\" y=\"147\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"900\" fill=\"#5b21b6\">(4) الأبونيت<\/text>\n<\/svg>", "text": "ادرس ترتيب المواد الأربع في السلسلة الكهروستاتيكية المقابلة؛ ماذا يحدث عند دلك ساق من «الزجاج» بقطعة من «الحرير»، وماذا يحدث عند دلك «الأبونيت» بـ «الصوف» على الترتيب؟", "options": ["الزجاج يصبح موجباً والحرير سالباً؛ والأبونيت يصبح سالباً والصوف موجباً", "الزجاج يصبح سالباً والحرير موجباً؛ والأبونيت موجباً والصوف سالباً", "تتكون شحنة موجبة على كل من الزجاج والأبونيت", "لا تتكون أي شحنات كهربية عند دلك هذه المواد"], "correct": 0}, {"id": 2, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "لماذا تتدلى سلاسل معدنية مصنوعة من الحديد من مؤخرة «ناقلات الوقود» لتلامس الأرض أثناء سيرها؟", "options": ["لتفريغ الشحنات الكهربية الساكنة المتولدة عن احتكاك الوقود بجدران الخزان إلى الأرض ومنع حدوث شرارة أو اشتعال", "لتوليد شحنات كهربية ساكنة إضافية على جسم السيارة", "لزيادة قوة الاحتكاك بين الإطارات والطريق", "لتحويل الطاقة الكهربية إلى طاقة مغناطيسية"], "correct": 0}, {"id": 3, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "أي من العبارات التالية يصف «خطوط القوى الكهربية» وصفاً صحيحاً تماماً؟", "options": ["خطوط وهمية لا تتقاطع، لا تخترق أسطح المعادن، وتبدأ من الشحنة الموجبة وتنتهي عند السالبة", "خطوط حقيقية مرئية تخترق الأجسام المعدنية وتتقاطع عند الأقطاب", "خطوط تبدأ من الشحنة السالبة وتنتهي عند الشحنة الموجبة", "خطوط دائرية مغلقة توجد فقط حول المغناطيس"], "correct": 0}, {"id": 4, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "عند مرور حزمة من الجسيمات دون الذرية داخل مجال كهربي بين لوح موجب ولوح سالب؛ أي الجسيمات تنحرف نحو اللوح الموجب، وأيها لا تنحرف؟", "options": ["تنحرف الإلكترونات السالبة نحو اللوح الموجب، ولا تنحرف النيوترونات المتعادلة", "تنحرف البروتونات نحو اللوح الموجب، ولا تنحرف الإلكترونات", "تنحرف النيوترونات نحو اللوح السالب، ولا تنحرف البروتونات", "لا ينحرف أي جسيم داخل المجال الكهربي"], "correct": 0}, {"id": 5, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "ما فكرة عمل «الطلاء الكهروستاتيكي» للمعادن، وما الميزة التي تجعله مفضّلاً على الطرق التقليدية؟", "options": ["شحن المعدن بشحنة سالبة ورذاذ الطلاء بموجبة فيتجاذبان؛ ليعطي طلاءً منتظماً ويقلل الفاقد", "شحن المعدن والرذاذ بنفس الشحنة ليتنافرا بسرعة", "الاعتماد على الجاذبية الأرضية دون شحنات كهربية", "طلاء المواد العازلة فقط دون المعادن"], "correct": 0}, {"id": 6, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "كشاف كهربي مشحون بشحنة «موجبة»؛ ماذا يحدث لانفراج ورقتي الذهب عند تقريب ساق زجاج مدلوكة بالحرير (موجبة) أولاً، ثم تقريب ساق أبونيت مدلوكة بالصوف (سالبة) ثانياً؟", "options": ["يزداد الانفراج مع ساق الزجاج الموجبة، ويقل الانفراج مع ساق الأبونيت السالبة", "يقل الانفراج مع ساق الزجاج، ويزداد مع ساق الأبونيت", "يزداد الانفراج في كلتا الحالتين", "تنطبق الورقتان تماماً عند تقريب ساق الزجاج الموجبة"], "correct": 0}, {"id": 7, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "لماذا لا تنجذب قصاصات الورق إلى ساق «النحاس» عند دلكها بالصوف وهي ممسوكة باليد مباشرةً، وكيف يمكن شحن ساق من الحديد بالدلك؟", "options": ["تتسرب الشحنات من النحاس عبر اليد للأرض لأنه موصل؛ ويمكن شحن ساق الحديد بشرط عزل الجزء الممسوك باليد", "النحاس مادة عازلة لا تفقد إلكترونات أبداً", "لا يمكن شحن أي معدن بالكهرباء الساكنة حتى لو كان معزولاً", "قصاصات الورق تتنافر دائماً مع المعادن"], "correct": 0}, {"id": 8, "type": "mcq", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "ما أهمية كل من «مانعة الصواعق» و«الكولوم ميتر» على الترتيب؟", "options": ["مانعة الصواعق لحماية المباني والمنشآت من الصواعق، والكولوم ميتر لقياس الشحنات الكهربية الضعيفة", "مانعة الصواعق لقياس الوزن، والكولوم ميتر لتحديد الاتجاهات", "كلاهما يُستخدم في الكشف عن البصمات الجنائية", "مانعة الصواعق لشحن الإلكتروسكوب، والكولوم ميتر لحماية المباني"], "correct": 0}, {"id": 9, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "أي من المجموعات التالية تضم «مواد مغناطيسية فقط» تنجذب جميعها إلى المغناطيس؟", "options": ["الحديد والنيكل والكوبلت والحديد المطاوع", "الحديد والنحاس والألومنيوم والفضة", "الذهب والنيكل والزئبق والخشب", "الكوبلت والنحاس والألومنيوم والذهب"], "correct": 0}, {"id": 10, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "<svg viewBox=\"0 0 420 165\" xmlns=\"http://www.w3.org/2000/svg\" dir=\"ltr\">\n  <rect width=\"420\" height=\"165\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"210\" y=\"20\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#0f766e\">تجزئة قضيب مغناطيسي كامل إلى جزأين متساويين (أ) و (ب)<\/text>\n  <!-- Original Bar Magnet -->\n  <rect x=\"90\" y=\"34\" width=\"120\" height=\"32\" rx=\"4\" fill=\"#dc2626\" stroke=\"#991b1b\" stroke-width=\"1.8\"/>\n  <text x=\"150\" y=\"55\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"900\" fill=\"#fff\">N<\/text>\n  <rect x=\"210\" y=\"34\" width=\"120\" height=\"32\" rx=\"4\" fill=\"#2563eb\" stroke=\"#1e3a8a\" stroke-width=\"1.8\"/>\n  <text x=\"270\" y=\"55\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"900\" fill=\"#fff\">S<\/text>\n  <line x1=\"210\" y1=\"28\" x2=\"210\" y2=\"74\" stroke=\"#0f172a\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <!-- Down arrow -->\n  <line x1=\"210\" y1=\"78\" x2=\"210\" y2=\"98\" stroke=\"#0f766e\" stroke-width=\"2.5\"/>\n  <polygon points=\"210,104 204,95 216,95\" fill=\"#0f766e\"/>\n  <!-- Two resulting magnets -->\n  <rect x=\"52\" y=\"112\" width=\"66\" height=\"32\" rx=\"4\" fill=\"#dc2626\"/><text x=\"85\" y=\"133\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#fff\">N<\/text>\n  <rect x=\"118\" y=\"112\" width=\"66\" height=\"32\" rx=\"4\" fill=\"#64748b\"/><text x=\"151\" y=\"133\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#fff\">X<\/text>\n  <rect x=\"236\" y=\"112\" width=\"66\" height=\"32\" rx=\"4\" fill=\"#64748b\"/><text x=\"269\" y=\"133\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#fff\">Y<\/text>\n  <rect x=\"302\" y=\"112\" width=\"66\" height=\"32\" rx=\"4\" fill=\"#2563eb\"/><text x=\"335\" y=\"133\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"900\" fill=\"#fff\">S<\/text>\n  <text x=\"118\" y=\"157\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#334155\">الجزء (أ)<\/text>\n  <text x=\"302\" y=\"157\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"800\" fill=\"#334155\">الجزء (ب)<\/text>\n<\/svg>", "text": "ادرس الشكل المقابل لتجزئة قضيب مغناطيسي كامل إلى جزأين متساويين (أ) و (ب)؛ ما نوع القطبين الجديدين (X) و (Y) الناتجين عند موضع القطع على الترتيب؟", "options": ["القطب (X) جنوبي (S)، والقطب (Y) شمالي (N)", "القطب (X) شمالي (N)، والقطب (Y) جنوبي (S)", "كلاهما قطبان شماليان (N)", "يفقد الجزءان خاصيتهما المغناطيسية ولا تتكون أقطاب جديدة"], "correct": 0}, {"id": 11, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "أين تتركز أكبر قوة جذب مغناطيسي وتتزاحم خطوط المجال المغناطيسي، وأين تكون قوة الجذب أقل ما يمكن في القضيب المغناطيسي؟", "options": ["تتركز عند القطبين الشمالي والجنوبي معاً، وتكون أقل ما يمكن عند المنتصف", "تتركز في المنتصف، وتكون أقل ما يمكن عند القطبين", "تتركز عند القطب الشمالي فقط وتنعدم عند القطب الجنوبي", "تتساوى تماماً عند جميع نقاط المغناطيس"], "correct": 0}, {"id": 12, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "لماذا تُصنع علبة «البوصلة» من البلاستيك أو النحاس ولا تُصنع من الحديد أو النيكل؟", "options": ["حتى لا تنجذب الإبرة المغناطيسية إلى جدران العلبة فتعيق حركتها وتفشل في تحديد الاتجاهات الأربعة", "لأن البلاستيك والنحاس من أقوى المواد المغناطيسية", "لأن الحديد والنيكل لا يتأثران بالمجال المغناطيسي", "لزيادة وزن البوصلة أثناء الرحلات"], "correct": 0}, {"id": 13, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "عند تقريب مغناطيس أسفل «ثقل من الحديد» معلّق في ميزان زنبركي؛ ماذا يحدث لقراءة الميزان؟ ولماذا؟", "options": ["تزداد قراءة الميزان الزنبركي؛ لإضافة قوة الجذب المغناطيسي لأسفل إلى وزن الثقل", "تقل قراءة الميزان الزنبركي لأن المغناطيس يرفع الحديد لأعلى", "تنعدم قراءة الميزان وتصبح صفراً", "لا تتغير قراءة الميزان لأن الحديد غير مغناطيسي"], "correct": 0}, {"id": 14, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "ما اتجاه «خطوط المجال المغناطيسي» خارج قضيب مغناطيسي، وما الأداة التي يستخدمها خبراء الأدلة الجنائية مع برادة الحديد للكشف عن البصمات؟", "options": ["من القطب الشمالي (N) إلى القطب الجنوبي (S)، والأداة هي الفرشاة المغناطيسية", "من القطب الجنوبي (S) إلى الشمالي (N)، والأداة هي البوصلة", "من منتصف المغناطيس إلى الخارج، والأداة هي الإلكتروسكوب", "خطوط متقاطعة عند المنتصف، والأداة هي الميزان الزنبركي"], "correct": 0}, {"id": 15, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "كيف تميّز عملياً وبشكل قاطع بين ساق معدنية تمثل «مغناطيساً دائماً» وساق أخرى من «الحديد غير الممغنط»؟", "options": ["بتقريب طرفي الساق من قطب مغناطيس معروف؛ فالتنافر مع أحد الطرفين يثبت أنها مغناطيس، والتجاذب للطرفين يثبت أنها حديد", "بتقريبها من قصاصات الورق", "بقياس كتلتها بالكيلوجرام", "بوضعها في الماء لملاحظة الغوص"], "correct": 0}, {"id": 16, "type": "mcq", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "عند تعليق قضيب مغناطيسي تعليقاً حراً من منتصفه؛ إلى أي اتجاه يستقر دائماً، وما السبب في ذلك؟", "options": ["اتجاه الشمال والجنوب الجغرافيين؛ لأن الأرض تعمل كمغناطيس ضخم يجذب أقطاب المغناطيس المعلّق", "اتجاه الشرق والغرب؛ بسبب حركة الرياح", "يدور بلا توقف ولا يستقر في أي اتجاه", "يشير القطب الشمالي للمغناطيس إلى الجنوب الجغرافي"], "correct": 0}, {"id": 17, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "<svg viewBox=\"0 0 420 165\" xmlns=\"http://www.w3.org/2000/svg\" dir=\"ltr\">\n  <rect width=\"420\" height=\"165\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"210\" y=\"21\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#0f766e\">ثلاث ظواهر طبيعية ومخبرية لقوى المجال عن بُعد<\/text>\n  <!-- Box 1: Electrostatic (paper bits) -->\n  <rect x=\"16\" y=\"34\" width=\"122\" height=\"116\" rx=\"10\" fill=\"#fff\" stroke=\"#d97706\" stroke-width=\"1.7\"/>\n  <text x=\"77\" y=\"53\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"900\" fill=\"#b45309\">الشكل (1)<\/text>\n  <rect x=\"38\" y=\"70\" width=\"78\" height=\"14\" rx=\"7\" fill=\"#475569\"/>\n  <text x=\"77\" y=\"81\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#fef08a\">− − −<\/text>\n  <rect x=\"52\" y=\"106\" width=\"14\" height=\"8\" rx=\"2\" fill=\"#cbd5e1\"/><rect x=\"74\" y=\"100\" width=\"14\" height=\"8\" rx=\"2\" fill=\"#cbd5e1\"/><rect x=\"94\" y=\"108\" width=\"14\" height=\"8\" rx=\"2\" fill=\"#cbd5e1\"/>\n  <text x=\"77\" y=\"139\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"800\" fill=\"#475569\">جذب قصاصات الورق<\/text>\n  <!-- Box 2: Magnetic (nails) -->\n  <rect x=\"149\" y=\"34\" width=\"122\" height=\"116\" rx=\"10\" fill=\"#fff\" stroke=\"#dc2626\" stroke-width=\"1.7\"/>\n  <text x=\"210\" y=\"53\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"900\" fill=\"#b91c1c\">الشكل (2)<\/text>\n  <rect x=\"172\" y=\"68\" width=\"38\" height=\"18\" fill=\"#dc2626\"/><text x=\"191\" y=\"81\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#fff\">N<\/text>\n  <rect x=\"210\" y=\"68\" width=\"38\" height=\"18\" fill=\"#2563eb\"/><text x=\"229\" y=\"81\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#fff\">S<\/text>\n  <line x1=\"184\" y1=\"92\" x2=\"184\" y2=\"112\" stroke=\"#334155\" stroke-width=\"3\"/><line x1=\"236\" y1=\"92\" x2=\"236\" y2=\"112\" stroke=\"#334155\" stroke-width=\"3\"/>\n  <text x=\"210\" y=\"139\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"800\" fill=\"#475569\">جذب مسامير الحديد<\/text>\n  <!-- Box 3: Gravity (falling apple) -->\n  <rect x=\"282\" y=\"34\" width=\"122\" height=\"116\" rx=\"10\" fill=\"#fff\" stroke=\"#0f766e\" stroke-width=\"1.7\"/>\n  <text x=\"343\" y=\"53\" text-anchor=\"middle\" font-size=\"11.5\" font-weight=\"900\" fill=\"#0f766e\">الشكل (3)<\/text>\n  <circle cx=\"343\" cy=\"76\" r=\"11\" fill=\"#16a34a\" stroke=\"#14532d\" stroke-width=\"1.5\"/>\n  <line x1=\"343\" y1=\"91\" x2=\"343\" y2=\"114\" stroke=\"#0f766e\" stroke-width=\"2.5\"/>\n  <polygon points=\"343,119 338,111 348,111\" fill=\"#0f766e\"/>\n  <line x1=\"305\" y1=\"122\" x2=\"381\" y2=\"122\" stroke=\"#475569\" stroke-width=\"2.5\"/>\n  <text x=\"343\" y=\"139\" text-anchor=\"middle\" font-size=\"9.5\" font-weight=\"800\" fill=\"#475569\">سقوط جسم نحو الأرض<\/text>\n<\/svg>", "text": "ادرس الأشكال الثلاثة المقابلة لظواهر «قوى المجال»؛ ما نوع القوة المؤثرة في الأشكال (1) و (2) و (3) على الترتيب؟", "options": ["(1) قوة كهروستاتيكية — (2) قوة مغناطيسية — (3) قوة الجاذبية الأرضية", "(1) قوة احتكاك — (2) قوة مرونة — (3) قوة تصادم", "(1) قوة مغناطيسية — (2) قوة جاذبية — (3) قوة كهروستاتيكية", "(1) قوة جاذبية — (2) قوة كهروستاتيكية — (3) قوة مغناطيسية"], "correct": 0}, {"id": 18, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "أي من الاختيارات التالية يصنّف «قوى التلامس» و«قوى المجال» تصنيفاً صحيحاً تماماً؟", "options": ["تلامس: (الاحتكاك، التصادم، المرونة) | مجال: (الجاذبية، المغناطيسية، الكهروستاتيكية)", "تلامس: (الجاذبية، الاحتكاك) | مجال: (المرونة، التصادم)", "تلامس: (المغناطيسية، التصادم) | مجال: (الاحتكاك، الجاذبية)", "جميع القوى الست من قوى المجال التي تؤثر عن بُعد"], "correct": 0}, {"id": 19, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "ما وجه الاختلاف الأساسي بين «قوى الجاذبية» من جهة و«القوى الكهربية والمغناطيسية» من جهة أخرى؟", "options": ["قوى الجاذبية قوى تجاذب دائماً، بينما القوى الكهربية والمغناطيسية قد تكون تجاذباً أو تنافراً", "قوى الجاذبية قوى تلامس، والكهربية والمغناطيسية قوى مجال", "قوى الجاذبية قوى تنافر دائماً، والمغناطيسية تجاذب فقط", "قوى الجاذبية تؤثر في الفلزات فقط"], "correct": 0}, {"id": 20, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "تحدث ظاهرة «المد والجزر» بمعدل مرتين يومياً وتبلغ أقصى نشاط لها عند طور ...........، وتُستغل كأحد مصادر الطاقة المتجددة في توليد ...........", "options": ["البدر (أو المحاق)، وتوليد الكهرباء", "الهلال فقط، وتوليد الوقود الحفري", "التربيع الأول، وتبريد المحيطات", "التربيع الثاني، وشحن الكشاف الكهربي"], "correct": 0}, {"id": 21, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "<svg viewBox=\"0 0 420 165\" xmlns=\"http://www.w3.org/2000/svg\" dir=\"ltr\">\n  <rect width=\"420\" height=\"165\" rx=\"12\" fill=\"#f8fafc\" stroke=\"#cbd5e1\" stroke-width=\"1.5\"/>\n  <text x=\"210\" y=\"21\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"#0f766e\">مقارنة جسم كتلته 120 kg على الأرض والقمر وفي الفضاء (g = 10 N/kg)<\/text>\n  <!-- Earth -->\n  <rect x=\"18\" y=\"34\" width=\"120\" height=\"116\" rx=\"10\" fill=\"#eff6ff\" stroke=\"#2563eb\" stroke-width=\"1.8\"/>\n  <circle cx=\"78\" cy=\"72\" r=\"22\" fill=\"#0284c7\"/><text x=\"78\" y=\"77\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#fff\">الأرض<\/text>\n  <text x=\"78\" y=\"114\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#1e3a8a\">m = 120 kg<\/text>\n  <text x=\"78\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#dc2626\">w = ؟ N<\/text>\n  <!-- Moon -->\n  <rect x=\"150\" y=\"34\" width=\"120\" height=\"116\" rx=\"10\" fill=\"#fefce8\" stroke=\"#ca8a04\" stroke-width=\"1.8\"/>\n  <circle cx=\"210\" cy=\"72\" r=\"18\" fill=\"#94a3b8\"/><text x=\"210\" y=\"77\" text-anchor=\"middle\" font-size=\"10.5\" font-weight=\"900\" fill=\"#fff\">القمر<\/text>\n  <text x=\"210\" y=\"114\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#854d0e\">m = ؟ kg<\/text>\n  <text x=\"210\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#dc2626\">w = ؟ N<\/text>\n  <!-- Deep Space -->\n  <rect x=\"282\" y=\"34\" width=\"120\" height=\"116\" rx=\"10\" fill=\"#f1f5f9\" stroke=\"#475569\" stroke-width=\"1.8\"/>\n  <circle cx=\"342\" cy=\"72\" r=\"20\" fill=\"#0f172a\"/><text x=\"342\" y=\"76\" text-anchor=\"middle\" font-size=\"10\" font-weight=\"900\" fill=\"#fef08a\">الفضاء<\/text>\n  <text x=\"342\" y=\"114\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#0f172a\">m = 120 kg<\/text>\n  <text x=\"342\" y=\"135\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"900\" fill=\"#0f766e\">w = ؟ N<\/text>\n<\/svg>", "text": "ادرس الشكل المقابل لجسم كتلته 120 kg (علماً بأن g = 10 N/kg)؛ ما القيم الصحيحة لـ (وزنه على الأرض — كتلته على القمر — وزنه على القمر — وزنه في الفضاء) على الترتيب؟", "options": ["1200 N — 120 kg — 200 N — صفر", "120 N — 20 kg — 200 N — 120 N", "1200 N — 20 kg — 200 N — صفر", "720 N — 120 kg — 120 N — 10 N"], "correct": 0}, {"id": 22, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "كل مما يلي يصف «الحركة المدارية» وأمثلتها وصفاً صحيحاً ما عدا ...........", "options": ["دوران الأرض حول محورها يُعد مثالاً للحركة المدارية", "دوران القمر حول الأرض مثال للحركة المدارية", "دوران الكواكب حول الشمس يعتمد على قوى الجاذبية", "دوران الإلكترونات حول النواة مثال للحركة المدارية"], "correct": 0}, {"id": 23, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "جسم وزنه على سطح القمر 40 N (علماً بأن g = 10 N/kg)؛ كم يكون وزنه على سطح الأرض، وكم تبلغ كتلته؟", "options": ["وزنه على الأرض 240 N، وكتلته 24 kg", "وزنه على الأرض 400 N، وكتلته 40 kg", "وزنه على الأرض 240 N، وكتلته 4 kg", "وزنه على الأرض 80 N، وكتلته 8 kg"], "correct": 0}, {"id": 24, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "عند نقل جسم من «سفح جبل عالٍ» إلى «قمة الجبل»؛ ماذا يحدث لكل من «كتلته» و«وزنه»؟", "options": ["تظل كتلته ثابتة لا تتغير، بينما يقل وزنه قليلاً لزيادة البُعد عن مركز الأرض", "تقل كتلته ويزداد وزنه", "تزداد كتلته ويزداد وزنه", "تظل كتلته ثابتة ويظل وزنه ثابتاً تماماً"], "correct": 0}, {"id": 25, "type": "mcq", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "ماذا يحدث لقوى التجاذب المتبادلة بين جسمين ماديين إذا ازدادت كتلة كل منهما، وماذا يحدث إذا ابتعدا عن بعضهما (زاد مربع المسافة)؟", "options": ["تزداد قوة التجاذب بزيادة الكتلة (علاقة طردية)، وتقل بزيادة مربع المسافة (علاقة عكسية)", "تقل قوة التجاذب بزيادة الكتلة، وتزداد بزيادة المسافة", "تزداد في كلتا الحالتين", "لا تتأثر قوة التجاذب بالكتلة أو المسافة"], "correct": 0}, {"id": 26, "type": "essay", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "اكتب اسم وحدة قياس الشحنة الكهربية في النظام الدولي. (اكتب الاسم فقط).", "modelAnswer": "الكولوم", "keywords": [["كولوم", "الكولوم", "coulomb"]]}, {"id": 27, "type": "essay", "lesson": 1, "lessonName": "الدرس الأول: القوى الكهربية", "maxScore": 1, "svg": "", "text": "اكتب اسم الجهاز المستخدم في الاستدلال على الحالة الكهربية للجسم وتحديد نوع شحنته. (اكتب الاسم فقط).", "modelAnswer": "الكشاف الكهربي (الإلكتروسكوب)", "keywords": [["الكشاف الكهربي", "كشاف كهربي", "كشاف كهربائي", "الكشاف الكهربائي", "الالكتروسكوب", "الكتروسكوب", "electroscope"]]}, {"id": 28, "type": "essay", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "اكتب اسم الأداة القديمة التي تُستخدم لتحديد الاتجاهات الجغرافية الأربعة اعتماداً على مغناطيسية الأرض. (اكتب الاسم فقط).", "modelAnswer": "البوصلة", "keywords": [["بوصله", "البوصله", "بوصلة", "البوصلة"]]}, {"id": 29, "type": "essay", "lesson": 2, "lessonName": "الدرس الثاني: القوى المغناطيسية", "maxScore": 1, "svg": "", "text": "اكتب المصطلح العلمي الدال على: «المنطقة المحيطة بالمغناطيس وتظهر فيها آثار قوته المغناطيسية». (اكتب المصطلح فقط).", "modelAnswer": "المجال المغناطيسي", "keywords": [["مجال مغناطيسي", "المجال المغناطيسي", "مجال مغناطيسى", "المجال المغناطيسى"]]}, {"id": 30, "type": "essay", "lesson": 3, "lessonName": "الدرس الثالث: قوى الجاذبية", "maxScore": 1, "svg": "", "text": "جسم كتلته 45 kg على سطح الأرض؛ احسب «وزنه على سطح الأرض» بوحدة النيوتن (علماً بأن g = 10 N/kg). (اكتب الرقم فقط).", "modelAnswer": "450 (الوزن = 45 × 10 = 450 N)", "keywords": [["450"]]}];
+
+    const CFG = window.FAYROZ_EXAM_CONFIG || {};
+    const COLS = CFG.collections || {
+      settings: "fayroz_exam_settings",
+      catalog: "fayroz_exams_catalog",
+      submissions: "fayroz_exam_submissions"
+    };
+
+    const THEMES = {
+      turquoise: {
+        primary: "#0f766e", dark: "#115e59", light: "#ccfbf1",
+        hdr: "linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #115e59 100%)",
+        bg: "linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 55%, #e2e8f0 100%)",
+        certAccent: "#0f766e"
+      },
+      ramadan: {
+        primary: "#b45309", dark: "#78350f", light: "#fef3c7",
+        hdr: "linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #b45309 100%)",
+        bg: "linear-gradient(135deg, #fffbeb 0%, #eef2ff 55%, #e0e7ff 100%)",
+        certAccent: "#b45309"
+      },
+      eid: {
+        primary: "#7c3aed", dark: "#5b21b6", light: "#ede9fe",
+        hdr: "linear-gradient(135deg, #7c3aed 0%, #9333ea 55%, #db2777 100%)",
+        bg: "linear-gradient(135deg, #fdf4ff 0%, #f5f3ff 55%, #fce7f3 100%)",
+        certAccent: "#7c3aed"
+      },
+      exam_night: {
+        primary: "#1d4ed8", dark: "#1e3a8a", light: "#dbeafe",
+        hdr: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%)",
+        bg: "linear-gradient(135deg, #eff6ff 0%, #f1f5f9 55%, #e2e8f0 100%)",
+        certAccent: "#1e3a8a"
+      }
+    };
+
+    const TEACHER_WHATSAPP = CFG.teacherWhatsapp || "201004999884";
+    const STORAGE_KEY_DONE = "fayroz_done_" + EXAM_META.examId;
+    const STORAGE_KEY_ACTIVE = "fayroz_active_" + EXAM_META.examId;
+    const ARABIC_LETTERS = ["أ", "ب", "جـ", "د"];
+
+    // Live Cloud Settings
+    let db = null;
+    let isCloudReady = false;
+    let liveTimerMode = "total"; // "total" | "per_question"
+    let liveDurationMinutes = EXAM_META.durationMinutes || 40;
+    let liveQuestionSeconds = 60;
+    let liveMcqLimit = 0;
+    let liveEssayLimit = 0;
+    let examDefaultMaxAttempts = 1;
+    let isExamClosed = false;
+    let closedReasonText = "";
+    let showReviewToStudents = false;
+    let requireRegisteredCode = false;
+    let gradeRosterEntries = [];
+    let verifiedStudent = null;
+    let brandingData = {
+      teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
+      showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
+      brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: ""
+    };
+    const DEFAULT_HERO_SUBTITLE = "الاختبار المجمع الأول (Unit 2-1) — شامل الوحدة الثانية: مجالات القوى (الصف الأول الإعدادي) 🏆";
+    let isTeacherPreview = false;
+
+    function getBrandName() { return (brandingData.brandName && brandingData.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
+    function getTeacherName() { return (brandingData.teacherName && brandingData.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي"; }
+    function getTeacherPhone() { return (brandingData.teacherPhone && brandingData.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884"; }
+    function getTeacherWhatsapp() {
+      const digits = normalizeDigitsOnly(getTeacherPhone());
+      if (/^01[0125]\d{8}$/.test(digits)) return "2" + digits;
+      if (/^201[0125]\d{8}$/.test(digits)) return digits;
+      return digits || TEACHER_WHATSAPP;
+    }
+
+    function makeTeacherPreviewToken(pass) {
+      const str = "FAYROZ_ADMIN_PREVIEW::" + String(pass || CFG.teacherPassword || "01004999884").trim();
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "ADM" + (h >>> 0).toString(36).toUpperCase();
+    }
+
+    async function checkTeacherPreviewMode() {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = (params.get("teacher_try") || "").trim();
+      const sessFlag = sessionStorage.getItem("fayroz_teacher_preview_ok") === "1";
+
+      if (urlToken) {
+        let expectedPass = String(CFG.teacherPassword || "01004999884").trim();
+        if (isCloudReady && db) {
+          try {
+            const secDoc = await db.collection(COLS.settings).doc("security_v1").get();
+            if (secDoc.exists && secDoc.data().teacherPassword && String(secDoc.data().teacherPassword).trim().length >= 4) {
+              expectedPass = String(secDoc.data().teacherPassword).trim();
+            }
+          } catch (e) {}
+        }
+        const validCloud = urlToken === makeTeacherPreviewToken(expectedPass);
+        const validFallback = urlToken === makeTeacherPreviewToken(CFG.teacherPassword || "01004999884");
+        if (validCloud || validFallback) {
+          isTeacherPreview = true;
+          try { sessionStorage.setItem("fayroz_teacher_preview_ok", "1"); } catch (e) {}
+        }
+        // Always clean teacher_try from address bar so copying URL never leaks token!
+        try {
+          params.delete("teacher_try");
+          const cleanQs = params.toString();
+          const cleanUrl = window.location.origin + window.location.pathname + (cleanQs ? "?" + cleanQs : "");
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch (e) {}
+      } else if (sessFlag) {
+        isTeacherPreview = true;
+      }
+
+      if (isTeacherPreview) {
+        document.getElementById("teacherPreviewBanner").classList.remove("hidden");
+        document.getElementById("metaAttempts").textContent = "∞ مفتوحة للمعلم";
+      }
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(message, type = "success", duration = 3200) {
+      const host = document.getElementById("toastHost");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.innerHTML = `<span>${escapeHtmlSafe(message)}</span><button type="button" class="toast-close">✕</button>`;
+      const close = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+      el.querySelector(".toast-close").addEventListener("click", close);
+      host.appendChild(el);
+      setTimeout(close, duration);
+    }
+
+    function computeQuestionsMaxScore(qList) {
+      return (qList || RAW_QUESTIONS).reduce((s, q) => s + (Number(q.maxScore) || 1), 0);
+    }
+
+    function computeEffectiveQuestionCount() {
+      const mcqs = RAW_QUESTIONS.filter(q => q.type !== "essay");
+      const essays = RAW_QUESTIONS.filter(q => q.type === "essay");
+      const mCnt = liveMcqLimit > 0 ? Math.min(liveMcqLimit, mcqs.length) : mcqs.length;
+      const eCnt = liveEssayLimit > 0 ? Math.min(liveEssayLimit, essays.length) : essays.length;
+      return mCnt + eCnt;
+    }
+
+    function refreshStartMetaDisplay() {
+      document.getElementById("metaCount").textContent = computeEffectiveQuestionCount() + " سؤالاً";
+      if (liveTimerMode === "per_question") {
+        const lbl = liveQuestionSeconds % 60 === 0
+          ? `${liveQuestionSeconds / 60} دقيقة / سؤال`
+          : `${liveQuestionSeconds} ثانية / سؤال`;
+        document.getElementById("metaDuration").textContent = lbl;
+        document.getElementById("metaDurationLbl").textContent = "مؤقت لكل سؤال (وضع التحدي)";
+        document.getElementById("timerRuleLi").innerHTML = `لكل سؤال <strong>${lbl}</strong> فقط؛ يختفي السؤال تلقائياً فور انتهاء وقته وينتقل للتالي.`;
+      } else {
+        document.getElementById("metaDuration").textContent = liveDurationMinutes + " دقيقة";
+        document.getElementById("metaDurationLbl").textContent = "مؤقت زمني شامل للاختبار";
+        document.getElementById("timerRuleLi").textContent = "يُغلق الاختبار تلقائياً فور انتهاء الوقت المحدد وتُحتسب الإجابات التي تم تسليمها فقط.";
+      }
+      document.getElementById("metaAttempts").textContent = examDefaultMaxAttempts === 1 ? "محاولة واحدة" : `${examDefaultMaxAttempts} محاولات`;
+    }
+
+    // Apply initial headers
+    document.getElementById("hdrBrand").textContent = CFG.brandName || "الفيروز في العلوم والكيمياء";
+    document.getElementById("hdrTitle").textContent = EXAM_META.examTitle;
+    document.getElementById("hdrGradeChip").textContent = [EXAM_META.gradeName, EXAM_META.termName, EXAM_META.unitName].filter(Boolean).join(" • ").replace(/^/, "🎓 ");
+    document.getElementById("lockedGradeBadge").textContent = `${EXAM_META.gradeName}${EXAM_META.termName ? " — " + EXAM_META.termName : ""}${EXAM_META.unitName ? " (" + EXAM_META.unitName + ")" : ""}`;
+    document.getElementById("hdrTeacher").textContent = "إعداد: " + (CFG.teacherName || "الأستاذ يحيى علي الزيادي");
+    document.getElementById("hdrPhone").textContent = "📞 " + (CFG.teacherPhoneDisplay || "01004999884");
+    refreshStartMetaDisplay();
+
+    // Secret teacher reset (?reset=fayroz) — uses Toast instead of browser alert
+    (function checkTeacherReset() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("reset") === "fayroz") {
+        localStorage.removeItem(STORAGE_KEY_DONE);
+        localStorage.removeItem(STORAGE_KEY_ACTIVE);
+        window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+        setTimeout(() => showToast("✅ تم تصفير سجل هذا المتصفح للاختبار بنجاح!", "success"), 150);
+      }
+    })();
+
+    (function initFirebase() {
+      try {
+        const fc = CFG.firebaseConfig || {};
+        if (fc.apiKey && fc.projectId && typeof firebase !== "undefined") {
+          if (!firebase.apps.length) firebase.initializeApp(fc);
+          db = firebase.firestore();
+          isCloudReady = true;
+        }
+      } catch (err) { console.error("Firebase init error:", err); }
+    })();
+
+    function normalizeKey(raw) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(raw || "").trim()
+        .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)))
+        .replace(/[\s\-_\/\\.#$[\]]+/g, "").toUpperCase();
+    }
+
+    function normalizeArabicText(str) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(str || "").trim()
+        .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)))
+        .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+        .replace(/[\u064B-\u065F]/g, "")
+        .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function normalizeDigitsOnly(str) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(str || "").replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d))).replace(/\D+/g, "");
+    }
+
+    function parseRosterLine(rawLine) {
+      const s = String(rawLine || "").trim();
+      const parts = s.split(/\s*[-–—|,\t:]\s*/).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const d0 = normalizeDigitsOnly(parts[0]);
+        const d1 = normalizeDigitsOnly(parts[1]);
+        if (d0.length >= 2 && d0.length >= d1.length) return { code: parts[0], codeKey: normalizeKey(parts[0]), name: parts.slice(1).join(" ") };
+        if (d1.length >= 2) return { code: parts[1], codeKey: normalizeKey(parts[1]), name: parts[0] };
+      }
+      return { code: "", codeKey: "", name: s };
+    }
+
+    function applyBranding(b) {
+      brandingData = { ...brandingData, ...(b || {}) };
+      const t = THEMES[brandingData.theme] || THEMES.turquoise;
+      const root = document.documentElement;
+      root.style.setProperty("--primary", t.primary);
+      root.style.setProperty("--primary-dark", t.dark);
+      root.style.setProperty("--primary-light", t.light);
+      root.style.setProperty("--header-grad", t.hdr);
+      root.style.setProperty("--bg-grad", t.bg);
+
+      const av = document.getElementById("hdrTeacherAvatar");
+      if (brandingData.teacherAvatar) { av.src = brandingData.teacherAvatar; av.classList.remove("hidden"); }
+      else { av.classList.add("hidden"); }
+
+      // Apply live editable Identity & Interface strings
+      const bName = getBrandName();
+      const tName = getTeacherName();
+      const tPhone = getTeacherPhone();
+      document.getElementById("hdrBrand").textContent = bName;
+      document.getElementById("hdrTeacher").textContent = "👨‍🏫 إعداد: " + tName;
+      document.getElementById("hdrPhone").textContent = "📞 " + tPhone;
+      document.title = `${EXAM_META.examTitle} | ${bName}`;
+      document.getElementById("heroSubtitleEl").textContent = (brandingData.heroSubtitle && brandingData.heroSubtitle.trim()) ? brandingData.heroSubtitle.trim() : DEFAULT_HERO_SUBTITLE;
+      document.getElementById("essayHintEl").textContent = `✍️ إجابة قصيرة (رقم / رمز / مصطلح علمي): تُصحَّح تلقائياً بدقة 100% فور التسليم.`;
+      document.getElementById("footerNoteEl").textContent = `${bName} — ${tName} | ${tPhone}`;
+      if (!requireRegisteredCode) {
+        document.getElementById("startInstructionText").textContent = `اختر مجموعتك وأدخل اسمك ثلاثياً ورقم الموبايل أو الكود؛ تُسجّل درجتك تلقائياً في ملفك الشامل لدى ${tName}.`;
+      }
+      const waBtnEl = document.getElementById("whatsappBtn");
+      if (waBtnEl) waBtnEl.textContent = `📲 إرسال النتيجة إلى ${tName} عبر واتساب (اختياري)`;
+
+      const occCard = document.getElementById("occasionCard");
+      const occImg = document.getElementById("occasionImg");
+      const occBar = document.getElementById("occasionTickerBar");
+      const occTxt = document.getElementById("occasionText");
+      const isPermanent = brandingData.greetingPermanent !== false;
+      const expMs = Number(brandingData.greetingExpiresAtMs) || 0;
+      const isExpired = !isPermanent && expMs > 0 && Date.now() >= expMs;
+
+      if (brandingData.showGreeting && !isExpired && (brandingData.occasionBanner || brandingData.greetingText)) {
+        occCard.classList.remove("hidden");
+        if (brandingData.occasionBanner) { occImg.src = brandingData.occasionBanner; occImg.classList.remove("hidden"); }
+        else occImg.classList.add("hidden");
+        if (brandingData.greetingText) {
+          occTxt.textContent = brandingData.greetingText;
+          // Adaptive marquee duration based on text length
+          const durSec = Math.max(11, Math.min(28, Math.round(9 + brandingData.greetingText.length * 0.14)));
+          occTxt.style.animationDuration = durSec + "s";
+          occBar.classList.remove("hidden");
+        } else {
+          occBar.classList.add("hidden");
+        }
+      } else {
+        occCard.classList.add("hidden");
+      }
+    }
+
+    async function loadBranding() {
+      if (!isCloudReady || !db) return;
+      try { const doc = await db.collection(COLS.settings).doc("branding_v1").get(); if (doc.exists) applyBranding(doc.data()); } catch (e) {}
+    }
+
+    function getDetectedFilePath() {
+      try {
+        const p = window.location.pathname.replace(/^\/Farahexame\//i, "").replace(/^\/+/, "");
+        if (p && p.toLowerCase().endsWith(".html")) return p;
+      } catch (e) {}
+      return EXAM_META.filePath || EXAM_META.fileName;
+    }
+
+    function buildAnswerKeyArray() {
+      return RAW_QUESTIONS.map((q) => ({
+        id: q.id,
+        type: q.type || "mcq",
+        lessonName: q.lessonName || "",
+        text: q.text || "",
+        correctAnswer: q.type === "essay" ? (q.modelAnswer || "") : ((q.options && q.options[q.correct]) || "")
+      }));
+    }
+
+    async function syncExamCatalogAndPolicy() {
+      if (!isCloudReady || !db) return;
+      try {
+        const ref = db.collection(COLS.catalog).doc(EXAM_META.examId);
+        const snap = await ref.get();
+        let hasDurationInCloud = false;
+        if (snap.exists) {
+          const d = snap.data() || {};
+          examDefaultMaxAttempts = Math.max(1, Number(d.defaultMaxAttempts) || 1);
+          showReviewToStudents = d.showReviewToStudents === true;
+          liveTimerMode = d.timerMode === "per_question" ? "per_question" : "total";
+          if (Number(d.durationMinutes) >= 5) { liveDurationMinutes = Number(d.durationMinutes); hasDurationInCloud = true; }
+          if (Number(d.questionTimeSeconds) >= 15) liveQuestionSeconds = Number(d.questionTimeSeconds);
+          liveMcqLimit = Math.max(0, Number(d.mcqLimit) || 0);
+          liveEssayLimit = Math.max(0, Number(d.essayLimit) || 0);
+
+          isExamClosed = false; closedReasonText = "";
+          if (d.isClosed === true) {
+            isExamClosed = true;
+            closedReasonText = `🔒 تم إغلاق هذا الاختبار حالياً من قِبل ${getTeacherName()}.`;
+          } else {
+            const now = Date.now();
+            if (d.scheduleStart && !isNaN(Date.parse(d.scheduleStart)) && now < Date.parse(d.scheduleStart)) {
+              isExamClosed = true;
+              closedReasonText = `⏰ لم يحن موعد فتح هذا الاختبار بعد.\nموعد الفتح: ${new Date(Date.parse(d.scheduleStart)).toLocaleString("ar-EG")}`;
+            }
+            if (!isExamClosed && d.scheduleEnd && !isNaN(Date.parse(d.scheduleEnd)) && now > Date.parse(d.scheduleEnd)) {
+              isExamClosed = true;
+              closedReasonText = `🔒 انتهى الوقت المحدد لأداء هذا الاختبار.\nأُغلق عند: ${new Date(Date.parse(d.scheduleEnd)).toLocaleString("ar-EG")}`;
+            }
+          }
+          refreshStartMetaDisplay();
+        }
+
+        const detectedPath = getDetectedFilePath();
+        const detectedUrl = (window.location.protocol === "http:" || window.location.protocol === "https:")
+          ? (window.location.origin + window.location.pathname)
+          : `https://ya7yaelziady-commits.github.io/Farahexame/${detectedPath}`;
+
+        const catalogPayload = {
+          examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+          stageId: EXAM_META.stageId, termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "",
+          examTitle: EXAM_META.examTitle, totalQuestions: RAW_QUESTIONS.length,
+          totalMaxScore: computeQuestionsMaxScore(RAW_QUESTIONS),
+          fileName: EXAM_META.fileName, filePath: detectedPath, examUrl: detectedUrl,
+          lessons: EXAM_META.lessons, answerKey: buildAnswerKeyArray(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (!hasDurationInCloud) catalogPayload.durationMinutes = EXAM_META.durationMinutes || 40;
+        await ref.set(catalogPayload, { merge: true });
+      } catch (e) { console.warn("Catalog sync warning:", e); }
+    }
+
+    const groupSelect = document.getElementById("studentGroupSelect");
+    const customGroupWrap = document.getElementById("customGroupWrap");
+    const customGroupInput = document.getElementById("customGroupInput");
+    const codeModeWrap = document.getElementById("codeModeWrap");
+    const standardFieldsWrap = document.getElementById("standardFieldsWrap");
+    const codeLookupInput = document.getElementById("codeLookupInput");
+    const codeVerifiedBox = document.getElementById("codeVerifiedBox");
+
+    function populateGroupDropdown(groupsArr, allowManual) {
+      const prevVal = groupSelect.value;
+      groupSelect.innerHTML = `<option value="">— اختر مجموعتك —</option>`;
+      (groupsArr || []).forEach((g) => { const opt = document.createElement("option"); opt.value = g; opt.textContent = g; groupSelect.appendChild(opt); });
+      if (allowManual) { const other = document.createElement("option"); other.value = "__OTHER__"; other.textContent = "✏️ مجموعة أخرى (كتابة الاسم يدوياً)"; groupSelect.appendChild(other); }
+      if (prevVal && [...groupSelect.options].some(o => o.value === prevVal)) groupSelect.value = prevVal;
+    }
+
+    groupSelect.addEventListener("change", () => {
+      if (groupSelect.value === "__OTHER__") { customGroupWrap.classList.remove("hidden"); customGroupInput.focus(); }
+      else customGroupWrap.classList.add("hidden");
+    });
+
+    function verifyRegisteredCode() {
+      const raw = codeLookupInput.value.trim();
+      const key = normalizeKey(raw);
+      const digits = normalizeDigitsOnly(raw);
+      if (key.length < 2) { showStartError("يرجى كتابة كودك أو رقم موبايلك المسجل أولاً."); verifiedStudent = null; codeVerifiedBox.classList.add("hidden"); return null; }
+      const found = gradeRosterEntries.find((e) => (e.codeKey && e.codeKey === key) || (digits.length >= 6 && e.code && normalizeDigitsOnly(e.code) === digits));
+      if (!found) {
+        verifiedStudent = null; codeVerifiedBox.classList.add("hidden");
+        showStartError(`❌ هذا الكود غير مسجّل في قائمة طلاب هذا الصف. تواصل مع ${getTeacherName()} (${getTeacherPhone()}).`);
+        return null;
+      }
+      startError.style.display = "none";
+      verifiedStudent = found;
+      codeVerifiedBox.innerHTML = `✅ تم التحقق بنجاح!<br/>👤 <strong>الاسم:</strong> ${escapeHtmlSafe(found.name)} &nbsp;|&nbsp; 📌 <strong>المجموعة:</strong> ${escapeHtmlSafe(found.group)}`;
+      codeVerifiedBox.classList.remove("hidden");
+      return found;
+    }
+    document.getElementById("verifyCodeBtn").addEventListener("click", verifyRegisteredCode);
+    codeLookupInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); verifyRegisteredCode(); } });
+
+    async function loadGradeGroupsAndRoster() {
+      const defaults = (CFG.defaultGroups && CFG.defaultGroups[EXAM_META.gradeId]) || ["المجموعة الأولى", "المجموعة الثانية"];
+      populateGroupDropdown(defaults, true);
+      if (!isCloudReady || !db) return;
+      try {
+        const doc = await db.collection(COLS.settings).doc("groups_v1").get();
+        if (doc.exists) {
+          const data = doc.data() || {};
+          const gradeGroups = data.byGrade && Array.isArray(data.byGrade[EXAM_META.gradeId]) && data.byGrade[EXAM_META.gradeId].length
+            ? data.byGrade[EXAM_META.gradeId] : defaults;
+          populateGroupDropdown(gradeGroups, data.allowManualGroup === true);
+
+          gradeRosterEntries = [];
+          const gradeRosters = (data.rosters && data.rosters[EXAM_META.gradeId]) || {};
+          Object.keys(gradeRosters).forEach((grpName) => {
+            (Array.isArray(gradeRosters[grpName]) ? gradeRosters[grpName] : []).forEach((line) => {
+              const p = parseRosterLine(line);
+              if (p.codeKey) gradeRosterEntries.push({ code: p.code, codeKey: p.codeKey, name: p.name || line, group: grpName });
+            });
+          });
+          requireRegisteredCode = data.requireRegisteredCode === true && gradeRosterEntries.length > 0;
+          codeModeWrap.classList.toggle("hidden", !requireRegisteredCode);
+          standardFieldsWrap.classList.toggle("hidden", requireRegisteredCode);
+          if (requireRegisteredCode) {
+            document.getElementById("startInstructionText").textContent = "🔐 الدخول لهذا الاختبار بالكود المسجّل فقط: أدخل كودك ليتم سحب اسمك ومجموعتك تلقائياً.";
+          }
+        }
+      } catch (e) {}
+    }
+
+    const closedScreen = document.getElementById("closedScreen");
+    const startScreen = document.getElementById("startScreen");
+    const examScreen = document.getElementById("examScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const reactivatedBanner = document.getElementById("reactivatedBanner");
+    const studentNameInput = document.getElementById("studentName");
+    const studentPhoneInput = document.getElementById("studentPhone");
+    const startError = document.getElementById("startError");
+    const startBtn = document.getElementById("startBtn");
+    const qCounter = document.getElementById("qCounter");
+    const attemptPill = document.getElementById("attemptPill");
+    const lessonTag = document.getElementById("lessonTag");
+    const timerBox = document.getElementById("timerBox");
+    const timerIcon = document.getElementById("timerIcon");
+    const timerText = document.getElementById("timerText");
+    const progressBar = document.getElementById("progressBar");
+    const qTimerWrap = document.getElementById("qTimerWrap");
+    const qTimerBar = document.getElementById("qTimerBar");
+    const questionText = document.getElementById("questionText");
+    const svgBox = document.getElementById("svgBox");
+    const optionsList = document.getElementById("optionsList");
+    const essayBox = document.getElementById("essayBox");
+    const essayInput = document.getElementById("essayInput");
+    const nextBtn = document.getElementById("nextBtn");
+    const retrySyncBtn = document.getElementById("retrySyncBtn");
+    const checkReactivationBtn = document.getElementById("checkReactivationBtn");
+    const reactivationCheckMsg = document.getElementById("reactivationCheckMsg");
+
+    let state = null;
+    let lastShownResult = null;
+    let timerInterval = null;
+    let selectedOptionIndex = null;
+
+    function showStartError(msg) { startError.textContent = msg; startError.style.display = "block"; }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function prepareShuffledExam() {
+      let mcqs = shuffleArray(RAW_QUESTIONS.filter(q => q.type !== "essay"));
+      let essays = shuffleArray(RAW_QUESTIONS.filter(q => q.type === "essay"));
+      if (liveMcqLimit > 0) mcqs = mcqs.slice(0, liveMcqLimit);
+      if (liveEssayLimit > 0) essays = essays.slice(0, liveEssayLimit);
+      const selectedPool = shuffleArray([...mcqs, ...essays]);
+
+      return selectedPool.map((q) => {
+        if (q.type === "essay") {
+          return {
+            id: q.id, type: "essay", lesson: q.lesson, lessonName: q.lessonName,
+            text: q.text, svg: q.svg || "", maxScore: Number(q.maxScore) || 1,
+            modelAnswer: q.modelAnswer || "", keywords: q.keywords || []
+          };
+        }
+        const indexedOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.correct }));
+        return {
+          id: q.id, type: "mcq", lesson: q.lesson, lessonName: q.lessonName,
+          text: q.text, svg: q.svg || "", maxScore: Number(q.maxScore) || 1,
+          correctAnswer: q.options[q.correct], options: shuffleArray(indexedOptions)
+        };
+      });
+    }
+
+    function gradeEssayAnswer(studentText, q) {
+      const maxS = Number(q.maxScore) || 1;
+      const norm = normalizeArabicText(studentText);
+      const groups = Array.isArray(q.keywords) ? q.keywords : [];
+      if (!norm || norm.length < 1) return { autoScore: 0, matchedKeywords: [] };
+
+      const nums = norm.match(/\d+/g) || [];
+      const latinTokens = norm.match(/[a-z]+/g) || [];
+      const stripDef = (s) => s.split(" ").map(w => w.replace(/^ال(?=[\u0600-\u06FF]{2,})/, "")).join(" ");
+      const normNoAl = stripDef(norm);
+
+      const matchKeyword = (kw) => {
+        const k = normalizeArabicText(kw);
+        if (!k) return false;
+        // 1) مطابقة دقيقة للأرقام (حتى لا يطابق 11 داخل 110)
+        if (/^\d+$/.test(k)) return nums.includes(k);
+        // 2) مطابقة دقيقة للرموز الكيميائية (1-3 أحرف إنجليزية مثل K أو Au أو Cl)
+        if (/^[a-z]{1,3}$/.test(k)) return latinTokens.includes(k);
+        // 3) مطابقة مرنة للمصطلحات العربية مع تجاهل «الـ» التعريف والهمزات والتاء المربوطة
+        const kNoAl = stripDef(k);
+        return norm.includes(k) || (kNoAl && normNoAl.includes(kNoAl));
+      };
+
+      if (!groups.length) {
+        const exact = matchKeyword(q.modelAnswer || "");
+        return { autoScore: exact ? maxS : 0, matchedKeywords: exact ? [q.modelAnswer] : [] };
+      }
+      const matched = [];
+      groups.forEach((grp) => {
+        const list = Array.isArray(grp) ? grp : [grp];
+        const hit = list.find(matchKeyword);
+        if (hit) matched.push(hit);
+      });
+      const rounded = Math.round(((matched.length / groups.length) * maxS) * 2) / 2;
+      return { autoScore: Math.min(maxS, rounded), matchedKeywords: matched };
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function formatDurationArabic(sec) {
+      return `${Math.floor(sec / 60)} دقيقة و ${sec % 60} ثانية`;
+    }
+
+    function getGradeLabel(pct) {
+      if (pct >= 90) return "🏆 عبقري متفوق (امتياز)";
+      if (pct >= 80) return "🌟 ممتاز جداً";
+      if (pct >= 70) return "👍 جيد جداً";
+      if (pct >= 60) return "📘 جيد";
+      return "💪 يحتاج لمراجعة الأفكار العليا";
+    }
+
+    function saveActiveState() {
+      if (!state) return;
+      try { localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getSubmissionDocId(studentKey) { return `${EXAM_META.examId}__${studentKey}`; }
+
+    function normalizeHistoryFromDoc(d) {
+      if (Array.isArray(d.attemptsHistory) && d.attemptsHistory.length > 0) return d.attemptsHistory;
+      if (d.status === "completed") {
+        return [{
+          attemptNumber: 1, score: Number(d.score) || 0, total: Number(d.total) || computeQuestionsMaxScore(RAW_QUESTIONS),
+          percentage: Number(d.percentage) || 0, grade: d.grade || "", timeSpent: d.timeSpent || "—",
+          reason: d.reason || "إتمام الاختبار", dateStr: d.dateStr || "—", finishedAtMs: d.finishedAtMs || Date.now(),
+          lessonsBreakdown: d.lessonsBreakdown || []
+        }];
+      }
+      return [];
+    }
+
+    function getEffectiveMaxAttempts(docData) {
+      return Math.max(docData && Number(docData.maxAttempts) ? Number(docData.maxAttempts) : 1, examDefaultMaxAttempts, 1);
+    }
+
+    // Anti-Cheat Tab Switch Tracker
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state && !examScreen.classList.contains("hidden")) {
+        state.tabSwitches = (Number(state.tabSwitches) || 0) + 1;
+        if (!isTeacherPreview) saveActiveState();
+        if (!isTeacherPreview && isCloudReady && db && state.studentKey) {
+          db.collection(COLS.submissions).doc(getSubmissionDocId(state.studentKey)).update({
+            tabSwitches: state.tabSwitches,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+        }
+      }
+    });
+
+    essayInput.addEventListener("input", () => {
+      if (state && state.questions[state.currentIndex] && state.questions[state.currentIndex].type === "essay") {
+        nextBtn.disabled = essayInput.value.trim().length < 1;
+      }
+    });
+
+    function computeRunningPartialScore() {
+      if (!state || !Array.isArray(state.answers)) return 0;
+      let sum = 0;
+      state.answers.forEach((a) => {
+        if (a.type === "essay") sum += Number(a.earned) || 0;
+        else if (a.isCorrect) sum += Number(a.maxScore) || 1;
+      });
+      return Math.round(sum * 10) / 10;
+    }
+
+    function commitCurrentAnswerAndAdvance(isTimeout) {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      if (q.type === "essay") {
+        const txt = essayInput.value.trim();
+        if (!isTimeout && txt.length < 1) return;
+        const graded = txt.length >= 1 ? gradeEssayAnswer(txt, q) : { autoScore: 0, matchedKeywords: [] };
+        state.answers.push({
+          id: q.id, type: "essay", lesson: q.lesson, text: q.text,
+          userAnswer: txt || "انتهى وقت السؤال دون إجابة",
+          correctAnswer: q.modelAnswer, maxScore: q.maxScore,
+          earned: graded.autoScore, matchedKeywords: graded.matchedKeywords,
+          isCorrect: graded.autoScore >= q.maxScore, timedOut: !!isTimeout
+        });
+      } else {
+        if (!isTimeout && selectedOptionIndex === null) return;
+        if (selectedOptionIndex !== null) {
+          const chosen = q.options[selectedOptionIndex];
+          state.answers.push({
+            id: q.id, type: "mcq", lesson: q.lesson, text: q.text,
+            userAnswer: chosen.text, correctAnswer: q.correctAnswer,
+            maxScore: q.maxScore || 1, isCorrect: !!chosen.isCorrect, timedOut: !!isTimeout
+          });
+        } else {
+          state.answers.push({
+            id: q.id, type: "mcq", lesson: q.lesson, text: q.text,
+            userAnswer: "انتهى وقت السؤال دون إجابة", correctAnswer: q.correctAnswer,
+            maxScore: q.maxScore || 1, isCorrect: false, timedOut: true
+          });
+        }
+      }
+
+      if (state.currentIndex + 1 >= state.questions.length) {
+        finishExam(isTimeout && state.timerMode === "total" ? "انتهاء الوقت المحدد" : "إتمام جميع الأسئلة");
+      } else {
+        state.currentIndex++;
+        state.questionStartTimeMs = Date.now();
+        if (!isTeacherPreview) saveActiveState();
+        const runningScore = computeRunningPartialScore();
+        if (!isTeacherPreview && isCloudReady && db && state.studentKey) {
+          db.collection(COLS.submissions).doc(getSubmissionDocId(state.studentKey)).update({
+            answeredCount: state.answers.length,
+            partialScore: runningScore,
+            lastActivityMs: Date.now(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+        }
+        renderQuestion();
+        if (state.timerMode === "per_question") startTimer();
+      }
+    }
+
+    function renderQuestion() {
+      const total = state.questions.length;
+      const idx = state.currentIndex;
+      const q = state.questions[idx];
+      selectedOptionIndex = null;
+      nextBtn.disabled = true;
+
+      qCounter.textContent = `سؤال ${idx + 1} من ${total}`;
+      attemptPill.textContent = `المحاولة #${state.attemptNumber || 1}`;
+      lessonTag.textContent = q.lessonName;
+      progressBar.style.width = `${(idx / total) * 100}%`;
+      nextBtn.textContent = (idx === total - 1) ? "إنهاء الاختبار وحفظ النتيجة ✓" : "السؤال التالي ⟵";
+
+      questionText.textContent = `${idx + 1}) ${q.text}`;
+
+      if (q.svg && q.svg.trim() !== "") { svgBox.innerHTML = q.svg; svgBox.classList.remove("hidden"); }
+      else { svgBox.innerHTML = ""; svgBox.classList.add("hidden"); }
+
+      if (q.type === "essay") {
+        optionsList.classList.add("hidden"); optionsList.innerHTML = "";
+        essayBox.classList.remove("hidden"); essayInput.value = ""; essayInput.focus();
+      } else {
+        essayBox.classList.add("hidden"); optionsList.classList.remove("hidden"); optionsList.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.className = "option-item";
+          div.innerHTML = `<span class="opt-letter">${ARABIC_LETTERS[i]}</span><span>${opt.text}</span>`;
+          div.addEventListener("click", () => {
+            document.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+            div.classList.add("selected");
+            selectedOptionIndex = i;
+            nextBtn.disabled = false;
+          });
+          optionsList.appendChild(div);
+        });
+      }
+
+      if (state.timerMode === "per_question") {
+        timerBox.classList.add("perq");
+        timerIcon.textContent = "⚡";
+        qTimerWrap.classList.remove("hidden");
+      } else {
+        timerBox.classList.remove("perq");
+        timerIcon.textContent = "⏱️";
+        qTimerWrap.classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+
+      if (state.timerMode === "per_question") {
+        const qSec = Math.max(15, Number(state.questionTimeSeconds) || liveQuestionSeconds || 60);
+        if (!state.questionStartTimeMs) state.questionStartTimeMs = Date.now();
+        const tickQ = () => {
+          const elapsed = Math.floor((Date.now() - state.questionStartTimeMs) / 1000);
+          const remaining = qSec - elapsed;
+          timerText.textContent = formatTime(remaining);
+          const pct = Math.max(0, Math.min(100, (remaining / qSec) * 100));
+          qTimerBar.style.width = pct + "%";
+          const isUrgent = remaining <= Math.min(10, Math.ceil(qSec * 0.25));
+          timerBox.classList.toggle("urgent", isUrgent);
+          qTimerBar.classList.toggle("urgent", isUrgent);
+          if (remaining <= 0) {
+            clearInterval(timerInterval);
+            showToast("⚡ انتهى وقت السؤال! تم الانتقال للسؤال التالي", "warn", 2000);
+            commitCurrentAnswerAndAdvance(true);
+          }
+        };
+        tickQ();
+        timerInterval = setInterval(tickQ, 500);
+        return;
+      }
+
+      const durSec = (state.durationMinutes || liveDurationMinutes || 40) * 60;
+      const tickTotal = () => {
+        const elapsed = Math.floor((Date.now() - state.startTimeMs) / 1000);
+        const remaining = durSec - elapsed;
+        timerText.textContent = formatTime(remaining);
+        timerBox.classList.toggle("urgent", remaining <= 300);
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          finishExam("انتهاء الوقت المحدد");
+        }
+      };
+      tickTotal();
+      timerInterval = setInterval(tickTotal, 1000);
+    }
+
+    async function saveFinalResultToFirestore(res) {
+      const syncBox = document.getElementById("syncStatusBox");
+      lastShownResult = res;
+      retrySyncBtn.classList.add("hidden");
+
+      if (!isCloudReady || !db) {
+        syncBox.className = "sync-status sync-warn";
+        syncBox.textContent = "⚠️ لم يتصل بالسحابة؛ أرسل نتيجتك عبر زر الواتساب بالأسفل.";
+        syncBox.classList.remove("hidden");
+        return;
+      }
+
+      syncBox.className = "sync-status sync-sending";
+      syncBox.textContent = "⏳ جاري حفظ نتيجة آخر محاولة وسجل محاولاتك تلقائياً...";
+      syncBox.classList.remove("hidden");
+
+      try {
+        const docId = getSubmissionDocId(res.studentKey);
+        await db.collection(COLS.submissions).doc(docId).set({
+          examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+          stageId: EXAM_META.stageId, termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "",
+          examTitle: EXAM_META.examTitle, studentKey: res.studentKey, studentName: res.studentName,
+          studentPhone: res.studentPhone, studentGroup: res.studentGroup, status: "completed",
+          score: res.score, partialScore: res.score, mcqScore: res.mcqScore, essayScore: res.essayScore,
+          total: res.total, answeredCount: res.answeredCount, percentage: res.percentage, grade: res.grade,
+          lessonsBreakdown: res.lessonsBreakdown, wrongQuestionIds: res.wrongQuestionIds || [],
+          reviewItems: res.reviewItems || [], essayAnswers: res.essayAnswers || [],
+          tabSwitches: Number(res.tabSwitches) || 0, timeSpent: res.timeSpent, reason: res.reason,
+          dateStr: res.dateStr, attemptsUsed: res.attemptsUsed, maxAttempts: res.maxAttempts,
+          currentAttemptNumber: res.attemptsUsed, attemptsHistory: res.attemptsHistory,
+          startedAtMs: res.startedAtMs || Date.now(), finishedAtMs: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        syncBox.className = "sync-status sync-ok";
+        syncBox.textContent = `✅ تم حفظ نتيجتك (المحاولة #${res.attemptsUsed}) تلقائياً في سجل (${EXAM_META.gradeName} — ${res.studentGroup}) بنجاح!`;
+      } catch (err) {
+        console.error("Firestore save error:", err);
+        syncBox.className = "sync-status sync-warn";
+        syncBox.textContent = "⚠️ تعذّر الحفظ بسبب ضعف الاتصال؛ اضغط زر إعادة المحاولة أو أرسلها عبر واتساب.";
+        retrySyncBtn.classList.remove("hidden");
+      }
+    }
+
+    retrySyncBtn.addEventListener("click", () => { if (lastShownResult) saveFinalResultToFirestore(lastShownResult); });
+    document.getElementById("teacherRetryNowBtn").addEventListener("click", () => {
+      if (!isTeacherPreview) return;
+      clearInterval(timerInterval);
+      state = null;
+      resultScreen.classList.add("hidden");
+      examScreen.classList.add("hidden");
+      closedScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      startBtn.disabled = false;
+      startBtn.textContent = "👑 ابدأ تجربة جديدة الآن (محاولات لا نهائية)";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("👑 جاهز لتجربة جديدة بلا حدود!", "info", 2200);
+    });
+
+    function renderReviewSection(res) {
+      const btn = document.getElementById("toggleReviewListBtn");
+      const wrap = document.getElementById("reviewListWrap");
+      const hiddenNote = document.getElementById("reviewHiddenNote");
+      const items = Array.isArray(res.reviewItems) ? res.reviewItems : [];
+
+      if ((showReviewToStudents || isTeacherPreview) && items.length > 0) {
+        btn.classList.remove("hidden");
+        hiddenNote.classList.add("hidden");
+        wrap.innerHTML = items.map((it, i) => `
+          <div class="rev-item ${it.isCorrect ? "ok" : "bad"}">
+            <div class="rev-q">${i + 1}) ${escapeHtmlSafe(it.text)}</div>
+            <div class="rev-a" style="color:${it.isCorrect ? "#15803d" : "#b91c1c"};">
+              ${it.isCorrect ? "✅" : "❌"} إجابتك: ${escapeHtmlSafe(it.userAnswer || "لم تُجب")}
+            </div>
+            ${!it.isCorrect ? `<div class="rev-a" style="color:#15803d; margin-top:3px;">✔️ الإجابة الصحيحة: ${escapeHtmlSafe(it.correctAnswer)}</div>` : ""}
+          </div>
+        `).join("");
+      } else {
+        btn.classList.add("hidden"); wrap.classList.add("hidden"); hiddenNote.classList.remove("hidden");
+      }
+    }
+    document.getElementById("toggleReviewListBtn").addEventListener("click", () => document.getElementById("reviewListWrap").classList.toggle("hidden"));
+
+    // Downloadable PNG Appreciation Certificate
+    function drawAndDownloadCertificate(res) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200; canvas.height = 850;
+      const ctx = canvas.getContext("2d");
+      const t = THEMES[brandingData.theme] || THEMES.turquoise;
+
+      const finishDraw = (avatarImg) => {
+        const bgGrad = ctx.createLinearGradient(0, 0, 1200, 850);
+        bgGrad.addColorStop(0, "#ffffff"); bgGrad.addColorStop(0.5, "#f8fafc"); bgGrad.addColorStop(1, "#f0fdfa");
+        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 1200, 850);
+
+        ctx.strokeStyle = t.certAccent || "#0f766e"; ctx.lineWidth = 18; ctx.strokeRect(24, 24, 1152, 802);
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 4; ctx.strokeRect(46, 46, 1108, 758);
+
+        const ribGrad = ctx.createLinearGradient(60, 60, 1140, 180);
+        ribGrad.addColorStop(0, t.primary); ribGrad.addColorStop(1, t.dark);
+        ctx.fillStyle = ribGrad; ctx.fillRect(58, 58, 1084, 128);
+
+        if (avatarImg) {
+          ctx.save(); ctx.beginPath(); ctx.arc(1050, 122, 46, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+          ctx.drawImage(avatarImg, 1004, 76, 92, 92); ctx.restore();
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(1050, 122, 46, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        ctx.direction = "rtl"; ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 38px Cairo, Tahoma, Arial";
+        ctx.fillText(getBrandName(), 600, 118);
+        ctx.fillStyle = "#fef08a"; ctx.font = "700 22px Cairo, Tahoma, Arial";
+        ctx.fillText(`تحت إشراف: ${getTeacherName()}  |  ${getTeacherPhone()}`, 600, 160);
+
+        ctx.fillStyle = "#b45309"; ctx.font = "900 48px Cairo, Tahoma, Arial";
+        ctx.fillText("شهادة تقدير وتفوق", 600, 265);
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(410, 286); ctx.lineTo(790, 286); ctx.stroke();
+
+        ctx.fillStyle = "#334155"; ctx.font = "700 26px Cairo, Tahoma, Arial";
+        ctx.fillText(`تتشرف منظومة ${getBrandName()} بتكريم الطالب / الطالبة:`, 600, 342);
+        ctx.fillStyle = t.primary; ctx.font = "900 46px Cairo, Tahoma, Arial";
+        ctx.fillText(res.studentName || "—", 600, 412);
+        ctx.fillStyle = "#475569"; ctx.font = "700 24px Cairo, Tahoma, Arial";
+        ctx.fillText(`${res.gradeName || EXAM_META.gradeName}  —  ${res.studentGroup || ""}`, 600, 462);
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 24px Cairo, Tahoma, Arial";
+        ctx.fillText(`لإتمامه: ${EXAM_META.examTitle}`, 600, 514);
+
+        ctx.fillStyle = "#f0fdfa"; ctx.strokeStyle = t.primary; ctx.lineWidth = 3;
+        ctx.fillRect(230, 548, 740, 118); ctx.strokeRect(230, 548, 740, 118);
+        ctx.fillStyle = t.primary; ctx.font = "900 42px Cairo, Tahoma, Arial";
+        ctx.fillText(`الدرجة: ${res.score} / ${res.total}   (${res.percentage}%)`, 600, 602);
+        ctx.fillStyle = "#b45309"; ctx.font = "800 27px Cairo, Tahoma, Arial";
+        ctx.fillText(`التقدير: ${res.grade || ""}`, 600, 648);
+
+        ctx.fillStyle = "#475569"; ctx.font = "700 21px Cairo, Tahoma, Arial"; ctx.textAlign = "right";
+        ctx.fillText(`التاريخ: ${res.dateStr || ""}`, 1100, 748);
+        ctx.textAlign = "left"; ctx.fillStyle = "#0f172a"; ctx.font = "800 23px Cairo, Tahoma, Arial";
+        ctx.fillText(`توقيع المعلم: ${getTeacherName()}`, 100, 748);
+        ctx.fillStyle = t.primary; ctx.font = "700 19px Cairo, Tahoma, Arial";
+        ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", 100, 780);
+
+        const a = document.createElement("a");
+        a.download = `شهادة_${(res.studentName || "طالب").replace(/\s+/g, "_")}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("🏅 تم تحميل شهادة التقدير بنجاح!", "success");
+      };
+
+      if (brandingData.teacherAvatar) {
+        const img = new Image(); img.onload = () => finishDraw(img); img.onerror = () => finishDraw(null);
+        img.src = brandingData.teacherAvatar;
+      } else finishDraw(null);
+    }
+    document.getElementById("downloadCertBtn").addEventListener("click", () => { if (lastShownResult) drawAndDownloadCertificate(lastShownResult); });
+
+    function showResultScreen(res, triggerSync, customSyncNote) {
+      lastShownResult = res;
+      closedScreen.classList.add("hidden"); startScreen.classList.add("hidden");
+      examScreen.classList.add("hidden"); resultScreen.classList.remove("hidden");
+
+      const history = normalizeHistoryFromDoc(res);
+      const attemptsUsed = res.attemptsUsed || history.length || 1;
+      const maxAttempts = res.maxAttempts || Math.max(attemptsUsed, examDefaultMaxAttempts);
+
+      document.getElementById("finalScoreBig").textContent = `${res.score}/${res.total}`;
+      document.getElementById("finalPercentSmall").textContent = `${res.percentage}%`;
+      document.getElementById("gradeBadge").textContent = res.grade;
+      document.getElementById("finishReasonText").textContent = `المحاولة رقم ${attemptsUsed} — سبب الإنهاء: ${res.reason}`;
+      document.getElementById("resName").textContent = res.studentName;
+      document.getElementById("resGrade").textContent = res.gradeName || EXAM_META.gradeName;
+      document.getElementById("resGroup").textContent = res.studentGroup;
+      document.getElementById("resPhone").textContent = res.studentPhone || res.studentKey || "—";
+      document.getElementById("resAttempts").textContent = isTeacherPreview ? "∞ وضع المعلم (بلا حدود)" : `${attemptsUsed} من ${maxAttempts}`;
+      document.getElementById("teacherRetryNowBtn").classList.toggle("hidden", !isTeacherPreview);
+      document.getElementById("resTime").textContent = res.timeSpent;
+
+      const histBox = document.getElementById("attemptsHistoryBox");
+      const histChips = document.getElementById("attemptsHistoryChips");
+      if (history.length > 0) {
+        histChips.innerHTML = "";
+        history.forEach((h, i) => {
+          const isLast = i === history.length - 1;
+          const chip = document.createElement("span");
+          chip.className = "history-chip" + (isLast ? " latest" : "");
+          chip.textContent = `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total} (${h.percentage}%)${isLast ? " ★ آخر محاولة" : ""}`;
+          histChips.appendChild(chip);
+        });
+        histBox.classList.remove("hidden");
+      } else histBox.classList.add("hidden");
+
+      const breakdown = res.lessonsBreakdown || [];
+      const listEl = document.getElementById("breakdownList");
+      listEl.innerHTML = "";
+      breakdown.forEach((b) => {
+        const pct = b.max > 0 ? Math.round((b.got / b.max) * 100) : 0;
+        const item = document.createElement("div");
+        item.className = "breakdown-item";
+        item.innerHTML = `<div class="breakdown-head"><span>${b.name}</span><span style="color:var(--primary);">${b.got} / ${b.max} (${pct}%)</span></div><div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>`;
+        listEl.appendChild(item);
+      });
+
+      renderReviewSection(res);
+
+      const histSummary = history.length > 1 ? "📜 *كل المحاولات:* " + history.map((h, i) => `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}`).join(" | ") : "";
+      const waMsg = [
+        `🌟 *نتيجة ${EXAM_META.examTitle}*`,
+        `🎓 *الصف:* ${EXAM_META.gradeName}${EXAM_META.unitName ? ` (${EXAM_META.unitName})` : ""}`,
+        `👤 *الطالب:* ${res.studentName}`, `📌 *المجموعة:* ${res.studentGroup}`,
+        `📱 *الموبايل / الكود:* ${res.studentPhone || res.studentKey}`,
+        `🎯 *درجة آخر محاولة (م${attemptsUsed}):* ${res.score} / ${res.total} (${res.percentage}%)`,
+        histSummary, `🏅 *التقدير:* ${res.grade}`, `⏱️ *الوقت المستغرق:* ${res.timeSpent}`
+      ].filter(Boolean).join("\n");
+      document.getElementById("whatsappBtn").href = `https://wa.me/${getTeacherWhatsapp()}?text=${encodeURIComponent(waMsg)}`;
+
+      const syncBox = document.getElementById("syncStatusBox");
+      if (triggerSync) saveFinalResultToFirestore(res);
+      else if (customSyncNote) { syncBox.className = "sync-status sync-ok"; syncBox.textContent = customSyncNote; syncBox.classList.remove("hidden"); }
+    }
+
+    function unlockStartForNewAttempt(prefill, used, maxAllowed) {
+      try { localStorage.removeItem(STORAGE_KEY_DONE); } catch (e) {}
+      resultScreen.classList.add("hidden"); examScreen.classList.add("hidden"); startScreen.classList.remove("hidden");
+      startBtn.disabled = false; startBtn.textContent = "🚀 ابدأ المحاولة الجديدة الآن";
+      if (prefill) {
+        if (requireRegisteredCode && (prefill.studentPhone || prefill.studentKey)) { codeLookupInput.value = prefill.studentPhone || prefill.studentKey; verifyRegisteredCode(); }
+        else {
+          if (prefill.studentName) studentNameInput.value = prefill.studentName;
+          if (prefill.studentPhone) studentPhoneInput.value = prefill.studentPhone;
+          if (prefill.studentGroup && [...groupSelect.options].some(o => o.value === prefill.studentGroup)) groupSelect.value = prefill.studentGroup;
+        }
+      }
+      reactivatedBanner.textContent = `✅ تم إعادة تنشيط الاختبار لك بواسطة ${getTeacherName()}! يمكنك الآن بدء المحاولة رقم (${used + 1} من ${maxAllowed}).`;
+      reactivatedBanner.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    checkReactivationBtn.addEventListener("click", async () => {
+      if (!isCloudReady || !db || !lastShownResult || !lastShownResult.studentKey) { showToast("تعذّر الاتصال بالسحابة حالياً", "warn"); return; }
+      checkReactivationBtn.disabled = true; reactivationCheckMsg.textContent = "⏳ جاري التحديث من السحابة...";
+      try {
+        await syncExamCatalogAndPolicy();
+        renderReviewSection(lastShownResult);
+        const snap = await db.collection(COLS.submissions).doc(getSubmissionDocId(lastShownResult.studentKey)).get();
+        if (!snap.exists) {
+          if (!isExamClosed) { unlockStartForNewAttempt(lastShownResult, 0, examDefaultMaxAttempts); return; }
+        } else {
+          const d = snap.data() || {};
+          lastShownResult = { ...lastShownResult, ...d };
+          document.getElementById("finalScoreBig").textContent = `${lastShownResult.score}/${lastShownResult.total}`;
+          document.getElementById("finalPercentSmall").textContent = `${lastShownResult.percentage}%`;
+          document.getElementById("gradeBadge").textContent = lastShownResult.grade;
+          const used = Number(d.attemptsUsed) || normalizeHistoryFromDoc(d).length || 0;
+          const maxAllowed = getEffectiveMaxAttempts(d);
+          if (!isExamClosed && used < maxAllowed && d.status !== "in_progress") { unlockStartForNewAttempt(d, used, maxAllowed); return; }
+          reactivationCheckMsg.textContent = showReviewToStudents
+            ? "✅ تم التحديث! مراجعة الأخطاء متاحة الآن بالأسفل."
+            : `ℹ️ تم التحديث (استخدمت ${used} من ${maxAllowed} محاولة).`;
+        }
+      } catch (err) { reactivationCheckMsg.textContent = "⚠️ حدث خطأ أثناء التحقق، تأكد من اتصال الإنترنت."; }
+      finally { checkReactivationBtn.disabled = false; }
+    });
+
+    function finishExam(reason) {
+      clearInterval(timerInterval);
+      const totalElapsedSec = Math.max(1, Math.floor((Date.now() - state.startTimeMs) / 1000));
+      const capSec = state.timerMode === "per_question"
+        ? (state.questions.length * (Number(state.questionTimeSeconds) || 60))
+        : ((state.durationMinutes || liveDurationMinutes || 40) * 60);
+      const elapsedSec = Math.min(capSec, totalElapsedSec);
+
+      let mcqScore = 0, essayScore = 0;
+      const lessonEarned = {}, lessonMax = {}, lessonNames = {};
+      state.questions.forEach((q) => {
+        lessonMax[q.lesson] = (lessonMax[q.lesson] || 0) + (Number(q.maxScore) || 1);
+        lessonNames[q.lesson] = q.lessonName || (`القسم ${q.lesson}`);
+      });
+
+      const wrongQuestionIds = [], reviewItems = [], essayAnswers = [];
+      state.answers.forEach((ans) => {
+        if (ans.type === "essay") {
+          essayScore += Number(ans.earned) || 0;
+          lessonEarned[ans.lesson] = (lessonEarned[ans.lesson] || 0) + (Number(ans.earned) || 0);
+          if ((Number(ans.earned) || 0) < (Number(ans.maxScore) || 1)) wrongQuestionIds.push(ans.id);
+          essayAnswers.push({ id: ans.id, text: ans.text, studentAnswer: ans.userAnswer, modelAnswer: ans.correctAnswer, autoScore: ans.earned, teacherScore: null, maxScore: ans.maxScore, matchedKeywords: ans.matchedKeywords || [], reviewed: false });
+          reviewItems.push({ id: ans.id, type: "essay", text: ans.text, userAnswer: ans.userAnswer, correctAnswer: ans.correctAnswer, isCorrect: (Number(ans.earned) || 0) >= (Number(ans.maxScore) || 1) });
+        } else {
+          if (ans.isCorrect) {
+            mcqScore += Number(ans.maxScore) || 1;
+            lessonEarned[ans.lesson] = (lessonEarned[ans.lesson] || 0) + (Number(ans.maxScore) || 1);
+          } else wrongQuestionIds.push(ans.id);
+          reviewItems.push({ id: ans.id, type: "mcq", text: ans.text, userAnswer: ans.userAnswer, correctAnswer: ans.correctAnswer, isCorrect: !!ans.isCorrect });
+        }
+      });
+
+      const score = Math.round((mcqScore + essayScore) * 10) / 10;
+      const total = computeQuestionsMaxScore(state.questions);
+      const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+
+      const lessonsBreakdown = Object.keys(lessonMax).sort((a, b) => Number(a) - Number(b)).map((lid) => ({
+        id: Number(lid),
+        name: lessonNames[lid],
+        got: Math.round((lessonEarned[lid] || 0) * 10) / 10,
+        max: lessonMax[lid]
+      }));
+
+      const nowStr = new Date().toLocaleString("ar-EG", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const prevHistory = Array.isArray(state.previousHistory) ? state.previousHistory.slice() : [];
+      const thisAttemptNumber = state.attemptNumber || (prevHistory.length + 1);
+      const fullHistory = [...prevHistory, {
+        attemptNumber: thisAttemptNumber, score, total, percentage,
+        grade: getGradeLabel(percentage), timeSpent: formatDurationArabic(elapsedSec),
+        reason, dateStr: nowStr, finishedAtMs: Date.now(), lessonsBreakdown
+      }];
+      const maxAllowed = Math.max(state.maxAttempts || 1, fullHistory.length, examDefaultMaxAttempts);
+
+      const finalResult = {
+        examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+        termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "", examTitle: EXAM_META.examTitle,
+        studentKey: state.studentKey, studentName: state.studentName, studentPhone: state.studentPhone, studentGroup: state.studentGroup,
+        score, mcqScore, essayScore, total, answeredCount: state.answers.length, percentage,
+        grade: getGradeLabel(percentage), lessonsBreakdown, wrongQuestionIds, reviewItems, essayAnswers,
+        tabSwitches: Number(state.tabSwitches) || 0, attemptsUsed: fullHistory.length, maxAttempts: maxAllowed,
+        attemptsHistory: fullHistory, timeSpent: formatDurationArabic(elapsedSec), reason,
+        startedAtMs: state.startTimeMs, dateStr: nowStr
+      };
+
+      if (isTeacherPreview) {
+        showResultScreen(finalResult, false, "👑 تجربة المعلم مكتملة — لم تُحفظ في سجل درجات الطلاب ويمكنك الإعادة بلا حدود!");
+        return;
+      }
+      try { localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(finalResult)); localStorage.removeItem(STORAGE_KEY_ACTIVE); } catch (e) {}
+      showResultScreen(finalResult, true);
+    }
+
+    startBtn.addEventListener("click", async () => {
+      if (isTeacherPreview) {
+        startError.style.display = "none";
+        const tNameVal = (studentNameInput.value.trim() || `${getTeacherName()} (تجربة)`);
+        const tPhoneVal = (studentPhoneInput.value.trim() || getTeacherPhone());
+        const tGrpVal = (groupSelect.value && groupSelect.value !== "__OTHER__") ? groupSelect.value : "تجربة المعلم";
+        await syncExamCatalogAndPolicy();
+        const preparedQuestions = prepareShuffledExam();
+        state = {
+          studentKey: "TEACHER_PREVIEW",
+          studentName: tNameVal,
+          studentPhone: tPhoneVal,
+          studentGroup: tGrpVal,
+          attemptNumber: 1,
+          maxAttempts: 9999,
+          timerMode: liveTimerMode,
+          durationMinutes: liveDurationMinutes,
+          questionTimeSeconds: liveQuestionSeconds,
+          tabSwitches: 0,
+          previousHistory: [],
+          startTimeMs: Date.now(),
+          questionStartTimeMs: Date.now(),
+          currentIndex: 0,
+          questions: preparedQuestions,
+          answers: []
+        };
+        startScreen.classList.add("hidden");
+        closedScreen.classList.add("hidden");
+        examScreen.classList.remove("hidden");
+        renderQuestion();
+        startTimer();
+        return;
+      }
+      let name = "", rawPhone = "", selectedGroup = "", key = "";
+      if (requireRegisteredCode) {
+        const v = verifiedStudent || verifyRegisteredCode();
+        if (!v) return;
+        name = v.name; rawPhone = v.code; selectedGroup = v.group; key = v.codeKey;
+      } else {
+        name = studentNameInput.value.trim();
+        rawPhone = studentPhoneInput.value.trim();
+        selectedGroup = groupSelect.value === "__OTHER__" ? customGroupInput.value.trim() : groupSelect.value.trim();
+        key = normalizeKey(rawPhone);
+        if (name.length < 3) { showStartError("يرجى كتابة اسم الطالب ثلاثياً بشكل صحيح."); return; }
+        if (key.length < 4) { showStartError("يرجى كتابة رقم الموبايل أو كود الطالب بشكل صحيح."); return; }
+        if (!selectedGroup || selectedGroup.length < 2) { showStartError("يرجى اختيار مجموعتك من القائمة."); return; }
+      }
+      startError.style.display = "none";
+      startBtn.disabled = true; startBtn.textContent = "⏳ جاري التحقق من السجل السحابي والمحاولات...";
+
+      let previousHistory = [], nextAttemptNumber = 1, allowedMax = examDefaultMaxAttempts;
+      if (isCloudReady && db) {
+        try {
+          await syncExamCatalogAndPolicy();
+          if (isExamClosed) {
+            document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: ${escapeHtmlSafe(getTeacherPhone())}</span>`;
+            startScreen.classList.add("hidden"); closedScreen.classList.remove("hidden"); return;
+          }
+          const docId = getSubmissionDocId(key);
+          const docRef = db.collection(COLS.submissions).doc(docId);
+          const snap = await docRef.get();
+          if (snap.exists) {
+            const existing = snap.data() || {};
+            previousHistory = normalizeHistoryFromDoc(existing);
+            const used = Number(existing.attemptsUsed) || previousHistory.length || 0;
+            allowedMax = getEffectiveMaxAttempts(existing);
+            if (existing.status === "in_progress") {
+              showStartError("⚠️ توجد محاولة نشطة مسجلة لهذا الرقم/الكود بالفعل. أكمل من جهازك الأصلي أو اطلب من الأستاذ إعادة التنشيط.");
+              startBtn.disabled = false; startBtn.textContent = "🚀 ابدأ الاختبار الآن"; return;
+            }
+            if (used >= allowedMax) {
+              try { localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(existing)); } catch (e) {}
+              showResultScreen(existing, false, `🔒 لقد استنفدت عدد المحاولات المسموح بها (${used} من ${allowedMax}).`);
+              return;
+            }
+            nextAttemptNumber = used + 1;
+          } else { allowedMax = examDefaultMaxAttempts; nextAttemptNumber = 1; }
+
+          const preparedQuestions = prepareShuffledExam();
+          const nowStr = new Date().toLocaleString("ar-EG", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+          const payload = {
+            examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+            stageId: EXAM_META.stageId, termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "",
+            examTitle: EXAM_META.examTitle, studentKey: key, studentName: name, studentPhone: rawPhone,
+            studentGroup: selectedGroup, status: "in_progress", answeredCount: 0, partialScore: 0,
+            total: computeQuestionsMaxScore(preparedQuestions), tabSwitches: 0,
+            attemptsUsed: previousHistory.length, maxAttempts: allowedMax, currentAttemptNumber: nextAttemptNumber,
+            attemptsHistory: previousHistory, startedAtMs: Date.now(), dateStr: nowStr,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          if (previousHistory.length === 0) Object.assign(payload, { score: 0, percentage: 0, grade: "جاري الحل...", lessonsBreakdown: [], timeSpent: "—", reason: "جاري الحل الآن" });
+          await docRef.set(payload, { merge: true });
+
+          state = {
+            studentKey: key, studentName: name, studentPhone: rawPhone, studentGroup: selectedGroup,
+            attemptNumber: nextAttemptNumber, maxAttempts: allowedMax,
+            timerMode: liveTimerMode, durationMinutes: liveDurationMinutes, questionTimeSeconds: liveQuestionSeconds,
+            tabSwitches: 0, previousHistory, startTimeMs: Date.now(), questionStartTimeMs: Date.now(),
+            currentIndex: 0, questions: preparedQuestions, answers: []
+          };
+          saveActiveState();
+          startScreen.classList.add("hidden"); examScreen.classList.remove("hidden");
+          renderQuestion(); startTimer();
+          return;
+        } catch (err) {
+          console.error("Cloud check error:", err);
+          showStartError("⚠️ تعذّر الاتصال بقاعدة البيانات. تأكد من الإنترنت وحاول مرة أخرى.");
+          startBtn.disabled = false; startBtn.textContent = "🚀 ابدأ الاختبار الآن"; return;
+        }
+      }
+
+      const fallbackQuestions = prepareShuffledExam();
+      state = {
+        studentKey: key, studentName: name, studentPhone: rawPhone, studentGroup: selectedGroup,
+        attemptNumber: nextAttemptNumber, maxAttempts: allowedMax,
+        timerMode: liveTimerMode, durationMinutes: liveDurationMinutes, questionTimeSeconds: liveQuestionSeconds,
+        tabSwitches: 0, previousHistory, startTimeMs: Date.now(), questionStartTimeMs: Date.now(),
+        currentIndex: 0, questions: fallbackQuestions, answers: []
+      };
+      saveActiveState();
+      startScreen.classList.add("hidden"); examScreen.classList.remove("hidden");
+      renderQuestion(); startTimer();
+    });
+
+    nextBtn.addEventListener("click", () => commitCurrentAnswerAndAdvance(false));
+
+    // Startup Sequence
+    (async function init() {
+      await Promise.all([checkTeacherPreviewMode(), loadBranding(), syncExamCatalogAndPolicy(), loadGradeGroupsAndRoster()]);
+
+      if (isTeacherPreview) {
+        // Teacher preview bypasses all locks, schedules, code-only mode, and prior done records
+        codeModeWrap.classList.add("hidden");
+        standardFieldsWrap.classList.remove("hidden");
+        studentNameInput.value = `${getTeacherName()} (تجربة)`;
+        studentPhoneInput.value = getTeacherPhone();
+        startBtn.textContent = "👑 ابدأ تجربة الاختبار الآن (محاولات لا نهائية)";
+        showToast("👑 تم فتح الاختبار بوضع المعلم — محاولات لا نهائية!", "info", 3200);
+        return;
+      }
+
+      try {
+        const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        if (savedActive) {
+          state = JSON.parse(savedActive);
+          if (state.timerMode === "per_question") {
+            const qSec = Math.max(15, Number(state.questionTimeSeconds) || 60);
+            const totalMaxSec = state.questions.length * qSec;
+            if (Math.floor((Date.now() - state.startTimeMs) / 1000) >= totalMaxSec) {
+              finishExam("انتهاء الوقت المحدد"); return;
+            }
+          } else {
+            const durSec = (state.durationMinutes || liveDurationMinutes || 40) * 60;
+            if (Math.floor((Date.now() - state.startTimeMs) / 1000) >= durSec) {
+              finishExam("انتهاء الوقت المحدد"); return;
+            }
+          }
+          startScreen.classList.add("hidden"); examScreen.classList.remove("hidden");
+          renderQuestion(); startTimer(); return;
+        }
+      } catch (e) {}
+
+      try {
+        const savedDoneStr = localStorage.getItem(STORAGE_KEY_DONE);
+        if (savedDoneStr) {
+          const savedDone = JSON.parse(savedDoneStr);
+          if (isCloudReady && db && savedDone.studentKey) {
+            try {
+              const snap = await db.collection(COLS.submissions).doc(getSubmissionDocId(savedDone.studentKey)).get();
+              if (!snap.exists) {
+                if (!isExamClosed) { unlockStartForNewAttempt(savedDone, 0, examDefaultMaxAttempts); return; }
+              } else {
+                const cloudDoc = snap.data() || {};
+                const used = Number(cloudDoc.attemptsUsed) || normalizeHistoryFromDoc(cloudDoc).length || 0;
+                const maxAllowed = getEffectiveMaxAttempts(cloudDoc);
+                if (!isExamClosed && used < maxAllowed && cloudDoc.status !== "in_progress") {
+                  unlockStartForNewAttempt(cloudDoc, used, maxAllowed); return;
+                }
+                showResultScreen(cloudDoc, false, `✅ تم تسجيل هذه المحاولة (${used} من ${maxAllowed}). إذا أعاد الأستاذ تنشيطك أو أتاح المراجعة اضغط زر التحديث بالأسفل.`);
+                return;
+              }
+            } catch (err) {}
+          }
+          showResultScreen(savedDone, false, "✅ تم تسجيل هذه المحاولة مسبقاً."); return;
+        }
+      } catch (e) {}
+
+      if (isExamClosed) {
+        document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: ${escapeHtmlSafe(getTeacherPhone())}</span>`;
+        startScreen.classList.add("hidden"); closedScreen.classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
