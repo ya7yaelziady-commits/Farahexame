@@ -174,12 +174,15 @@
       left: 0;
       top: calc(100% + 7px);
       min-width: 242px;
+      max-width: calc(100vw - 20px);
+      max-height: 75vh;
+      overflow-y: auto;
       background: #fff;
       border: 1.5px solid #cbd5e1;
       border-radius: 16px;
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2);
       padding: 6px;
-      z-index: 300;
+      z-index: 500;
       animation: fadePop 0.14s ease-out;
     }
     @keyframes fadePop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
@@ -420,6 +423,12 @@
     .pq-ans.stu-bad { background: #fee2e2; color: #991b1b; }
     .pq-ans.stu-part { background: #fef3c7; color: #92400e; }
     .pq-ans.model-ok { background: #ffffff; border: 1px solid #86efac; color: #15803d; }
+    .paper-q-item.info { background: #f8fafc; border-color: #cbd5e1; }
+    .paper-breakdown-box { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 13px; padding: 10px 12px; margin-bottom: 9px; }
+    .paper-bd-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.81rem; font-weight: 800; color: #0f172a; margin-top: 5px; }
+    .paper-bd-bar { height: 7px; background: #ccfbf1; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+    .paper-bd-fill { height: 100%; background: #0f766e; border-radius: 999px; }
+    .paper-legacy-note { background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e40af; border-radius: 11px; padding: 8px 11px; font-size: 0.8rem; font-weight: 800; margin-bottom: 8px; line-height: 1.55; }
 
     /* DB Cleanup Modal */
     .db-meter-box {
@@ -1388,6 +1397,8 @@
                   <button type="button" class="dd-item" id="exportCurrentCsvBtn"><span>📥 تصدير شيت Excel</span></button>
                   <button type="button" class="dd-item" id="exportAllGroupsBtn"><span>📑 شيت منفصل لكل مجموعة</span></button>
                   <button type="button" class="dd-item" id="copySummaryBtn"><span>🏆 نسخ لوحة الشرف</span></button>
+                  <div class="dd-sep"></div>
+                  <button type="button" class="dd-item" id="copyResetLinkBtn"><span>🔓 نسخ رابط فك التعلق (تبديل طالب)</span></button>
                 </div>
               </div>
             </div>
@@ -1948,7 +1959,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL 12: FULL STUDENT EXAM PAPER VIEWER                               -->
   <!-- ===================================================================== -->
-  <div id="studentPaperModal" class="modal-backdrop hidden">
+  <div id="studentPaperModal" class="modal-backdrop hidden" style="z-index:1500;">
     <div class="modal">
       <div class="modal-head">
         <div>
@@ -2309,11 +2320,66 @@
       showToast(soundEnabled ? "🔔 تم تفعيل صوت تنبيه التسليمات الجديدة" : "🔕 تم كتم صوت التنبيهات", "info");
     });
 
-    // Dropdowns
+    // Dropdowns (Smart Viewport-Safe Positioning for RTL & Mobile)
     function closeAllDropdowns() {
-      document.querySelectorAll(".dropdown-panel").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".dropdown-panel").forEach((el) => {
+        el.classList.add("hidden");
+        el.style.position = "";
+        el.style.left = "";
+        el.style.right = "";
+        el.style.top = "";
+        el.style.bottom = "";
+      });
     }
     document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) closeAllDropdowns(); });
+    window.addEventListener("resize", closeAllDropdowns);
+
+    function openAndPositionDropdown(panel, btn) {
+      panel.classList.remove("hidden");
+      panel.style.position = "";
+      panel.style.left = "";
+      panel.style.right = "";
+      panel.style.top = "";
+      panel.style.bottom = "";
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const btnRect = btn.getBoundingClientRect();
+      const wrapRect = panel.parentElement.getBoundingClientRect();
+      const pRect = panel.getBoundingClientRect();
+      const pw = Math.min(pRect.width || 242, vw - 20);
+      const ph = pRect.height || 220;
+
+      // Prefer aligning to right edge of trigger when button is on the right half (RTL), else left edge
+      const onRightHalf = (btnRect.left + btnRect.width / 2) >= (vw / 2);
+      const desiredLeft = onRightHalf ? (btnRect.right - pw) : btnRect.left;
+      const clampedLeft = Math.max(10, Math.min(desiredLeft, vw - pw - 10));
+      const openUpwards = (btnRect.bottom + 7 + ph > vh - 12) && (btnRect.top > ph + 16);
+
+      // Inside .table-wrap use fixed positioning so horizontal table scroll never clips the menu
+      if (panel.closest(".table-wrap")) {
+        panel.style.position = "fixed";
+        panel.style.right = "auto";
+        panel.style.left = Math.round(clampedLeft) + "px";
+        if (openUpwards) {
+          panel.style.top = Math.max(10, Math.round(btnRect.top - ph - 7)) + "px";
+          panel.style.bottom = "auto";
+        } else {
+          panel.style.top = Math.round(btnRect.bottom + 7) + "px";
+          panel.style.bottom = "auto";
+        }
+      } else {
+        panel.style.right = "auto";
+        panel.style.left = Math.round(clampedLeft - wrapRect.left) + "px";
+        if (openUpwards) {
+          panel.style.top = "auto";
+          panel.style.bottom = "calc(100% + 7px)";
+        } else {
+          panel.style.top = "calc(100% + 7px)";
+          panel.style.bottom = "auto";
+        }
+      }
+    }
 
     function wireDropdown(btnId, panelId) {
       const btn = document.getElementById(btnId);
@@ -2322,7 +2388,7 @@
         e.stopPropagation();
         const wasHidden = panel.classList.contains("hidden");
         closeAllDropdowns();
-        if (wasHidden) panel.classList.remove("hidden");
+        if (wasHidden) openAndPositionDropdown(panel, btn);
       });
     }
     wireDropdown("mainMenuBtn", "mainMenuDropdown");
@@ -3508,7 +3574,7 @@
 
         const rowKey = getRowUniqueKey(r);
         const isSelected = selectionMode && selectedDocKeys.has(rowKey);
-        const canViewPaper = isDone || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0);
+        const canViewPaper = isDone || hist.length > 0 || expired || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0) || (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) || (Array.isArray(r.lessonsBreakdown) && r.lessonsBreakdown.length > 0);
 
         // ---- Desktop Table Row ----
         const tr = document.createElement("tr");
@@ -3551,7 +3617,7 @@
         const pDdBtn = tr.querySelector(".paper-dd-btn"); if (pDdBtn) pDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentPaperModal(r); });
         tr.querySelector(".react-btn").addEventListener("click", () => openReactivateModal(r));
         const mBtn = tr.querySelector(".row-more-btn"); const mPanel = tr.querySelector(".dropdown-panel");
-        mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) mPanel.classList.remove("hidden"); });
+        mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) openAndPositionDropdown(mPanel, mBtn); });
         const fBtn = tr.querySelector(".fin-btn");
         if (fBtn) fBtn.addEventListener("click", async () => { closeAllDropdowns(); await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
         tr.querySelector(".prof-btn").addEventListener("click", () => { closeAllDropdowns(); openStudentPortfolioByRow(r); });
@@ -3936,7 +4002,8 @@
           status: r.status, expired: isRowExpired(r),
           attemptsUsed: hist.length, maxAttempts: getEffectiveMaxForRow(r), attemptsHistory: hist,
           latestScore: latest ? latest.score : null, latestTotal: latest ? latest.total : (r.total || 30), latestPct: latest ? latest.percentage : null,
-          lastTs: Number(r.finishedAtMs || r.startedAtMs || 0)
+          lastTs: Number(r.finishedAtMs || r.startedAtMs || 0),
+          rawRow: r
         });
       });
       return Object.values(profilesMap).map((p) => {
@@ -4081,7 +4148,7 @@
         const atts = ex.attemptsHistory.length
           ? ex.attemptsHistory.map((h, i) => `<div class="sp-attempt-row ${i === ex.attemptsHistory.length - 1 ? "latest" : ""}"><span>م#${h.attemptNumber || (i + 1)}</span><strong style="color:#0f766e;">${h.score}/${h.total} (${h.percentage}%)</strong><span style="color:#64748b;">${escapeHtml(h.dateStr || "")}</span></div>`).join("")
           : `<div class="sp-attempt-row">${ex.expired ? "⏱️ انتهى الوقت بدون تسليم" : "⏳ جاري الحل"}</div>`;
-        return `<div class="sp-exam-card"><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div>${atts}</div>`;
+        return `<div class="sp-exam-card"><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${atts}</div>`;
       }).join("");
       document.getElementById("spModalBody").innerHTML = `
         <div class="sp-header-grid">
@@ -4098,6 +4165,14 @@
       lastStudentReportText = lines.join("\n");
       const d = p.phonesList.map(normalizeDigitsOnly).find(x => /^01[0125]\d{8}$/.test(x));
       document.getElementById("spWhatsappBtn").href = d ? `https://wa.me/2${d}?text=${encodeURIComponent(lastStudentReportText)}` : `https://wa.me/?text=${encodeURIComponent(lastStudentReportText)}`;
+      document.querySelectorAll("#spModalBody .sp-open-paper-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const i = parseInt(b.getAttribute("data-exidx"), 10);
+          if (!isNaN(i) && p.exams[i] && p.exams[i].rawRow) {
+            openStudentPaperModal(p.exams[i].rawRow);
+          }
+        });
+      });
       studentModal.classList.remove("hidden");
     }
     document.getElementById("closeStudentModalBtn").addEventListener("click", () => studentModal.classList.add("hidden"));
@@ -4169,6 +4244,18 @@
       const lines = [`🏆 *لوحة شرف ${gName} (${activeGroup === "all" ? "كل المجموعات" : activeGroup})*`, `${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()})`, "——————————————"];
       done.slice(0, 10).forEach((r, i) => lines.push(`${i + 1}) ${r.studentName} — *${r.score}/${r.total || 30}* (${r.percentage}%)`));
       navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("🏆 تم نسخ لوحة الشرف للواتساب!", "success"));
+    });
+
+    document.getElementById("copyResetLinkBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      const href = resolveExamHref(ex);
+      if (!href) { showToast("⚠️ اختر اختباراً أولاً لنسخ رابط فك التعلق.", "warn"); return; }
+      const sep = href.includes("?") ? "&" : "?";
+      const resetUrl = `${href}${sep}reset=fayroz`;
+      navigator.clipboard.writeText(resetUrl)
+        .then(() => showToast("🔓 تم نسخ رابط فك التعلق! أرسله للطالب ليفتح له صفحة دخول جديدة دون مسح درجات زملائه.", "success", 4500))
+        .catch(() => showToast("تعذر النسخ التلقائي", "error"));
     });
 
     document.getElementById("copyExamLinkBtn").addEventListener("click", () => {
@@ -4749,107 +4836,231 @@
 
       // 1) المصدر الأساسي: reviewItems المحفوظة مع النتيجة
       if (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) {
-        return r.reviewItems.map((it) => {
-          const es = essayMap[String(it.id)];
-          let status = it.isCorrect ? "ok" : "bad";
-          let scoreTag = it.isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة";
-          if (it.type === "essay" && es) {
-            const maxS = Number(es.maxScore) || 1;
-            const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
-            if (got >= maxS) { status = "ok"; scoreTag = `✅ مقالي (${got}/${maxS})`; }
-            else if (got > 0) { status = "partial"; scoreTag = `🟡 مقالي (${got}/${maxS})`; }
-            else { status = "bad"; scoreTag = `❌ مقالي (0/${maxS})`; }
-          } else if (it.type === "essay") {
-            scoreTag = it.isCorrect ? "✅ مقالي صحيح" : "❌ مقالي خاطئ";
-          }
-          return {
-            id: it.id,
-            type: it.type || "mcq",
-            text: it.text || "",
-            userAnswer: it.userAnswer || "لم يُجب",
-            correctAnswer: it.correctAnswer || "",
-            status,
-            scoreTag
-          };
-        });
+        return {
+          mode: "full",
+          items: r.reviewItems.map((it) => {
+            const es = essayMap[String(it.id)];
+            let status = it.isCorrect ? "ok" : "bad";
+            let scoreTag = it.isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة";
+            if (it.type === "essay" && es) {
+              const maxS = Number(es.maxScore) || 1;
+              const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+              if (got >= maxS) { status = "ok"; scoreTag = `✅ مقالي (${got}/${maxS})`; }
+              else if (got > 0) { status = "partial"; scoreTag = `🟡 مقالي (${got}/${maxS})`; }
+              else { status = "bad"; scoreTag = `❌ مقالي (0/${maxS})`; }
+            } else if (it.type === "essay") {
+              scoreTag = it.isCorrect ? "✅ مقالي صحيح" : "❌ مقالي خاطئ";
+            }
+            return {
+              id: it.id,
+              type: it.type || "mcq",
+              text: it.text || "",
+              userAnswer: it.userAnswer || "لم يُجب",
+              correctAnswer: it.correctAnswer || "",
+              status,
+              scoreTag
+            };
+          })
+        };
       }
 
       // 2) احتياطي للامتحانات الأقدم: إعادة بناء الورقة من answerKey + wrongQuestionIds
       const cat = catalogById[r.examId];
       if (cat && Array.isArray(cat.answerKey) && cat.answerKey.length > 0 && Array.isArray(r.wrongQuestionIds)) {
         const wrongSet = new Set(r.wrongQuestionIds.map(String));
-        return cat.answerKey.map((q) => {
-          const isWrong = wrongSet.has(String(q.id));
-          return {
-            id: q.id,
-            type: q.type || "mcq",
-            text: q.text || "",
-            userAnswer: isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة"),
-            correctAnswer: q.correctAnswer || "",
-            status: isWrong ? "bad" : "ok",
-            scoreTag: isWrong ? "❌ إجابة خاطئة" : "✅ إجابة صحيحة"
-          };
-        });
+        return {
+          mode: "reconstructed",
+          items: cat.answerKey.map((q) => {
+            const es = essayMap[String(q.id)];
+            if (es) {
+              const maxS = Number(es.maxScore) || 1;
+              const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+              const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
+              const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : `❌ مقالي (0/${maxS})`);
+              return {
+                id: q.id, type: "essay", text: q.text || es.text || "",
+                userAnswer: es.studentAnswer || "لم يُجب",
+                correctAnswer: q.correctAnswer || es.modelAnswer || "",
+                status, scoreTag
+              };
+            }
+            const isWrong = wrongSet.has(String(q.id));
+            return {
+              id: q.id,
+              type: q.type || "mcq",
+              text: q.text || "",
+              userAnswer: isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة"),
+              correctAnswer: q.correctAnswer || "",
+              status: isWrong ? "bad" : "ok",
+              scoreTag: isWrong ? "❌ إجابة خاطئة" : "✅ إجابة صحيحة"
+            };
+          })
+        };
       }
-      return [];
+
+      // 3) احتياطي للمحاولات القديمة جداً (بدون reviewItems وبدون wrongQuestionIds): عرض المقالي + نموذج إجابة الامتحان
+      if (cat && Array.isArray(cat.answerKey) && cat.answerKey.length > 0) {
+        return {
+          mode: "key_only",
+          items: cat.answerKey.map((q) => {
+            const es = essayMap[String(q.id)];
+            if (es) {
+              const maxS = Number(es.maxScore) || 1;
+              const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+              const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
+              const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : `❌ مقالي (0/${maxS})`);
+              return {
+                id: q.id, type: "essay", text: q.text || es.text || "",
+                userAnswer: es.studentAnswer || "لم يُجب",
+                correctAnswer: q.correctAnswer || es.modelAnswer || "",
+                status, scoreTag
+              };
+            }
+            return {
+              id: q.id,
+              type: q.type || "mcq",
+              text: q.text || "",
+              userAnswer: "",
+              correctAnswer: q.correctAnswer || "",
+              status: "info",
+              scoreTag: "📘 الإجابة النموذجية"
+            };
+          })
+        };
+      }
+
+      // 4) إن وُجدت إجابات مقالية فقط
+      if (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) {
+        return {
+          mode: "essay_only",
+          items: r.essayAnswers.map((es) => {
+            const maxS = Number(es.maxScore) || 1;
+            const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+            const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
+            return {
+              id: es.id, type: "essay", text: es.text || "",
+              userAnswer: es.studentAnswer || "لم يُجب",
+              correctAnswer: es.modelAnswer || "",
+              status,
+              scoreTag: `✍️ مقالي (${got}/${maxS})`
+            };
+          })
+        };
+      }
+
+      return { mode: "none", items: [] };
     }
 
     function renderStudentPaperModalContent() {
       if (!activePaperRow) return;
       const r = activePaperRow;
-      const items = buildNormalizedPaperItems(r);
+      const built = buildNormalizedPaperItems(r);
+      const items = built.items || [];
+      const mode = built.mode || "none";
       const okCount = items.filter(x => x.status === "ok").length;
       const partCount = items.filter(x => x.status === "partial").length;
       const badCount = items.filter(x => x.status === "bad").length;
+      const total = Number(r.total) || 30;
+      const scoreVal = typeof r.score === "number" ? r.score : (Number(r.score) || 0);
 
       document.getElementById("spPaperTitle").textContent = `📝 كراسة إجابة: ${r.studentName || "—"}`;
       document.getElementById("spPaperSub").textContent = `${r.examTitle || ""} • ${r.studentGroup || ""} • ${r.dateStr || ""}`;
 
+      const hasPerQStats = (mode === "full" || mode === "reconstructed");
+      const displayOk = hasPerQStats ? okCount : `${scoreVal}`;
+      const displayBad = hasPerQStats ? `${badCount}${partCount ? ` (+${partCount} جزئي)` : ""}` : `${Math.max(0, Math.round((total - scoreVal) * 10) / 10)}`;
+
       document.getElementById("spPaperSummary").innerHTML = `
-        <div class="paper-stat"><div class="k">الدرجة</div><div class="v">${r.score ?? "—"}/${r.total || 30} (${r.percentage ?? 0}%)</div></div>
-        <div class="paper-stat ok"><div class="k">صحيحة ✅</div><div class="v">${okCount}</div></div>
-        <div class="paper-stat bad"><div class="k">خاطئة ❌</div><div class="v">${badCount}${partCount ? ` (+${partCount} جزئي)` : ""}</div></div>
+        <div class="paper-stat"><div class="k">الدرجة</div><div class="v">${r.score ?? "—"}/${total} (${r.percentage ?? 0}%)</div></div>
+        <div class="paper-stat ok"><div class="k">${hasPerQStats ? "صحيحة ✅" : "درجات صحيحة ✅"}</div><div class="v">${displayOk}</div></div>
+        <div class="paper-stat bad"><div class="k">${hasPerQStats ? "خاطئة ❌" : "درجات مفقودة ❌"}</div><div class="v">${displayBad}</div></div>
         <div class="paper-stat"><div class="k">الوقت المستغرق</div><div class="v" style="font-size:0.8rem;">${escapeHtml(r.timeSpent || "—")}</div></div>
       `;
 
       const pillsEl = document.getElementById("spPaperFilterPills");
-      const filterDefs = [
-        { id: "all", label: `الكل (${items.length})` },
-        { id: "bad", label: `❌ الأخطاء (${badCount + partCount})` },
-        { id: "ok",  label: `✅ الصحيحة (${okCount})` }
-      ];
       pillsEl.innerHTML = "";
-      filterDefs.forEach((f) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "pf-pill" + (activePaperFilter === f.id ? " active" : "");
-        b.textContent = f.label;
-        b.addEventListener("click", () => {
-          activePaperFilter = f.id;
-          renderStudentPaperModalContent();
+      if (hasPerQStats && items.length > 0) {
+        const filterDefs = [
+          { id: "all", label: `الكل (${items.length})` },
+          { id: "bad", label: `❌ الأخطاء (${badCount + partCount})` },
+          { id: "ok",  label: `✅ الصحيحة (${okCount})` }
+        ];
+        filterDefs.forEach((f) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "pf-pill" + (activePaperFilter === f.id ? " active" : "");
+          b.textContent = f.label;
+          b.addEventListener("click", () => {
+            activePaperFilter = f.id;
+            renderStudentPaperModalContent();
+          });
+          pillsEl.appendChild(b);
         });
-        pillsEl.appendChild(b);
-      });
+      }
 
       const listEl = document.getElementById("spPaperList");
+      let headerExtraHtml = "";
+
+      // عرض تحليل الدرجات حسب الدروس/الأقسام دائماً للمحاولات القديمة والجديدة إذا كان متاحاً
+      const bdList = Array.isArray(r.lessonsBreakdown) ? r.lessonsBreakdown : [];
+      if (bdList.length > 0 && mode !== "full") {
+        headerExtraHtml += `
+          <div class="paper-breakdown-box">
+            <div style="font-weight:900; font-size:0.85rem; color:#0f766e; margin-bottom:4px;">📊 تحليل درجات الطالب حسب الدروس / الأقسام:</div>
+            ${bdList.map((b) => {
+              const p = b.max > 0 ? Math.round((Number(b.got || 0) / Number(b.max)) * 100) : 0;
+              return `<div class="paper-bd-row"><span>${escapeHtml(b.name || "قسم")}</span><span style="color:#0f766e;">${b.got ?? 0} / ${b.max ?? 0} (${p}%)</span></div><div class="paper-bd-bar"><div class="paper-bd-fill" style="width:${p}%;"></div></div>`;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      if (mode === "key_only") {
+        headerExtraHtml += `<div class="paper-legacy-note">ℹ️ هذه المحاولة قديمة (مسجلة قبل تفعيل حفظ اختيارات الطالب الفردية) — تم عرض <strong>تحليل درجات الطالب بالأقسام</strong> أعلاه + <strong>نموذج إجابات الامتحان الكامل</strong> بالأسفل للمراجعة.</div>`;
+      } else if (mode === "reconstructed") {
+        headerExtraHtml += `<div class="paper-legacy-note">ℹ️ تم إعادة بناء ورقة أخطاء الطالب من سجل الامتحان القديم تلقائياً.</div>`;
+      }
+
       if (!items.length) {
-        listEl.innerHTML = `<div class="empty-state" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; color:#92400e;">ℹ️ لا تتوفر تفاصيل الأسئلة لهذه المحاولة القديمة. الامتحانات الحديثة تحفظ ورقة الطالب الكاملة تلقائياً هنا.</div>`;
+        const ex = catalogById[r.examId];
+        const href = resolveExamHref(ex);
+        const hist = getAttemptsHistory(r);
+        const histHtml = hist.length > 0
+          ? `<div class="paper-breakdown-box" style="background:#f8fafc;border-color:#cbd5e1;"><div style="font-weight:900;font-size:0.84rem;color:#334155;margin-bottom:4px;">📜 سجل محاولات الطالب في هذا الامتحان:</div>${hist.map((h, i) => `<div class="sp-attempt-row ${i === hist.length - 1 ? "latest" : ""}"><span>المحاولة #${h.attemptNumber || (i + 1)}</span><strong style="color:#0f766e;">${h.score}/${h.total} (${h.percentage}%)</strong><span style="color:#64748b;">${escapeHtml(h.dateStr || "")}</span></div>`).join("")}</div>`
+          : "";
+        const openExBtnHtml = href
+          ? `<div style="margin-top:8px;"><a href="${escapeHtml(buildTeacherPreviewHref(href))}" target="_blank" class="btn btn-sm btn-primary">🔗 افتح رابط هذا الاختبار مرة واحدة لتحديث أسئلته وإجاباته في اللوحة</a></div>`
+          : "";
+        listEl.innerHTML = `${headerExtraHtml}${histHtml}<div class="empty-state" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; color:#92400e;">ℹ️ هذا الامتحان قديم ولم يتم تسجيل نص أسئلته في السحابة بعد؛ افتح رابط الامتحان مرة واحدة لتظهر جميع أسئلته وإجاباته هنا تلقائياً.${openExBtnHtml}</div>`;
         return;
       }
 
-      const shown = items.filter((it) => {
-        if (activePaperFilter === "ok") return it.status === "ok";
-        if (activePaperFilter === "bad") return it.status !== "ok";
-        return true;
-      });
+      const shown = hasPerQStats
+        ? items.filter((it) => {
+            if (activePaperFilter === "ok") return it.status === "ok";
+            if (activePaperFilter === "bad") return it.status !== "ok";
+            return true;
+          })
+        : items;
 
       if (!shown.length) {
-        listEl.innerHTML = `<div class="empty-state">${activePaperFilter === "bad" ? "🏆 ممتاز! لا توجد أخطاء لهذا الطالب." : "لا توجد أسئلة في هذا التصنيف."}</div>`;
+        listEl.innerHTML = `${headerExtraHtml}<div class="empty-state">${activePaperFilter === "bad" ? "🏆 ممتاز! لا توجد أخطاء لهذا الطالب." : "لا توجد أسئلة في هذا التصنيف."}</div>`;
         return;
       }
 
-      listEl.innerHTML = shown.map((it) => {
+      listEl.innerHTML = headerExtraHtml + shown.map((it) => {
         const origNum = items.indexOf(it) + 1;
+        if (it.status === "info") {
+          return `
+            <div class="paper-q-item info">
+              <div class="pq-top">
+                <div class="pq-txt">${origNum}) ${escapeHtml(it.text)}</div>
+                <span class="badge b-react">${it.scoreTag}</span>
+              </div>
+              <div class="pq-ans model-ok">✔️ <strong>الإجابة الصحيحة:</strong> ${escapeHtml(it.correctAnswer)}</div>
+            </div>
+          `;
+        }
         const badgeCls = it.status === "ok" ? "b-done" : (it.status === "partial" ? "b-prog" : "b-weak");
         const stuAnsCls = it.status === "ok" ? "stu-ok" : (it.status === "partial" ? "stu-part" : "stu-bad");
         return `
@@ -4878,14 +5089,15 @@
     document.getElementById("printStudentPaperBtn").addEventListener("click", () => {
       if (!activePaperRow) return;
       const r = activePaperRow;
-      const items = buildNormalizedPaperItems(r);
+      const built = buildNormalizedPaperItems(r);
+      const items = built.items || [];
       if (!items.length) { showToast("لا توجد تفاصيل لطباعتها.", "warn"); return; }
       const win = window.open("", "_blank");
       if (!win) { showToast("يرجى السماح بالنوافذ المنبثقة للطباعة.", "warn"); return; }
       const rowsHtml = items.map((it, i) => `
         <div class="q ${it.status}">
           <div class="qt"><strong>${i + 1})</strong> ${escapeHtml(it.text)} <span class="tag">${it.scoreTag}</span></div>
-          <div class="ans">إجابة الطالب: ${escapeHtml(it.userAnswer)}</div>
+          ${it.status !== "info" ? `<div class="ans">إجابة الطالب: ${escapeHtml(it.userAnswer)}</div>` : ""}
           ${it.status !== "ok" ? `<div class="cor">✔️ الإجابة الصحيحة: ${escapeHtml(it.correctAnswer)}</div>` : ""}
         </div>
       `).join("");
