@@ -302,6 +302,146 @@
     .btn-danger-sm { background: #fee2e2; color: #b91c1c; }
     .btn-profile-sm { background: #ede9fe; color: #6d28d9; }
     .btn-wa-sm { background: #dcfce7; color: #15803d; }
+    .btn-paper-sm { background: #ccfbf1; color: #0f766e; border: 1px solid #99f6e4; }
+    .btn-paper-sm:hover { background: #99f6e4; }
+
+    /* Bulk Selection Mode Bar & Checkboxes */
+    .bulk-select-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin: 8px 0 6px;
+      background: linear-gradient(135deg, #fff1f2, #fef2f2);
+      border: 1.5px solid #fca5a5;
+      border-radius: 13px;
+      animation: fadePop 0.16s ease-out;
+    }
+    .bulk-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .bulk-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .bulk-chk-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .row-chk {
+      width: 19px;
+      height: 19px;
+      accent-color: #dc2626;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .stu-card.selected-row { border-color: #f87171 !important; background: #fff5f5 !important; box-shadow: 0 4px 12px rgba(220,38,38,0.1); }
+    tr.selected-row td { background: #fff5f5 !important; }
+    .sel-col { width: 38px; text-align: center; }
+
+    /* Student Full Paper Modal */
+    .paper-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) { .paper-summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    .paper-stat {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .paper-stat .k { font-size: 0.72rem; color: #64748b; font-weight: 700; }
+    .paper-stat .v { font-size: 0.98rem; font-weight: 900; color: #0f766e; }
+    .paper-stat.ok { background: #f0fdf4; border-color: #bbf7d0; }
+    .paper-stat.ok .v { color: #15803d; }
+    .paper-stat.bad { background: #fef2f2; border-color: #fecaca; }
+    .paper-stat.bad .v { color: #dc2626; }
+    .paper-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .paper-filter-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pf-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+    .pf-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .paper-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+    .paper-q-item {
+      border-radius: 13px;
+      padding: 10px 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .paper-q-item.ok { background: #f0fdf4; border-color: #86efac; }
+    .paper-q-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .paper-q-item.partial { background: #fffbeb; border-color: #fcd34d; }
+    .pq-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pq-txt { font-weight: 800; font-size: 0.87rem; color: #0f172a; line-height: 1.5; }
+    .pq-ans {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .pq-ans.stu-ok { background: #dcfce7; color: #166534; }
+    .pq-ans.stu-bad { background: #fee2e2; color: #991b1b; }
+    .pq-ans.stu-part { background: #fef3c7; color: #92400e; }
+    .pq-ans.model-ok { background: #ffffff; border: 1px solid #86efac; color: #15803d; }
+
+    /* DB Cleanup Modal */
+    .db-meter-box {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .db-bar { height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .db-bar-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #16a34a); border-radius: 999px; transition: width 0.3s; }
+    .db-clean-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .db-clean-card.danger-box { background: #fef2f2; border-color: #fecaca; }
 
     /* ================= SLEEK COMPACT NAVIGATION (ZERO CLUTTER / ZERO H-SCROLL) ================= */
     .nav-card {
@@ -962,6 +1102,7 @@
           <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 صورتك وثيم المناسبات</span></button>
           <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل روابط الامتحانات</span></button>
           <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🔧 ضبط وتصنيف الامتحانات القديمة</span></button>
+          <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 تنظيف قاعدة البيانات والسعة</span></button>
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
           <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
           <button type="button" class="dd-item" id="openPassModalBtn"><span>🔑 تغيير كلمة المرور</span></button>
@@ -1050,6 +1191,7 @@
             <div class="toolbar-btns">
               <button id="openExamControlBtn" type="button" class="btn btn-primary hidden">⚙️ تحكم الاختبار</button>
               <button id="toggleFiltersBtn" type="button" class="btn btn-outline">🔽 تصفية</button>
+              <button id="toggleSelectModeBtn" type="button" class="btn btn-outline">☑️ تحديد</button>
               <div class="menu-wrap">
                 <button id="actionsMenuBtn" type="button" class="btn btn-outline">⚡ إجراءات ▾</button>
                 <div id="actionsDropdown" class="dropdown-panel hidden">
@@ -1090,16 +1232,33 @@
             </select>
           </div>
 
+          <!-- BULK SELECTION BAR (Shown when Select Mode is active) -->
+          <div id="bulkSelectBar" class="bulk-select-bar hidden">
+            <div class="bulk-left">
+              <label class="bulk-chk-lbl">
+                <input type="checkbox" id="bulkSelectPageChk" class="row-chk" />
+                <span>تحديد الصفحة</span>
+              </label>
+              <button id="bulkSelectAllFilteredBtn" type="button" class="btn btn-sm btn-outline">☑️ تحديد كل النتائج</button>
+              <span id="bulkSelectedCountBadge" class="badge b-weak">المحدد: 0</span>
+            </div>
+            <div class="bulk-right">
+              <button id="bulkDeleteSelectedBtn" type="button" class="btn btn-sm btn-danger" disabled>🗑️ حذف المحدد نهائياً</button>
+              <button id="bulkCancelSelectBtn" type="button" class="btn btn-sm btn-soft">✕ إلغاء</button>
+            </div>
+          </div>
+
           <!-- DESKTOP TABLE -->
           <div class="table-wrap desktop-table-wrap" style="margin-top:10px;">
             <table>
               <thead>
                 <tr>
+                  <th id="thSelectCol" class="sel-col hidden"><input type="checkbox" id="thSelectAllChk" class="row-chk" title="تحديد الصفحة" /></th>
                   <th style="width:40px;">#</th>
                   <th>الطالب والمجموعة</th>
                   <th>الحالة والمحاولات</th>
                   <th>الدرجة</th>
-                  <th style="width:145px;">إجراءات</th>
+                  <th style="width:178px;">إجراءات</th>
                 </tr>
               </thead>
               <tbody id="resultsTbody">
@@ -1604,6 +1763,66 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 12: FULL STUDENT EXAM PAPER VIEWER                               -->
+  <!-- ===================================================================== -->
+  <div id="studentPaperModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="spPaperTitle" style="color:#0f766e;">📝 ورقة إجابة الطالب</h3>
+          <div id="spPaperSub" style="font-size:0.76rem; color:#64748b; font-weight:700;"></div>
+        </div>
+        <button id="closeStudentPaperBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div id="spPaperSummary" class="paper-summary-grid"></div>
+      <div class="paper-filter-bar">
+        <div id="spPaperFilterPills" class="paper-filter-pills"></div>
+        <button id="printStudentPaperBtn" type="button" class="btn btn-primary btn-sm">🖨️ طباعة / PDF</button>
+      </div>
+      <div id="spPaperList" class="paper-list"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 13: DATABASE CLEANUP & STORAGE MANAGER                           -->
+  <!-- ===================================================================== -->
+  <div id="dbCleanupModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">🧹 تنظيف قاعدة البيانات ومراقبة السعة</h3>
+        <button id="closeDbCleanupBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div id="dbStorageMeter" class="db-meter-box"></div>
+
+      <div class="db-clean-card">
+        <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">1) مسح تسليمات الاختبار المحدد حالياً فقط:</div>
+        <div id="dbCurExamInfo" style="font-size:0.8rem; color:#475569; font-weight:700;"></div>
+        <div>
+          <button id="dbDeleteCurExamBtn" type="button" class="btn btn-sm btn-danger">🗑️ حذف كل تسليمات هذا الاختبار نهائياً</button>
+        </div>
+      </div>
+
+      <div class="db-clean-card">
+        <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">2) تصفير تسليمات صف دراسي كامل (مفيد لنهاية العام):</div>
+        <div style="font-size:0.78rem; color:#475569; font-weight:700;">يمسح درجات الطلاب لهذا الصف نهائياً من Firestore مع الإبقاء على روابط الامتحانات جاهزة للدفعة الجديدة.</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="dbCleanGradeSelect" class="input" style="flex:1; min-width:190px; padding:7px 10px;"></select>
+          <button id="dbDeleteGradeBtn" type="button" class="btn btn-sm btn-danger">🗑️ حذف تسليمات الصف</button>
+        </div>
+      </div>
+
+      <div class="db-clean-card danger-box">
+        <div style="font-weight:900; font-size:0.88rem; color:#991b1b;">3) حذف التسليمات الأقدم من تاريخ معيّن (تنظيف الأرشيف):</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="date" id="dbCleanBeforeDateInput" class="input" style="flex:1; min-width:170px; padding:7px 10px;" />
+          <button id="dbDeleteBeforeDateBtn" type="button" class="btn btn-sm btn-danger">🧹 حذف الأقدم من هذا التاريخ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL 11: TEACHER & INTERFACE IDENTITY SETTINGS                        -->
   <!-- ===================================================================== -->
   <div id="identityModal" class="modal-backdrop hidden">
@@ -1791,6 +2010,10 @@
     let lastStudentReportText = "";
     let lastAnswerKeyText = "";
     let lastAnswerKeyObj = null;
+    let selectionMode = false;
+    let selectedDocKeys = new Set();
+    let activePaperRow = null;
+    let activePaperFilter = "all";
 
     // حالة دليل روابط الامتحانات (تبويب الصف + تبويب الترم + تبويب الوحدة)
     let dirActiveGradeId = "";
@@ -2997,10 +3220,19 @@
       tbody.innerHTML = "";
       mobWrap.innerHTML = "";
 
+      // مزامنة شريط التحديد الجماعي وعمود التحديد
+      const thSel = document.getElementById("thSelectCol");
+      if (thSel) thSel.classList.toggle("hidden", !selectionMode);
+      const validKeysSet = new Set(rows.map(getRowUniqueKey));
+      for (const k of [...selectedDocKeys]) {
+        if (!validKeysSet.has(k)) selectedDocKeys.delete(k);
+      }
+
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">لا توجد تسليمات في هذا القسم حتى الآن.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${selectionMode ? 6 : 5}" class="empty-state">لا توجد تسليمات في هذا القسم حتى الآن.</td></tr>`;
         mobWrap.innerHTML = `<div class="empty-state">لا توجد تسليمات في هذا القسم حتى الآن.</div>`;
         renderPaginationControls("resultsPaginationBar", 0, 1, () => {});
+        syncBulkSelectBarUI(rows, []);
         return;
       }
 
@@ -3009,6 +3241,7 @@
       if (resultsCurrentPage < 1) resultsCurrentPage = 1;
       const startIdx = (resultsCurrentPage - 1) * PAGE_SIZE;
       const pageRows = rows.slice(startIdx, startIdx + PAGE_SIZE);
+      syncBulkSelectBarUI(rows, pageRows);
 
       renderPaginationControls("resultsPaginationBar", rows.length, resultsCurrentPage, (newP) => {
         resultsCurrentPage = newP;
@@ -3056,9 +3289,15 @@
           scoreHtml = `<div><strong style="color:#b91c1c; font-size:0.88rem;">جزئي: ${partial}/${total}</strong></div>`;
         }
 
+        const rowKey = getRowUniqueKey(r);
+        const isSelected = selectionMode && selectedDocKeys.has(rowKey);
+        const canViewPaper = isDone || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0);
+
         // ---- Desktop Table Row ----
         const tr = document.createElement("tr");
+        if (isSelected) tr.classList.add("selected-row");
         tr.innerHTML = `
+          ${selectionMode ? `<td class="sel-col"><input type="checkbox" class="row-chk row-sel-chk" ${isSelected ? "checked" : ""} /></td>` : ""}
           <td>${idx + 1}</td>
           <td>
             <div style="font-weight:900; color:#0f172a;">${escapeHtml(r.studentName || "—")}</div>
@@ -3072,10 +3311,12 @@
           <td>
             <div style="display:flex; align-items:center; gap:5px;">
               ${hasEssays ? `<button type="button" class="btn btn-sm btn-amber essay-btn" style="background:#fef3c7;color:#92400e;" title="مراجعة المقالي">✍️</button>` : ""}
+              ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-btn" title="كراسة إجابة الطالب (الصح والغلط)">📝</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-btn" title="إعادة تنشيط">🔄</button>
               <div class="menu-wrap">
                 <button type="button" class="btn btn-sm btn-soft row-more-btn">•••</button>
-                <div class="dropdown-panel hidden" style="min-width:185px;">
+                <div class="dropdown-panel hidden" style="min-width:190px;">
+                  ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
                   ${expired ? `<button type="button" class="dd-item fin-btn"><span>🔒 تثبيت النتيجة الجزئية</span></button>` : ""}
                   <button type="button" class="dd-item prof-btn"><span>👤 ملف الطالب الشامل</span></button>
                   ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="dd-item"><span>📲 إرسال لولي الأمر</span></a>` : ""}
@@ -3086,7 +3327,11 @@
             </div>
           </td>
         `;
+        const trChk = tr.querySelector(".row-sel-chk");
+        if (trChk) trChk.addEventListener("change", () => toggleRowSelection(rowKey, trChk.checked));
         const eBtn = tr.querySelector(".essay-btn"); if (eBtn) eBtn.addEventListener("click", () => openEssayReviewModal(r));
+        const pBtn = tr.querySelector(".paper-btn"); if (pBtn) pBtn.addEventListener("click", () => openStudentPaperModal(r));
+        const pDdBtn = tr.querySelector(".paper-dd-btn"); if (pDdBtn) pDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentPaperModal(r); });
         tr.querySelector(".react-btn").addEventListener("click", () => openReactivateModal(r));
         const mBtn = tr.querySelector(".row-more-btn"); const mPanel = tr.querySelector(".dropdown-panel");
         mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) mPanel.classList.remove("hidden"); });
@@ -3098,10 +3343,11 @@
 
         // ---- Mobile Card ----
         const card = document.createElement("div");
-        card.className = "stu-card" + (expired ? " expired-card" : "");
+        card.className = "stu-card" + (expired ? " expired-card" : "") + (isSelected ? " selected-row" : "");
         card.innerHTML = `
           <div class="sc-top">
             <div class="sc-name-row">
+              ${selectionMode ? `<input type="checkbox" class="row-chk card-sel-chk" ${isSelected ? "checked" : ""} />` : ""}
               <span class="sc-idx">${idx + 1}</span>
               <div>
                 <div class="sc-name">${escapeHtml(r.studentName || "—")}</div>
@@ -3119,6 +3365,7 @@
             <span class="sub-txt">${expired ? "انتهى الوقت قبل التسليم" : escapeHtml(r.timeSpent || "—")} • ${escapeHtml(r.dateStr || "")}</span>
             <div class="sc-actions">
               ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn" style="background:#fef3c7;color:#92400e;">✍️ مقالي</button>` : ""}
+              ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-m-btn" title="عرض إجابات الطالب كاملة">📝 إجابته</button>` : ""}
               ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn">🔒 تثبيت</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
               <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤</button>
@@ -3127,7 +3374,10 @@
             </div>
           </div>
         `;
+        const cChk = card.querySelector(".card-sel-chk");
+        if (cChk) cChk.addEventListener("change", () => toggleRowSelection(rowKey, cChk.checked));
         const emBtn = card.querySelector(".essay-m-btn"); if (emBtn) emBtn.addEventListener("click", () => openEssayReviewModal(r));
+        const pmBtn = card.querySelector(".paper-m-btn"); if (pmBtn) pmBtn.addEventListener("click", () => openStudentPaperModal(r));
         const fmBtn = card.querySelector(".fin-m-btn"); if (fmBtn) fmBtn.addEventListener("click", async () => { await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
         card.querySelector(".react-m-btn").addEventListener("click", () => openReactivateModal(r));
         card.querySelector(".prof-m-btn").addEventListener("click", () => openStudentPortfolioByRow(r));
@@ -4133,14 +4383,425 @@
       const newGrade = getGradeLabelDash(newPct);
       const hist = getAttemptsHistory(r).slice();
       if (hist.length) hist[hist.length - 1] = { ...hist[hist.length - 1], score: newScore, percentage: newPct, grade: newGrade };
+      const updatedReviewItems = Array.isArray(r.reviewItems) ? JSON.parse(JSON.stringify(r.reviewItems)) : [];
+      essays.forEach((es) => {
+        const revIt = updatedReviewItems.find(it => String(it.id) === String(es.id));
+        if (revIt) {
+          const sc = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+          revIt.isCorrect = sc >= (Number(es.maxScore) || 1);
+          revIt.earnedScore = sc;
+          revIt.maxScore = Number(es.maxScore) || 1;
+        }
+      });
       try {
         await db.collection(r._col || COLS.submissions).doc(r._docId).set({
           score: newScore, mcqScore: mcq, essayScore: newSum, percentage: newPct, grade: newGrade,
-          essayAnswers: essays, attemptsHistory: hist, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          essayAnswers: essays, reviewItems: updatedReviewItems, attemptsHistory: hist, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         showToast(`✅ تم تحديث درجة الطالب إلى (${newScore}/${total} — ${newPct}%)!`, "success");
         essayReviewModal.classList.add("hidden");
       } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    });
+
+    // =========================================================================
+    // BULK SELECTION & PERMANENT FIRESTORE BATCH DELETION
+    // =========================================================================
+    function getRowUniqueKey(r) {
+      return `${r._col || COLS.submissions}::${r._docId}`;
+    }
+
+    function setSelectionMode(enabled) {
+      selectionMode = !!enabled;
+      if (!selectionMode) selectedDocKeys.clear();
+      const btn = document.getElementById("toggleSelectModeBtn");
+      btn.className = "btn " + (selectionMode ? "btn-primary" : "btn-outline");
+      btn.textContent = selectionMode ? "☑️ إنهاء التحديد" : "☑️ تحديد";
+      document.getElementById("bulkSelectBar").classList.toggle("hidden", !selectionMode);
+      renderKPIsAndTable();
+    }
+
+    function toggleRowSelection(rowKey, checked) {
+      if (checked) selectedDocKeys.add(rowKey);
+      else selectedDocKeys.delete(rowKey);
+      renderKPIsAndTable();
+    }
+
+    function syncBulkSelectBarUI(allFilteredRows, pageRows) {
+      const bar = document.getElementById("bulkSelectBar");
+      if (!selectionMode) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      const cnt = selectedDocKeys.size;
+      document.getElementById("bulkSelectedCountBadge").textContent = `المحدد: ${cnt}`;
+      const delBtn = document.getElementById("bulkDeleteSelectedBtn");
+      delBtn.disabled = cnt === 0;
+      delBtn.textContent = cnt > 0 ? `🗑️ حذف المحدد نهائياً (${cnt})` : "🗑️ حذف المحدد نهائياً";
+
+      const allPageSelected = pageRows.length > 0 && pageRows.every(r => selectedDocKeys.has(getRowUniqueKey(r)));
+      document.getElementById("bulkSelectPageChk").checked = allPageSelected;
+      const thChk = document.getElementById("thSelectAllChk");
+      if (thChk) thChk.checked = allPageSelected;
+
+      const allBtn = document.getElementById("bulkSelectAllFilteredBtn");
+      const allSelected = allFilteredRows.length > 0 && allFilteredRows.every(r => selectedDocKeys.has(getRowUniqueKey(r)));
+      allBtn.textContent = allSelected
+        ? `☐ إلغاء تحديد الكل (${allFilteredRows.length})`
+        : `☑️ تحديد كل النتائج (${allFilteredRows.length})`;
+    }
+
+    async function batchDeleteRowsFromFirestore(rowsToDelete) {
+      if (!db || !rowsToDelete.length) return 0;
+      let deleted = 0;
+      for (let i = 0; i < rowsToDelete.length; i += 400) {
+        const batch = db.batch();
+        const chunk = rowsToDelete.slice(i, i + 400);
+        chunk.forEach((r) => {
+          const ref = db.collection(r._col || COLS.submissions).doc(r._docId);
+          batch.delete(ref);
+        });
+        await batch.commit();
+        deleted += chunk.length;
+      }
+      return deleted;
+    }
+
+    document.getElementById("toggleSelectModeBtn").addEventListener("click", () => setSelectionMode(!selectionMode));
+    document.getElementById("bulkCancelSelectBtn").addEventListener("click", () => setSelectionMode(false));
+
+    function handleToggleSelectCurrentPage(checked) {
+      const rows = getFilteredRows();
+      const startIdx = (resultsCurrentPage - 1) * PAGE_SIZE;
+      const pageRows = rows.slice(startIdx, startIdx + PAGE_SIZE);
+      pageRows.forEach((r) => {
+        const k = getRowUniqueKey(r);
+        if (checked) selectedDocKeys.add(k);
+        else selectedDocKeys.delete(k);
+      });
+      renderKPIsAndTable();
+    }
+    document.getElementById("bulkSelectPageChk").addEventListener("change", (e) => handleToggleSelectCurrentPage(e.target.checked));
+    document.getElementById("thSelectAllChk").addEventListener("change", (e) => handleToggleSelectCurrentPage(e.target.checked));
+
+    document.getElementById("bulkSelectAllFilteredBtn").addEventListener("click", () => {
+      const rows = getFilteredRows();
+      const allSelected = rows.length > 0 && rows.every(r => selectedDocKeys.has(getRowUniqueKey(r)));
+      if (allSelected) {
+        rows.forEach(r => selectedDocKeys.delete(getRowUniqueKey(r)));
+      } else {
+        rows.forEach(r => selectedDocKeys.add(getRowUniqueKey(r)));
+      }
+      renderKPIsAndTable();
+    });
+
+    document.getElementById("bulkDeleteSelectedBtn").addEventListener("click", async () => {
+      if (!db || selectedDocKeys.size === 0) return;
+      const rows = getFilteredRows().filter(r => selectedDocKeys.has(getRowUniqueKey(r)));
+      if (!rows.length) return;
+      const ok = await showConfirm({
+        title: "حذف جماعي نهائي من قاعدة البيانات",
+        message: `سيتم حذف (${rows.length}) سجل طالب نهائياً من Cloud Firestore لتفريغ المساحة، ولا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟`,
+        confirmText: `🗑️ نعم، احذف (${rows.length}) نهائياً`,
+        danger: true
+      });
+      if (!ok) return;
+      const btn = document.getElementById("bulkDeleteSelectedBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري الحذف من Firestore...";
+      try {
+        const count = await batchDeleteRowsFromFirestore(rows);
+        selectedDocKeys.clear();
+        setSelectionMode(false);
+        showToast(`🗑️ تم حذف (${count}) سجل نهائياً من قاعدة البيانات!`, "success", 4000);
+      } catch (err) {
+        showToast("⚠️ تعذر الحذف الجماعي: " + err.message, "error");
+        renderKPIsAndTable();
+      }
+    });
+
+    // =========================================================================
+    // FULL STUDENT EXAM PAPER MODAL (كراسة إجابة الطالب بالصح والغلط)
+    // =========================================================================
+    const studentPaperModal = document.getElementById("studentPaperModal");
+
+    function buildNormalizedPaperItems(r) {
+      const essayMap = {};
+      (Array.isArray(r.essayAnswers) ? r.essayAnswers : []).forEach((es) => {
+        essayMap[String(es.id)] = es;
+      });
+
+      // 1) المصدر الأساسي: reviewItems المحفوظة مع النتيجة
+      if (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) {
+        return r.reviewItems.map((it) => {
+          const es = essayMap[String(it.id)];
+          let status = it.isCorrect ? "ok" : "bad";
+          let scoreTag = it.isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة";
+          if (it.type === "essay" && es) {
+            const maxS = Number(es.maxScore) || 1;
+            const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+            if (got >= maxS) { status = "ok"; scoreTag = `✅ مقالي (${got}/${maxS})`; }
+            else if (got > 0) { status = "partial"; scoreTag = `🟡 مقالي (${got}/${maxS})`; }
+            else { status = "bad"; scoreTag = `❌ مقالي (0/${maxS})`; }
+          } else if (it.type === "essay") {
+            scoreTag = it.isCorrect ? "✅ مقالي صحيح" : "❌ مقالي خاطئ";
+          }
+          return {
+            id: it.id,
+            type: it.type || "mcq",
+            text: it.text || "",
+            userAnswer: it.userAnswer || "لم يُجب",
+            correctAnswer: it.correctAnswer || "",
+            status,
+            scoreTag
+          };
+        });
+      }
+
+      // 2) احتياطي للامتحانات الأقدم: إعادة بناء الورقة من answerKey + wrongQuestionIds
+      const cat = catalogById[r.examId];
+      if (cat && Array.isArray(cat.answerKey) && cat.answerKey.length > 0 && Array.isArray(r.wrongQuestionIds)) {
+        const wrongSet = new Set(r.wrongQuestionIds.map(String));
+        return cat.answerKey.map((q) => {
+          const isWrong = wrongSet.has(String(q.id));
+          return {
+            id: q.id,
+            type: q.type || "mcq",
+            text: q.text || "",
+            userAnswer: isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة"),
+            correctAnswer: q.correctAnswer || "",
+            status: isWrong ? "bad" : "ok",
+            scoreTag: isWrong ? "❌ إجابة خاطئة" : "✅ إجابة صحيحة"
+          };
+        });
+      }
+      return [];
+    }
+
+    function renderStudentPaperModalContent() {
+      if (!activePaperRow) return;
+      const r = activePaperRow;
+      const items = buildNormalizedPaperItems(r);
+      const okCount = items.filter(x => x.status === "ok").length;
+      const partCount = items.filter(x => x.status === "partial").length;
+      const badCount = items.filter(x => x.status === "bad").length;
+
+      document.getElementById("spPaperTitle").textContent = `📝 كراسة إجابة: ${r.studentName || "—"}`;
+      document.getElementById("spPaperSub").textContent = `${r.examTitle || ""} • ${r.studentGroup || ""} • ${r.dateStr || ""}`;
+
+      document.getElementById("spPaperSummary").innerHTML = `
+        <div class="paper-stat"><div class="k">الدرجة</div><div class="v">${r.score ?? "—"}/${r.total || 30} (${r.percentage ?? 0}%)</div></div>
+        <div class="paper-stat ok"><div class="k">صحيحة ✅</div><div class="v">${okCount}</div></div>
+        <div class="paper-stat bad"><div class="k">خاطئة ❌</div><div class="v">${badCount}${partCount ? ` (+${partCount} جزئي)` : ""}</div></div>
+        <div class="paper-stat"><div class="k">الوقت المستغرق</div><div class="v" style="font-size:0.8rem;">${escapeHtml(r.timeSpent || "—")}</div></div>
+      `;
+
+      const pillsEl = document.getElementById("spPaperFilterPills");
+      const filterDefs = [
+        { id: "all", label: `الكل (${items.length})` },
+        { id: "bad", label: `❌ الأخطاء (${badCount + partCount})` },
+        { id: "ok",  label: `✅ الصحيحة (${okCount})` }
+      ];
+      pillsEl.innerHTML = "";
+      filterDefs.forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pf-pill" + (activePaperFilter === f.id ? " active" : "");
+        b.textContent = f.label;
+        b.addEventListener("click", () => {
+          activePaperFilter = f.id;
+          renderStudentPaperModalContent();
+        });
+        pillsEl.appendChild(b);
+      });
+
+      const listEl = document.getElementById("spPaperList");
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-state" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; color:#92400e;">ℹ️ لا تتوفر تفاصيل الأسئلة لهذه المحاولة القديمة. الامتحانات الحديثة تحفظ ورقة الطالب الكاملة تلقائياً هنا.</div>`;
+        return;
+      }
+
+      const shown = items.filter((it) => {
+        if (activePaperFilter === "ok") return it.status === "ok";
+        if (activePaperFilter === "bad") return it.status !== "ok";
+        return true;
+      });
+
+      if (!shown.length) {
+        listEl.innerHTML = `<div class="empty-state">${activePaperFilter === "bad" ? "🏆 ممتاز! لا توجد أخطاء لهذا الطالب." : "لا توجد أسئلة في هذا التصنيف."}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = shown.map((it) => {
+        const origNum = items.indexOf(it) + 1;
+        const badgeCls = it.status === "ok" ? "b-done" : (it.status === "partial" ? "b-prog" : "b-weak");
+        const stuAnsCls = it.status === "ok" ? "stu-ok" : (it.status === "partial" ? "stu-part" : "stu-bad");
+        return `
+          <div class="paper-q-item ${it.status}">
+            <div class="pq-top">
+              <div class="pq-txt">${origNum}) ${escapeHtml(it.text)}</div>
+              <span class="badge ${badgeCls}">${it.scoreTag}</span>
+            </div>
+            <div class="pq-ans ${stuAnsCls}">
+              ${it.status === "ok" ? "✅" : (it.status === "partial" ? "🟡" : "❌")} <strong>إجابة الطالب:</strong> ${escapeHtml(it.userAnswer)}
+            </div>
+            ${it.status !== "ok" ? `<div class="pq-ans model-ok">✔️ <strong>الإجابة الصحيحة:</strong> ${escapeHtml(it.correctAnswer)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openStudentPaperModal(r) {
+      activePaperRow = r;
+      activePaperFilter = "all";
+      renderStudentPaperModalContent();
+      studentPaperModal.classList.remove("hidden");
+    }
+
+    document.getElementById("closeStudentPaperBtn").addEventListener("click", () => studentPaperModal.classList.add("hidden"));
+    document.getElementById("printStudentPaperBtn").addEventListener("click", () => {
+      if (!activePaperRow) return;
+      const r = activePaperRow;
+      const items = buildNormalizedPaperItems(r);
+      if (!items.length) { showToast("لا توجد تفاصيل لطباعتها.", "warn"); return; }
+      const win = window.open("", "_blank");
+      if (!win) { showToast("يرجى السماح بالنوافذ المنبثقة للطباعة.", "warn"); return; }
+      const rowsHtml = items.map((it, i) => `
+        <div class="q ${it.status}">
+          <div class="qt"><strong>${i + 1})</strong> ${escapeHtml(it.text)} <span class="tag">${it.scoreTag}</span></div>
+          <div class="ans">إجابة الطالب: ${escapeHtml(it.userAnswer)}</div>
+          ${it.status !== "ok" ? `<div class="cor">✔️ الإجابة الصحيحة: ${escapeHtml(it.correctAnswer)}</div>` : ""}
+        </div>
+      `).join("");
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>كراسة إجابة ${escapeHtml(r.studentName)}</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#0f172a;line-height:1.6}.hdr{border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}.q{border:1.5px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:8px;page-break-inside:avoid}.q.ok{background:#f0fdf4;border-color:#86efac}.q.bad{background:#fef2f2;border-color:#fca5a5}.q.partial{background:#fffbeb;border-color:#fcd34d}.qt{font-weight:bold;margin-bottom:4px}.tag{font-size:12px;margin-right:6px}.cor{color:#15803d;font-weight:bold;margin-top:3px}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 18px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div><div class="hdr"><div><h2 style="margin:0;color:#0f766e;font-size:17px;">${escapeHtml(getBrandName())} — كراسة إجابة الطالب</h2><p style="margin:4px 0 0;font-size:13px;">الطالب: <strong>${escapeHtml(r.studentName)}</strong> (${escapeHtml(r.studentGroup || "")}) • الدرجة: <strong>${r.score}/${r.total || 30} (${r.percentage}%)</strong></p></div><div style="text-align:left;font-size:12px;font-weight:bold;">${escapeHtml(getTeacherName())}<br/>${escapeHtml(getTeacherPhone())}</div></div>${rowsHtml}</body></html>`);
+      win.document.close();
+    });
+
+    // =========================================================================
+    // DATABASE CLEANUP & STORAGE MONITOR MODAL (تنظيف قاعدة البيانات والسعة)
+    // =========================================================================
+    const dbCleanupModal = document.getElementById("dbCleanupModal");
+
+    function renderDbCleanupModal() {
+      const totalSubs = allSubmissions.length;
+      const totalCatalog = Object.keys(catalogById).length;
+      // تقدير حجم المستندات بالكيلوبايت لمساعدة المعلم على متابعة باقة Spark المجانية (1 GB = 1,048,576 KB)
+      let approxBytes = 0;
+      try { approxBytes = new Blob([JSON.stringify(allSubmissions)]).size + new Blob([JSON.stringify(catalogById)]).size; }
+      catch (e) { approxBytes = totalSubs * 4000; }
+      const kb = Math.round(approxBytes / 1024);
+      const mbStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
+      const pctOf1GB = Math.min(100, Math.max(0.5, (approxBytes / (1024 * 1024 * 1024)) * 100));
+
+      document.getElementById("dbStorageMeter").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-weight:900; font-size:0.86rem; color:#0f766e;">
+          <span>📊 إجمالي التسليمات المحفوظة: ${totalSubs} سجل (${totalCatalog} امتحان)</span>
+          <span class="badge b-done">الحجم التقريبي: ${mbStr} / 1 GB</span>
+        </div>
+        <div class="db-bar"><div class="db-bar-fill" style="width:${pctOf1GB.toFixed(1)}%"></div></div>
+        <div style="font-size:0.75rem; color:#475569; font-weight:700; margin-top:5px;">
+          باقة Firebase المجانية تعطيك 1 جيجابايت تخزين (~200,000+ سجل طالب)، وحذف سجلات السنوات السابقة يُبقي لوحة التحكم سريعة جداً ويحافظ على حصتك اليومية للقراءة.
+        </div>
+      `;
+
+      // 1) معلومات الاختبار الحالي
+      const curEx = catalogById[activeExamId];
+      const curExRows = activeExamId ? allSubmissions.filter(s => s.examId === activeExamId) : [];
+      document.getElementById("dbCurExamInfo").textContent = curEx
+        ? `الاختبار المختار: «${curEx.examTitle || curEx.examId}» — عدد التسليمات: (${curExRows.length})`
+        : "اختر اختباراً من الواجهة أولاً لتفعيل هذا الخيار.";
+      const curExBtn = document.getElementById("dbDeleteCurExamBtn");
+      curExBtn.disabled = !curExRows.length;
+      curExBtn.textContent = `🗑️ حذف تسليمات هذا الاختبار (${curExRows.length})`;
+
+      // 2) قائمة الصفوف
+      const gSel = document.getElementById("dbCleanGradeSelect");
+      const prevG = gSel.value;
+      gSel.innerHTML = "";
+      STAGES.forEach((st) => {
+        const og = document.createElement("optgroup");
+        og.label = st.name;
+        st.grades.forEach((g) => {
+          const cnt = allSubmissions.filter(s => s.gradeId === g.id).length;
+          const opt = document.createElement("option");
+          opt.value = g.id;
+          opt.textContent = `${g.name} (${cnt} تسليم)`;
+          og.appendChild(opt);
+        });
+        gSel.appendChild(og);
+      });
+      if ([...gSel.options].some(o => o.value === prevG)) gSel.value = prevG;
+      else gSel.value = activeGradeId;
+    }
+
+    document.getElementById("openDbCleanupBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      renderDbCleanupModal();
+      dbCleanupModal.classList.remove("hidden");
+    });
+    document.getElementById("closeDbCleanupBtn").addEventListener("click", () => dbCleanupModal.classList.add("hidden"));
+
+    document.getElementById("dbDeleteCurExamBtn").addEventListener("click", async () => {
+      if (!db || !activeExamId) return;
+      const rows = allSubmissions.filter(s => s.examId === activeExamId);
+      if (!rows.length) { showToast("لا توجد تسليمات لهذا الاختبار.", "info"); return; }
+      const exTitle = (catalogById[activeExamId] && catalogById[activeExamId].examTitle) || activeExamId;
+      const ok = await showConfirm({
+        title: "تصفير تسليمات الاختبار نهائياً",
+        message: `سيتم حذف (${rows.length}) سجل طالب من اختبار «${exTitle}» نهائياً من Firestore (سيبقى رابط الاختبار كما هو للطلاب الجدد). هل أنت متأكد؟`,
+        confirmText: `🗑️ حذف (${rows.length}) سجل`,
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        const deleted = await batchDeleteRowsFromFirestore(rows);
+        showToast(`🧹 تم مسح (${deleted}) تسليم من الاختبار بنجاح!`, "success", 4000);
+        setTimeout(renderDbCleanupModal, 400);
+      } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
+    });
+
+    document.getElementById("dbDeleteGradeBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const gid = document.getElementById("dbCleanGradeSelect").value;
+      const rows = allSubmissions.filter(s => s.gradeId === gid);
+      const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].name) || gid;
+      if (!rows.length) { showToast(`لا توجد تسليمات مسجلة لـ «${gName}».`, "info"); return; }
+      const ok = await showConfirm({
+        title: `تصفير سجل ${gName} بالكامل`,
+        message: `تنبيه هام: سيتم حذف كل تسليمات (${rows.length} سجل) لجميع امتحانات «${gName}» نهائياً من Firestore مع إبقاء روابط الامتحانات نفسها. هل تريد المتابعة؟`,
+        confirmText: `🗑️ نعم، احذف (${rows.length}) نهائياً`,
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        const deleted = await batchDeleteRowsFromFirestore(rows);
+        showToast(`🧹 تم تفريغ سجل «${gName}» (${deleted} سجل) بنجاح!`, "success", 4200);
+        setTimeout(renderDbCleanupModal, 400);
+      } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
+    });
+
+    document.getElementById("dbDeleteBeforeDateBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const dateVal = document.getElementById("dbCleanBeforeDateInput").value;
+      if (!dateVal) { showToast("⚠️ اختر التاريخ أولاً.", "warn"); return; }
+      const cutoffMs = Date.parse(dateVal + "T00:00:00");
+      if (isNaN(cutoffMs)) return;
+      const rows = allSubmissions.filter((s) => {
+        const ts = Number(s.finishedAtMs || s.startedAtMs || 0);
+        return ts > 0 && ts < cutoffMs;
+      });
+      if (!rows.length) { showToast("لا توجد تسليمات أقدم من هذا التاريخ.", "info"); return; }
+      const ok = await showConfirm({
+        title: "حذف الأرشيف القديم نهائياً",
+        message: `تم العثور على (${rows.length}) سجل أقدم من تاريخ (${dateVal}). سيتم حذفها نهائياً من قاعدة البيانات. هل تريد المتابعة؟`,
+        confirmText: `🧹 حذف (${rows.length}) سجل قديم`,
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        const deleted = await batchDeleteRowsFromFirestore(rows);
+        showToast(`🧹 تم تنظيف (${deleted}) سجل قديم من قاعدة البيانات!`, "success", 4200);
+        setTimeout(renderDbCleanupModal, 400);
+      } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
     });
 
     // Identity & Interface Modal
@@ -4203,6 +4864,7 @@
       renderKPIsAndTable();
       if (activeMode === "portfolio") renderPortfolioView();
       if (!linksDirModal.classList.contains("hidden")) renderLinksDirectoryModal();
+      if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
     }
 
     setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) renderKPIsAndTable(); }, 60000);
