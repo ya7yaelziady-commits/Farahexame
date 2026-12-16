@@ -443,6 +443,136 @@
     }
     .db-clean-card.danger-box { background: #fef2f2; border-color: #fecaca; }
 
+    /* ================= HOME FIREBASE MONITOR WIDGET ================= */
+    .db-home-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
+      border: 1.5px solid #99f6e4;
+      border-radius: 17px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.06);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .db-home-card.lvl-warn {
+      background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+      border-color: #fcd34d;
+    }
+    .db-home-card.lvl-danger {
+      background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+      border-color: #fca5a5;
+    }
+    .db-home-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    .db-home-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .db-home-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .db-alert-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .db-alert-tag.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .db-alert-tag.warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .db-alert-tag.danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; animation: dbPulse 1.4s infinite; }
+    @keyframes dbPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+    .db-home-body {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .db-home-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 560px) { .db-home-stats { grid-template-columns: repeat(2, 1fr); } }
+    .db-stat-pill {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .db-stat-pill .k { font-size: 0.68rem; font-weight: 700; color: #64748b; }
+    .db-stat-pill .v { font-size: 0.88rem; font-weight: 900; color: #0f766e; line-height: 1.25; }
+    .db-home-card.lvl-warn .db-stat-pill .v.accent { color: #b45309; }
+    .db-home-card.lvl-danger .db-stat-pill .v.accent { color: #dc2626; }
+    .db-home-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .db-home-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #475569;
+    }
+    .db-bar-fill.warn { background: linear-gradient(90deg, #d97706, #f59e0b); }
+    .db-bar-fill.danger { background: linear-gradient(90deg, #dc2626, #ef4444); }
+    .db-home-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .db-home-actions .btn { font-size: 0.75rem; padding: 5px 9px; border-radius: 9px; }
+
+    /* Catalog Exam Checklist inside DB Cleanup Modal */
+    .db-exam-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .db-exam-chk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .db-exam-chk-row:hover { border-color: #f87171; background: #fff5f5; }
+    .db-exam-chk-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .db-exam-chk-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
     /* ================= SLEEK COMPACT NAVIGATION (ZERO CLUTTER / ZERO H-SCROLL) ================= */
     .nav-card {
       padding: 11px 12px;
@@ -865,6 +995,7 @@
     .b-closed { background: #fee2e2; color: #b91c1c; }
     .b-open { background: #dcfce7; color: #15803d; }
     .b-sched { background: #fef3c7; color: #92400e; }
+    .b-soft { background: #f1f5f9; color: #475569; }
 
     .att-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
     .att-chip { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0 5px; font-size: 0.71rem; font-weight: 800; color: #334155; }
@@ -1133,6 +1264,58 @@
           <span id="modeStudentsCount" class="seg-cnt">0</span>
         </button>
       </div>
+
+      <!-- =============================================================== -->
+      <!-- LIVE FIREBASE STORAGE & USAGE MONITOR (MAIN DASHBOARD WIDGET)   -->
+      <!-- =============================================================== -->
+      <section id="dbHomeCard" class="db-home-card">
+        <div class="db-home-head">
+          <div class="db-home-title">
+            <span>🔥 عدّاد قاعدة البيانات (Firebase)</span>
+            <span id="dbHomeStatusTag" class="db-alert-tag ok">🟢 آمن وممتاز</span>
+          </div>
+          <div class="db-home-head-right">
+            <span id="dbHomeMiniSum" style="font-size:0.75rem; font-weight:800; color:#475569;">0 سجل • 0 KB</span>
+            <button id="dbHomeToggleBtn" type="button" class="btn btn-soft btn-sm" style="padding:3px 9px; font-size:0.73rem;">▲ طي</button>
+          </div>
+        </div>
+
+        <div id="dbHomeBody" class="db-home-body">
+          <div class="db-home-stats">
+            <div class="db-stat-pill">
+              <div class="k">👥 الطلبة المسجلون</div>
+              <div id="dbStatStudents" class="v">0</div>
+            </div>
+            <div class="db-stat-pill">
+              <div class="k">📄 إجمالي السجلات</div>
+              <div id="dbStatRecords" class="v">0</div>
+            </div>
+            <div class="db-stat-pill">
+              <div class="k">💾 استهلاك السعة</div>
+              <div id="dbStatSize" class="v accent">0 KB</div>
+            </div>
+            <div class="db-stat-pill">
+              <div class="k">⚡ قراءات اليوم (تقريبي)</div>
+              <div id="dbStatReads" class="v accent">0 / 50k</div>
+            </div>
+          </div>
+
+          <div class="db-home-bar-wrap">
+            <div class="db-home-bar-meta">
+              <span id="dbHomeBarLabel">مؤشر امتلاء السجلات والسعة (حد مجاني: 1 GB • 50,000 قراءة/يوم)</span>
+              <span id="dbHomeBarPct">0%</span>
+            </div>
+            <div class="db-bar" style="margin-top:0;"><div id="dbHomeBarFill" class="db-bar-fill" style="width:1%;"></div></div>
+          </div>
+
+          <div class="db-home-actions">
+            <button id="dbQuickOpenCleanBtn" type="button" class="btn btn-primary">🧹 تصفير / تنظيف القاعدة</button>
+            <button id="dbQuickSelectStudentsBtn" type="button" class="btn btn-outline">☑️ تحديد وحذف طلاب</button>
+            <button id="dbQuickDeleteFilesBtn" type="button" class="btn btn-outline" style="color:#b91c1c; border-color:#fca5a5;">📂 حذف امتحانات قديمة</button>
+            <a id="dbConsoleUsageLink" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-soft">🔗 لوحة Firebase</a>
+          </div>
+        </div>
+      </section>
 
       <!-- =============================================================== -->
       <!-- VIEW 1: CLEAN EXAMS & GROUPS VIEW                               -->
@@ -1819,6 +2002,20 @@
           <button id="dbDeleteBeforeDateBtn" type="button" class="btn btn-sm btn-danger">🧹 حذف الأقدم من هذا التاريخ</button>
         </div>
       </div>
+
+      <div id="dbDeleteExamsSection" class="db-clean-card danger-box" style="margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="font-weight:900; font-size:0.88rem; color:#991b1b;">4) حذف امتحانات (ملفات) قديمة نهائياً من قاعدة البيانات:</div>
+          <span id="dbCheckedExamsCnt" class="badge b-weak">المحدد: 0</span>
+        </div>
+        <div style="font-size:0.76rem; color:#7f1d1d; font-weight:700;">
+          حدّد الامتحانات القديمة أو التجريبية لمسح سجل الامتحان + جميع درجات طلابه نهائياً من Firestore (لتخفيف القاعدة وتنظيف القوائم).
+        </div>
+        <div id="dbExamsChecklist" class="db-exam-checklist"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="dbDeleteCheckedExamsBtn" type="button" class="btn btn-sm btn-danger" disabled>🗑️ حذف الامتحانات المحددة نهائياً</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2014,6 +2211,23 @@
     let selectedDocKeys = new Set();
     let activePaperRow = null;
     let activePaperFilter = "all";
+    let dbHomeAlertShown = false;
+    let dbHomeCollapsed = localStorage.getItem("fayroz_db_home_collapsed") === "1";
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function getTodayLocalReads() {
+      return Number(localStorage.getItem("fayroz_fb_reads_" + getTodayKey())) || 0;
+    }
+    function addTodayLocalReads(count) {
+      const n = Math.max(0, Number(count) || 0);
+      if (!n) return;
+      const key = "fayroz_fb_reads_" + getTodayKey();
+      const next = (Number(localStorage.getItem(key)) || 0) + n;
+      try { localStorage.setItem(key, String(next)); } catch (e) {}
+    }
 
     // حالة دليل روابط الامتحانات (تبويب الصف + تبويب الترم + تبويب الوحدة)
     let dirActiveGradeId = "";
@@ -2505,12 +2719,14 @@
       }, () => {});
 
       db.collection(COLS.catalog).onSnapshot((snap) => {
+        addTodayLocalReads(Math.max(1, snap.size));
         catalogById = {};
         snap.forEach((doc) => { catalogById[doc.id] = { examId: doc.id, ...doc.data() }; });
         renderAll();
       }, () => {});
 
       db.collection(COLS.submissions).onSnapshot((snap) => {
+        addTodayLocalReads(Math.max(1, snap.size));
         newSubmissions = [];
         snap.forEach((doc) => { newSubmissions.push({ _docId: doc.id, _col: COLS.submissions, ...doc.data() }); });
         mergeAllSubmissions();
@@ -2520,6 +2736,7 @@
 
       if (COLS.legacy) {
         db.collection(COLS.legacy).onSnapshot((snap) => {
+          addTodayLocalReads(snap.size);
           legacySubmissions = [];
           snap.forEach((doc) => {
             const d = doc.data() || {};
@@ -4681,25 +4898,160 @@
     // =========================================================================
     const dbCleanupModal = document.getElementById("dbCleanupModal");
 
-    function renderDbCleanupModal() {
+    function computeDbUsageStats() {
       const totalSubs = allSubmissions.length;
       const totalCatalog = Object.keys(catalogById).length;
-      // تقدير حجم المستندات بالكيلوبايت لمساعدة المعلم على متابعة باقة Spark المجانية (1 GB = 1,048,576 KB)
-      let approxBytes = 0;
-      try { approxBytes = new Blob([JSON.stringify(allSubmissions)]).size + new Blob([JSON.stringify(catalogById)]).size; }
-      catch (e) { approxBytes = totalSubs * 4000; }
+      const uniqueStudents = buildStudentPortfolios().length;
+
+      // تقدير حجم المستندات مع معامل +20% لفهارس Firestore
+      let rawBytes = 0;
+      try {
+        rawBytes =
+          new Blob([JSON.stringify(allSubmissions)]).size +
+          new Blob([JSON.stringify(catalogById)]).size +
+          new Blob([JSON.stringify(groupsByGrade)]).size +
+          new Blob([JSON.stringify(rostersByGrade)]).size +
+          new Blob([JSON.stringify(brandingConfig)]).size;
+      } catch (e) {
+        rawBytes = totalSubs * 4200 + totalCatalog * 6000;
+      }
+      const approxBytes = Math.round(rawBytes * 1.2);
       const kb = Math.round(approxBytes / 1024);
-      const mbStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
-      const pctOf1GB = Math.min(100, Math.max(0.5, (approxBytes / (1024 * 1024 * 1024)) * 100));
+      const sizeStr = kb >= 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
+      const storagePct = Math.min(100, (approxBytes / (1024 * 1024 * 1024)) * 100);
+
+      // قراءات اليوم التقديرية على هذا الجهاز (حد Spark المجاني: 50,000 قراءة/يوم)
+      const todayReads = getTodayLocalReads();
+      const readsPerOpen = totalSubs + totalCatalog + 3;
+      const readsPct = Math.min(100, (todayReads / 50000) * 100);
+
+      // مستوى التنبيه الذكي (الأعلى بين السعة، عدد السجلات لسرعة الفتح، وقراءات اليوم)
+      let level = "ok";
+      let tagText = "🟢 آمن وممتاز";
+      if (storagePct >= 75 || readsPct >= 80 || totalSubs >= 2500) {
+        level = "danger";
+        tagText = "🔴 تنبيه سعة — صفّر القديم الآن";
+      } else if (storagePct >= 45 || readsPct >= 50 || totalSubs >= 1000) {
+        level = "warn";
+        tagText = "🟡 استهلاك متوسط — يُنصح بالتنظيف";
+      }
+
+      // نسبة شريط التقدم المعروضة: تعكس الأكبر بين السعة أو القراءات أو عتبة الـ 3000 سجل الموصى بها لسرعة اللوحة
+      const recordsHealthPct = Math.min(100, (totalSubs / 3000) * 100);
+      const barPct = Math.max(1, Math.min(100, Math.max(storagePct, readsPct, recordsHealthPct)));
+
+      return {
+        totalSubs, totalCatalog, uniqueStudents, approxBytes, sizeStr,
+        storagePct, todayReads, readsPerOpen, readsPct, level, tagText, barPct
+      };
+    }
+
+    function applyDbHomeCollapseUI() {
+      const body = document.getElementById("dbHomeBody");
+      const btn = document.getElementById("dbHomeToggleBtn");
+      if (!body || !btn) return;
+      body.classList.toggle("hidden", dbHomeCollapsed);
+      btn.textContent = dbHomeCollapsed ? "▼ عرض العداد" : "▲ طي";
+    }
+
+    function renderDbHomeWidget() {
+      const card = document.getElementById("dbHomeCard");
+      if (!card) return;
+      const st = computeDbUsageStats();
+
+      card.className = "db-home-card" + (st.level === "warn" ? " lvl-warn" : (st.level === "danger" ? " lvl-danger" : ""));
+
+      const tag = document.getElementById("dbHomeStatusTag");
+      tag.className = "db-alert-tag " + st.level;
+      tag.textContent = st.tagText;
+
+      document.getElementById("dbHomeMiniSum").textContent = `${st.totalSubs} سجل • ${st.totalCatalog} امتحان • ${st.sizeStr}`;
+      document.getElementById("dbStatStudents").textContent = st.uniqueStudents;
+      document.getElementById("dbStatRecords").textContent = `${st.totalSubs} (${st.totalCatalog} اختبار)`;
+      document.getElementById("dbStatSize").textContent = `${st.sizeStr} / 1 GB`;
+      document.getElementById("dbStatReads").textContent = `${st.todayReads.toLocaleString("en-US")} / 50k`;
+
+      const barFill = document.getElementById("dbHomeBarFill");
+      barFill.className = "db-bar-fill" + (st.level === "warn" ? " warn" : (st.level === "danger" ? " danger" : ""));
+      barFill.style.width = `${st.barPct.toFixed(1)}%`;
+
+      document.getElementById("dbHomeBarLabel").textContent =
+        `تكلفة الفتحة الواحدة: ~${st.readsPerOpen} قراءة • السعة المستخدمة: ${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}% من 1 GB`;
+      document.getElementById("dbHomeBarPct").textContent = `${Math.round(st.barPct)}%`;
+
+      const projId = (CFG.firebaseConfig && CFG.firebaseConfig.projectId) || "";
+      const consoleLink = document.getElementById("dbConsoleUsageLink");
+      if (consoleLink && projId) {
+        consoleLink.href = `https://console.firebase.google.com/project/${encodeURIComponent(projId)}/firestore/usage`;
+      }
+
+      applyDbHomeCollapseUI();
+
+      // تنبيه عائم مرة واحدة عند الوصول لمستوى التحذير
+      if (!dbHomeAlertShown && (st.level === "warn" || st.level === "danger")) {
+        dbHomeAlertShown = true;
+        showToast(
+          st.level === "danger"
+            ? "🔴 تنبيه: عدد سجلات قاعدة البيانات مرتفع! يُفضّل تصفير الامتحانات القديمة الآن."
+            : "🟡 ملاحظة: بدأ عدد سجلات قاعدة البيانات في الزيادة، يمكنك أرشفة القديم من عدّاد Firebase.",
+          st.level === "danger" ? "error" : "warn",
+          5000
+        );
+      }
+    }
+
+    document.getElementById("dbHomeToggleBtn").addEventListener("click", () => {
+      dbHomeCollapsed = !dbHomeCollapsed;
+      try { localStorage.setItem("fayroz_db_home_collapsed", dbHomeCollapsed ? "1" : "0"); } catch (e) {}
+      applyDbHomeCollapseUI();
+    });
+
+    document.getElementById("dbQuickOpenCleanBtn").addEventListener("click", () => {
+      renderDbCleanupModal();
+      dbCleanupModal.classList.remove("hidden");
+    });
+
+    document.getElementById("dbQuickSelectStudentsBtn").addEventListener("click", () => {
+      if (activeMode !== "exams") switchMode("exams");
+      setSelectionMode(true);
+      const target = document.getElementById("bulkSelectBar") || document.getElementById("contextStrip");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      showToast("☑️ حدّد الطلبة المراد حذفهم ثم اضغط «حذف المحدد نهائياً»", "info", 3200);
+    });
+
+    document.getElementById("dbQuickDeleteFilesBtn").addEventListener("click", () => {
+      renderDbCleanupModal();
+      dbCleanupModal.classList.remove("hidden");
+      setTimeout(() => {
+        const sec = document.getElementById("dbDeleteExamsSection");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 120);
+    });
+
+    function syncCheckedExamsUI() {
+      const checked = document.querySelectorAll("#dbExamsChecklist .db-ex-chk:checked");
+      const cnt = checked.length;
+      document.getElementById("dbCheckedExamsCnt").textContent = `المحدد: ${cnt}`;
+      const btn = document.getElementById("dbDeleteCheckedExamsBtn");
+      btn.disabled = cnt === 0;
+      btn.textContent = cnt > 0 ? `🗑️ حذف الامتحانات المحددة نهائياً (${cnt})` : "🗑️ حذف الامتحانات المحددة نهائياً";
+    }
+
+    function renderDbCleanupModal() {
+      const st = computeDbUsageStats();
 
       document.getElementById("dbStorageMeter").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-weight:900; font-size:0.86rem; color:#0f766e;">
-          <span>📊 إجمالي التسليمات المحفوظة: ${totalSubs} سجل (${totalCatalog} امتحان)</span>
-          <span class="badge b-done">الحجم التقريبي: ${mbStr} / 1 GB</span>
+          <span>📊 ${st.totalSubs} سجل (${st.uniqueStudents} طالب • ${st.totalCatalog} امتحان)</span>
+          <span class="db-alert-tag ${st.level}">${st.tagText}</span>
         </div>
-        <div class="db-bar"><div class="db-bar-fill" style="width:${pctOf1GB.toFixed(1)}%"></div></div>
-        <div style="font-size:0.75rem; color:#475569; font-weight:700; margin-top:5px;">
-          باقة Firebase المجانية تعطيك 1 جيجابايت تخزين (~200,000+ سجل طالب)، وحذف سجلات السنوات السابقة يُبقي لوحة التحكم سريعة جداً ويحافظ على حصتك اليومية للقراءة.
+        <div style="display:flex; justify-content:space-between; font-size:0.76rem; font-weight:800; color:#334155; margin-top:5px;">
+          <span>💾 الحجم التقريبي: ${st.sizeStr} / 1 GB</span>
+          <span>⚡ قراءات اليوم: ${st.todayReads.toLocaleString("en-US")} / 50,000</span>
+        </div>
+        <div class="db-bar"><div class="db-bar-fill ${st.level === "ok" ? "" : st.level}" style="width:${st.barPct.toFixed(1)}%"></div></div>
+        <div style="font-size:0.74rem; color:#475569; font-weight:700; margin-top:5px;">
+          باقة Firebase المجانية تعطيك 1 جيجابايت تخزين و 50,000 قراءة يومياً؛ حذف سجلات الدفعات السابقة والامتحانات التجريبية يُبقي لوحة التحكم سريعة دائماً.
         </div>
       `;
 
@@ -4717,10 +5069,10 @@
       const gSel = document.getElementById("dbCleanGradeSelect");
       const prevG = gSel.value;
       gSel.innerHTML = "";
-      STAGES.forEach((st) => {
+      STAGES.forEach((stItem) => {
         const og = document.createElement("optgroup");
-        og.label = st.name;
-        st.grades.forEach((g) => {
+        og.label = stItem.name;
+        stItem.grades.forEach((g) => {
           const cnt = allSubmissions.filter(s => s.gradeId === g.id).length;
           const opt = document.createElement("option");
           opt.value = g.id;
@@ -4731,7 +5083,66 @@
       });
       if ([...gSel.options].some(o => o.value === prevG)) gSel.value = prevG;
       else gSel.value = activeGradeId;
+
+      // 4) قائمة الامتحانات المسجلة في القاعدة (لحذف امتحانات/ملفات محددة بالكامل)
+      const listEl = document.getElementById("dbExamsChecklist");
+      const allCatExams = Object.values(catalogById).sort((a, b) =>
+        ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0)
+      );
+      if (!allCatExams.length) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:10px;">لا توجد امتحانات مسجلة في القاعدة حالياً.</div>`;
+      } else {
+        listEl.innerHTML = allCatExams.map((ex) => {
+          const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || ex.gradeId || "";
+          const subCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
+          return `
+            <label class="db-exam-chk-row">
+              <div class="db-exam-chk-left">
+                <input type="checkbox" class="row-chk db-ex-chk" value="${escapeHtml(ex.examId)}" />
+                <div style="min-width:0;">
+                  <div class="db-exam-chk-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
+                  <div class="sub-txt">${escapeHtml(gName)} • ${escapeHtml(ex.filePath || ex.fileName || "")}</div>
+                </div>
+              </div>
+              <span class="badge ${subCnt > 0 ? "b-react" : "b-soft"}" style="flex-shrink:0;">${subCnt} تسليم</span>
+            </label>
+          `;
+        }).join("");
+        listEl.querySelectorAll(".db-ex-chk").forEach(chk => chk.addEventListener("change", syncCheckedExamsUI));
+      }
+      syncCheckedExamsUI();
     }
+
+    document.getElementById("dbDeleteCheckedExamsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const checkedIds = [...document.querySelectorAll("#dbExamsChecklist .db-ex-chk:checked")].map(el => el.value);
+      if (!checkedIds.length) return;
+      const relatedRows = allSubmissions.filter(s => checkedIds.includes(s.examId));
+      const ok = await showConfirm({
+        title: "حذف امتحانات نهائياً من قاعدة البيانات",
+        message: `سيتم حذف (${checkedIds.length}) امتحان من سجل اللوحة وحذف (${relatedRows.length}) سجل تسليم مرتبط بها نهائياً من Cloud Firestore. (ملاحظة: احذف ملف الـ HTML من GitHub أيضاً إن كنت لا تريد إعادة تسجيله عند فتحه). هل تريد المتابعة؟`,
+        confirmText: `🗑️ حذف (${checkedIds.length}) امتحان`,
+        danger: true
+      });
+      if (!ok) return;
+      const btn = document.getElementById("dbDeleteCheckedExamsBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري الحذف من Firestore...";
+      try {
+        if (relatedRows.length) await batchDeleteRowsFromFirestore(relatedRows);
+        for (let i = 0; i < checkedIds.length; i += 400) {
+          const batch = db.batch();
+          checkedIds.slice(i, i + 400).forEach((eid) => {
+            batch.delete(db.collection(COLS.catalog).doc(eid));
+          });
+          await batch.commit();
+        }
+        showToast(`🗑️ تم حذف (${checkedIds.length}) امتحان و (${relatedRows.length}) تسليم نهائياً!`, "success", 4200);
+        setTimeout(renderDbCleanupModal, 400);
+      } catch (err) {
+        showToast("⚠️ تعذر الحذف: " + err.message, "error");
+        syncCheckedExamsUI();
+      }
+    });
 
     document.getElementById("openDbCleanupBtn").addEventListener("click", () => {
       closeAllDropdowns();
@@ -4858,6 +5269,7 @@
     function renderAll() {
       document.getElementById("modeExamsCount").textContent = allSubmissions.length;
       document.getElementById("modeStudentsCount").textContent = buildStudentPortfolios().length;
+      renderDbHomeWidget();
       renderStageAndGrades();
       renderGroupTabs();
       renderExamCards();
