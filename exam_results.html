@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="exam-config.js"></script>
   <style>
     :root {
@@ -1211,6 +1212,72 @@
       border: 1px solid #99f6e4;
     }
     .greeting-status-pill.expired { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    /* ================= NEW ENHANCEMENTS STYLES ================= */
+    .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .pass-wrap { position: relative; margin-bottom: 10px; }
+    .pass-eye-btn {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; font-size: 1.05rem; cursor: pointer;
+      padding: 4px 6px; border-radius: 8px; line-height: 1;
+    }
+    .pass-eye-btn:hover { background: #f1f5f9; }
+    .login-remember {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 0.82rem; font-weight: 800; color: #334155; margin-bottom: 12px; cursor: pointer;
+    }
+    .login-remember input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+    .db-dual-bars { display: flex; flex-direction: column; gap: 7px; }
+    .db-ex-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .db-ex-tools .input { flex: 1; min-width: 140px; padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Live Now Monitor */
+    .live-btn-has-active { border-color: #16a34a !important; color: #15803d !important; background: #f0fdf4 !important; }
+    .live-btn-active { background: linear-gradient(135deg, #15803d, #16a34a) !important; color: #fff !important; border-color: #15803d !important; box-shadow: 0 4px 12px rgba(22,163,74,0.28); }
+    .live-btn-active .badge { background: rgba(255,255,255,0.25) !important; color: #fff !important; }
+    .live-pulse-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,0.6);
+      animation: livePulse 1.5s infinite;
+    }
+    .live-btn-active .live-pulse-dot { background: #bbf7d0; }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+    }
+    .live-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 9px 12px; margin: 8px 0 6px;
+      background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+      border: 1.5px solid #86efac; border-radius: 13px;
+      font-size: 0.82rem; font-weight: 800; color: #166534;
+      animation: fadePop 0.16s ease-out;
+    }
+    .live-banner-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Group Comparison Cards */
+    .gc-list { display: flex; flex-direction: column; gap: 9px; max-height: 58vh; overflow-y: auto; padding-left: 2px; }
+    .gc-card {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px;
+      padding: 11px 13px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .gc-card.rank-1 { background: linear-gradient(135deg, #f0fdfa, #ecfdf5); border-color: #5eead4; }
+    .gc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gc-name { font-weight: 900; font-size: 0.92rem; color: #0f172a; }
+    .gc-metrics { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.76rem; font-weight: 800; }
+    .gc-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .gc-bar-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #16a34a); border-radius: 999px; transition: width 0.3s; }
+
+    /* Daily Report Modal */
+    .dr-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 480px) { .dr-controls { grid-template-columns: 1fr; } }
+    .dr-sec { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 10px 12px; margin-bottom: 9px; }
+    .dr-sec h4 { font-size: 0.86rem; font-weight: 900; margin-bottom: 6px; color: #0f766e; }
+    .dr-sec.warn-sec { background: #fffbeb; border-color: #fde68a; }
+    .dr-sec.warn-sec h4 { color: #b45309; }
+    .dr-sec.abs-sec { background: #fef2f2; border-color: #fecaca; }
+    .dr-sec.abs-sec h4 { color: #991b1b; }
+    .dr-sec ul { padding-right: 18px; font-size: 0.82rem; font-weight: 700; display: flex; flex-direction: column; gap: 3px; }
   </style>
 </head>
 <body>
@@ -1241,6 +1308,7 @@
           <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
           <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 صورتك وثيم المناسبات</span></button>
           <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل روابط الامتحانات</span></button>
+          <button type="button" class="dd-item" id="openDailyReportBtn"><span>📅 تقرير نهاية اليوم</span></button>
           <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🔧 ضبط وتصنيف الامتحانات القديمة</span></button>
           <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 تنظيف قاعدة البيانات والسعة</span></button>
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
@@ -1256,9 +1324,19 @@
     <section id="loginView" class="card login-card">
       <h2>🔒 دخول المعلم</h2>
       <p>أدخل كلمة المرور لفتح لوحة متابعة الامتحانات والمجموعات.</p>
-      <input type="password" id="passInput" class="input" placeholder="كلمة المرور" style="margin-bottom:12px; text-align:center;" />
-      <div id="passError" style="color:#dc2626; font-weight:700; font-size:0.86rem; margin-bottom:10px; display:none;">كلمة المرور غير صحيحة!</div>
-      <button id="loginBtn" type="button" class="btn btn-primary" style="width:100%;">دخول</button>
+      <form id="loginForm" autocomplete="on">
+        <input type="text" name="username" value="teacher_fayroz" autocomplete="username" style="position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;" tabindex="-1" aria-hidden="true" />
+        <div class="pass-wrap">
+          <input type="password" id="passInput" name="password" class="input" placeholder="كلمة المرور" autocomplete="current-password" style="text-align:center; padding-left:42px;" />
+          <button type="button" id="togglePassEyeBtn" class="pass-eye-btn" title="إظهار أو إخفاء كلمة المرور">👁️</button>
+        </div>
+        <label class="login-remember">
+          <input type="checkbox" id="rememberMeChk" checked />
+          <span>تذكرني على هذا الجهاز (دخول مباشر في المرات القادمة)</span>
+        </label>
+        <div id="passError" style="color:#dc2626; font-weight:700; font-size:0.86rem; margin-bottom:10px; display:none;">كلمة المرور غير صحيحة!</div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
+      </form>
     </section>
 
     <!-- ================= DASHBOARD VIEW ================= -->
@@ -1309,12 +1387,21 @@
             </div>
           </div>
 
-          <div class="db-home-bar-wrap">
-            <div class="db-home-bar-meta">
-              <span id="dbHomeBarLabel">مؤشر امتلاء السجلات والسعة (حد مجاني: 1 GB • 50,000 قراءة/يوم)</span>
-              <span id="dbHomeBarPct">0%</span>
+          <div class="db-dual-bars">
+            <div class="db-home-bar-wrap">
+              <div class="db-home-bar-meta">
+                <span id="dbHomeStorageLabel">💾 السعة التخزينية الثابتة (من 1 GB)</span>
+                <span id="dbHomeStoragePct" class="ltr-num">0%</span>
+              </div>
+              <div class="db-bar" style="margin-top:0;"><div id="dbHomeStorageFill" class="db-bar-fill" style="width:1%;"></div></div>
             </div>
-            <div class="db-bar" style="margin-top:0;"><div id="dbHomeBarFill" class="db-bar-fill" style="width:1%;"></div></div>
+            <div class="db-home-bar-wrap">
+              <div class="db-home-bar-meta">
+                <span id="dbHomeReadsLabel">⚡ قراءات اليوم (تتصفّر تلقائياً كل 24 ساعة)</span>
+                <span id="dbHomeReadsPct" class="ltr-num">0%</span>
+              </div>
+              <div class="db-bar" style="margin-top:0;"><div id="dbHomeReadsFill" class="db-bar-fill" style="width:1%;"></div></div>
+            </div>
           </div>
 
           <div class="db-home-actions">
@@ -1382,12 +1469,20 @@
             <input type="text" id="searchInput" class="input toolbar-search" placeholder="🔎 ابحث بالاسم أو الكود..." />
             <div class="toolbar-btns">
               <button id="openExamControlBtn" type="button" class="btn btn-primary hidden">⚙️ تحكم الاختبار</button>
+              <button id="liveNowToggleBtn" type="button" class="btn btn-outline" title="متابعة الطلاب الذين يمتحنون الآن لحظياً">
+                <span class="live-pulse-dot"></span>
+                <span>يحلّون الآن</span>
+                <span id="liveNowBadge" class="badge b-soft">0</span>
+              </button>
               <button id="toggleFiltersBtn" type="button" class="btn btn-outline">🔽 تصفية</button>
               <button id="toggleSelectModeBtn" type="button" class="btn btn-outline">☑️ تحديد</button>
               <div class="menu-wrap">
                 <button id="actionsMenuBtn" type="button" class="btn btn-outline">⚡ إجراءات ▾</button>
                 <div id="actionsDropdown" class="dropdown-panel hidden">
                   <button type="button" class="dd-item" id="openAbsentBtn"><span>🔍 كشف الغائبين (أوتوماتيك)</span></button>
+                  <button type="button" class="dd-item" id="openGroupCompareBtn"><span>📊 مقارنة أداء المجموعات</span></button>
+                  <button type="button" class="dd-item" id="ddDailyReportBtn"><span>📅 تقرير نهاية اليوم</span></button>
+                  <div class="dd-sep"></div>
                   <button type="button" class="dd-item" id="bulkReactivateBtn"><span>🔄 تنشيط الكل (+1 محاولة)</span></button>
                   <button type="button" class="dd-item" id="finalizeAllExpiredBtn"><span>⏱️ تثبيت كل المنتهي وقتهم</span></button>
                   <div class="dd-sep"></div>
@@ -1424,6 +1519,12 @@
               <option value="score_asc">الأقل درجة</option>
               <option value="name">الاسم أبجدياً</option>
             </select>
+          </div>
+
+          <!-- LIVE MONITORING BANNER (Shown when Live Now mode is active) -->
+          <div id="liveNowBanner" class="live-banner hidden">
+            <div id="liveNowBannerStats" class="live-banner-stats"></div>
+            <button id="exitLiveNowBtn" type="button" class="btn btn-sm btn-outline">✕ عرض الجميع</button>
           </div>
 
           <!-- BULK SELECTION BAR (Shown when Select Mode is active) -->
@@ -1856,6 +1957,11 @@
           <button id="gmCloseRosterBtn" type="button" class="btn btn-outline btn-sm">إخفاء</button>
         </div>
         <p style="font-size:0.79rem; color:#475569; margin-bottom:6px;">اكتب كل طالب في سطر بصيغة <strong>الكود - الاسم الثلاثي</strong> (مثال: <code>101 - أحمد محمد علي</code>):</p>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-bottom:7px;">
+          <input type="file" id="gmRosterFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
+          <button id="gmImportRosterBtn" type="button" class="btn btn-sm btn-primary">📥 استيراد من Excel / CSV</button>
+          <span style="font-size:0.74rem; color:#475569; font-weight:700;">يدعم ملفات Excel وCSV ويستخرج الكود والاسم تلقائياً</span>
+        </div>
         <textarea id="gmRosterTextarea" placeholder="101 - أحمد محمد علي&#10;102 - سارة محمود حسن"></textarea>
         <button id="gmApplyRosterBtn" type="button" class="btn btn-primary btn-sm">✓ تطبيق القائمة</button>
       </div>
@@ -1989,6 +2095,15 @@
 
       <div id="dbStorageMeter" class="db-meter-box"></div>
 
+      <div class="db-clean-card" style="background:#f0fdf4; border-color:#86efac;">
+        <div style="font-weight:900; font-size:0.88rem; color:#166534;">💾 نسخة احتياطية كاملة قبل أي حذف (موصى به):</div>
+        <div style="font-size:0.78rem; color:#166534; font-weight:700;">ينزّل ملفاً محفوظاً على جهازك يحتوي على كل درجات الطلاب، المجموعات، قوائم الطلاب، والامتحانات.</div>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button id="dbBackupJsonBtn" type="button" class="btn btn-sm btn-success">📥 تنزيل نسخة احتياطية (JSON)</button>
+          <button id="dbBackupAllCsvBtn" type="button" class="btn btn-sm btn-primary">📊 تنزيل كل الدرجات (Excel)</button>
+        </div>
+      </div>
+
       <div class="db-clean-card">
         <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">1) مسح تسليمات الاختبار المحدد حالياً فقط:</div>
         <div id="dbCurExamInfo" style="font-size:0.8rem; color:#475569; font-weight:700;"></div>
@@ -2022,10 +2137,107 @@
         <div style="font-size:0.76rem; color:#7f1d1d; font-weight:700;">
           حدّد الامتحانات القديمة أو التجريبية لمسح سجل الامتحان + جميع درجات طلابه نهائياً من Firestore (لتخفيف القاعدة وتنظيف القوائم).
         </div>
+        <div class="db-ex-tools">
+          <input type="text" id="dbExSearchInput" class="input" placeholder="🔎 ابحث باسم الامتحان أو المسار..." />
+          <select id="dbExGradeFilter" class="input" style="max-width:170px;"><option value="all">كل الصفوف</option></select>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="dbSelectEmptyExamsBtn" type="button" class="btn btn-sm btn-outline">☑️ تحديد الفارغة (0 تسليم)</button>
+          <button id="dbUncheckAllExamsBtn" type="button" class="btn btn-sm btn-soft">☐ إلغاء التحديد</button>
+        </div>
         <div id="dbExamsChecklist" class="db-exam-checklist"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="dbDeleteCheckedExamsBtn" type="button" class="btn btn-sm btn-danger" disabled>🗑️ حذف الامتحانات المحددة نهائياً</button>
         </div>
+      </div>
+
+      <div class="db-clean-card danger-box" style="margin-top:9px; margin-bottom:0; border-width:2px;">
+        <div style="font-weight:900; font-size:0.88rem; color:#991b1b;">5) تصفير جميع تسليمات القاعدة بالكامل (كل الصفوف):</div>
+        <div style="font-size:0.77rem; color:#7f1d1d; font-weight:700;">
+          يمسح كل سجلات تسليمات الطلاب من جميع الصفوف ويُفرّغ المساحة، مع الإبقاء على إعداداتك والمجموعات وقوائم الطلاب وروابط الامتحانات.
+        </div>
+        <div>
+          <button id="dbResetAllSubsBtn" type="button" class="btn btn-sm btn-danger">🔥 تصفير كل تسليمات القاعدة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 14: EDIT STUDENT RECORD                                          -->
+  <!-- ===================================================================== -->
+  <div id="editStudentModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">✏️ تعديل بيانات الطالب</h3>
+        <button id="closeEditStudentBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+        <div>
+          <label for="esNameInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">👤 اسم الطالب:</label>
+          <input type="text" id="esNameInput" class="input" placeholder="الاسم الثلاثي" />
+        </div>
+        <div>
+          <label for="esGroupInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">👥 المجموعة:</label>
+          <input type="text" id="esGroupInput" class="input" list="esGroupDatalist" placeholder="اختر أو اكتب المجموعة" />
+          <datalist id="esGroupDatalist"></datalist>
+        </div>
+        <div>
+          <label for="esPhoneInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">🆔 الكود / رقم الموبايل:</label>
+          <input type="text" id="esPhoneInput" class="input" dir="ltr" style="text-align:right;" placeholder="الكود أو الموبايل" />
+        </div>
+      </div>
+      <button id="saveEditStudentBtn" type="button" class="btn btn-success" style="width:100%;">💾 حفظ التعديلات</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 15: GROUP PERFORMANCE COMPARISON                                 -->
+  <!-- ===================================================================== -->
+  <div id="groupCompareModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="gcModalTitle" style="color:#0f766e;">📊 مقارنة أداء المجموعات</h3>
+          <div id="gcModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;"></div>
+        </div>
+        <button id="closeGroupCompareBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span style="font-size:0.8rem; color:#475569; font-weight:700;">مرتّبة تنازلياً حسب متوسط الدرجات لنفس الاختبار</span>
+        <button id="copyGroupCompareBtn" type="button" class="btn btn-success btn-sm">📋 نسخ المقارنة للواتساب</button>
+      </div>
+      <div id="gcModalBody" class="gc-list"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 16: END OF DAY REPORT                                            -->
+  <!-- ===================================================================== -->
+  <div id="dailyReportModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">📅 تقرير نهاية اليوم</h3>
+          <div id="drModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">ملخص شامل لتسليمات وأوائل وغيابات اليوم</div>
+        </div>
+        <button id="closeDailyReportBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div class="dr-controls">
+        <div>
+          <label for="drDateInput" style="display:block; font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">📆 التاريخ:</label>
+          <input type="date" id="drDateInput" class="input" style="padding:7px 10px; font-size:0.83rem;" />
+        </div>
+        <div>
+          <label for="drGradeFilter" style="display:block; font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">🎓 الصف الدراسي:</label>
+          <select id="drGradeFilter" class="input" style="padding:7px 10px; font-size:0.83rem;"><option value="all">كل الصفوف</option></select>
+        </div>
+      </div>
+      <div id="drKpiGrid" class="paper-summary-grid"></div>
+      <div id="drBody" style="max-height:46vh; overflow-y:auto; padding-left:2px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+        <a id="drWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="flex:1;">📲 فتح في واتساب</a>
+        <button id="drCopyBtn" type="button" class="btn btn-primary">📋 نسخ التقرير</button>
       </div>
     </div>
   </div>
@@ -2224,6 +2436,9 @@
     let activePaperFilter = "all";
     let dbHomeAlertShown = false;
     let dbHomeCollapsed = localStorage.getItem("fayroz_db_home_collapsed") === "1";
+    let liveNowOnly = false;
+    let lastGroupCompareText = "";
+    let lastDailyReportText = "";
 
     function getTodayKey() {
       const d = new Date();
@@ -2433,6 +2648,7 @@
       renderKPIsAndTable();
     });
 
+    let persistenceRequested = false;
     function initFirebase() {
       const fc = CFG.firebaseConfig || {};
       if (!fc.apiKey || !fc.projectId || typeof firebase === "undefined") {
@@ -2441,6 +2657,10 @@
       }
       if (!firebase.apps.length) firebase.initializeApp(fc);
       db = firebase.firestore();
+      if (!persistenceRequested && db.enablePersistence) {
+        persistenceRequested = true;
+        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+      }
       return true;
     }
 
@@ -2784,15 +3004,22 @@
         }
       }, () => {});
 
+      let catInit = false, subInit = false, legInit = false;
       db.collection(COLS.catalog).onSnapshot((snap) => {
-        addTodayLocalReads(Math.max(1, snap.size));
+        if (!snap.metadata.fromCache) {
+          addTodayLocalReads(catInit ? snap.docChanges().length : Math.max(1, snap.size));
+          catInit = true;
+        }
         catalogById = {};
         snap.forEach((doc) => { catalogById[doc.id] = { examId: doc.id, ...doc.data() }; });
         renderAll();
       }, () => {});
 
       db.collection(COLS.submissions).onSnapshot((snap) => {
-        addTodayLocalReads(Math.max(1, snap.size));
+        if (!snap.metadata.fromCache) {
+          addTodayLocalReads(subInit ? snap.docChanges().length : Math.max(1, snap.size));
+          subInit = true;
+        }
         newSubmissions = [];
         snap.forEach((doc) => { newSubmissions.push({ _docId: doc.id, _col: COLS.submissions, ...doc.data() }); });
         mergeAllSubmissions();
@@ -2802,7 +3029,10 @@
 
       if (COLS.legacy) {
         db.collection(COLS.legacy).onSnapshot((snap) => {
-          addTodayLocalReads(snap.size);
+          if (!snap.metadata.fromCache) {
+            addTodayLocalReads(legInit ? snap.docChanges().length : snap.size);
+            legInit = true;
+          }
           legacySubmissions = [];
           snap.forEach((doc) => {
             const d = doc.data() || {};
@@ -2894,7 +3124,7 @@
           const exCnt = getExamsForGrade(g.id).length;
           const opt = document.createElement("option");
           opt.value = g.id;
-          opt.textContent = `${g.shortName || g.name}${exCnt ? ` • ${exCnt} اختبار` : ""}${cnt ? ` (${cnt} تسليم)` : ""}`;
+          opt.textContent = `${g.shortName || g.name}${exCnt ? ` (${exCnt})` : ""}${cnt ? ` • ${cnt} ط` : ""}`;
           gSel.appendChild(opt);
         });
         gSel.value = activeGradeId;
@@ -3471,6 +3701,32 @@
     function renderKPIsAndTable() {
       const scopeRows = getRowsByCurrentScope();
       const doneRows = scopeRows.filter(r => r.status === "completed");
+      const liveRows = scopeRows.filter(r => r.status === "in_progress" && !isRowExpired(r));
+
+      // تحديث زر وشريط المتابعة الحية (يحلّون الآن)
+      const liveBtn = document.getElementById("liveNowToggleBtn");
+      const liveBadge = document.getElementById("liveNowBadge");
+      const liveBanner = document.getElementById("liveNowBanner");
+      if (liveBtn && liveBadge && liveBanner) {
+        liveBadge.textContent = liveRows.length;
+        liveBadge.className = "badge " + (liveRows.length > 0 ? "b-done" : "b-soft");
+        liveBtn.className = "btn " + (liveNowOnly ? "live-btn-active" : (liveRows.length > 0 ? "btn-outline live-btn-has-active" : "btn-outline"));
+        if (liveNowOnly) {
+          const avgAns = liveRows.length
+            ? Math.round(liveRows.reduce((s, r) => s + (Number(r.answeredCount) || 0), 0) / liveRows.length)
+            : 0;
+          const totalSw = liveRows.reduce((s, r) => s + (Number(r.tabSwitches) || 0), 0);
+          document.getElementById("liveNowBannerStats").innerHTML = `
+            <span>🟢 يمتحنون الآن: <strong>${liveRows.length}</strong> طالب</span>
+            ${liveRows.length ? `<span>• متوسط المحلول: <strong>${avgAns}</strong> سؤال</span>` : ""}
+            ${totalSw > 0 ? `<span class="badge b-weak">⚠️ حالات خروج: ${totalSw}</span>` : ""}
+          `;
+          liveBanner.classList.remove("hidden");
+        } else {
+          liveBanner.classList.add("hidden");
+        }
+      }
+
       document.getElementById("kpiTotal").textContent = scopeRows.length;
       document.getElementById("kpiDone").textContent = doneRows.length;
       document.getElementById("kpiAvg").textContent = doneRows.length > 0
@@ -3601,6 +3857,7 @@
                 <div class="dropdown-panel hidden" style="min-width:190px;">
                   ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
                   ${expired ? `<button type="button" class="dd-item fin-btn"><span>🔒 تثبيت النتيجة الجزئية</span></button>` : ""}
+                  <button type="button" class="dd-item edit-stu-btn"><span>✏️ تعديل الاسم / المجموعة</span></button>
                   <button type="button" class="dd-item prof-btn"><span>👤 ملف الطالب الشامل</span></button>
                   ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="dd-item"><span>📲 إرسال لولي الأمر</span></a>` : ""}
                   <div class="dd-sep"></div>
@@ -3620,6 +3877,7 @@
         mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) openAndPositionDropdown(mPanel, mBtn); });
         const fBtn = tr.querySelector(".fin-btn");
         if (fBtn) fBtn.addEventListener("click", async () => { closeAllDropdowns(); await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
+        tr.querySelector(".edit-stu-btn").addEventListener("click", () => { closeAllDropdowns(); openEditStudentModal(r); });
         tr.querySelector(".prof-btn").addEventListener("click", () => { closeAllDropdowns(); openStudentPortfolioByRow(r); });
         tr.querySelector(".del-btn").addEventListener("click", () => { closeAllDropdowns(); handleDeleteRow(r); });
         tbody.appendChild(tr);
@@ -3651,6 +3909,7 @@
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-m-btn" title="عرض إجابات الطالب كاملة">📝 إجابته</button>` : ""}
               ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn">🔒 تثبيت</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
+              <button type="button" class="btn btn-sm btn-soft edit-stu-m-btn" title="تعديل بيانات الطالب">✏️</button>
               <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤</button>
               ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm">📲</a>` : ""}
               <button type="button" class="btn btn-sm btn-danger-sm del-m-btn">🗑️</button>
@@ -3663,6 +3922,7 @@
         const pmBtn = card.querySelector(".paper-m-btn"); if (pmBtn) pmBtn.addEventListener("click", () => openStudentPaperModal(r));
         const fmBtn = card.querySelector(".fin-m-btn"); if (fmBtn) fmBtn.addEventListener("click", async () => { await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
         card.querySelector(".react-m-btn").addEventListener("click", () => openReactivateModal(r));
+        card.querySelector(".edit-stu-m-btn").addEventListener("click", () => openEditStudentModal(r));
         card.querySelector(".prof-m-btn").addEventListener("click", () => openStudentPortfolioByRow(r));
         card.querySelector(".del-m-btn").addEventListener("click", () => handleDeleteRow(r));
         mobWrap.appendChild(card);
@@ -4264,9 +4524,23 @@
       navigator.clipboard.writeText(link).then(() => showToast("📋 تم نسخ رابط الطلاب بنجاح!", "success"));
     });
 
+    function setLiveNowMode(enabled) {
+      liveNowOnly = !!enabled;
+      document.getElementById("statusFilter").value = liveNowOnly ? "in_progress" : "all";
+      resultsCurrentPage = 1;
+      renderKPIsAndTable();
+    }
+    document.getElementById("liveNowToggleBtn").addEventListener("click", () => setLiveNowMode(!liveNowOnly));
+    document.getElementById("exitLiveNowBtn").addEventListener("click", () => setLiveNowMode(false));
+
     ["searchInput", "statusFilter", "tierFilter", "sortSelect"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", () => { resultsCurrentPage = 1; renderKPIsAndTable(); });
-      document.getElementById(id).addEventListener("change", () => { resultsCurrentPage = 1; renderKPIsAndTable(); });
+      const handler = () => {
+        if (id === "statusFilter") liveNowOnly = (document.getElementById("statusFilter").value === "in_progress");
+        resultsCurrentPage = 1;
+        renderKPIsAndTable();
+      };
+      document.getElementById(id).addEventListener("input", handler);
+      document.getElementById(id).addEventListener("change", handler);
     });
 
     // Group & Roster Manager Modal
@@ -4339,6 +4613,125 @@
       gmRosterEditor.classList.add("hidden");
       renderGmList();
       showToast("✓ تم تحديث القائمة (اضغط حفظ في السحابة)", "info");
+    });
+
+    // استيراد قائمة طلاب المجموعة مباشرة من ملف Excel أو CSV
+    function parseDelimitedTextToRows(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (!lines.length) return [];
+      const sample = lines[0];
+      const delim = sample.includes("\t") ? "\t" : (sample.split(";").length > sample.split(",").length ? ";" : ",");
+      return lines.map((line) => {
+        const cols = [];
+        let cur = "", inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === delim && !inQ) {
+            cols.push(cur.trim()); cur = "";
+          } else { cur += ch; }
+        }
+        cols.push(cur.trim());
+        return cols;
+      });
+    }
+
+    function extractRosterLinesFromRows(rows) {
+      if (!Array.isArray(rows) || !rows.length) return [];
+      const headerRe = /^(?:الاسم|اسم|اسم الطالب|الطالب|الكود|كود|كود الطالب|الموبايل|موبايل|رقم|الهاتف|التليفون|م|مسلسل|#|no\.?|name|student|code|id|phone|mobile)$/i;
+      let startIdx = 0;
+      const firstNonEmpty = rows[0].map(c => String(c ?? "").trim()).filter(Boolean);
+      if (firstNonEmpty.length && firstNonEmpty.some(c => headerRe.test(c) || /اسم الطالب|كود الطالب|رقم الموبايل/i.test(c))) {
+        startIdx = 1;
+      }
+
+      const out = [];
+      for (let i = startIdx; i < rows.length; i++) {
+        const cells = (rows[i] || []).map(c => String(c ?? "").trim()).filter(Boolean);
+        if (!cells.length) continue;
+        if (cells.length === 1) {
+          out.push(cells[0]);
+          continue;
+        }
+        // تحديد عمود الاسم (يحتوي حروفاً عربية أو إنجليزية وليس أرقاماً صرفة)
+        let nameIdx = -1;
+        let bestNameScore = -1;
+        cells.forEach((val, idx) => {
+          const letters = (val.match(/[\u0600-\u06FFa-zA-Z]/g) || []).length;
+          if (letters >= 2 && letters > bestNameScore) {
+            bestNameScore = letters;
+            nameIdx = idx;
+          }
+        });
+
+        // تحديد عمود الكود/الموبايل (تجاهل عمود المسلسل 1,2,3 إذا وجد عمود كود أوضح)
+        let codeIdx = -1;
+        const digitCandidates = [];
+        cells.forEach((val, idx) => {
+          if (idx === nameIdx) return;
+          const d = normalizeDigitsOnly(val);
+          if (d.length >= 2) digitCandidates.push({ idx, val, dlen: d.length });
+        });
+        if (digitCandidates.length === 1) {
+          codeIdx = digitCandidates[0].idx;
+        } else if (digitCandidates.length > 1) {
+          // نفضل العمود ذو الأرقام الأطول (كود الطالب أو الموبايل وليس رقم الصف)
+          digitCandidates.sort((a, b) => b.dlen - a.dlen);
+          codeIdx = digitCandidates[0].idx;
+        }
+
+        if (nameIdx !== -1 && codeIdx !== -1) {
+          out.push(`${cells[codeIdx]} - ${cells[nameIdx]}`);
+        } else if (nameIdx !== -1) {
+          out.push(cells[nameIdx]);
+        } else {
+          out.push(cells.join(" - "));
+        }
+      }
+      return [...new Set(out.map(s => s.trim()).filter(Boolean))];
+    }
+
+    document.getElementById("gmImportRosterBtn").addEventListener("click", () => {
+      const inp = document.getElementById("gmRosterFileInput");
+      inp.value = "";
+      inp.click();
+    });
+
+    document.getElementById("gmRosterFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        let rows = [];
+        if ((ext === "xlsx" || ext === "xls") && typeof XLSX !== "undefined") {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: "array" });
+          const firstSheet = wb.Sheets[wb.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+        } else if (ext === "xlsx" || ext === "xls") {
+          showToast("⚠️ تعذر تحميل مكتبة Excel (تحقق من الاتصال بالإنترنت أو احفظ الملف بصيغة CSV).", "warn", 4500);
+          return;
+        } else {
+          const text = await file.text();
+          rows = parseDelimitedTextToRows(text);
+        }
+
+        const imported = extractRosterLinesFromRows(rows);
+        if (!imported.length) {
+          showToast("⚠️ لم يتم العثور على أسماء طلاب صالحة داخل الملف.", "warn");
+          return;
+        }
+        const existing = gmRosterTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const merged = [...new Set([...existing, ...imported])];
+        const addedCount = merged.length - existing.length;
+        gmRosterTextarea.value = merged.join("\n");
+        showToast(`📥 تم استيراد (${imported.length}) طالب (أُضيف ${addedCount} جديد) — اضغط «تطبيق القائمة» ثم «حفظ في السحابة»`, "success", 4500);
+      } catch (err) {
+        showToast("⚠️ تعذر قراءة الملف: " + err.message, "error");
+      }
     });
     document.getElementById("gmSaveBtn").addEventListener("click", async () => {
       if (!db) return;
@@ -5177,19 +5570,25 @@
       tag.className = "db-alert-tag " + st.level;
       tag.textContent = st.tagText;
 
-      document.getElementById("dbHomeMiniSum").textContent = `${st.totalSubs} سجل • ${st.totalCatalog} امتحان • ${st.sizeStr}`;
+      document.getElementById("dbHomeMiniSum").innerHTML = `${st.totalSubs} سجل • ${st.totalCatalog} امتحان • <span class="ltr-num">${st.sizeStr}</span>`;
       document.getElementById("dbStatStudents").textContent = st.uniqueStudents;
       document.getElementById("dbStatRecords").textContent = `${st.totalSubs} (${st.totalCatalog} اختبار)`;
-      document.getElementById("dbStatSize").textContent = `${st.sizeStr} / 1 GB`;
-      document.getElementById("dbStatReads").textContent = `${st.todayReads.toLocaleString("en-US")} / 50k`;
+      document.getElementById("dbStatSize").innerHTML = `<span class="ltr-num">${st.sizeStr} / 1 GB</span>`;
+      document.getElementById("dbStatReads").innerHTML = `<span class="ltr-num">${st.todayReads.toLocaleString("en-US")} / 50k</span>`;
 
-      const barFill = document.getElementById("dbHomeBarFill");
-      barFill.className = "db-bar-fill" + (st.level === "warn" ? " warn" : (st.level === "danger" ? " danger" : ""));
-      barFill.style.width = `${st.barPct.toFixed(1)}%`;
+      const stFill = document.getElementById("dbHomeStorageFill");
+      const stLvl = st.storagePct >= 75 ? "danger" : (st.storagePct >= 45 ? "warn" : "");
+      stFill.className = "db-bar-fill" + (stLvl ? " " + stLvl : "");
+      stFill.style.width = `${Math.max(1, st.storagePct).toFixed(1)}%`;
+      document.getElementById("dbHomeStorageLabel").innerHTML = `💾 السعة الثابتة: <span class="ltr-num">${st.sizeStr} / 1 GB</span>`;
+      document.getElementById("dbHomeStoragePct").textContent = `${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}%`;
 
-      document.getElementById("dbHomeBarLabel").textContent =
-        `تكلفة الفتحة الواحدة: ~${st.readsPerOpen} قراءة • السعة المستخدمة: ${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}% من 1 GB`;
-      document.getElementById("dbHomeBarPct").textContent = `${Math.round(st.barPct)}%`;
+      const rdFill = document.getElementById("dbHomeReadsFill");
+      const rdLvl = st.readsPct >= 80 ? "danger" : (st.readsPct >= 50 ? "warn" : "");
+      rdFill.className = "db-bar-fill" + (rdLvl ? " " + rdLvl : "");
+      rdFill.style.width = `${Math.max(1, st.readsPct).toFixed(1)}%`;
+      document.getElementById("dbHomeReadsLabel").textContent = `⚡ قراءات اليوم (تتجدد كل 24 ساعة • الفتحة ~${st.readsPerOpen})`;
+      document.getElementById("dbHomeReadsPct").textContent = `${st.readsPct < 1 && st.todayReads > 0 ? "<1" : Math.round(st.readsPct)}%`;
 
       const projId = (CFG.firebaseConfig && CFG.firebaseConfig.projectId) || "";
       const consoleLink = document.getElementById("dbConsoleUsageLink");
@@ -5204,8 +5603,8 @@
         dbHomeAlertShown = true;
         showToast(
           st.level === "danger"
-            ? "🔴 تنبيه: عدد سجلات قاعدة البيانات مرتفع! يُفضّل تصفير الامتحانات القديمة الآن."
-            : "🟡 ملاحظة: بدأ عدد سجلات قاعدة البيانات في الزيادة، يمكنك أرشفة القديم من عدّاد Firebase.",
+            ? "🔴 تنبيه: استهلاك قاعدة البيانات مرتفع! يُفضّل أخذ نسخة احتياطية وتنظيف القديم الآن."
+            : "🟡 ملاحظة: بدأ استهلاك قاعدة البيانات في الزيادة، يمكنك متابعته من عدّاد Firebase.",
           st.level === "danger" ? "error" : "warn",
           5000
         );
@@ -5249,6 +5648,49 @@
       btn.textContent = cnt > 0 ? `🗑️ حذف الامتحانات المحددة نهائياً (${cnt})` : "🗑️ حذف الامتحانات المحددة نهائياً";
     }
 
+    function renderDbExamsChecklistOnly() {
+      const listEl = document.getElementById("dbExamsChecklist");
+      if (!listEl) return;
+      const q = normalizeArabic(document.getElementById("dbExSearchInput").value);
+      const gFilt = document.getElementById("dbExGradeFilter").value || "all";
+
+      const allCatExams = Object.values(catalogById)
+        .filter((ex) => {
+          if (gFilt !== "all" && ex.gradeId !== gFilt) return false;
+          if (q) {
+            const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].name) || "";
+            const hay = normalizeArabic(`${ex.examTitle || ""} ${ex.examId || ""} ${ex.filePath || ""} ${gName}`);
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0));
+
+      if (!allCatExams.length) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:10px;">لا توجد امتحانات مطابقة للبحث.</div>`;
+        syncCheckedExamsUI();
+        return;
+      }
+      listEl.innerHTML = allCatExams.map((ex) => {
+        const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || ex.gradeId || "";
+        const subCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
+        return `
+          <label class="db-exam-chk-row">
+            <div class="db-exam-chk-left">
+              <input type="checkbox" class="row-chk db-ex-chk" value="${escapeHtml(ex.examId)}" data-subs="${subCnt}" />
+              <div style="min-width:0;">
+                <div class="db-exam-chk-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
+                <div class="sub-txt">${escapeHtml(gName)} • ${escapeHtml(ex.filePath || ex.fileName || "")}</div>
+              </div>
+            </div>
+            <span class="badge ${subCnt > 0 ? "b-react" : "b-soft"}" style="flex-shrink:0;">${subCnt} تسليم</span>
+          </label>
+        `;
+      }).join("");
+      listEl.querySelectorAll(".db-ex-chk").forEach(chk => chk.addEventListener("change", syncCheckedExamsUI));
+      syncCheckedExamsUI();
+    }
+
     function renderDbCleanupModal() {
       const st = computeDbUsageStats();
 
@@ -5257,13 +5699,13 @@
           <span>📊 ${st.totalSubs} سجل (${st.uniqueStudents} طالب • ${st.totalCatalog} امتحان)</span>
           <span class="db-alert-tag ${st.level}">${st.tagText}</span>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:0.76rem; font-weight:800; color:#334155; margin-top:5px;">
-          <span>💾 الحجم التقريبي: ${st.sizeStr} / 1 GB</span>
-          <span>⚡ قراءات اليوم: ${st.todayReads.toLocaleString("en-US")} / 50,000</span>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.76rem; font-weight:800; color:#334155; margin-top:5px;">
+          <span>💾 السعة الثابتة: <span class="ltr-num">${st.sizeStr} / 1 GB</span> (${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}%)</span>
+          <span>⚡ قراءات اليوم: <span class="ltr-num">${st.todayReads.toLocaleString("en-US")} / 50,000</span></span>
         </div>
-        <div class="db-bar"><div class="db-bar-fill ${st.level === "ok" ? "" : st.level}" style="width:${st.barPct.toFixed(1)}%"></div></div>
+        <div class="db-bar"><div class="db-bar-fill ${st.level === "ok" ? "" : st.level}" style="width:${Math.max(1, st.storagePct).toFixed(1)}%"></div></div>
         <div style="font-size:0.74rem; color:#475569; font-weight:700; margin-top:5px;">
-          باقة Firebase المجانية تعطيك 1 جيجابايت تخزين و 50,000 قراءة يومياً؛ حذف سجلات الدفعات السابقة والامتحانات التجريبية يُبقي لوحة التحكم سريعة دائماً.
+          مساحة 1 GB ثابتة وتكفي عشرات الآلاف من السجلات، بينما حصة 50,000 قراءة يومية تتجدد تلقائياً كل 24 ساعة.
         </div>
       `;
 
@@ -5296,33 +5738,28 @@
       if ([...gSel.options].some(o => o.value === prevG)) gSel.value = prevG;
       else gSel.value = activeGradeId;
 
-      // 4) قائمة الامتحانات المسجلة في القاعدة (لحذف امتحانات/ملفات محددة بالكامل)
-      const listEl = document.getElementById("dbExamsChecklist");
-      const allCatExams = Object.values(catalogById).sort((a, b) =>
-        ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0)
-      );
-      if (!allCatExams.length) {
-        listEl.innerHTML = `<div class="empty-state" style="padding:10px;">لا توجد امتحانات مسجلة في القاعدة حالياً.</div>`;
-      } else {
-        listEl.innerHTML = allCatExams.map((ex) => {
-          const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || ex.gradeId || "";
-          const subCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
-          return `
-            <label class="db-exam-chk-row">
-              <div class="db-exam-chk-left">
-                <input type="checkbox" class="row-chk db-ex-chk" value="${escapeHtml(ex.examId)}" />
-                <div style="min-width:0;">
-                  <div class="db-exam-chk-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
-                  <div class="sub-txt">${escapeHtml(gName)} • ${escapeHtml(ex.filePath || ex.fileName || "")}</div>
-                </div>
-              </div>
-              <span class="badge ${subCnt > 0 ? "b-react" : "b-soft"}" style="flex-shrink:0;">${subCnt} تسليم</span>
-            </label>
-          `;
-        }).join("");
-        listEl.querySelectorAll(".db-ex-chk").forEach(chk => chk.addEventListener("change", syncCheckedExamsUI));
+      // 4) فلتر الصفوف وقائمة الامتحانات المسجلة
+      const gf = document.getElementById("dbExGradeFilter");
+      if (gf) {
+        const prevGF = gf.value || "all";
+        gf.innerHTML = `<option value="all">كل الصفوف</option>`;
+        STAGES.forEach((stItem) => {
+          stItem.grades.forEach((g) => {
+            const opt = document.createElement("option");
+            opt.value = g.id;
+            opt.textContent = g.shortName || g.name;
+            gf.appendChild(opt);
+          });
+        });
+        if ([...gf.options].some(o => o.value === prevGF)) gf.value = prevGF;
       }
-      syncCheckedExamsUI();
+      renderDbExamsChecklistOnly();
+
+      const resetAllBtn = document.getElementById("dbResetAllSubsBtn");
+      if (resetAllBtn) {
+        resetAllBtn.disabled = !allSubmissions.length;
+        resetAllBtn.textContent = `🔥 تصفير كل تسليمات القاعدة (${allSubmissions.length})`;
+      }
     }
 
     document.getElementById("dbDeleteCheckedExamsBtn").addEventListener("click", async () => {
@@ -5427,6 +5864,353 @@
       } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
     });
 
+    // ================= BACKUP, EXAMS FILTER & FULL RESET LOGIC =================
+    document.getElementById("dbExSearchInput").addEventListener("input", renderDbExamsChecklistOnly);
+    document.getElementById("dbExGradeFilter").addEventListener("change", renderDbExamsChecklistOnly);
+    document.getElementById("dbSelectEmptyExamsBtn").addEventListener("click", () => {
+      let picked = 0;
+      document.querySelectorAll("#dbExamsChecklist .db-ex-chk").forEach((chk) => {
+        const isEmpty = Number(chk.getAttribute("data-subs")) === 0;
+        chk.checked = isEmpty;
+        if (isEmpty) picked++;
+      });
+      syncCheckedExamsUI();
+      showToast(picked ? `☑️ تم تحديد (${picked}) امتحان فارغ بدون تسليمات` : "لا توجد امتحانات فارغة في القائمة المعروضة", "info");
+    });
+    document.getElementById("dbUncheckAllExamsBtn").addEventListener("click", () => {
+      document.querySelectorAll("#dbExamsChecklist .db-ex-chk").forEach(chk => { chk.checked = false; });
+      syncCheckedExamsUI();
+    });
+
+    document.getElementById("dbBackupJsonBtn").addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        brand: getBrandName(),
+        submissions: allSubmissions,
+        catalog: catalogById,
+        groupsByGrade,
+        rostersByGrade,
+        brandingConfig
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `fayroz_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast("💾 تم تنزيل النسخة الاحتياطية الكاملة بنجاح!", "success");
+    });
+
+    document.getElementById("dbBackupAllCsvBtn").addEventListener("click", () => {
+      if (!allSubmissions.length) { showToast("لا توجد درجات لتصديرها حالياً.", "info"); return; }
+      downloadCsvForRows(allSubmissions, `ارشيف_كل_الدرجات_${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast("📊 تم تنزيل شيت Excel بكل الدرجات!", "success");
+    });
+
+    document.getElementById("dbResetAllSubsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      if (!allSubmissions.length) { showToast("لا توجد تسليمات في القاعدة بالفعل.", "info"); return; }
+      const ok1 = await showConfirm({
+        title: "تصفير جميع تسليمات القاعدة بالكامل",
+        message: `سيتم مسح (${allSubmissions.length}) سجل تسليم من جميع الصفوف نهائياً من Firestore (ستبقى المجموعات وقوائم الطلاب والامتحانات). يُنصح بتنزيل نسخة احتياطية أولاً. هل تريد المتابعة؟`,
+        confirmText: "⚠️ نعم، متابعة التصفير",
+        danger: true
+      });
+      if (!ok1) return;
+      const ok2 = await showConfirm({
+        title: "تأكيد نهائي قبل المسح",
+        message: "هل أنت متأكد تماماً أنك حفظت نسختك الاحتياطية وتريد حذف جميع تسليمات الطلاب الآن؟ لا يمكن التراجع بعد هذه الخطوة.",
+        confirmText: `🔥 احذف الكل (${allSubmissions.length})`,
+        danger: true
+      });
+      if (!ok2) return;
+      try {
+        const deleted = await batchDeleteRowsFromFirestore(allSubmissions.slice());
+        showToast(`🔥 تم تصفير قاعدة التسليمات بنجاح (${deleted} سجل)!`, "success", 4500);
+        setTimeout(renderDbCleanupModal, 400);
+      } catch (err) { showToast("⚠️ تعذر التصفير: " + err.message, "error"); }
+    });
+
+    // ================= MODAL 14: EDIT STUDENT RECORD =================
+    const editStudentModal = document.getElementById("editStudentModal");
+    let editStudentTarget = null;
+    function openEditStudentModal(r) {
+      editStudentTarget = r;
+      document.getElementById("esNameInput").value = r.studentName || "";
+      document.getElementById("esGroupInput").value = r.studentGroup || "";
+      document.getElementById("esPhoneInput").value = r.studentPhone || r.studentKey || "";
+      const dl = document.getElementById("esGroupDatalist");
+      const grps = groupsByGrade[r.gradeId] || [];
+      dl.innerHTML = grps.map(g => `<option value="${escapeHtml(g)}"></option>`).join("");
+      editStudentModal.classList.remove("hidden");
+    }
+    document.getElementById("closeEditStudentBtn").addEventListener("click", () => editStudentModal.classList.add("hidden"));
+    document.getElementById("saveEditStudentBtn").addEventListener("click", async () => {
+      if (!db || !editStudentTarget) return;
+      const newName = document.getElementById("esNameInput").value.trim();
+      const newGroup = document.getElementById("esGroupInput").value.trim();
+      const newPhone = document.getElementById("esPhoneInput").value.trim();
+      if (newName.length < 2) { showToast("⚠️ اكتب اسم الطالب بشكل صحيح.", "warn"); return; }
+      const btn = document.getElementById("saveEditStudentBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+      try {
+        await db.collection(editStudentTarget._col || COLS.submissions).doc(editStudentTarget._docId).set({
+          studentName: newName,
+          studentGroup: newGroup,
+          studentPhone: newPhone,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        editStudentModal.classList.add("hidden");
+        showToast("✅ تم تعديل بيانات الطالب وحفظها فوراً!", "success");
+      } catch (err) {
+        showToast("⚠️ تعذر التعديل: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ التعديلات";
+      }
+    });
+
+    // ================= MODAL 15: GROUP PERFORMANCE COMPARISON =================
+    const groupCompareModal = document.getElementById("groupCompareModal");
+    function renderGroupCompareModal() {
+      const gInfo = GRADES_MAP[activeGradeId] || {};
+      const ex = catalogById[activeExamId];
+      const examRows = allSubmissions.filter((s) => {
+        if (s.gradeId !== activeGradeId) return false;
+        if (activeExamId && s.examId !== activeExamId) return false;
+        return true;
+      });
+      const configured = groupsByGrade[activeGradeId] || [];
+      const submittedGrps = examRows.map(r => (r.studentGroup || "").trim()).filter(Boolean);
+      const allGroupNames = [...new Set([...configured, ...submittedGrps])];
+      const hasUnassigned = examRows.some(r => !(r.studentGroup || "").trim());
+      if (hasUnassigned) allGroupNames.push("بدون مجموعة");
+
+      document.getElementById("gcModalTitle").textContent = `📊 مقارنة مجموعات ${gInfo.shortName || activeGradeId}`;
+      document.getElementById("gcModalSub").textContent = ex ? (ex.examTitle || ex.examId) : "جميع اختبارات هذا الصف";
+
+      const body = document.getElementById("gcModalBody");
+      if (!allGroupNames.length) {
+        body.innerHTML = `<div class="empty-state">لا توجد مجموعات أو تسليمات لمقارنتها في هذا الصف بعد.</div>`;
+        lastGroupCompareText = "";
+        return;
+      }
+
+      const stats = allGroupNames.map((gName) => {
+        const rows = examRows.filter(r => ((r.studentGroup || "").trim() || "بدون مجموعة") === gName);
+        const done = rows.filter(r => r.status === "completed");
+        const avgPct = done.length ? Math.round(done.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / done.length) : null;
+        const passCnt = done.filter(r => (Number(r.percentage) || 0) >= 60).length;
+        const passRate = done.length ? Math.round((passCnt / done.length) * 100) : null;
+        const excCnt = done.filter(r => (Number(r.percentage) || 0) >= 80).length;
+        const topRow = done.length ? done.reduce((b, r) => ((Number(r.score) || 0) > (Number(b.score) || 0) ? r : b), done[0]) : null;
+        const roster = gName === "بدون مجموعة" ? [] : getSavedRosterFor(activeGradeId, gName);
+        let absentCnt = null;
+        let attendPct = null;
+        if (roster.length) {
+          const m = computeRosterMatches(roster, rows);
+          absentCnt = m.absent.length;
+          attendPct = Math.round(((roster.length - absentCnt) / roster.length) * 100);
+        }
+        return { gName, entered: rows.length, doneCnt: done.length, avgPct, passRate, excCnt, topRow, rosterLen: roster.length, absentCnt, attendPct };
+      }).sort((a, b) => (b.avgPct ?? -1) - (a.avgPct ?? -1) || b.doneCnt - a.doneCnt);
+
+      const medals = ["🥇", "🥈", "🥉"];
+      body.innerHTML = stats.map((st, idx) => {
+        const rankIcon = (st.avgPct !== null && idx < 3) ? medals[idx] : `#${idx + 1}`;
+        const tier = st.avgPct !== null ? getTierInfo(st.avgPct) : null;
+        return `
+          <div class="gc-card ${idx === 0 && st.avgPct !== null ? "rank-1" : ""}">
+            <div class="gc-top">
+              <div class="gc-name">${rankIcon} ${escapeHtml(st.gName)}</div>
+              <div>
+                ${st.avgPct !== null ? `<strong style="color:#0f766e; font-size:0.96rem;">${st.avgPct}%</strong> <span class="badge ${tier.cls}">${tier.label}</span>` : `<span class="badge b-soft">لا توجد تسليمات مكتملة</span>`}
+              </div>
+            </div>
+            <div class="gc-metrics">
+              <span class="badge b-react">👤 دخلوا: ${st.entered}${st.rosterLen ? ` / ${st.rosterLen} (${st.attendPct}%)` : ""}</span>
+              <span class="badge b-done">✅ أنهوا: ${st.doneCnt}</span>
+              ${st.passRate !== null ? `<span class="badge b-good">🎯 نجاح: ${st.passRate}%</span>` : ""}
+              ${st.doneCnt > 0 ? `<span class="badge b-exc">🌟 متفوقون: ${st.excCnt}</span>` : ""}
+              ${st.topRow ? `<span class="badge b-prog">🏆 أعلى درجة: ${st.topRow.score}/${st.topRow.total || 30}</span>` : ""}
+              ${st.absentCnt !== null ? `<span class="badge b-weak">❌ غائبون: ${st.absentCnt}</span>` : ""}
+            </div>
+            <div class="gc-bar"><div class="gc-bar-fill" style="width:${st.avgPct ?? 0}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      const lines = [
+        `📊 *مقارنة أداء مجموعات ${gInfo.name || activeGradeId}*`,
+        ex ? `📝 *الاختبار:* ${ex.examTitle || ex.examId}` : "",
+        `${getBrandName()} — ${getTeacherName()}`,
+        "——————————————"
+      ].filter(Boolean);
+      stats.forEach((st, idx) => {
+        const ic = (st.avgPct !== null && idx < 3) ? medals[idx] : `${idx + 1})`;
+        const attStr = st.rosterLen ? ` | حضور: ${st.entered}/${st.rosterLen} (${st.attendPct}%)` : ` | دخلوا: ${st.entered}`;
+        const avgStr = st.avgPct !== null ? `متوسط: *${st.avgPct}%* | نجاح: ${st.passRate}% | متفوقون: ${st.excCnt}` : "لم يُسلّم أحد بعد";
+        lines.push(`${ic} *${st.gName}*: ${avgStr}${attStr}`);
+      });
+      lastGroupCompareText = lines.join("\n");
+    }
+
+    document.getElementById("openGroupCompareBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      renderGroupCompareModal();
+      groupCompareModal.classList.remove("hidden");
+    });
+    document.getElementById("closeGroupCompareBtn").addEventListener("click", () => groupCompareModal.classList.add("hidden"));
+    document.getElementById("copyGroupCompareBtn").addEventListener("click", () => {
+      if (!lastGroupCompareText) { showToast("لا توجد بيانات مقارنة لنسخها.", "warn"); return; }
+      navigator.clipboard.writeText(lastGroupCompareText).then(() => showToast("📋 تم نسخ مقارنة المجموعات للواتساب!", "success"));
+    });
+
+    // ================= MODAL 16: END OF DAY REPORT =================
+    const dailyReportModal = document.getElementById("dailyReportModal");
+    function getLocalDateKeyFromMs(ms) {
+      if (!ms || isNaN(ms)) return "";
+      const d = new Date(Number(ms));
+      if (isNaN(d.getTime())) return "";
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function renderDailyReportModal() {
+      const dateInp = document.getElementById("drDateInput");
+      if (!dateInp.value) dateInp.value = getTodayKey();
+      const targetDate = dateInp.value;
+
+      const gSel = document.getElementById("drGradeFilter");
+      const prevG = gSel.value || "all";
+      gSel.innerHTML = `<option value="all">كل الصفوف</option>`;
+      STAGES.forEach((st) => {
+        const og = document.createElement("optgroup");
+        og.label = st.name;
+        st.grades.forEach((g) => {
+          const opt = document.createElement("option");
+          opt.value = g.id;
+          opt.textContent = g.name;
+          og.appendChild(opt);
+        });
+        gSel.appendChild(og);
+      });
+      if ([...gSel.options].some(o => o.value === prevG)) gSel.value = prevG;
+
+      const gradeFilt = gSel.value;
+      const dayRows = allSubmissions.filter((r) => {
+        if (gradeFilt !== "all" && r.gradeId !== gradeFilt) return false;
+        const ts = Number(r.finishedAtMs || r.startedAtMs || 0);
+        if (ts > 0) return getLocalDateKeyFromMs(ts) === targetDate;
+        return false;
+      });
+
+      const doneRows = dayRows.filter(r => r.status === "completed");
+      const expiredRows = dayRows.filter(isRowExpired);
+      const weakRows = doneRows.filter(r => (Number(r.percentage) || 0) < 60);
+      const activeExamIds = [...new Set(dayRows.map(r => r.examId).filter(Boolean))];
+      const avgPct = doneRows.length ? Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length) : null;
+
+      document.getElementById("drModalSub").textContent = `تقرير يوم ${targetDate} • ${gradeFilt === "all" ? "كل الصفوف" : ((GRADES_MAP[gradeFilt] && GRADES_MAP[gradeFilt].name) || gradeFilt)}`;
+
+      document.getElementById("drKpiGrid").innerHTML = `
+        <div class="paper-stat"><div class="k">دخلوا اليوم</div><div class="v">${dayRows.length}</div></div>
+        <div class="paper-stat ok"><div class="k">أنهوا (${activeExamIds.length} اختبار)</div><div class="v">${doneRows.length}</div></div>
+        <div class="paper-stat"><div class="k">المتوسط العام</div><div class="v">${avgPct !== null ? avgPct + "%" : "—"}</div></div>
+        <div class="paper-stat bad"><div class="k">تحت 60% / منتهي</div><div class="v">${weakRows.length + expiredRows.length}</div></div>
+      `;
+
+      const topList = doneRows.slice().sort((a, b) => (Number(b.percentage) || 0) - (Number(a.percentage) || 0) || (Number(b.score) || 0) - (Number(a.score) || 0)).slice(0, 10);
+
+      // حساب الغائبين في الامتحانات النشطة اليوم للمجموعات ذات القوائم المحفوظة
+      const absentGroups = [];
+      activeExamIds.forEach((eid) => {
+        const exRowsAll = allSubmissions.filter(s => s.examId === eid);
+        const exObj = catalogById[eid] || exRowsAll[0] || {};
+        const gid = exObj.gradeId;
+        if (!gid || (gradeFilt !== "all" && gid !== gradeFilt)) return;
+        const grps = Object.keys(rostersByGrade[gid] || {});
+        grps.forEach((gName) => {
+          const roster = getSavedRosterFor(gid, gName);
+          if (!roster.length) return;
+          const grpDayActivity = dayRows.some(r => r.examId === eid && (r.studentGroup || "").trim() === gName);
+          if (!grpDayActivity) return;
+          const grpExamRows = exRowsAll.filter(r => (r.studentGroup || "").trim() === gName);
+          const { absent } = computeRosterMatches(roster, grpExamRows);
+          if (absent.length) {
+            absentGroups.push({
+              gradeShort: (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid,
+              groupName: gName,
+              examTitle: exObj.examTitle || eid,
+              absent
+            });
+          }
+        });
+      });
+
+      const body = document.getElementById("drBody");
+      if (!dayRows.length) {
+        body.innerHTML = `<div class="empty-state">لا توجد تسليمات مسجلة في تاريخ (${escapeHtml(targetDate)}).</div>`;
+      } else {
+        let htmlOut = "";
+        if (topList.length) {
+          htmlOut += `<div class="dr-sec"><h4>🏆 أوائل اليوم (أعلى ${topList.length}):</h4><ul>${topList.map((r, i) => `<li>${i + 1}) ${escapeHtml(r.studentName)} (${escapeHtml((GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].shortName) || "")} - ${escapeHtml(r.studentGroup || "")}) — <strong style="color:#0f766e;">${r.score}/${r.total || 30} (${r.percentage}%)</strong></li>`).join("")}</ul></div>`;
+        }
+        if (weakRows.length || expiredRows.length) {
+          const needItems = [
+            ...weakRows.map(r => `<li>📉 ${escapeHtml(r.studentName)} (${escapeHtml(r.studentGroup || "")}) — ${r.score}/${r.total || 30} (${r.percentage}%)</li>`),
+            ...expiredRows.map(r => `<li>⏱️ ${escapeHtml(r.studentName)} (${escapeHtml(r.studentGroup || "")}) — انتهى الوقت بدون تسليم</li>`)
+          ];
+          htmlOut += `<div class="dr-sec warn-sec"><h4>⚠️ يحتاجون متابعة (${needItems.length}):</h4><ul>${needItems.join("")}</ul></div>`;
+        }
+        if (absentGroups.length) {
+          htmlOut += `<div class="dr-sec abs-sec"><h4>❌ الغائبون في امتحانات اليوم:</h4>${absentGroups.map(ag => `<div style="margin-bottom:6px;"><strong style="font-size:0.8rem; color:#7f1d1d;">${escapeHtml(ag.gradeShort)} • ${escapeHtml(ag.groupName)} (${ag.absent.length} غائب)</strong><ul>${ag.absent.map(n => `<li>${escapeHtml(n)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+        }
+        body.innerHTML = htmlOut;
+      }
+
+      const lines = [
+        `📅 *تقرير نهاية اليوم — ${targetDate}*`,
+        `🏫 *${getBrandName()}*`,
+        gradeFilt !== "all" ? `🎓 *الصف:* ${(GRADES_MAP[gradeFilt] && GRADES_MAP[gradeFilt].name) || gradeFilt}` : "",
+        `📊 دخلوا: *${dayRows.length}* | أنهوا: *${doneRows.length}* | المتوسط: *${avgPct !== null ? avgPct + "%" : "—"}*`,
+        "——————————————"
+      ].filter(Boolean);
+
+      if (topList.length) {
+        lines.push("🏆 *أوائل اليوم:*");
+        topList.forEach((r, i) => lines.push(`${i + 1}) ${r.studentName} (${r.studentGroup || ""}) — *${r.score}/${r.total || 30}* (${r.percentage}%)`));
+      }
+      if (weakRows.length || expiredRows.length) {
+        lines.push("", "⚠️ *طلاب يحتاجون متابعة:*");
+        weakRows.forEach(r => lines.push(`• ${r.studentName} (${r.studentGroup || ""}) — ${r.score}/${r.total || 30} (${r.percentage}%)`));
+        expiredRows.forEach(r => lines.push(`• ${r.studentName} (${r.studentGroup || ""}) — انتهى الوقت بدون تسليم`));
+      }
+      if (absentGroups.length) {
+        lines.push("", "❌ *الغائبون اليوم:*");
+        absentGroups.forEach(ag => {
+          lines.push(`📌 ${ag.gradeShort} (${ag.groupName}) — ${ag.absent.length} غائب:`);
+          ag.absent.forEach((n, i) => lines.push(`  ${i + 1}) ${n}`));
+        });
+      }
+      lines.push("", `— ${getTeacherName()} (${getTeacherPhone()})`);
+      lastDailyReportText = lines.join("\n");
+      document.getElementById("drWaBtn").href = `https://wa.me/?text=${encodeURIComponent(lastDailyReportText)}`;
+    }
+
+    function openDailyReportModal() {
+      closeAllDropdowns();
+      document.getElementById("drDateInput").value = getTodayKey();
+      renderDailyReportModal();
+      dailyReportModal.classList.remove("hidden");
+    }
+    document.getElementById("openDailyReportBtn").addEventListener("click", openDailyReportModal);
+    document.getElementById("ddDailyReportBtn").addEventListener("click", openDailyReportModal);
+    document.getElementById("closeDailyReportBtn").addEventListener("click", () => dailyReportModal.classList.add("hidden"));
+    document.getElementById("drDateInput").addEventListener("change", renderDailyReportModal);
+    document.getElementById("drGradeFilter").addEventListener("change", renderDailyReportModal);
+    document.getElementById("drCopyBtn").addEventListener("click", () => {
+      if (!lastDailyReportText) { showToast("لا يوجد تقرير لنسخه.", "warn"); return; }
+      navigator.clipboard.writeText(lastDailyReportText).then(() => showToast("📋 تم نسخ تقرير نهاية اليوم للواتساب!", "success"));
+    });
+
     // Identity & Interface Modal
     const identityModal = document.getElementById("identityModal");
     document.getElementById("openIdentityBtn").addEventListener("click", () => {
@@ -5489,12 +6273,20 @@
       if (activeMode === "portfolio") renderPortfolioView();
       if (!linksDirModal.classList.contains("hidden")) renderLinksDirectoryModal();
       if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
+      if (!groupCompareModal.classList.contains("hidden")) renderGroupCompareModal();
+      if (!dailyReportModal.classList.contains("hidden")) renderDailyReportModal();
     }
 
     setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) renderKPIsAndTable(); }, 60000);
 
-    function unlockDashboard() {
+    let dashboardUnlocked = false;
+    function unlockDashboard(persistDevice) {
+      if (dashboardUnlocked) return;
+      dashboardUnlocked = true;
       sessionStorage.setItem("fayroz_exam_admin_v7", "1");
+      if (persistDevice) {
+        try { localStorage.setItem("fayroz_exam_admin_persist_v7", "1"); } catch (e) {}
+      }
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("dashboardView").classList.remove("hidden");
       startRealtimeListeners();
@@ -5510,6 +6302,7 @@
       });
       if (!ok) return;
       sessionStorage.removeItem("fayroz_exam_admin_v7");
+      try { localStorage.removeItem("fayroz_exam_admin_persist_v7"); } catch (e) {}
       window.location.reload();
     });
 
@@ -5524,19 +6317,60 @@
       return activeTeacherPassword;
     }
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
+    function tryInstantAutoLogin() {
+      if (dashboardUnlocked) return;
       const val = document.getElementById("passInput").value.trim();
+      if (val && val === activeTeacherPassword) {
+        document.getElementById("passError").style.display = "none";
+        const rem = document.getElementById("rememberMeChk").checked;
+        unlockDashboard(rem);
+      }
+    }
+
+    document.getElementById("togglePassEyeBtn").addEventListener("click", () => {
+      const inp = document.getElementById("passInput");
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      document.getElementById("togglePassEyeBtn").textContent = isPass ? "🙈" : "👁️";
+    });
+
+    document.getElementById("passInput").addEventListener("input", () => {
+      document.getElementById("passError").style.display = "none";
+      tryInstantAutoLogin();
+    });
+    document.getElementById("passInput").addEventListener("change", tryInstantAutoLogin);
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (dashboardUnlocked) return;
+      const val = document.getElementById("passInput").value.trim();
+      const rem = document.getElementById("rememberMeChk").checked;
       const btn = document.getElementById("loginBtn");
       btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
       try {
         const expected = await fetchCloudPasswordBeforeLogin();
-        if (val === expected) { document.getElementById("passError").style.display = "none"; unlockDashboard(); }
-        else { document.getElementById("passError").style.display = "block"; }
+        if (val === expected) {
+          document.getElementById("passError").style.display = "none";
+          unlockDashboard(rem);
+        } else {
+          document.getElementById("passError").style.display = "block";
+        }
       } finally { btn.disabled = false; btn.textContent = "دخول"; }
     });
 
-    document.getElementById("passInput").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
-    if (sessionStorage.getItem("fayroz_exam_admin_v7") === "1") unlockDashboard();
+    const hasSavedSession =
+      sessionStorage.getItem("fayroz_exam_admin_v7") === "1" ||
+      localStorage.getItem("fayroz_exam_admin_persist_v7") === "1";
+
+    if (hasSavedSession) {
+      unlockDashboard(localStorage.getItem("fayroz_exam_admin_persist_v7") === "1");
+    } else {
+      fetchCloudPasswordBeforeLogin().then(() => {
+        tryInstantAutoLogin();
+        setTimeout(tryInstantAutoLogin, 450);
+        setTimeout(tryInstantAutoLogin, 1200);
+      });
+    }
   </script>
 </body>
 </html>
