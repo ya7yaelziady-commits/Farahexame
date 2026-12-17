@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الوحدة الثانية — الدرس الثاني: الروافع والآلات البسيطة (أفكار عليا — نموذج 2) | الصف الثاني الإعدادي — الفيروز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="/Farahexame/exam-config.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --header-grad: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #115e59 100%);
+      --bg-grad: linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 55%, #e2e8f0 100%);
+      --accent: #d97706;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+      padding: 16px 12px 44px;
+      user-select: none;
+    }
+    .container { max-width: 830px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Custom Floating Toasts (No Browser Alerts!) */
+    .toast-host {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 430px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #fff;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.24);
+      animation: toastIn 0.22s ease-out;
+    }
+    .toast.success { background: linear-gradient(135deg, #0f766e, #16a34a); }
+    .toast.error   { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+    .toast.warn    { background: linear-gradient(135deg, #b45309, #d97706); }
+    .toast.info    { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+    .toast-close { background: rgba(255,255,255,0.22); border: none; color: #fff; width: 24px; height: 24px; border-radius: 50%; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Structured Symmetrical Grid Header */
+    .brand-header {
+      background: var(--header-grad);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 18px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      text-align: center;
+    }
+    .brand-top-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .teacher-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #fef08a;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.24);
+      background: rgba(255,255,255,0.2);
+    }
+    .brand-title { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .brand-title h1 { font-size: 1.38rem; font-weight: 900; line-height: 1.3; letter-spacing: 0.1px; }
+    .brand-title p { font-size: 0.92rem; opacity: 0.95; font-weight: 700; line-height: 1.5; max-width: 640px; }
+
+    .grade-chip-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.34);
+      padding: 7px 14px;
+      border-radius: 13px;
+      font-size: 0.87rem;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .teacher-badge {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.2);
+      border: 1px solid rgba(255,255,255,0.26);
+      border-radius: 13px;
+      padding: 9px 14px;
+      text-align: right;
+    }
+    .teacher-badge .name { font-weight: 800; font-size: 0.91rem; display: block; }
+    .teacher-badge .phone {
+      font-size: 0.88rem;
+      font-weight: 800;
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #fef08a;
+      background: rgba(255,255,255,0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    @media (max-width: 440px) {
+      .teacher-badge { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 5px; }
+    }
+
+    /* Smooth Left-to-Right Arabic Marquee Ticker */
+    .occasion-card {
+      background: #fff;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.12);
+    }
+    .occasion-banner-img { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+    .occasion-ticker-bar {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      min-height: 44px;
+      overflow: hidden;
+      position: relative;
+    }
+    .ticker-tag {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 6px 12px;
+      margin: 5px 8px 5px 0;
+      border-radius: 10px;
+      flex-shrink: 0;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25);
+    }
+    .ticker-viewport {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      padding: 8px 0;
+      direction: ltr;
+    }
+    .occasion-greeting-txt {
+      display: inline-block;
+      white-space: nowrap;
+      direction: rtl;
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: #92400e;
+      will-change: transform;
+      animation: fayrozTickerLTR 14s linear infinite;
+    }
+    .occasion-ticker-bar:hover .occasion-greeting-txt,
+    .occasion-ticker-bar:active .occasion-greeting-txt {
+      animation-play-state: paused;
+    }
+    @keyframes fayrozTickerLTR {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100vw); }
+    }
+
+    .card { background: var(--card); border-radius: 20px; padding: 24px 22px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
+
+    .locked-grade-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: var(--primary-light); border: 1.5px solid var(--primary); border-radius: 14px;
+      padding: 10px 15px; margin-bottom: 14px; font-weight: 800; color: var(--primary-dark); font-size: 0.94rem;
+    }
+    .locked-grade-banner .tag { background: var(--primary); color: #fff; padding: 3px 12px; border-radius: 999px; font-size: 0.85rem; }
+
+    .reactivated-banner { background: #f0fdf4; border: 2px solid #86efac; color: #166534; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-weight: 800; font-size: 0.94rem; }
+    .closed-banner { background: #fef2f2; border: 2px solid #fca5a5; color: #991b1b; border-radius: 16px; padding: 24px 18px; text-align: center; font-weight: 800; font-size: 1.05rem; }
+
+    .code-verified-box { background: #f0fdf4; border: 2px solid #86efac; border-radius: 14px; padding: 12px 15px; margin-bottom: 14px; color: #166534; font-weight: 800; font-size: 0.94rem; }
+    .code-lookup-row { display: flex; gap: 8px; }
+    .code-lookup-row input { flex: 1; }
+
+    .exam-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 18px; }
+    .meta-pill { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 11px; text-align: center; }
+    .meta-pill .val { font-size: 1.08rem; font-weight: 900; color: var(--primary); display: block; }
+    .meta-pill .lbl { font-size: 0.81rem; color: var(--muted); font-weight: 700; }
+
+    .rules-box { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px; padding: 13px 17px; margin-bottom: 18px; }
+    .rules-box h3 { color: #92400e; font-size: 0.98rem; margin-bottom: 6px; }
+    .rules-box ul { padding-right: 18px; color: #78350f; font-size: 0.9rem; font-weight: 600; }
+    .rules-box li { margin-bottom: 4px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-weight: 800; margin-bottom: 5px; font-size: 0.93rem; color: var(--text); }
+    .form-group input, .form-group select {
+      width: 100%; padding: 11px 13px; border: 2px solid var(--border); border-radius: 12px;
+      font-family: inherit; font-size: 0.96rem; font-weight: 700; outline: none; background: #fff; transition: 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12); }
+    .error-msg { color: var(--danger); background: #fef2f2; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; display: none; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px 18px; border: none; border-radius: 14px;
+      font-family: inherit; font-size: 1.02rem; font-weight: 800; cursor: pointer;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--header-grad); color: #fff; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .btn-cert { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.28); margin-top: 10px; }
+    .btn-whatsapp { background: #16a34a; color: #fff; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25); margin-top: 10px; }
+    .btn-retry { background: #d97706; color: #fff; margin-top: 8px; }
+    .btn-outline-check { background: #eff6ff; color: #1d4ed8; border: 2px solid #bfdbfe; margin-top: 10px; }
+    .btn-review-toggle { background: #f5f3ff; color: #6d28d9; border: 2px solid #ddd6fe; margin-top: 10px; }
+    .btn-inline { width: auto; padding: 10px 16px; font-size: 0.92rem; }
+
+    .exam-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 14px; border-bottom: 2px solid #f1f5f9;
+    }
+    .q-counter { background: var(--primary-light); color: var(--primary-dark); padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.93rem; }
+    .lesson-tag { background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; }
+    .attempt-pill { background: #fef3c7; color: #92400e; padding: 5px 11px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; }
+    .timer-box {
+      background: #0f172a; color: #fff; padding: 7px 15px; border-radius: 12px;
+      font-weight: 900; font-size: 1.04rem; direction: ltr; letter-spacing: 0.8px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .timer-box.perq { background: #7c3aed; }
+    .timer-box.urgent { background: var(--danger) !important; animation: pulse 0.9s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+    .progress-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar { height: 100%; width: 0%; background: var(--header-grad); transition: width 0.35s ease; }
+    .qtimer-wrap { width: 100%; height: 6px; background: #ede9fe; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .qtimer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #7c3aed, #ec4899); transition: width 0.5s linear; }
+    .qtimer-bar.urgent { background: #dc2626; }
+
+    .question-text { font-size: 1.13rem; font-weight: 800; color: var(--text); margin-bottom: 15px; line-height: 1.85; white-space: pre-line; }
+    .svg-container { width: 100%; max-width: 480px; margin: 0 auto 18px; background: #fff; border-radius: 14px; padding: 6px; }
+    .svg-container svg { width: 100%; height: auto; display: block; }
+
+    .options-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 20px; }
+    .option-item {
+      display: flex; align-items: center; gap: 12px; padding: 13px 15px;
+      border: 2px solid #cbd5e1; border-radius: 14px; background: #f8fafc;
+      cursor: pointer; transition: all 0.18s ease; font-weight: 700; font-size: 0.99rem; line-height: 1.6;
+    }
+    .option-item:hover { border-color: var(--primary); background: var(--primary-light); }
+    .option-item.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14); }
+    .opt-letter {
+      min-width: 32px; height: 32px; border-radius: 10px; background: #fff; border: 2px solid #94a3b8;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #334155; font-size: 0.92rem;
+    }
+    .option-item.selected .opt-letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .essay-box { margin-bottom: 20px; }
+    .essay-box textarea {
+      width: 100%; min-height: 125px; padding: 13px 15px; border: 2px solid var(--border);
+      border-radius: 14px; font-family: inherit; font-size: 1rem; font-weight: 700;
+      outline: none; resize: vertical; background: #f8fafc; user-select: text;
+    }
+    .essay-box textarea:focus { border-color: var(--primary); background: #fff; }
+    .essay-hint { font-size: 0.83rem; color: #0369a1; font-weight: 700; margin-top: 6px; }
+    .no-back-note { text-align: center; font-size: 0.83rem; color: #b45309; font-weight: 700; margin-top: 10px; }
+
+    .result-hero {
+      text-align: center; padding: 20px 14px; background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border: 2px solid #99f6e4; border-radius: 18px; margin-bottom: 18px;
+    }
+    .score-circle {
+      width: 132px; height: 132px; border-radius: 50%; background: var(--header-grad); color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 0 auto 14px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+    }
+    .score-circle .big { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+    .score-circle .small { font-size: 0.9rem; opacity: 0.92; font-weight: 700; }
+    .grade-badge {
+      display: inline-block; background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b;
+      padding: 5px 18px; border-radius: 999px; font-weight: 900; font-size: 1.04rem; margin-bottom: 10px;
+    }
+    .student-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+    .summary-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 13px; }
+    .summary-box .k { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
+    .summary-box .v { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+
+    .history-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 14px; margin: 14px 0; }
+    .history-box h4 { font-size: 0.92rem; color: var(--primary); margin-bottom: 8px; }
+    .history-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .history-chip { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 5px 11px; font-size: 0.84rem; font-weight: 800; color: #334155; }
+    .history-chip.latest { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+
+    .breakdown-list { display: flex; flex-direction: column; gap: 9px; margin: 14px 0 18px; }
+    .breakdown-item { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; }
+    .breakdown-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 0.92rem; margin-bottom: 6px; }
+    .mini-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .mini-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .review-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .rev-item { border-radius: 13px; padding: 12px 14px; border: 1.5px solid #e2e8f0; background: #f8fafc; }
+    .rev-item.ok { border-color: #bbf7d0; background: #f0fdf4; }
+    .rev-item.bad { border-color: #fecaca; background: #fef2f2; }
+    .rev-q { font-weight: 800; font-size: 0.92rem; color: #0f172a; margin-bottom: 5px; }
+    .rev-a { font-size: 0.85rem; font-weight: 700; }
+
+    .sync-status { padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 0.91rem; text-align: center; margin-bottom: 14px; }
+    .sync-sending { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .sync-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .sync-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    .footer-note { text-align: center; margin-top: 22px; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+    @media (max-width: 520px) {
+      .brand-title h1 { font-size: 1.15rem; }
+      .card { padding: 18px 14px; }
+      .question-text { font-size: 1.04rem; }
+      .option-item { padding: 12px 13px; font-size: 0.94rem; }
+    }
+
+    .teacher-preview-banner {
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      color: #fff;
+      border: 2px solid #fde047;
+      border-radius: 15px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.87rem;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-teacher-retry {
+      background: linear-gradient(135deg, #6d28d9, #7c3aed);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toastHost" class="toast-host"></div>
+
+  <div class="container">
+    <div id="teacherPreviewBanner" class="teacher-preview-banner hidden">
+      <span>👑 وضع تجربة المعلم — محاولات لا نهائية مفتوحة لك فقط (تجاربك لا تُسجّل في درجات الطلاب)</span>
+    </div>
+    <header class="brand-header">
+      <div class="brand-top-grid">
+        <img id="hdrTeacherAvatar" class="teacher-avatar hidden" alt="صورة الأستاذ" />
+        <div class="brand-title">
+          <h1 id="hdrBrand">الفيروز في العلوم والكيمياء</h1>
+          <p id="hdrTitle"></p>
+        </div>
+      </div>
+      <div id="hdrGradeChip" class="grade-chip-top"></div>
+      <div class="teacher-badge">
+        <span class="name" id="hdrTeacher">👨‍🏫 إعداد: الأستاذ يحيى علي الزيادي</span>
+        <span class="phone" id="hdrPhone">📞 01004999884</span>
+      </div>
+    </header>
+
+    <section id="occasionCard" class="occasion-card hidden">
+      <img id="occasionImg" class="occasion-banner-img hidden" alt="تهنئة" />
+      <div id="occasionTickerBar" class="occasion-ticker-bar hidden">
+        <span class="ticker-tag">📢 إعلان</span>
+        <div class="ticker-viewport">
+          <div id="occasionText" class="occasion-greeting-txt"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="closedScreen" class="card hidden">
+      <div id="closedBannerMsg" class="closed-banner">
+        🔒 تم إغلاق هذا الاختبار حالياً من قِبل الأستاذ يحيى علي الزيادي.<br/>
+        <span style="font-size:0.9rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: 01004999884</span>
+      </div>
+    </section>
+
+    <section id="startScreen" class="card">
+      <div class="locked-grade-banner">
+        <span>🎓 هذا الاختبار مخصص تلقائياً لـ:</span>
+        <span id="lockedGradeBadge" class="tag"></span>
+      </div>
+
+      <div id="reactivatedBanner" class="reactivated-banner hidden"></div>
+
+      <h2 id="heroSubtitleEl" style="font-size:1.24rem; font-weight:900; color:var(--primary); margin-bottom:6px;">الوحدة الثانية — الدرس الثاني: الروافع والآلات البسيطة (أفكار عليا) — نموذج (2) 🏆</h2>
+      <p id="startInstructionText" style="color:#475569; font-weight:600; font-size:0.94rem;">اختر مجموعتك وأدخل اسمك ثلاثياً ورقم الموبايل أو الكود؛ تُسجّل درجتك تلقائياً في ملفك الشامل لدى الأستاذ يحيى علي الزيادي.</p>
+
+      <div class="exam-meta-grid">
+        <div class="meta-pill"><span class="val" id="metaCount">30 سؤالاً</span><span class="lbl">30 سؤال أفكار عليا (شامل الروافع والآلات البسيطة والفائدة الآلية)</span></div>
+        <div class="meta-pill"><span class="val" id="metaDuration">50 دقيقة</span><span class="lbl" id="metaDurationLbl">مؤقت زمني تلقائي</span></div>
+        <div class="meta-pill"><span class="val">بدون رجوع</span><span class="lbl">سؤال واحد في كل شاشة</span></div>
+        <div class="meta-pill"><span class="val" id="metaAttempts">محاولة واحدة</span><span class="lbl">تحت إشراف المعلم سحابياً</span></div>
+      </div>
+
+      <div class="rules-box">
+        <h3>⚠️ تعليمات هامة قبل الدخول:</h3>
+        <ul>
+          <li>بمجرد الضغط على <strong>«السؤال التالي»</strong> يختفي السؤال نهائياً ولا يمكن الرجوع إليه مرة أخرى.</li>
+          <li id="timerRuleLi">يُغلق الاختبار تلقائياً فور انتهاء الوقت المحدد وتُحتسب الإجابات التي تم تسليمها فقط.</li>
+          <li>تجنّب الخروج من شاشة الاختبار أثناء الحل (يتم رصد الالتزام تلقائياً).</li>
+          <li>احتفظ بنفس <strong>الكود أو رقم الموبايل</strong> في كل الامتحانات ليتجمع ملفك الشامل تلقائياً.</li>
+        </ul>
+      </div>
+
+      <div id="codeModeWrap" class="hidden">
+        <div class="form-group">
+          <label for="codeLookupInput">🔐 أدخل كودك المسجّل لدى الأستاذ للتحقق من اسمك ومجموعتك *</label>
+          <div class="code-lookup-row">
+            <input type="text" id="codeLookupInput" placeholder="اكتب الكود أو رقم الموبايل المسجل" dir="ltr" style="text-align:right;" />
+            <button type="button" id="verifyCodeBtn" class="btn btn-primary btn-inline">🔍 تحقق</button>
+          </div>
+        </div>
+        <div id="codeVerifiedBox" class="code-verified-box hidden"></div>
+      </div>
+
+      <div id="standardFieldsWrap">
+        <div class="form-group">
+          <label for="studentName">اسم الطالب ثلاثياً *</label>
+          <input type="text" id="studentName" placeholder="مثال: أحمد محمد علي" autocomplete="name" />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="studentPhone">رقم الموبايل أو كود الطالب *</label>
+            <input type="text" id="studentPhone" placeholder="مثال: 010xxxxxxxx أو الكود" dir="ltr" style="text-align:right;" />
+          </div>
+          <div class="form-group">
+            <label for="studentGroupSelect">اختر مجموعتك *</label>
+            <select id="studentGroupSelect">
+              <option value="">⏳ جاري تحميل مجموعات الصف...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="customGroupWrap" class="form-group hidden">
+          <label for="customGroupInput">اكتب اسم مجموعتك *</label>
+          <input type="text" id="customGroupInput" placeholder="مثال: مجموعة السبت والثلاثاء" />
+        </div>
+      </div>
+
+      <div id="startError" class="error-msg"></div>
+
+      <button id="startBtn" class="btn btn-primary">🚀 ابدأ الاختبار الآن</button>
+    </section>
+
+    <section id="examScreen" class="card hidden">
+      <div class="exam-topbar">
+        <span id="qCounter" class="q-counter">سؤال 1 من 30</span>
+        <span id="attemptPill" class="attempt-pill">المحاولة #1</span>
+        <span id="lessonTag" class="lesson-tag">القسم</span>
+        <div id="timerBox" class="timer-box"><span id="timerIcon">⏱️</span> <span id="timerText">50:00</span></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div id="qTimerWrap" class="qtimer-wrap hidden">
+        <div id="qTimerBar" class="qtimer-bar"></div>
+      </div>
+
+      <div id="questionText" class="question-text"></div>
+      <div id="svgBox" class="svg-container hidden"></div>
+      <div id="optionsList" class="options-list"></div>
+
+      <div id="essayBox" class="essay-box hidden">
+        <textarea id="essayInput" placeholder="اكتب الرقم أو الرمز أو المصطلح العلمي هنا..."></textarea>
+        <div id="essayHintEl" class="essay-hint">✍️ إجابة قصيرة (رقم / رمز / مصطلح علمي): تُصحَّح تلقائياً بدقة 100% فور التسليم.</div>
+      </div>
+
+      <button id="nextBtn" class="btn btn-primary" disabled>السؤال التالي ⟵</button>
+      <div class="no-back-note">⚠️ تنبيه: بالضغط على «السؤال التالي» يتم تثبيت إجابتك ولا يمكنك الرجوع لهذا السؤال مرة أخرى.</div>
+    </section>
+
+    <section id="resultScreen" class="card hidden">
+      <div class="result-hero">
+        <div class="score-circle">
+          <span id="finalScoreBig" class="big">0/30</span>
+          <span id="finalPercentSmall" class="small">0%</span>
+        </div>
+        <div id="gradeBadge" class="grade-badge">التقدير</div>
+        <h2 style="font-size:1.22rem; font-weight:900; color:#0f172a;">شهادة إتمام الاختبار (آخر محاولة)</h2>
+        <p id="finishReasonText" style="font-size:0.89rem; color:#475569; font-weight:700; margin-top:4px;"></p>
+      </div>
+
+      <div id="syncStatusBox" class="sync-status hidden"></div>
+      <button id="retrySyncBtn" class="btn btn-retry hidden">🔄 إعادة محاولة حفظ النتيجة في السجل السحابي</button>
+
+      <button id="teacherRetryNowBtn" type="button" class="btn btn-teacher-retry hidden">🔄 إعادة تجربة الاختبار فوراً (محاولات لا نهائية للمعلم)</button>
+      <button id="downloadCertBtn" class="btn btn-cert">🏅 تحميل شهادة التقدير كصورة فخمة للمشاركة</button>
+
+      <div id="attemptsHistoryBox" class="history-box hidden">
+        <h4>📜 سجل محاولاتك في هذا الاختبار:</h4>
+        <div id="attemptsHistoryChips" class="history-chips"></div>
+      </div>
+
+      <div class="student-summary">
+        <div class="summary-box"><div class="k">اسم الطالب</div><div id="resName" class="v">—</div></div>
+        <div class="summary-box"><div class="k">الصف الدراسي</div><div id="resGrade" class="v">—</div></div>
+        <div class="summary-box"><div class="k">المجموعة</div><div id="resGroup" class="v">—</div></div>
+        <div class="summary-box"><div class="k">الموبايل / الكود</div><div id="resPhone" class="v" dir="ltr" style="text-align:right;">—</div></div>
+        <div class="summary-box"><div class="k">عدد المحاولات</div><div id="resAttempts" class="v">—</div></div>
+        <div class="summary-box"><div class="k">الوقت المستغرق</div><div id="resTime" class="v">—</div></div>
+      </div>
+
+      <h3 style="font-size:1.02rem; font-weight:900; color:var(--primary); margin-top:12px;">📊 تحليل الأداء حسب الأقسام (آخر محاولة):</h3>
+      <div id="breakdownList" class="breakdown-list"></div>
+
+      <button id="toggleReviewListBtn" class="btn btn-review-toggle hidden">👁️ عرض مراجعة أخطائك والإجابات الصحيحة</button>
+      <div id="reviewListWrap" class="review-list hidden"></div>
+      <div id="reviewHiddenNote" style="text-align:center; font-size:0.84rem; color:#64748b; font-weight:700; margin-top:8px;">
+        🔒 الإجابات الصحيحة مخفية حالياً بأمر المعلم لحين انتهاء جميع المجموعات.
+      </div>
+
+      <button id="checkReactivationBtn" class="btn btn-outline-check">🔄 تحديث الحالة (التحقق من إعادة التنشيط أو إتاحة المراجعة)</button>
+      <div id="reactivationCheckMsg" style="text-align:center; font-size:0.86rem; font-weight:700; margin-top:6px; color:#475569;"></div>
+
+      <button id="switchStudentBtn" type="button" class="btn btn-outline-check" style="background:#f8fafc; color:#334155; border-color:#cbd5e1;">👤 دخول طالب آخر من نفس الجهاز (للإخوة / تبديل الحساب)</button>
+
+      <a id="whatsappBtn" class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
+        📲 إرسال النتيجة للأستاذ يحيى علي الزيادي عبر واتساب (اختياري)
+      </a>
+    </section>
+
+    <footer id="footerNoteEl" class="footer-note">
+      الفيروز في العلوم والكيمياء — الأستاذ يحيى علي الزيادي | 01004999884
+    </footer>
+  </div>
+
+  <script>
+    const EXAM_META = {
+      "examId": "prep2_u6_lesson2_2",
+      "gradeId": "prep2",
+      "gradeName": "الصف الثاني الإعدادي",
+      "stageId": "prep",
+      "termId": "term2",
+      "termName": "الترم الثاني",
+      "unitId": "U6",
+      "unitName": "U6 • الوحدة الثانية (الترم الثاني)",
+      "examTitle": "الوحدة الثانية — الدرس الثاني: الروافع والآلات البسيطة (أفكار عليا) — نموذج (2) (Lesson 2_2)",
+      "durationMinutes": 50,
+      "fileName": "Lesson2_2.html",
+      "filePath": "Prep2/U6/Lesson2_2.html",
+      "lessons": [
+            {
+                  "id": 1,
+                  "name": "الآلات البسيطة والمركبة وقانون الروافع والاتزان"
+            },
+            {
+                  "id": 2,
+                  "name": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان"
+            },
+            {
+                  "id": 3,
+                  "name": "الفائدة الآلية ومسائل المقارنة والتفكير العليا"
+            }
+      ]
+};
+    const RAW_QUESTIONS = [
+  {
+    "id": 1,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "أيُّ تصحيح علمي سليم للعبارة الخاطئة: «عضلة العضد ذات الرأسين تمثل المقاومة في جسم الإنسان عند حمل كتاب على الكف»؟",
+    "options": [
+      "عضلة العضد تمثل القوة، بينما الكتاب المحمول بالكف يمثل المقاومة",
+      "عضلة العضد تمثل نقطة الارتكاز، ومفصل الكوع يمثل المقاومة",
+      "مفصل الكوع يمثل القوة، بينما الكتاب المحمول بالكف يمثل الارتكاز",
+      "ذراع الإنسان من الكوع للكف يمثل رافعة من النوع الثاني الموفرة للجهد"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 2,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "text": "إذا أردنا «تحسين الفائدة الآلية» لرافعة من النوع الأول ترفع حملاً وزنه 800 N بقوة 200 N؛ فأيُّ تعديل يرفع الفائدة الآلية من 4 إلى 8 ويقلل القوة إلى النصف (100 N)؟",
+    "options": [
+      "مضاعفة طول ذراع القوة مع ثبات طول ذراع المقاومة",
+      "مضاعفة طول ذراع المقاومة مع ثبات طول ذراع القوة",
+      "تنصيف كل من ذراع القوة وذراع المقاومة بالنسبة نفسها",
+      "زيادة وزن الحمل إلى 1600 N دون تغيير أبعاد الرافعة"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 3,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "text": "رافعة من النوع الأول تتطلب قوة 100 N بذراع قوة طوله 40 cm، وطول ذراع مقاومتها 160 cm؛ ما قيمة المقاومة وهل هذه الرافعة موفرة للجهد؟",
+    "options": [
+      "25 N ، لا توفر الجهد (MA = 0.25)",
+      "400 N ، توفر الجهد (MA = 4)",
+      "100 N ، متعادلة (MA = 1)",
+      "50 N ، لا توفر الجهد (MA = 0.5)"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 4,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 124\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <line x1=\"80\" y1=\"48\" x2=\"280\" y2=\"48\" stroke=\"#334155\" stroke-width=\"4\"/>\n  <polygon points=\"180,48 168,94 192,94\" fill=\"#d97706\" stroke=\"#92400e\" stroke-width=\"1.8\"/>\n  <rect x=\"148\" y=\"94\" width=\"64\" height=\"10\" rx=\"3\" fill=\"#475569\"/>\n  <line x1=\"80\" y1=\"48\" x2=\"62\" y2=\"74\" stroke=\"#64748b\" stroke-width=\"1.6\"/>\n  <line x1=\"80\" y1=\"48\" x2=\"98\" y2=\"74\" stroke=\"#64748b\" stroke-width=\"1.6\"/>\n  <path d=\"M54,74 Q80,82 106,74 Z\" fill=\"#0f766e\"/>\n  <ellipse cx=\"80\" cy=\"64\" rx=\"18\" ry=\"12\" fill=\"#94a3b8\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <text x=\"80\" y=\"68\" font-family=\"Cairo,Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"middle\">صخر</text>\n  <line x1=\"280\" y1=\"48\" x2=\"262\" y2=\"74\" stroke=\"#64748b\" stroke-width=\"1.6\"/>\n  <line x1=\"280\" y1=\"48\" x2=\"298\" y2=\"74\" stroke=\"#64748b\" stroke-width=\"1.6\"/>\n  <path d=\"M254,74 Q280,82 306,74 Z\" fill=\"#0f766e\"/>\n  <rect x=\"260\" y=\"54\" width=\"40\" height=\"22\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.6\"/>\n  <text x=\"280\" y=\"69\" font-family=\"Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#991b1b\" text-anchor=\"middle\">23 N</text>\n  <text x=\"180\" y=\"116\" font-family=\"Cairo,Tahoma\" font-size=\"10\" font-weight=\"800\" fill=\"#475569\" text-anchor=\"middle\">باعتبار عجلة الجاذبية g = 10 m/s²</text>\n</svg>",
+    "text": "بالاستعانة بالشكل المقابل الذي يوضّح اتزان كفتَي ميزان ذي كفتين؛ ما كتلة الصخر الموضوع على الكفة اليسرى؟",
+    "options": [
+      "2.3 kg",
+      "23 kg",
+      "0.23 kg",
+      "230 kg"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 5,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "عند حمل حقيبة بالكف ورفعها لأعلى بساعد الإنسان؛ إذا كانت عضلة العضد متصلة على بُعد 6 cm من الكوع والحقيبة وزنها 12 N على بُعد 30 cm من الكوع، فما القوة العضلية والفائدة الآلية للساعد؟",
+    "options": [
+      "60 N ، 0.2",
+      "2.4 N ، 5",
+      "30 N ، 0.4",
+      "12 N ، 1"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 6,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 132\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <defs>\n    <marker id=\"m2r8U\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><polygon points=\"0,0 6,3 0,6\" fill=\"#0f766e\"/></marker>\n    <marker id=\"m2r8D\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><polygon points=\"0,0 6,3 0,6\" fill=\"#dc2626\"/></marker>\n  </defs>\n  <circle cx=\"54\" cy=\"70\" r=\"7\" fill=\"#334155\"/>\n  <text x=\"42\" y=\"74\" font-family=\"Tahoma\" font-size=\"12\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"end\">A</text>\n  <rect x=\"54\" y=\"64\" width=\"240\" height=\"12\" rx=\"4\" fill=\"#cbd5e1\" stroke=\"#334155\" stroke-width=\"1.8\"/>\n  <line x1=\"174\" y1=\"76\" x2=\"174\" y2=\"110\" stroke=\"#dc2626\" stroke-width=\"2.6\" marker-end=\"url(#m2r8D)\"/>\n  <text x=\"174\" y=\"126\" font-family=\"Cairo,Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">وزن الساق = 12 N</text>\n  <line x1=\"294\" y1=\"64\" x2=\"294\" y2=\"30\" stroke=\"#0f766e\" stroke-width=\"2.6\" marker-end=\"url(#m2r8U)\"/>\n  <rect x=\"274\" y=\"8\" width=\"40\" height=\"20\" rx=\"5\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n  <text x=\"294\" y=\"22\" font-family=\"Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#115e59\" text-anchor=\"middle\">؟ N</text>\n  <text x=\"308\" y=\"74\" font-family=\"Tahoma\" font-size=\"12\" font-weight=\"900\" fill=\"#0f172a\">B</text>\n  <text x=\"114\" y=\"56\" font-family=\"Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#334155\" text-anchor=\"middle\">40 cm</text>\n  <text x=\"234\" y=\"56\" font-family=\"Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#334155\" text-anchor=\"middle\">40 cm</text>\n</svg>",
+    "text": "ساق معدنية منتظمة AB طولها 80 cm ووزنها 12 N قابلة للدوران حول المفصل (A) ومشدودة أفقياً عند (B)؛ ما مقدار القوة في جهاز النيوتن ميتر عند (B)؟",
+    "options": [
+      "6 N",
+      "12 N",
+      "24 N",
+      "3 N"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 7,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 365 130\" width=\"100%\" style=\"max-width:365px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <defs>\n    <marker id=\"m2scB\" markerWidth=\"5\" markerHeight=\"5\" refX=\"4.5\" refY=\"2.5\" orient=\"auto\"><polygon points=\"0,0 5,2.5 0,5\" fill=\"#0f766e\"/></marker>\n    <marker id=\"m2scR\" markerWidth=\"5\" markerHeight=\"5\" refX=\"4.5\" refY=\"2.5\" orient=\"auto\"><polygon points=\"0,0 5,2.5 0,5\" fill=\"#dc2626\"/></marker>\n  </defs>\n  <!-- Shape 1: d_E=50 cm, d_L=10 cm -->\n  <line x1=\"200\" y1=\"68\" x2=\"340\" y2=\"68\" stroke=\"#334155\" stroke-width=\"3.5\"/>\n  <polygon points=\"316,68 308,84 324,84\" fill=\"#d97706\"/>\n  <line x1=\"208\" y1=\"38\" x2=\"208\" y2=\"62\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#m2scB)\"/>\n  <line x1=\"336\" y1=\"38\" x2=\"336\" y2=\"62\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#m2scR)\"/>\n  <text x=\"260\" y=\"56\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">50 cm (القوة)</text>\n  <text x=\"330\" y=\"32\" font-family=\"Tahoma\" font-size=\"9\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">10 cm</text>\n  <text x=\"270\" y=\"108\" font-family=\"Cairo,Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"middle\">الشكل (1)</text>\n  <!-- Shape 2: d_E=10 cm, d_L=50 cm -->\n  <line x1=\"24\" y1=\"68\" x2=\"164\" y2=\"68\" stroke=\"#334155\" stroke-width=\"3.5\"/>\n  <polygon points=\"48,68 40,84 56,84\" fill=\"#d97706\"/>\n  <line x1=\"28\" y1=\"38\" x2=\"28\" y2=\"62\" stroke=\"#0f766e\" stroke-width=\"2\" marker-end=\"url(#m2scB)\"/>\n  <line x1=\"156\" y1=\"38\" x2=\"156\" y2=\"62\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#m2scR)\"/>\n  <text x=\"36\" y=\"32\" font-family=\"Tahoma\" font-size=\"9\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">10 cm</text>\n  <text x=\"108\" y=\"56\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">50 cm (المقاومة)</text>\n  <text x=\"94\" y=\"108\" font-family=\"Cairo,Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"middle\">الشكل (2)</text>\n</svg>",
+    "text": "يمثّل الشكلان (1) و(2) رافعتين من النوع الأول بأطوال أذرع مختلفة؛ ما النسبة بين الفائدة الآلية للشكل (1) إلى الفائدة الآلية للشكل (2)؟",
+    "options": [
+      "25 : 1",
+      "5 : 1",
+      "1 : 25",
+      "1 : 5"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 8,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 128\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <defs>\n    <marker id=\"m2wbU\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><polygon points=\"0,0 6,3 0,6\" fill=\"#0f766e\"/></marker>\n    <marker id=\"m2wbD\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><polygon points=\"0,0 6,3 0,6\" fill=\"#dc2626\"/></marker>\n  </defs>\n  <circle cx=\"62\" cy=\"82\" r=\"18\" fill=\"#cbd5e1\" stroke=\"#334155\" stroke-width=\"3\"/>\n  <line x1=\"62\" y1=\"82\" x2=\"302\" y2=\"54\" stroke=\"#475569\" stroke-width=\"4\"/>\n  <polygon points=\"90,42 232,34 214,72 104,72\" fill=\"#fed7aa\" stroke=\"#c2410c\" stroke-width=\"2\"/>\n  <line x1=\"182\" y1=\"46\" x2=\"182\" y2=\"94\" stroke=\"#dc2626\" stroke-width=\"2.5\" marker-end=\"url(#m2wbD)\"/>\n  <text x=\"182\" y=\"28\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">150 N</text>\n  <line x1=\"302\" y1=\"54\" x2=\"302\" y2=\"18\" stroke=\"#0f766e\" stroke-width=\"2.5\" marker-end=\"url(#m2wbU)\"/>\n  <text x=\"318\" y=\"28\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#0f766e\">E = ?</text>\n  <line x1=\"62\" y1=\"108\" x2=\"182\" y2=\"108\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"122\" y=\"122\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">0.75 m</text>\n  <line x1=\"182\" y1=\"108\" x2=\"302\" y2=\"108\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n  <text x=\"242\" y=\"122\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">0.75 m</text>\n</svg>",
+    "text": "عربة حديقة تحمل رملاً وزنه 150 N في منتصف المسافة بين العجلة والمقبض كما بالشكل المقابل؛ ما مقدار القوة (E) اللازمة لرفع العربة؟",
+    "options": [
+      "75 N",
+      "150 N",
+      "300 N",
+      "225 N"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 9,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "text": "وسيلة بسيطة تُوضع أسفل كرسي متحرك على هيئة سطح مائل للصعود إلى الرصيف؛ ما نوعها وما الفائدة الرئيسية من استخدامها؟",
+    "options": [
+      "المستوى المائل ، تقليل القوة المبذولة عند رفع الجسم لمستوى أعلى",
+      "الإسفين ، تثبيت عجلات الكرسي ومنعه من الحركة نهائياً",
+      "العجلة والمحور ، زيادة وزن الكرسي لثباته على المنحدر",
+      "البكرة الثابتة ، مضاعفة القوة أربع مرات عند الصعود"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 10,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "text": "أيُّ عبارة تُميّز بين «الذراع» و«نقطة الارتكاز» في تعريف عناصر الرافعة؟",
+    "options": [
+      "ذراع المقاومة هو المسافة بين نقطة تأثير المقاومة ومحور الارتكاز",
+      "نقطة الارتكاز هي المسافة بين نقطتي تأثير القوة والمقاومة",
+      "ذراع القوة هو مقدار الثقل المؤثر الذي يدفع الساق للأسفل",
+      "ذراع المقاومة يقيس دائماً الطول الكلي للساق دون علاقة بالارتكاز"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 11,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 124\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <defs>\n    <marker id=\"m2abD\" markerWidth=\"6\" markerHeight=\"6\" refX=\"5\" refY=\"3\" orient=\"auto\"><polygon points=\"0,0 6,3 0,6\" fill=\"#0f766e\"/></marker>\n  </defs>\n  <rect x=\"50\" y=\"60\" width=\"240\" height=\"10\" rx=\"4\" fill=\"#334155\"/>\n  <polygon points=\"130,70 118,96 142,96\" fill=\"#d97706\" stroke=\"#92400e\" stroke-width=\"1.8\"/>\n  <text x=\"130\" y=\"112\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#92400e\" text-anchor=\"middle\">B</text>\n  <rect x=\"28\" y=\"30\" width=\"44\" height=\"30\" rx=\"5\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"50\" y=\"49\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#991b1b\" text-anchor=\"middle\">100 N</text>\n  <text x=\"50\" y=\"88\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"middle\">A</text>\n  <line x1=\"290\" y1=\"22\" x2=\"290\" y2=\"56\" stroke=\"#0f766e\" stroke-width=\"2.6\" marker-end=\"url(#m2abD)\"/>\n  <text x=\"290\" y=\"16\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">50 N</text>\n  <text x=\"290\" y=\"88\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"middle\">C</text>\n  <text x=\"90\" y=\"54\" font-family=\"Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">10 cm</text>\n  <text x=\"210\" y=\"54\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">BC = ?</text>\n</svg>",
+    "text": "في الرافعة المتزنة الموضحة بالشكل المقابل (A-B-C)؛ ما طول ذراع القوة (BC)، وما مقدار الفائدة الآلية؟",
+    "options": [
+      "20 cm ، الفائدة الآلية = 2",
+      "5 cm ، الفائدة الآلية = 0.5",
+      "20 cm ، الفائدة الآلية = 0.5",
+      "10 cm ، الفائدة الآلية = 1"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 12,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "أيُّ رافعة من النوع الأول مما يلي «لا توفر الجهد» غالباً؟",
+    "options": [
+      "الأرجوحة المتزنة عند منتصفها",
+      "العتلة الطويلة لرفع الأحجار",
+      "الكماشة القاطعة للأسلاك",
+      "الشاكوش المخلبي عند نزع مسمار"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 13,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 365 130\" width=\"100%\" style=\"max-width:365px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <rect x=\"40\" y=\"70\" width=\"280\" height=\"8\" rx=\"3\" fill=\"#334155\"/>\n  <polygon points=\"180,78 170,98 190,98\" fill=\"#d97706\"/>\n  <polygon points=\"44,70 76,70 60,36\" fill=\"#0f766e\" stroke=\"#115e59\" stroke-width=\"1.5\"/>\n  <text x=\"60\" y=\"64\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#fff\" text-anchor=\"middle\">2m</text>\n  <text x=\"120\" y=\"92\" font-family=\"Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">3 وحدات</text>\n  <polygon points=\"240,70 280,70 260,24\" fill=\"#dc2626\" stroke=\"#991b1b\" stroke-width=\"1.5\"/>\n  <text x=\"260\" y=\"62\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#fff\" text-anchor=\"middle\">3m</text>\n  <text x=\"220\" y=\"92\" font-family=\"Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">؟ وحدة</text>\n  <text x=\"180\" y=\"116\" font-family=\"Cairo,Tahoma\" font-size=\"10\" font-weight=\"800\" fill=\"#475569\" text-anchor=\"middle\">كتلة كل مثلث تتناسب مع الرقم الموضح • الأرجوحة متزنة</text>\n</svg>",
+    "text": "في الأرجوحة المتزنة الموضحة بالشكل المقابل (تتناسب كتلة كل مثلث مع الرقم المدون عليه)؛ على بُعد كم وحدة من محور الارتكاز يوضع المثلث (3m)؟",
+    "options": [
+      "وحدتان (2)",
+      "ثلاث وحدات (3)",
+      "وحدة واحدة (1)",
+      "أربع وحدات (4)"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 14,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "لماذا نضغط عند فتح زجاجة مياه غازية بالفتّاحة على الطرف البعيد عن نقطة الارتكاز، ولماذا يُفضل المفتاح ذو المقبض الطويل؟",
+    "options": [
+      "لزيادة طول ذراع القوة فتزداد الفائدة الآلية وتقل القوة المطلوبة",
+      "لتقليل طول ذراع القوة فتزداد سرعة الحركة وتنخفض الفائدة الآلية",
+      "لجعل ذراع القوة مساوياً لذراع المقاومة فتصبح الرافعة متزنة",
+      "لتحويل الفتاحة من رافعة نوع ثانٍ إلى رافعة نوع ثالث"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 15,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "في أي رافعة من الروافع التالية تقع «نقطة تأثير القوة» دائماً بين نقطة الارتكاز والمقاومة؟",
+    "options": [
+      "مضرب التنس والعضد في جسم الإنسان",
+      "الأرجوحة والرأس في جسم الإنسان",
+      "عربة الحديقة والقدم عند الوقوف على الأصابع",
+      "كسارة البندق والكماشة والمقص"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 16,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "text": "عُلّق ثقل وزنه 60 N على بُعد 1.5 m يمين نقطة ارتكاز رافعة، وثقل آخر وزنه 180 N على الجانب الآخر على بُعد (X) لتحقيق الاتزان؛ ما قيمة (X)؟",
+    "options": [
+      "0.5 m",
+      "4.5 m",
+      "1.5 m",
+      "1 m"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 17,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 128\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <rect x=\"34\" y=\"66\" width=\"292\" height=\"9\" rx=\"4\" fill=\"#334155\"/>\n  <polygon points=\"190,75 178,100 202,100\" fill=\"#d97706\" stroke=\"#92400e\" stroke-width=\"1.8\"/>\n  <rect x=\"48\" y=\"36\" width=\"44\" height=\"30\" rx=\"5\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n  <text x=\"70\" y=\"55\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#115e59\" text-anchor=\"middle\">20 N</text>\n  <rect x=\"128\" y=\"36\" width=\"44\" height=\"30\" rx=\"5\" fill=\"#dbeafe\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/>\n  <text x=\"150\" y=\"55\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#1e3a8a\" text-anchor=\"middle\">30 N</text>\n  <rect x=\"268\" y=\"36\" width=\"44\" height=\"30\" rx=\"5\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"290\" y=\"55\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#991b1b\" text-anchor=\"middle\">X = ?</text>\n  <text x=\"70\" y=\"92\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">30 cm</text>\n  <text x=\"148\" y=\"92\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#1d4ed8\" text-anchor=\"middle\">10 cm</text>\n  <text x=\"248\" y=\"92\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">25 cm</text>\n  <text x=\"180\" y=\"116\" font-family=\"Cairo,Tahoma\" font-size=\"10\" font-weight=\"800\" fill=\"#475569\" text-anchor=\"middle\">المسافات المقاسة كلها من محور الارتكاز (F)</text>\n</svg>",
+    "text": "في الرافعة المتزنة الموضحة بالشكل المقابل؛ ما قيمة الثقل المجهول (X) على الجانب الأيمن؟",
+    "options": [
+      "36 N",
+      "50 N",
+      "20 N",
+      "40 N"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 18,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 128\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <circle cx=\"56\" cy=\"84\" r=\"16\" fill=\"#cbd5e1\" stroke=\"#334155\" stroke-width=\"2.5\"/>\n  <line x1=\"56\" y1=\"84\" x2=\"316\" y2=\"84\" stroke=\"#334155\" stroke-width=\"3.5\"/>\n  <rect x=\"122\" y=\"48\" width=\"40\" height=\"34\" rx=\"5\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <text x=\"142\" y=\"69\" font-family=\"Cairo,Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#115e59\" text-anchor=\"middle\">موضع 1</text>\n  <rect x=\"208\" y=\"48\" width=\"40\" height=\"34\" rx=\"5\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\" stroke-dasharray=\"4,2\"/>\n  <text x=\"228\" y=\"69\" font-family=\"Cairo,Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#991b1b\" text-anchor=\"middle\">موضع 2</text>\n  <text x=\"316\" y=\"72\" font-family=\"Cairo,Tahoma\" font-size=\"10\" font-weight=\"900\" fill=\"#0f172a\" text-anchor=\"middle\">المقبض</text>\n  <text x=\"142\" y=\"102\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#0f766e\" text-anchor=\"middle\">40 cm</text>\n  <text x=\"228\" y=\"102\" font-family=\"Tahoma\" font-size=\"9.5\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">80 cm</text>\n  <text x=\"186\" y=\"118\" font-family=\"Cairo,Tahoma\" font-size=\"10\" font-weight=\"800\" fill=\"#475569\" text-anchor=\"middle\">طول العربة الكلي (من العجلة إلى المقبض) = 120 cm • وزن الحمل = 600 N</text>\n</svg>",
+    "text": "إذا وُضع حمل وزنه 600 N داخل عربة حديقة طولها 120 cm عند الموضع (1) ثم نُقل إلى الموضع (2) كما بالشكل المقابل؛ بكم تزيد القوة المبذولة لرفع العربة؟",
+    "options": [
+      "200 N",
+      "100 N",
+      "400 N",
+      "300 N"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 19,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "text": "لماذا يُعد «الونش» أو «الرافعة البرجية» مثالاً للآلة المركبة لا الآلة البسيطة؟",
+    "options": [
+      "لأنه يتكون من مجموعة من الآلات البسيطة المترابطة مثل البكرات والروافع",
+      "لأنه لا يخضع لقانون الروافع ولا يحتاج لمحور ارتكاز أو قوة محركة",
+      "لأن الفائدة الآلية للآلات المركبة دائماً أقل من الواحد الصحيح",
+      "لأنه يستخدم فقط لتغيير اتجاه القوة دون أي تأثير على مقدارها"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 20,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "text": "في تجربة لاستنتاج قانون الروافع: كانت المقاومة 100 N، ذراع المقاومة 25 cm، القوة 50 N؛ كم يبلغ طول ذراع القوة، وما دلالة ذلك؟",
+    "options": [
+      "50 cm ، الرافعة توفّر الجهد لأن MA = 2",
+      "12.5 cm ، الرافعة لا توفّر الجهد لأن MA = 0.5",
+      "25 cm ، الرافعة متعادلة لأن MA = 1",
+      "100 cm ، الرافعة توفّر الجهد لأن MA = 4"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 21,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "text": "عربة حديقة تحمل رملاً وزنه 1800 N، فإذا كان بُعد مركز ثقل الرمل عن العجلة 0.4 m وطول العربة من العجلة للمقبض 1.2 m؛ ما القوة اللازمة لرفعها وما فائدتها الآلية؟",
+    "options": [
+      "600 N ، 3",
+      "450 N ، 4",
+      "900 N ، 2",
+      "600 N ، 0.33"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 22,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "استخرج الأداة غير المناسبة من المجموعة: (مقص / كماشة / عربة الحديقة / أرجوحة)، مع ذكر السبب العلمي الصحيح:",
+    "options": [
+      "عربة الحديقة ، لأنها نوع ثانٍ وباقي الأدوات نوع أول",
+      "الأرجوحة ، لأنها نوع ثالث وباقي الأدوات نوع أول",
+      "الكماشة ، لأنها نوع ثانٍ وباقي الأدوات نوع ثالث",
+      "المقص ، لأن محوره في الطرف وباقي الأدوات محورها بالمنتصف"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 23,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "text": "أيُّ علاقتين رياضيتين متكافئتان تماماً وتُستخدمان معاً لحساب الفائدة الآلية لأي رافعة متزنة؟",
+    "options": [
+      "(المقاومة ÷ القوة) أو (طول ذراع القوة ÷ طول ذراع المقاومة)",
+      "(القوة ÷ المقاومة) أو (طول ذراع القوة ÷ طول ذراع المقاومة)",
+      "(المقاومة × القوة) أو (طول ذراع القوة × طول ذراع المقاومة)",
+      "(القوة ÷ المقاومة) أو (طول ذراع المقاومة ÷ طول ذراع القوة)"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 24,
+    "lesson": 3,
+    "lessonName": "الفائدة الآلية ومسائل المقارنة والتفكير العليا",
+    "type": "mcq",
+    "text": "في كسارة بندق طولها الكلي 14 cm، وُضعت بندقة على بُعد 4 cm من نقطة الارتكاز فانكسرت بقوة مقدارها 5 N؛ ما مقاومة قشرة البندقة وما الفائدة الآلية؟",
+    "options": [
+      "17.5 N ، 3.5",
+      "12.5 N ، 2.5",
+      "14 N ، 2.8",
+      "20 N ، 4"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 25,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "ما الخطأ في قول طالب: «المقص رافعة من النوع الأول ودائماً يوفر الجهد»؟",
+    "options": [
+      "يوفر الجهد فقط عندما يكون ذراع القوة أطول من ذراع المقاومة",
+      "المقص من النوع الثالث ولا يمكن أن يوفر الجهد في أي حالة",
+      "المقص من النوع الثاني لذلك فائدته الآلية تساوي الواحد دائماً",
+      "المقص لا يحتوي على محور ارتكاز ثابت لتدور حوله القوتان"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 26,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "أيُّ مقارنة دقيقة بين «ماسك الثلج» و«عصارة الليمون»؟",
+    "options": [
+      "ماسك الثلج فائدته الآلية أقل من 1 ، وعصارة الليمون أكبر من 1",
+      "ماسك الثلج فائدته الآلية تساوي 1 ، وعصارة الليمون أقل من 1",
+      "كلاهما من روافع النوع الثاني الموفرة للجهد دائماً",
+      "كلاهما يغيّر اتجاه القوة المؤثرة ويضاعفها بمقدار ثابت"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 27,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 124\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <rect x=\"30\" y=\"32\" width=\"300\" height=\"22\" rx=\"4\" fill=\"#fde68a\" stroke=\"#b45309\" stroke-width=\"2\"/>\n  <line x1=\"180\" y1=\"8\" x2=\"180\" y2=\"32\" stroke=\"#0f172a\" stroke-width=\"2.5\"/>\n  <circle cx=\"180\" cy=\"43\" r=\"4\" fill=\"#0f172a\"/>\n  <g font-family=\"Tahoma\" font-size=\"9\" font-weight=\"900\" fill=\"#78350f\" text-anchor=\"middle\">\n    <text x=\"38\" y=\"47\">0</text><text x=\"90\" y=\"47\">20</text><text x=\"180\" y=\"26\" fill=\"#0f172a\">50 cm</text><text x=\"300\" y=\"47\">90</text><text x=\"322\" y=\"47\">100</text>\n  </g>\n  <line x1=\"90\" y1=\"54\" x2=\"90\" y2=\"74\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <rect x=\"66\" y=\"74\" width=\"48\" height=\"28\" rx=\"5\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/>\n  <text x=\"90\" y=\"92\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#991b1b\" text-anchor=\"middle\">24 N</text>\n  <line x1=\"300\" y1=\"54\" x2=\"300\" y2=\"74\" stroke=\"#0f766e\" stroke-width=\"2\"/>\n  <rect x=\"279\" y=\"74\" width=\"42\" height=\"28\" rx=\"5\" fill=\"#ccfbf1\" stroke=\"#0f766e\" stroke-width=\"1.8\"/>\n  <text x=\"300\" y=\"92\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#115e59\" text-anchor=\"middle\">?</text>\n</svg>",
+    "text": "مسطرة مترية (طولها 100 cm) معلّقة من منتصفها أفقياً، عُلّق ثقل 24 N عند التدريج 20 cm وثقل مجهول عند التدريج 90 cm فتوازنت المسطرة؛ ما وزن الثقل المجهول؟",
+    "options": [
+      "18 N",
+      "5.3 N",
+      "32 N",
+      "12 N"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 28,
+    "lesson": 1,
+    "lessonName": "الآلات البسيطة والمركبة وقانون الروافع والاتزان",
+    "type": "mcq",
+    "svg": "<svg viewBox=\"0 0 360 128\" width=\"100%\" style=\"max-width:360px;display:block;margin:8px auto;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;\">\n  <rect x=\"40\" y=\"64\" width=\"280\" height=\"10\" rx=\"4\" fill=\"#334155\"/>\n  <polygon points=\"220,74 206,102 234,102\" fill=\"#d97706\" stroke=\"#92400e\" stroke-width=\"1.8\"/>\n  <text x=\"220\" y=\"118\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#92400e\" text-anchor=\"middle\">F</text>\n  <rect x=\"36\" y=\"34\" width=\"48\" height=\"30\" rx=\"5\" fill=\"#dbeafe\" stroke=\"#1e3a8a\" stroke-width=\"2\"/>\n  <text x=\"60\" y=\"53\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#1e3a8a\" text-anchor=\"middle\">40 N</text>\n  <rect x=\"268\" y=\"34\" width=\"44\" height=\"30\" rx=\"5\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/>\n  <text x=\"290\" y=\"53\" font-family=\"Tahoma\" font-size=\"11\" font-weight=\"900\" fill=\"#991b1b\" text-anchor=\"middle\">X = ?</text>\n  <line x1=\"60\" y1=\"88\" x2=\"212\" y2=\"88\" stroke=\"#1e3a8a\" stroke-width=\"1.6\" stroke-dasharray=\"3,2\"/>\n  <text x=\"136\" y=\"103\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#1e3a8a\" text-anchor=\"middle\">45 cm</text>\n  <line x1=\"228\" y1=\"88\" x2=\"290\" y2=\"88\" stroke=\"#dc2626\" stroke-width=\"1.6\" stroke-dasharray=\"3,2\"/>\n  <text x=\"260\" y=\"103\" font-family=\"Tahoma\" font-size=\"10.5\" font-weight=\"900\" fill=\"#dc2626\" text-anchor=\"middle\">20 cm</text>\n</svg>",
+    "text": "في الشكل المقابل، الرافعة في حالة اتزان سكوني؛ ما وزن الجسم المجهول (X)؟",
+    "options": [
+      "90 N",
+      "18 N",
+      "45 N",
+      "60 N"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 29,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "عند تحديد نوع أي رافعة، ما العامل الحاسم الذي يُبنى عليه التصنيف إلى نوع أول أو ثانٍ أو ثالث؟",
+    "options": [
+      "موضع كل من نقطة الارتكاز والقوة والمقاومة بالنسبة لبعضها",
+      "مادة صنع الساق المتينة ووزنها الكلي وطولها",
+      "مقدار القوة المؤثرة فقط بغض النظر عن أماكن التأثير",
+      "حجم الجسم المستخدم في الرافعة وشكله الهندسي"
+    ],
+    "correct": 0
+  },
+  {
+    "id": 30,
+    "lesson": 2,
+    "lessonName": "أنواع الروافع الثلاثة وتطبيقاتها وجهاز الإنسان",
+    "type": "mcq",
+    "text": "أيُّ عبارة تحدد نوع الرافعة في «مفك دهان لفتح علبة»، و«المكنسة اليدوية»، و«كسارة البندق» على الترتيب؟",
+    "options": [
+      "نوع أول ، نوع ثالث ، نوع ثانٍ",
+      "نوع ثانٍ ، نوع أول ، نوع ثالث",
+      "نوع أول ، نوع ثانٍ ، نوع ثالث",
+      "نوع ثالث ، نوع أول ، نوع ثانٍ"
+    ],
+    "correct": 0
+  }
+];
+
+    const CFG = window.FAYROZ_EXAM_CONFIG || {};
+    const COLS = CFG.collections || {
+      settings: "fayroz_exam_settings",
+      catalog: "fayroz_exams_catalog",
+      submissions: "fayroz_exam_submissions"
+    };
+
+    const THEMES = {
+      turquoise: {
+        primary: "#0f766e", dark: "#115e59", light: "#ccfbf1",
+        hdr: "linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #115e59 100%)",
+        bg: "linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 55%, #e2e8f0 100%)",
+        certAccent: "#0f766e"
+      },
+      ramadan: {
+        primary: "#b45309", dark: "#78350f", light: "#fef3c7",
+        hdr: "linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #b45309 100%)",
+        bg: "linear-gradient(135deg, #fffbeb 0%, #eef2ff 55%, #e0e7ff 100%)",
+        certAccent: "#b45309"
+      },
+      eid: {
+        primary: "#7c3aed", dark: "#5b21b6", light: "#ede9fe",
+        hdr: "linear-gradient(135deg, #7c3aed 0%, #9333ea 55%, #db2777 100%)",
+        bg: "linear-gradient(135deg, #fdf4ff 0%, #f5f3ff 55%, #fce7f3 100%)",
+        certAccent: "#7c3aed"
+      },
+      exam_night: {
+        primary: "#1d4ed8", dark: "#1e3a8a", light: "#dbeafe",
+        hdr: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%)",
+        bg: "linear-gradient(135deg, #eff6ff 0%, #f1f5f9 55%, #e2e8f0 100%)",
+        certAccent: "#1e3a8a"
+      }
+    };
+
+    const TEACHER_WHATSAPP = CFG.teacherWhatsapp || "201004999884";
+    const STORAGE_KEY_DONE = "fayroz_done_" + EXAM_META.examId;
+    const STORAGE_KEY_ACTIVE = "fayroz_active_" + EXAM_META.examId;
+    const ARABIC_LETTERS = ["أ", "ب", "جـ", "د"];
+
+    // Live Cloud Settings
+    let db = null;
+    let isCloudReady = false;
+    let liveTimerMode = "total"; // "total" | "per_question"
+    let liveDurationMinutes = EXAM_META.durationMinutes || 50;
+    let liveQuestionSeconds = 60;
+    let liveMcqLimit = 0;
+    let liveEssayLimit = 0;
+    let examDefaultMaxAttempts = 1;
+    let isExamClosed = false;
+    let closedReasonText = "";
+    let showReviewToStudents = false;
+    let requireRegisteredCode = false;
+    let gradeRosterEntries = [];
+    let verifiedStudent = null;
+    let brandingData = {
+      teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
+      showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
+      brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: ""
+    };
+    const DEFAULT_HERO_SUBTITLE = "الوحدة الثانية — الدرس الثاني: الروافع والآلات البسيطة (أفكار عليا) — نموذج (2) 🏆";
+    let isTeacherPreview = false;
+
+    function getBrandName() { return (brandingData.brandName && brandingData.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
+    function getTeacherName() { return (brandingData.teacherName && brandingData.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي"; }
+    function getTeacherPhone() { return (brandingData.teacherPhone && brandingData.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884"; }
+    function getTeacherWhatsapp() {
+      const digits = normalizeDigitsOnly(getTeacherPhone());
+      if (/^01[0125]\d{8}$/.test(digits)) return "2" + digits;
+      if (/^201[0125]\d{8}$/.test(digits)) return digits;
+      return digits || TEACHER_WHATSAPP;
+    }
+
+    function makeTeacherPreviewToken(pass) {
+      const str = "FAYROZ_ADMIN_PREVIEW::" + String(pass || CFG.teacherPassword || "01004999884").trim();
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "ADM" + (h >>> 0).toString(36).toUpperCase();
+    }
+
+    async function checkTeacherPreviewMode() {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = (params.get("teacher_try") || "").trim();
+      const sessFlag = sessionStorage.getItem("fayroz_teacher_preview_ok") === "1";
+
+      if (urlToken) {
+        let expectedPass = String(CFG.teacherPassword || "01004999884").trim();
+        if (isCloudReady && db) {
+          try {
+            const secDoc = await db.collection(COLS.settings).doc("security_v1").get();
+            if (secDoc.exists && secDoc.data().teacherPassword && String(secDoc.data().teacherPassword).trim().length >= 4) {
+              expectedPass = String(secDoc.data().teacherPassword).trim();
+            }
+          } catch (e) {}
+        }
+        const validCloud = urlToken === makeTeacherPreviewToken(expectedPass);
+        const validFallback = urlToken === makeTeacherPreviewToken(CFG.teacherPassword || "01004999884");
+        if (validCloud || validFallback) {
+          isTeacherPreview = true;
+          try { sessionStorage.setItem("fayroz_teacher_preview_ok", "1"); } catch (e) {}
+        }
+        // Always clean teacher_try from address bar so copying URL never leaks token!
+        try {
+          params.delete("teacher_try");
+          const cleanQs = params.toString();
+          const cleanUrl = window.location.origin + window.location.pathname + (cleanQs ? "?" + cleanQs : "");
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch (e) {}
+      } else if (sessFlag) {
+        isTeacherPreview = true;
+      }
+
+      if (isTeacherPreview) {
+        document.getElementById("teacherPreviewBanner").classList.remove("hidden");
+        document.getElementById("metaAttempts").textContent = "∞ مفتوحة للمعلم";
+      }
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(message, type = "success", duration = 3200) {
+      const host = document.getElementById("toastHost");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.innerHTML = `<span>${escapeHtmlSafe(message)}</span><button type="button" class="toast-close">✕</button>`;
+      const close = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+      el.querySelector(".toast-close").addEventListener("click", close);
+      host.appendChild(el);
+      setTimeout(close, duration);
+    }
+
+    function computeQuestionsMaxScore(qList) {
+      return (qList || RAW_QUESTIONS).reduce((s, q) => s + (Number(q.maxScore) || 1), 0);
+    }
+
+    function computeEffectiveQuestionCount() {
+      const mcqs = RAW_QUESTIONS.filter(q => q.type !== "essay");
+      const essays = RAW_QUESTIONS.filter(q => q.type === "essay");
+      const mCnt = liveMcqLimit > 0 ? Math.min(liveMcqLimit, mcqs.length) : mcqs.length;
+      const eCnt = liveEssayLimit > 0 ? Math.min(liveEssayLimit, essays.length) : essays.length;
+      return mCnt + eCnt;
+    }
+
+    function refreshStartMetaDisplay() {
+      document.getElementById("metaCount").textContent = computeEffectiveQuestionCount() + " سؤالاً";
+      if (liveTimerMode === "per_question") {
+        const lbl = liveQuestionSeconds % 60 === 0
+          ? `${liveQuestionSeconds / 60} دقيقة / سؤال`
+          : `${liveQuestionSeconds} ثانية / سؤال`;
+        document.getElementById("metaDuration").textContent = lbl;
+        document.getElementById("metaDurationLbl").textContent = "مؤقت لكل سؤال (وضع التحدي)";
+        document.getElementById("timerRuleLi").innerHTML = `لكل سؤال <strong>${lbl}</strong> فقط؛ يختفي السؤال تلقائياً فور انتهاء وقته وينتقل للتالي.`;
+      } else {
+        document.getElementById("metaDuration").textContent = liveDurationMinutes + " دقيقة";
+        document.getElementById("metaDurationLbl").textContent = "مؤقت زمني شامل للاختبار";
+        document.getElementById("timerRuleLi").textContent = "يُغلق الاختبار تلقائياً فور انتهاء الوقت المحدد وتُحتسب الإجابات التي تم تسليمها فقط.";
+      }
+      document.getElementById("metaAttempts").textContent = examDefaultMaxAttempts === 1 ? "محاولة واحدة" : `${examDefaultMaxAttempts} محاولات`;
+    }
+
+    // Apply initial headers
+    document.getElementById("hdrBrand").textContent = CFG.brandName || "الفيروز في العلوم والكيمياء";
+    document.getElementById("hdrTitle").textContent = EXAM_META.examTitle;
+    document.getElementById("hdrGradeChip").textContent = [EXAM_META.gradeName, EXAM_META.termName, EXAM_META.unitName].filter(Boolean).join(" • ").replace(/^/, "🎓 ");
+    document.getElementById("lockedGradeBadge").textContent = `${EXAM_META.gradeName}${EXAM_META.termName ? " — " + EXAM_META.termName : ""}${EXAM_META.unitName ? " (" + EXAM_META.unitName + ")" : ""}`;
+    document.getElementById("hdrTeacher").textContent = "إعداد: " + (CFG.teacherName || "الأستاذ يحيى علي الزيادي");
+    document.getElementById("hdrPhone").textContent = "📞 " + (CFG.teacherPhoneDisplay || "01004999884");
+    refreshStartMetaDisplay();
+
+    // Secret teacher reset (?reset=fayroz) — uses custom floating Toast
+    (function checkTeacherReset() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("reset") === "fayroz") {
+        localStorage.removeItem(STORAGE_KEY_DONE);
+        localStorage.removeItem(STORAGE_KEY_ACTIVE);
+        window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+        setTimeout(() => showToast("✅ تم تصفير سجل هذا المتصفح للاختبار بنجاح!", "success"), 150);
+      }
+    })();
+
+    (function initFirebase() {
+      try {
+        const fc = CFG.firebaseConfig || {};
+        if (fc.apiKey && fc.projectId && typeof firebase !== "undefined") {
+          if (!firebase.apps.length) firebase.initializeApp(fc);
+          db = firebase.firestore();
+          isCloudReady = true;
+        }
+      } catch (err) { console.error("Firebase init error:", err); }
+    })();
+
+    function normalizeKey(raw) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(raw || "").trim()
+        .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)))
+        .replace(/[\s\-_\/\\.#$[\]]+/g, "").toUpperCase();
+    }
+
+    function normalizeArabicText(str) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(str || "").trim()
+        .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)))
+        .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+        .replace(/[\u064B-\u065F]/g, "")
+        .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function normalizeDigitsOnly(str) {
+      const arabicNums = "٠١٢٣٤٥٦٧٨٩";
+      return String(str || "").replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d))).replace(/\D+/g, "");
+    }
+
+    function parseRosterLine(rawLine) {
+      const s = String(rawLine || "").trim();
+      const parts = s.split(/\s*[-–—|,\t:]\s*/).map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 2) {
+        const d0 = normalizeDigitsOnly(parts[0]);
+        const d1 = normalizeDigitsOnly(parts[1]);
+        if (d0.length >= 2 && d0.length >= d1.length) return { code: parts[0], codeKey: normalizeKey(parts[0]), name: parts.slice(1).join(" ") };
+        if (d1.length >= 2) return { code: parts[1], codeKey: normalizeKey(parts[1]), name: parts[0] };
+      }
+      return { code: "", codeKey: "", name: s };
+    }
+
+    function applyBranding(b) {
+      brandingData = { ...brandingData, ...(b || {}) };
+      const t = THEMES[brandingData.theme] || THEMES.turquoise;
+      const root = document.documentElement;
+      root.style.setProperty("--primary", t.primary);
+      root.style.setProperty("--primary-dark", t.dark);
+      root.style.setProperty("--primary-light", t.light);
+      root.style.setProperty("--header-grad", t.hdr);
+      root.style.setProperty("--bg-grad", t.bg);
+
+      const av = document.getElementById("hdrTeacherAvatar");
+      if (brandingData.teacherAvatar) { av.src = brandingData.teacherAvatar; av.classList.remove("hidden"); }
+      else { av.classList.add("hidden"); }
+
+      // Apply live editable Identity & Interface strings
+      const bName = getBrandName();
+      const tName = getTeacherName();
+      const tPhone = getTeacherPhone();
+      document.getElementById("hdrBrand").textContent = bName;
+      document.getElementById("hdrTeacher").textContent = "👨‍🏫 إعداد: " + tName;
+      document.getElementById("hdrPhone").textContent = "📞 " + tPhone;
+      document.title = `${EXAM_META.examTitle} | ${bName}`;
+      document.getElementById("heroSubtitleEl").textContent = (brandingData.heroSubtitle && brandingData.heroSubtitle.trim()) ? brandingData.heroSubtitle.trim() : DEFAULT_HERO_SUBTITLE;
+      document.getElementById("essayHintEl").textContent = `✍️ إجابة قصيرة (رقم / رمز / مصطلح علمي): تُصحَّح تلقائياً بدقة 100% فور التسليم.`;
+      document.getElementById("footerNoteEl").textContent = `${bName} — ${tName} | ${tPhone}`;
+      if (!requireRegisteredCode) {
+        document.getElementById("startInstructionText").textContent = `اختر مجموعتك وأدخل اسمك ثلاثياً ورقم الموبايل أو الكود؛ تُسجّل درجتك تلقائياً في ملفك الشامل لدى ${tName}.`;
+      }
+      const waBtnEl = document.getElementById("whatsappBtn");
+      if (waBtnEl) waBtnEl.textContent = `📲 إرسال النتيجة إلى ${tName} عبر واتساب (اختياري)`;
+
+      const occCard = document.getElementById("occasionCard");
+      const occImg = document.getElementById("occasionImg");
+      const occBar = document.getElementById("occasionTickerBar");
+      const occTxt = document.getElementById("occasionText");
+      const isPermanent = brandingData.greetingPermanent !== false;
+      const expMs = Number(brandingData.greetingExpiresAtMs) || 0;
+      const isExpired = !isPermanent && expMs > 0 && Date.now() >= expMs;
+
+      if (brandingData.showGreeting && !isExpired && (brandingData.occasionBanner || brandingData.greetingText)) {
+        occCard.classList.remove("hidden");
+        if (brandingData.occasionBanner) { occImg.src = brandingData.occasionBanner; occImg.classList.remove("hidden"); }
+        else occImg.classList.add("hidden");
+        if (brandingData.greetingText) {
+          occTxt.textContent = brandingData.greetingText;
+          // Adaptive marquee duration based on text length
+          const durSec = Math.max(11, Math.min(28, Math.round(9 + brandingData.greetingText.length * 0.14)));
+          occTxt.style.animationDuration = durSec + "s";
+          occBar.classList.remove("hidden");
+        } else {
+          occBar.classList.add("hidden");
+        }
+      } else {
+        occCard.classList.add("hidden");
+      }
+    }
+
+    async function loadBranding() {
+      if (!isCloudReady || !db) return;
+      try { const doc = await db.collection(COLS.settings).doc("branding_v1").get(); if (doc.exists) applyBranding(doc.data()); } catch (e) {}
+    }
+
+    function getDetectedFilePath() {
+      try {
+        const p = window.location.pathname.replace(/^\/Farahexame\//i, "").replace(/^\/+/, "");
+        if (p && p.toLowerCase().endsWith(".html")) return p;
+      } catch (e) {}
+      return EXAM_META.filePath || EXAM_META.fileName;
+    }
+
+    function buildAnswerKeyArray() {
+      return RAW_QUESTIONS.map((q) => ({
+        id: q.id,
+        type: q.type || "mcq",
+        lessonName: q.lessonName || "",
+        text: q.text || "",
+        correctAnswer: q.type === "essay" ? (q.modelAnswer || "") : ((q.options && q.options[q.correct]) || "")
+      }));
+    }
+
+    async function syncExamCatalogAndPolicy() {
+      if (!isCloudReady || !db) return;
+      try {
+        const ref = db.collection(COLS.catalog).doc(EXAM_META.examId);
+        const snap = await ref.get();
+        let hasDurationInCloud = false;
+        if (snap.exists) {
+          const d = snap.data() || {};
+          examDefaultMaxAttempts = Math.max(1, Number(d.defaultMaxAttempts) || 1);
+          showReviewToStudents = d.showReviewToStudents === true;
+          liveTimerMode = d.timerMode === "per_question" ? "per_question" : "total";
+          if (Number(d.durationMinutes) >= 5) { liveDurationMinutes = Number(d.durationMinutes); hasDurationInCloud = true; }
+          if (Number(d.questionTimeSeconds) >= 15) liveQuestionSeconds = Number(d.questionTimeSeconds);
+          liveMcqLimit = Math.max(0, Number(d.mcqLimit) || 0);
+          liveEssayLimit = Math.max(0, Number(d.essayLimit) || 0);
+
+          isExamClosed = false; closedReasonText = "";
+          if (d.isClosed === true) {
+            isExamClosed = true;
+            closedReasonText = `🔒 تم إغلاق هذا الاختبار حالياً من قِبل ${getTeacherName()}.`;
+          } else {
+            const now = Date.now();
+            if (d.scheduleStart && !isNaN(Date.parse(d.scheduleStart)) && now < Date.parse(d.scheduleStart)) {
+              isExamClosed = true;
+              closedReasonText = `⏰ لم يحن موعد فتح هذا الاختبار بعد.\nموعد الفتح: ${new Date(Date.parse(d.scheduleStart)).toLocaleString("ar-EG")}`;
+            }
+            if (!isExamClosed && d.scheduleEnd && !isNaN(Date.parse(d.scheduleEnd)) && now > Date.parse(d.scheduleEnd)) {
+              isExamClosed = true;
+              closedReasonText = `🔒 انتهى الوقت المحدد لأداء هذا الاختبار.\nأُغلق عند: ${new Date(Date.parse(d.scheduleEnd)).toLocaleString("ar-EG")}`;
+            }
+          }
+          refreshStartMetaDisplay();
+        }
+
+        const detectedPath = getDetectedFilePath();
+        const detectedUrl = (window.location.protocol === "http:" || window.location.protocol === "https:")
+          ? (window.location.origin + window.location.pathname)
+          : `https://ya7yaelziady-commits.github.io/Farahexame/${detectedPath}`;
+
+        const catalogPayload = {
+          examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+          stageId: EXAM_META.stageId, termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "",
+          examTitle: EXAM_META.examTitle, totalQuestions: RAW_QUESTIONS.length,
+          totalMaxScore: computeQuestionsMaxScore(RAW_QUESTIONS),
+          fileName: EXAM_META.fileName, filePath: detectedPath, examUrl: detectedUrl,
+          lessons: EXAM_META.lessons, answerKey: buildAnswerKeyArray(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (!hasDurationInCloud) catalogPayload.durationMinutes = EXAM_META.durationMinutes || 50;
+        await ref.set(catalogPayload, { merge: true });
+      } catch (e) { console.warn("Catalog sync warning:", e); }
+    }
+
+    const groupSelect = document.getElementById("studentGroupSelect");
+    const customGroupWrap = document.getElementById("customGroupWrap");
+    const customGroupInput = document.getElementById("customGroupInput");
+    const codeModeWrap = document.getElementById("codeModeWrap");
+    const standardFieldsWrap = document.getElementById("standardFieldsWrap");
+    const codeLookupInput = document.getElementById("codeLookupInput");
+    const codeVerifiedBox = document.getElementById("codeVerifiedBox");
+
+    function populateGroupDropdown(groupsArr, allowManual) {
+      const prevVal = groupSelect.value;
+      groupSelect.innerHTML = `<option value="">— اختر مجموعتك —</option>`;
+      (groupsArr || []).forEach((g) => { const opt = document.createElement("option"); opt.value = g; opt.textContent = g; groupSelect.appendChild(opt); });
+      if (allowManual) { const other = document.createElement("option"); other.value = "__OTHER__"; other.textContent = "✏️ مجموعة أخرى (كتابة الاسم يدوياً)"; groupSelect.appendChild(other); }
+      if (prevVal && [...groupSelect.options].some(o => o.value === prevVal)) groupSelect.value = prevVal;
+    }
+
+    groupSelect.addEventListener("change", () => {
+      if (groupSelect.value === "__OTHER__") { customGroupWrap.classList.remove("hidden"); customGroupInput.focus(); }
+      else customGroupWrap.classList.add("hidden");
+    });
+
+    function verifyRegisteredCode() {
+      const raw = codeLookupInput.value.trim();
+      const key = normalizeKey(raw);
+      const digits = normalizeDigitsOnly(raw);
+      if (key.length < 2) { showStartError("يرجى كتابة كودك أو رقم موبايلك المسجل أولاً."); verifiedStudent = null; codeVerifiedBox.classList.add("hidden"); return null; }
+      const found = gradeRosterEntries.find((e) => (e.codeKey && e.codeKey === key) || (digits.length >= 6 && e.code && normalizeDigitsOnly(e.code) === digits));
+      if (!found) {
+        verifiedStudent = null; codeVerifiedBox.classList.add("hidden");
+        showStartError(`❌ هذا الكود غير مسجّل في قائمة طلاب هذا الصف. تواصل مع ${getTeacherName()} (${getTeacherPhone()}).`);
+        return null;
+      }
+      startError.style.display = "none";
+      verifiedStudent = found;
+      codeVerifiedBox.innerHTML = `✅ تم التحقق بنجاح!<br/>👤 <strong>الاسم:</strong> ${escapeHtmlSafe(found.name)} &nbsp;|&nbsp; 📌 <strong>المجموعة:</strong> ${escapeHtmlSafe(found.group)}`;
+      codeVerifiedBox.classList.remove("hidden");
+      return found;
+    }
+    document.getElementById("verifyCodeBtn").addEventListener("click", verifyRegisteredCode);
+    codeLookupInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); verifyRegisteredCode(); } });
+
+    async function loadGradeGroupsAndRoster() {
+      const defaults = (CFG.defaultGroups && CFG.defaultGroups[EXAM_META.gradeId]) || ["المجموعة الأولى", "المجموعة الثانية"];
+      populateGroupDropdown(defaults, true);
+      if (!isCloudReady || !db) return;
+      try {
+        const doc = await db.collection(COLS.settings).doc("groups_v1").get();
+        if (doc.exists) {
+          const data = doc.data() || {};
+          const gradeGroups = data.byGrade && Array.isArray(data.byGrade[EXAM_META.gradeId]) && data.byGrade[EXAM_META.gradeId].length
+            ? data.byGrade[EXAM_META.gradeId] : defaults;
+          populateGroupDropdown(gradeGroups, data.allowManualGroup === true);
+
+          gradeRosterEntries = [];
+          const gradeRosters = (data.rosters && data.rosters[EXAM_META.gradeId]) || {};
+          Object.keys(gradeRosters).forEach((grpName) => {
+            (Array.isArray(gradeRosters[grpName]) ? gradeRosters[grpName] : []).forEach((line) => {
+              const p = parseRosterLine(line);
+              if (p.codeKey) gradeRosterEntries.push({ code: p.code, codeKey: p.codeKey, name: p.name || line, group: grpName });
+            });
+          });
+          requireRegisteredCode = data.requireRegisteredCode === true && gradeRosterEntries.length > 0;
+          codeModeWrap.classList.toggle("hidden", !requireRegisteredCode);
+          standardFieldsWrap.classList.toggle("hidden", requireRegisteredCode);
+          if (requireRegisteredCode) {
+            document.getElementById("startInstructionText").textContent = "🔐 الدخول لهذا الاختبار بالكود المسجّل فقط: أدخل كودك ليتم سحب اسمك ومجموعتك تلقائياً.";
+          }
+        }
+      } catch (e) {}
+    }
+
+    const closedScreen = document.getElementById("closedScreen");
+    const startScreen = document.getElementById("startScreen");
+    const examScreen = document.getElementById("examScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const reactivatedBanner = document.getElementById("reactivatedBanner");
+    const studentNameInput = document.getElementById("studentName");
+    const studentPhoneInput = document.getElementById("studentPhone");
+    const startError = document.getElementById("startError");
+    const startBtn = document.getElementById("startBtn");
+    const qCounter = document.getElementById("qCounter");
+    const attemptPill = document.getElementById("attemptPill");
+    const lessonTag = document.getElementById("lessonTag");
+    const timerBox = document.getElementById("timerBox");
+    const timerIcon = document.getElementById("timerIcon");
+    const timerText = document.getElementById("timerText");
+    const progressBar = document.getElementById("progressBar");
+    const qTimerWrap = document.getElementById("qTimerWrap");
+    const qTimerBar = document.getElementById("qTimerBar");
+    const questionText = document.getElementById("questionText");
+    const svgBox = document.getElementById("svgBox");
+    const optionsList = document.getElementById("optionsList");
+    const essayBox = document.getElementById("essayBox");
+    const essayInput = document.getElementById("essayInput");
+    const nextBtn = document.getElementById("nextBtn");
+    const retrySyncBtn = document.getElementById("retrySyncBtn");
+    const checkReactivationBtn = document.getElementById("checkReactivationBtn");
+    const reactivationCheckMsg = document.getElementById("reactivationCheckMsg");
+
+    let state = null;
+    let lastShownResult = null;
+    let timerInterval = null;
+    let selectedOptionIndex = null;
+
+    function showStartError(msg) { startError.textContent = msg; startError.style.display = "block"; }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function prepareShuffledExam() {
+      let mcqs = shuffleArray(RAW_QUESTIONS.filter(q => q.type !== "essay"));
+      let essays = shuffleArray(RAW_QUESTIONS.filter(q => q.type === "essay"));
+      if (liveMcqLimit > 0) mcqs = mcqs.slice(0, liveMcqLimit);
+      if (liveEssayLimit > 0) essays = essays.slice(0, liveEssayLimit);
+      const selectedPool = shuffleArray([...mcqs, ...essays]);
+
+      return selectedPool.map((q) => {
+        if (q.type === "essay") {
+          return {
+            id: q.id, type: "essay", lesson: q.lesson, lessonName: q.lessonName,
+            text: q.text, svg: q.svg || "", maxScore: Number(q.maxScore) || 1,
+            modelAnswer: q.modelAnswer || "", keywords: q.keywords || []
+          };
+        }
+        const indexedOptions = q.options.map((opt, idx) => ({ text: opt, isCorrect: idx === q.correct }));
+        return {
+          id: q.id, type: "mcq", lesson: q.lesson, lessonName: q.lessonName,
+          text: q.text, svg: q.svg || "", maxScore: Number(q.maxScore) || 1,
+          correctAnswer: q.options[q.correct], options: shuffleArray(indexedOptions)
+        };
+      });
+    }
+
+    function gradeEssayAnswer(studentText, q) {
+      const maxS = Number(q.maxScore) || 1;
+      const norm = normalizeArabicText(studentText);
+      const groups = Array.isArray(q.keywords) ? q.keywords : [];
+      if (!norm || norm.length < 1) return { autoScore: 0, matchedKeywords: [] };
+
+      const nums = norm.match(/\d+/g) || [];
+      const latinTokens = norm.match(/[a-z]+/g) || [];
+      const stripDef = (s) => s.split(" ").map(w => w.replace(/^ال(?=[\u0600-\u06FF]{2,})/, "")).join(" ");
+      const normNoAl = stripDef(norm);
+
+      const matchKeyword = (kw) => {
+        const k = normalizeArabicText(kw);
+        if (!k) return false;
+        // 1) مطابقة دقيقة للأرقام (حتى لا يطابق 11 داخل 110)
+        if (/^\d+$/.test(k)) return nums.includes(k);
+        // 2) مطابقة دقيقة للرموز الكيميائية (1-3 أحرف إنجليزية مثل K أو Au أو Cl)
+        if (/^[a-z]{1,3}$/.test(k)) return latinTokens.includes(k);
+        // 3) مطابقة مرنة للمصطلحات العربية مع تجاهل «الـ» التعريف والهمزات والتاء المربوطة
+        const kNoAl = stripDef(k);
+        return norm.includes(k) || (kNoAl && normNoAl.includes(kNoAl));
+      };
+
+      if (!groups.length) {
+        const exact = matchKeyword(q.modelAnswer || "");
+        return { autoScore: exact ? maxS : 0, matchedKeywords: exact ? [q.modelAnswer] : [] };
+      }
+      const matched = [];
+      groups.forEach((grp) => {
+        const list = Array.isArray(grp) ? grp : [grp];
+        const hit = list.find(matchKeyword);
+        if (hit) matched.push(hit);
+      });
+      const rounded = Math.round(((matched.length / groups.length) * maxS) * 2) / 2;
+      return { autoScore: Math.min(maxS, rounded), matchedKeywords: matched };
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function formatDurationArabic(sec) {
+      return `${Math.floor(sec / 60)} دقيقة و ${sec % 60} ثانية`;
+    }
+
+    function getGradeLabel(pct) {
+      if (pct >= 90) return "🏆 عبقري متفوق (امتياز)";
+      if (pct >= 80) return "🌟 ممتاز جداً";
+      if (pct >= 70) return "👍 جيد جداً";
+      if (pct >= 60) return "📘 جيد";
+      return "💪 يحتاج لمراجعة الأفكار العليا";
+    }
+
+    function saveActiveState() {
+      if (!state) return;
+      try { localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getSubmissionDocId(studentKey) { return `${EXAM_META.examId}__${studentKey}`; }
+
+    function normalizeHistoryFromDoc(d) {
+      if (Array.isArray(d.attemptsHistory) && d.attemptsHistory.length > 0) return d.attemptsHistory;
+      if (d.status === "completed") {
+        return [{
+          attemptNumber: 1, score: Number(d.score) || 0, total: Number(d.total) || computeQuestionsMaxScore(RAW_QUESTIONS),
+          percentage: Number(d.percentage) || 0, grade: d.grade || "", timeSpent: d.timeSpent || "—",
+          reason: d.reason || "إتمام الاختبار", dateStr: d.dateStr || "—", finishedAtMs: d.finishedAtMs || Date.now(),
+          lessonsBreakdown: d.lessonsBreakdown || []
+        }];
+      }
+      return [];
+    }
+
+    function getEffectiveMaxAttempts(docData) {
+      return Math.max(docData && Number(docData.maxAttempts) ? Number(docData.maxAttempts) : 1, examDefaultMaxAttempts, 1);
+    }
+
+    // Anti-Cheat Tab Switch Tracker
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state && !examScreen.classList.contains("hidden")) {
+        state.tabSwitches = (Number(state.tabSwitches) || 0) + 1;
+        if (!isTeacherPreview) saveActiveState();
+        if (!isTeacherPreview && isCloudReady && db && state.studentKey) {
+          db.collection(COLS.submissions).doc(getSubmissionDocId(state.studentKey)).update({
+            tabSwitches: state.tabSwitches,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+        }
+      }
+    });
+
+    essayInput.addEventListener("input", () => {
+      if (state && state.questions[state.currentIndex] && state.questions[state.currentIndex].type === "essay") {
+        nextBtn.disabled = essayInput.value.trim().length < 1;
+      }
+    });
+
+    function computeRunningPartialScore() {
+      if (!state || !Array.isArray(state.answers)) return 0;
+      let sum = 0;
+      state.answers.forEach((a) => {
+        if (a.type === "essay") sum += Number(a.earned) || 0;
+        else if (a.isCorrect) sum += Number(a.maxScore) || 1;
+      });
+      return Math.round(sum * 10) / 10;
+    }
+
+    function commitCurrentAnswerAndAdvance(isTimeout) {
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      if (q.type === "essay") {
+        const txt = essayInput.value.trim();
+        if (!isTimeout && txt.length < 1) return;
+        const graded = txt.length >= 1 ? gradeEssayAnswer(txt, q) : { autoScore: 0, matchedKeywords: [] };
+        state.answers.push({
+          id: q.id, type: "essay", lesson: q.lesson, text: q.text,
+          userAnswer: txt || "انتهى وقت السؤال دون إجابة",
+          correctAnswer: q.modelAnswer, maxScore: q.maxScore,
+          earned: graded.autoScore, matchedKeywords: graded.matchedKeywords,
+          isCorrect: graded.autoScore >= q.maxScore, timedOut: !!isTimeout
+        });
+      } else {
+        if (!isTimeout && selectedOptionIndex === null) return;
+        if (selectedOptionIndex !== null) {
+          const chosen = q.options[selectedOptionIndex];
+          state.answers.push({
+            id: q.id, type: "mcq", lesson: q.lesson, text: q.text,
+            userAnswer: chosen.text, correctAnswer: q.correctAnswer,
+            maxScore: q.maxScore || 1, isCorrect: !!chosen.isCorrect, timedOut: !!isTimeout
+          });
+        } else {
+          state.answers.push({
+            id: q.id, type: "mcq", lesson: q.lesson, text: q.text,
+            userAnswer: "انتهى وقت السؤال دون إجابة", correctAnswer: q.correctAnswer,
+            maxScore: q.maxScore || 1, isCorrect: false, timedOut: true
+          });
+        }
+      }
+
+      if (state.currentIndex + 1 >= state.questions.length) {
+        finishExam(isTimeout && state.timerMode === "total" ? "انتهاء الوقت المحدد" : "إتمام جميع الأسئلة");
+      } else {
+        state.currentIndex++;
+        state.questionStartTimeMs = Date.now();
+        if (!isTeacherPreview) saveActiveState();
+        const runningScore = computeRunningPartialScore();
+        if (!isTeacherPreview && isCloudReady && db && state.studentKey) {
+          db.collection(COLS.submissions).doc(getSubmissionDocId(state.studentKey)).update({
+            answeredCount: state.answers.length,
+            partialScore: runningScore,
+            lastActivityMs: Date.now(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }).catch(() => {});
+        }
+        renderQuestion();
+        if (state.timerMode === "per_question") startTimer();
+      }
+    }
+
+    function renderQuestion() {
+      const total = state.questions.length;
+      const idx = state.currentIndex;
+      const q = state.questions[idx];
+      selectedOptionIndex = null;
+      nextBtn.disabled = true;
+
+      qCounter.textContent = `سؤال ${idx + 1} من ${total}`;
+      attemptPill.textContent = `المحاولة #${state.attemptNumber || 1}`;
+      lessonTag.textContent = q.lessonName;
+      progressBar.style.width = `${(idx / total) * 100}%`;
+      nextBtn.textContent = (idx === total - 1) ? "إنهاء الاختبار وحفظ النتيجة ✓" : "السؤال التالي ⟵";
+
+      questionText.textContent = `${idx + 1}) ${q.text}`;
+
+      if (q.svg && q.svg.trim() !== "") { svgBox.innerHTML = q.svg; svgBox.classList.remove("hidden"); }
+      else { svgBox.innerHTML = ""; svgBox.classList.add("hidden"); }
+
+      if (q.type === "essay") {
+        optionsList.classList.add("hidden"); optionsList.innerHTML = "";
+        essayBox.classList.remove("hidden"); essayInput.value = ""; essayInput.focus();
+      } else {
+        essayBox.classList.add("hidden"); optionsList.classList.remove("hidden"); optionsList.innerHTML = "";
+        q.options.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.className = "option-item";
+          div.innerHTML = `<span class="opt-letter">${ARABIC_LETTERS[i]}</span><span>${opt.text}</span>`;
+          div.addEventListener("click", () => {
+            document.querySelectorAll(".option-item").forEach(el => el.classList.remove("selected"));
+            div.classList.add("selected");
+            selectedOptionIndex = i;
+            nextBtn.disabled = false;
+          });
+          optionsList.appendChild(div);
+        });
+      }
+
+      if (state.timerMode === "per_question") {
+        timerBox.classList.add("perq");
+        timerIcon.textContent = "⚡";
+        qTimerWrap.classList.remove("hidden");
+      } else {
+        timerBox.classList.remove("perq");
+        timerIcon.textContent = "⏱️";
+        qTimerWrap.classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+
+      if (state.timerMode === "per_question") {
+        const qSec = Math.max(15, Number(state.questionTimeSeconds) || liveQuestionSeconds || 60);
+        if (!state.questionStartTimeMs) state.questionStartTimeMs = Date.now();
+        const tickQ = () => {
+          const elapsed = Math.floor((Date.now() - state.questionStartTimeMs) / 1000);
+          const remaining = qSec - elapsed;
+          timerText.textContent = formatTime(remaining);
+          const pct = Math.max(0, Math.min(100, (remaining / qSec) * 100));
+          qTimerBar.style.width = pct + "%";
+          const isUrgent = remaining <= Math.min(10, Math.ceil(qSec * 0.25));
+          timerBox.classList.toggle("urgent", isUrgent);
+          qTimerBar.classList.toggle("urgent", isUrgent);
+          if (remaining <= 0) {
+            clearInterval(timerInterval);
+            showToast("⚡ انتهى وقت السؤال! تم الانتقال للسؤال التالي", "warn", 2000);
+            commitCurrentAnswerAndAdvance(true);
+          }
+        };
+        tickQ();
+        timerInterval = setInterval(tickQ, 500);
+        return;
+      }
+
+      const durSec = (state.durationMinutes || liveDurationMinutes || 50) * 60;
+      const tickTotal = () => {
+        const elapsed = Math.floor((Date.now() - state.startTimeMs) / 1000);
+        const remaining = durSec - elapsed;
+        timerText.textContent = formatTime(remaining);
+        timerBox.classList.toggle("urgent", remaining <= 300);
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          finishExam("انتهاء الوقت المحدد");
+        }
+      };
+      tickTotal();
+      timerInterval = setInterval(tickTotal, 1000);
+    }
+
+    async function saveFinalResultToFirestore(res) {
+      const syncBox = document.getElementById("syncStatusBox");
+      lastShownResult = res;
+      retrySyncBtn.classList.add("hidden");
+
+      if (!isCloudReady || !db) {
+        syncBox.className = "sync-status sync-warn";
+        syncBox.textContent = "⚠️ لم يتصل بالسحابة؛ أرسل نتيجتك عبر زر الواتساب بالأسفل.";
+        syncBox.classList.remove("hidden");
+        return;
+      }
+
+      syncBox.className = "sync-status sync-sending";
+      syncBox.textContent = "⏳ جاري حفظ نتيجة آخر محاولة وسجل محاولاتك تلقائياً...";
+      syncBox.classList.remove("hidden");
+
+      try {
+        const docId = getSubmissionDocId(res.studentKey);
+        await db.collection(COLS.submissions).doc(docId).set({
+          examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+          stageId: EXAM_META.stageId, termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "",
+          examTitle: EXAM_META.examTitle, studentKey: res.studentKey, studentName: res.studentName,
+          studentPhone: res.studentPhone, studentGroup: res.studentGroup, status: "completed",
+          score: res.score, partialScore: res.score, mcqScore: res.mcqScore, essayScore: res.essayScore,
+          total: res.total, answeredCount: res.answeredCount, percentage: res.percentage, grade: res.grade,
+          lessonsBreakdown: res.lessonsBreakdown, wrongQuestionIds: res.wrongQuestionIds || [],
+          reviewItems: res.reviewItems || [], essayAnswers: res.essayAnswers || [],
+          tabSwitches: Number(res.tabSwitches) || 0, timeSpent: res.timeSpent, reason: res.reason,
+          dateStr: res.dateStr, attemptsUsed: res.attemptsUsed, maxAttempts: res.maxAttempts,
+          currentAttemptNumber: res.attemptsUsed, attemptsHistory: res.attemptsHistory,
+          startedAtMs: res.startedAtMs || Date.now(), finishedAtMs: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        syncBox.className = "sync-status sync-ok";
+        syncBox.textContent = `✅ تم حفظ نتيجتك (المحاولة #${res.attemptsUsed}) تلقائياً في سجل (${EXAM_META.gradeName} — ${res.studentGroup}) بنجاح!`;
+      } catch (err) {
+        console.error("Firestore save error:", err);
+        syncBox.className = "sync-status sync-warn";
+        syncBox.textContent = "⚠️ تعذّر الحفظ بسبب ضعف الاتصال؛ اضغط زر إعادة المحاولة أو أرسلها عبر واتساب.";
+        retrySyncBtn.classList.remove("hidden");
+      }
+    }
+
+    retrySyncBtn.addEventListener("click", () => { if (lastShownResult) saveFinalResultToFirestore(lastShownResult); });
+    document.getElementById("teacherRetryNowBtn").addEventListener("click", () => {
+      if (!isTeacherPreview) return;
+      clearInterval(timerInterval);
+      state = null;
+      resultScreen.classList.add("hidden");
+      examScreen.classList.add("hidden");
+      closedScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      startBtn.disabled = false;
+      startBtn.textContent = "👑 ابدأ تجربة جديدة الآن (محاولات لا نهائية)";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("👑 جاهز لتجربة جديدة بلا حدود!", "info", 2200);
+    });
+
+    function renderReviewSection(res) {
+      const btn = document.getElementById("toggleReviewListBtn");
+      const wrap = document.getElementById("reviewListWrap");
+      const hiddenNote = document.getElementById("reviewHiddenNote");
+      let items = Array.isArray(res.reviewItems) ? res.reviewItems : [];
+      let isKeyOnlyFallback = false;
+
+      // دعم الطلاب القدامى الذين أتموا الاختبار قبل حفظ reviewItems
+      if (items.length === 0 && (showReviewToStudents || isTeacherPreview) && Array.isArray(RAW_QUESTIONS) && RAW_QUESTIONS.length > 0) {
+        if (Array.isArray(res.wrongQuestionIds)) {
+          const wrongSet = new Set(res.wrongQuestionIds.map(String));
+          items = RAW_QUESTIONS.map((q) => {
+            const corr = q.type === "essay" ? (q.modelAnswer || "") : ((q.options && q.options[q.correct]) || "");
+            const isWrong = wrongSet.has(String(q.id));
+            return {
+              id: q.id, text: q.text || "",
+              userAnswer: isWrong ? "إجابة غير صحيحة" : corr,
+              correctAnswer: corr, isCorrect: !isWrong
+            };
+          });
+        } else {
+          isKeyOnlyFallback = true;
+          items = RAW_QUESTIONS.map((q) => {
+            const corr = q.type === "essay" ? (q.modelAnswer || "") : ((q.options && q.options[q.correct]) || "");
+            return { id: q.id, text: q.text || "", userAnswer: "", correctAnswer: corr, isCorrect: true, keyOnly: true };
+          });
+        }
+      }
+
+      if ((showReviewToStudents || isTeacherPreview) && items.length > 0) {
+        btn.classList.remove("hidden");
+        hiddenNote.classList.add("hidden");
+        btn.textContent = isKeyOnlyFallback ? "👁️ عرض إجابات الاختبار النموذجية" : "👁️ عرض مراجعة أخطائك والإجابات الصحيحة";
+        wrap.innerHTML = items.map((it, i) => it.keyOnly ? `
+          <div class="rev-item">
+            <div class="rev-q">${i + 1}) ${escapeHtmlSafe(it.text)}</div>
+            <div class="rev-a" style="color:#15803d;">✔️ الإجابة الصحيحة: ${escapeHtmlSafe(it.correctAnswer)}</div>
+          </div>
+        ` : `
+          <div class="rev-item ${it.isCorrect ? "ok" : "bad"}">
+            <div class="rev-q">${i + 1}) ${escapeHtmlSafe(it.text)}</div>
+            <div class="rev-a" style="color:${it.isCorrect ? "#15803d" : "#b91c1c"};">
+              ${it.isCorrect ? "✅" : "❌"} إجابتك: ${escapeHtmlSafe(it.userAnswer || "لم تُجب")}
+            </div>
+            ${!it.isCorrect ? `<div class="rev-a" style="color:#15803d; margin-top:3px;">✔️ الإجابة الصحيحة: ${escapeHtmlSafe(it.correctAnswer)}</div>` : ""}
+          </div>
+        `).join("");
+      } else {
+        btn.classList.add("hidden"); wrap.classList.add("hidden"); hiddenNote.classList.remove("hidden");
+      }
+    }
+    document.getElementById("toggleReviewListBtn").addEventListener("click", () => document.getElementById("reviewListWrap").classList.toggle("hidden"));
+    document.getElementById("switchStudentBtn").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY_DONE); localStorage.removeItem(STORAGE_KEY_ACTIVE); } catch (e) {}
+      lastShownResult = null;
+      verifiedStudent = null;
+      resultScreen.classList.add("hidden");
+      examScreen.classList.add("hidden");
+      closedScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      reactivatedBanner.classList.add("hidden");
+      codeVerifiedBox.classList.add("hidden");
+      studentNameInput.value = "";
+      studentPhoneInput.value = "";
+      codeLookupInput.value = "";
+      startError.style.display = "none";
+      startBtn.disabled = false;
+      startBtn.textContent = "🚀 ابدأ الاختبار الآن";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("👤 تم تبديل الحساب — يمكنك الآن تسجيل دخول طالب آخر من نفس الجهاز", "info", 3500);
+    });
+
+    // Downloadable PNG Appreciation Certificate
+    function drawAndDownloadCertificate(res) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1200; canvas.height = 850;
+      const ctx = canvas.getContext("2d");
+      const t = THEMES[brandingData.theme] || THEMES.turquoise;
+
+      const finishDraw = (avatarImg) => {
+        const bgGrad = ctx.createLinearGradient(0, 0, 1200, 850);
+        bgGrad.addColorStop(0, "#ffffff"); bgGrad.addColorStop(0.5, "#f8fafc"); bgGrad.addColorStop(1, "#f0fdfa");
+        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, 1200, 850);
+
+        ctx.strokeStyle = t.certAccent || "#0f766e"; ctx.lineWidth = 18; ctx.strokeRect(24, 24, 1152, 802);
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 4; ctx.strokeRect(46, 46, 1108, 758);
+
+        const ribGrad = ctx.createLinearGradient(60, 60, 1140, 180);
+        ribGrad.addColorStop(0, t.primary); ribGrad.addColorStop(1, t.dark);
+        ctx.fillStyle = ribGrad; ctx.fillRect(58, 58, 1084, 128);
+
+        if (avatarImg) {
+          ctx.save(); ctx.beginPath(); ctx.arc(1050, 122, 46, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+          ctx.drawImage(avatarImg, 1004, 76, 92, 92); ctx.restore();
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(1050, 122, 46, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        ctx.direction = "rtl"; ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 38px Cairo, Tahoma, Arial";
+        ctx.fillText(getBrandName(), 600, 118);
+        ctx.fillStyle = "#fef08a"; ctx.font = "700 22px Cairo, Tahoma, Arial";
+        ctx.fillText(`تحت إشراف: ${getTeacherName()}  |  ${getTeacherPhone()}`, 600, 160);
+
+        ctx.fillStyle = "#b45309"; ctx.font = "900 48px Cairo, Tahoma, Arial";
+        ctx.fillText("شهادة تقدير وتفوق", 600, 265);
+        ctx.strokeStyle = "#d97706"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(410, 286); ctx.lineTo(790, 286); ctx.stroke();
+
+        ctx.fillStyle = "#334155"; ctx.font = "700 26px Cairo, Tahoma, Arial";
+        ctx.fillText(`تتشرف منظومة ${getBrandName()} بتكريم الطالب / الطالبة:`, 600, 342);
+        ctx.fillStyle = t.primary; ctx.font = "900 46px Cairo, Tahoma, Arial";
+        ctx.fillText(res.studentName || "—", 600, 412);
+        ctx.fillStyle = "#475569"; ctx.font = "700 24px Cairo, Tahoma, Arial";
+        ctx.fillText(`${res.gradeName || EXAM_META.gradeName}  —  ${res.studentGroup || ""}`, 600, 462);
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 24px Cairo, Tahoma, Arial";
+        ctx.fillText(`لإتمامه: ${EXAM_META.examTitle}`, 600, 514);
+
+        ctx.fillStyle = "#f0fdfa"; ctx.strokeStyle = t.primary; ctx.lineWidth = 3;
+        ctx.fillRect(230, 548, 740, 118); ctx.strokeRect(230, 548, 740, 118);
+        ctx.fillStyle = t.primary; ctx.font = "900 42px Cairo, Tahoma, Arial";
+        ctx.fillText(`الدرجة: ${res.score} / ${res.total}   (${res.percentage}%)`, 600, 602);
+        ctx.fillStyle = "#b45309"; ctx.font = "800 27px Cairo, Tahoma, Arial";
+        ctx.fillText(`التقدير: ${res.grade || ""}`, 600, 648);
+
+        ctx.fillStyle = "#475569"; ctx.font = "700 21px Cairo, Tahoma, Arial"; ctx.textAlign = "right";
+        ctx.fillText(`التاريخ: ${res.dateStr || ""}`, 1100, 748);
+        ctx.textAlign = "left"; ctx.fillStyle = "#0f172a"; ctx.font = "800 23px Cairo, Tahoma, Arial";
+        ctx.fillText(`توقيع المعلم: ${getTeacherName()}`, 100, 748);
+        ctx.fillStyle = t.primary; ctx.font = "700 19px Cairo, Tahoma, Arial";
+        ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", 100, 780);
+
+        const a = document.createElement("a");
+        a.download = `شهادة_${(res.studentName || "طالب").replace(/\s+/g, "_")}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+        showToast("🏅 تم تحميل شهادة التقدير بنجاح!", "success");
+      };
+
+      if (brandingData.teacherAvatar) {
+        const img = new Image(); img.onload = () => finishDraw(img); img.onerror = () => finishDraw(null);
+        img.src = brandingData.teacherAvatar;
+      } else finishDraw(null);
+    }
+    document.getElementById("downloadCertBtn").addEventListener("click", () => { if (lastShownResult) drawAndDownloadCertificate(lastShownResult); });
+
+    function showResultScreen(res, triggerSync, customSyncNote) {
+      lastShownResult = res;
+      closedScreen.classList.add("hidden"); startScreen.classList.add("hidden");
+      examScreen.classList.add("hidden"); resultScreen.classList.remove("hidden");
+
+      const history = normalizeHistoryFromDoc(res);
+      const attemptsUsed = res.attemptsUsed || history.length || 1;
+      const maxAttempts = res.maxAttempts || Math.max(attemptsUsed, examDefaultMaxAttempts);
+
+      document.getElementById("finalScoreBig").textContent = `${res.score}/${res.total}`;
+      document.getElementById("finalPercentSmall").textContent = `${res.percentage}%`;
+      document.getElementById("gradeBadge").textContent = res.grade;
+      document.getElementById("finishReasonText").textContent = `المحاولة رقم ${attemptsUsed} — سبب الإنهاء: ${res.reason}`;
+      document.getElementById("resName").textContent = res.studentName;
+      document.getElementById("resGrade").textContent = res.gradeName || EXAM_META.gradeName;
+      document.getElementById("resGroup").textContent = res.studentGroup;
+      document.getElementById("resPhone").textContent = res.studentPhone || res.studentKey || "—";
+      document.getElementById("resAttempts").textContent = isTeacherPreview ? "∞ وضع المعلم (بلا حدود)" : `${attemptsUsed} من ${maxAttempts}`;
+      document.getElementById("teacherRetryNowBtn").classList.toggle("hidden", !isTeacherPreview);
+      document.getElementById("resTime").textContent = res.timeSpent;
+
+      const histBox = document.getElementById("attemptsHistoryBox");
+      const histChips = document.getElementById("attemptsHistoryChips");
+      if (history.length > 0) {
+        histChips.innerHTML = "";
+        history.forEach((h, i) => {
+          const isLast = i === history.length - 1;
+          const chip = document.createElement("span");
+          chip.className = "history-chip" + (isLast ? " latest" : "");
+          chip.textContent = `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total} (${h.percentage}%)${isLast ? " ★ آخر محاولة" : ""}`;
+          histChips.appendChild(chip);
+        });
+        histBox.classList.remove("hidden");
+      } else histBox.classList.add("hidden");
+
+      const breakdown = res.lessonsBreakdown || [];
+      const listEl = document.getElementById("breakdownList");
+      listEl.innerHTML = "";
+      breakdown.forEach((b) => {
+        const pct = b.max > 0 ? Math.round((b.got / b.max) * 100) : 0;
+        const item = document.createElement("div");
+        item.className = "breakdown-item";
+        item.innerHTML = `<div class="breakdown-head"><span>${b.name}</span><span style="color:var(--primary);">${b.got} / ${b.max} (${pct}%)</span></div><div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>`;
+        listEl.appendChild(item);
+      });
+
+      renderReviewSection(res);
+
+      const histSummary = history.length > 1 ? "📜 *كل المحاولات:* " + history.map((h, i) => `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}`).join(" | ") : "";
+      const waMsg = [
+        `🌟 *نتيجة ${EXAM_META.examTitle}*`,
+        `🎓 *الصف:* ${EXAM_META.gradeName}${EXAM_META.unitName ? ` (${EXAM_META.unitName})` : ""}`,
+        `👤 *الطالب:* ${res.studentName}`, `📌 *المجموعة:* ${res.studentGroup}`,
+        `📱 *الموبايل / الكود:* ${res.studentPhone || res.studentKey}`,
+        `🎯 *درجة آخر محاولة (م${attemptsUsed}):* ${res.score} / ${res.total} (${res.percentage}%)`,
+        histSummary, `🏅 *التقدير:* ${res.grade}`, `⏱️ *الوقت المستغرق:* ${res.timeSpent}`
+      ].filter(Boolean).join("\n");
+      document.getElementById("whatsappBtn").href = `https://wa.me/${getTeacherWhatsapp()}?text=${encodeURIComponent(waMsg)}`;
+
+      const syncBox = document.getElementById("syncStatusBox");
+      if (triggerSync) saveFinalResultToFirestore(res);
+      else if (customSyncNote) { syncBox.className = "sync-status sync-ok"; syncBox.textContent = customSyncNote; syncBox.classList.remove("hidden"); }
+    }
+
+    function unlockStartForNewAttempt(prefill, used, maxAllowed) {
+      try { localStorage.removeItem(STORAGE_KEY_DONE); } catch (e) {}
+      resultScreen.classList.add("hidden"); examScreen.classList.add("hidden"); startScreen.classList.remove("hidden");
+      startBtn.disabled = false; startBtn.textContent = "🚀 ابدأ المحاولة الجديدة الآن";
+      if (prefill) {
+        if (requireRegisteredCode && (prefill.studentPhone || prefill.studentKey)) { codeLookupInput.value = prefill.studentPhone || prefill.studentKey; verifyRegisteredCode(); }
+        else {
+          if (prefill.studentName) studentNameInput.value = prefill.studentName;
+          if (prefill.studentPhone) studentPhoneInput.value = prefill.studentPhone;
+          if (prefill.studentGroup && [...groupSelect.options].some(o => o.value === prefill.studentGroup)) groupSelect.value = prefill.studentGroup;
+        }
+      }
+      reactivatedBanner.textContent = `✅ تم إعادة تنشيط الاختبار لك بواسطة ${getTeacherName()}! يمكنك الآن بدء المحاولة رقم (${used + 1} من ${maxAllowed}).`;
+      reactivatedBanner.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    checkReactivationBtn.addEventListener("click", async () => {
+      if (!isCloudReady || !db || !lastShownResult || !lastShownResult.studentKey) { showToast("تعذّر الاتصال بالسحابة حالياً", "warn"); return; }
+      checkReactivationBtn.disabled = true; reactivationCheckMsg.textContent = "⏳ جاري التحديث من السحابة...";
+      try {
+        await syncExamCatalogAndPolicy();
+        renderReviewSection(lastShownResult);
+        const snap = await db.collection(COLS.submissions).doc(getSubmissionDocId(lastShownResult.studentKey)).get();
+        if (!snap.exists) {
+          if (!isExamClosed) { unlockStartForNewAttempt(lastShownResult, 0, examDefaultMaxAttempts); return; }
+        } else {
+          const d = snap.data() || {};
+          lastShownResult = { ...lastShownResult, ...d };
+          document.getElementById("finalScoreBig").textContent = `${lastShownResult.score}/${lastShownResult.total}`;
+          document.getElementById("finalPercentSmall").textContent = `${lastShownResult.percentage}%`;
+          document.getElementById("gradeBadge").textContent = lastShownResult.grade;
+          const used = Number(d.attemptsUsed) || normalizeHistoryFromDoc(d).length || 0;
+          const maxAllowed = getEffectiveMaxAttempts(d);
+          if (!isExamClosed && used < maxAllowed && d.status !== "in_progress") { unlockStartForNewAttempt(d, used, maxAllowed); return; }
+          reactivationCheckMsg.textContent = showReviewToStudents
+            ? "✅ تم التحديث! مراجعة الأخطاء متاحة الآن بالأسفل."
+            : `ℹ️ تم التحديث (استخدمت ${used} من ${maxAllowed} محاولة).`;
+        }
+      } catch (err) { reactivationCheckMsg.textContent = "⚠️ حدث خطأ أثناء التحقق، تأكد من اتصال الإنترنت."; }
+      finally { checkReactivationBtn.disabled = false; }
+    });
+
+    function finishExam(reason) {
+      clearInterval(timerInterval);
+      const totalElapsedSec = Math.max(1, Math.floor((Date.now() - state.startTimeMs) / 1000));
+      const capSec = state.timerMode === "per_question"
+        ? (state.questions.length * (Number(state.questionTimeSeconds) || 60))
+        : ((state.durationMinutes || liveDurationMinutes || 50) * 60);
+      const elapsedSec = Math.min(capSec, totalElapsedSec);
+
+      let mcqScore = 0, essayScore = 0;
+      const lessonEarned = {}, lessonMax = {}, lessonNames = {};
+      state.questions.forEach((q) => {
+        lessonMax[q.lesson] = (lessonMax[q.lesson] || 0) + (Number(q.maxScore) || 1);
+        lessonNames[q.lesson] = q.lessonName || (`القسم ${q.lesson}`);
+      });
+
+      const wrongQuestionIds = [], reviewItems = [], essayAnswers = [];
+      state.answers.forEach((ans) => {
+        if (ans.type === "essay") {
+          essayScore += Number(ans.earned) || 0;
+          lessonEarned[ans.lesson] = (lessonEarned[ans.lesson] || 0) + (Number(ans.earned) || 0);
+          if ((Number(ans.earned) || 0) < (Number(ans.maxScore) || 1)) wrongQuestionIds.push(ans.id);
+          essayAnswers.push({ id: ans.id, text: ans.text, studentAnswer: ans.userAnswer, modelAnswer: ans.correctAnswer, autoScore: ans.earned, teacherScore: null, maxScore: ans.maxScore, matchedKeywords: ans.matchedKeywords || [], reviewed: false });
+          reviewItems.push({ id: ans.id, type: "essay", text: ans.text, userAnswer: ans.userAnswer, correctAnswer: ans.correctAnswer, isCorrect: (Number(ans.earned) || 0) >= (Number(ans.maxScore) || 1) });
+        } else {
+          if (ans.isCorrect) {
+            mcqScore += Number(ans.maxScore) || 1;
+            lessonEarned[ans.lesson] = (lessonEarned[ans.lesson] || 0) + (Number(ans.maxScore) || 1);
+          } else wrongQuestionIds.push(ans.id);
+          reviewItems.push({ id: ans.id, type: "mcq", text: ans.text, userAnswer: ans.userAnswer, correctAnswer: ans.correctAnswer, isCorrect: !!ans.isCorrect });
+        }
+      });
+
+      const score = Math.round((mcqScore + essayScore) * 10) / 10;
+      const total = computeQuestionsMaxScore(state.questions);
+      const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+
+      const lessonsBreakdown = Object.keys(lessonMax).sort((a, b) => Number(a) - Number(b)).map((lid) => ({
+        id: Number(lid),
+        name: lessonNames[lid],
+        got: Math.round((lessonEarned[lid] || 0) * 10) / 10,
+        max: lessonMax[lid]
+      }));
+
+      const nowStr = new Date().toLocaleString("ar-EG", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const prevHistory = Array.isArray(state.previousHistory) ? state.previousHistory.slice() : [];
+      const thisAttemptNumber = state.attemptNumber || (prevHistory.length + 1);
+      const fullHistory = [...prevHistory, {
+        attemptNumber: thisAttemptNumber, score, total, percentage,
+        grade: getGradeLabel(percentage), timeSpent: formatDurationArabic(elapsedSec),
+        reason, dateStr: nowStr, finishedAtMs: Date.now(), lessonsBreakdown
+      }];
+      const maxAllowed = Math.max(state.maxAttempts || 1, fullHistory.length, examDefaultMaxAttempts);
+
+      const finalResult = {
+        examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+        termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "", examTitle: EXAM_META.examTitle,
+        studentKey: state.studentKey, studentName: state.studentName, studentPhone: state.studentPhone, studentGroup: state.studentGroup,
+        score, mcqScore, essayScore, total, answeredCount: state.answers.length, percentage,
+        grade: getGradeLabel(percentage), lessonsBreakdown, wrongQuestionIds, reviewItems, essayAnswers,
+        tabSwitches: Number(state.tabSwitches) || 0, attemptsUsed: fullHistory.length, maxAttempts: maxAllowed,
+        attemptsHistory: fullHistory, timeSpent: formatDurationArabic(elapsedSec), reason,
+        startedAtMs: state.startTimeMs, dateStr: nowStr
+      };
+
+      if (isTeacherPreview) {
+        showResultScreen(finalResult, false, "👑 تجربة المعلم مكتملة — لم تُحفظ في سجل درجات الطلاب ويمكنك الإعادة بلا حدود!");
+        return;
+      }
+      try { localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(finalResult)); localStorage.removeItem(STORAGE_KEY_ACTIVE); } catch (e) {}
+      showResultScreen(finalResult, true);
+    }
+
+    startBtn.addEventListener("click", async () => {
+      if (isTeacherPreview) {
+        startError.style.display = "none";
+        const tNameVal = (studentNameInput.value.trim() || `${getTeacherName()} (تجربة)`);
+        const tPhoneVal = (studentPhoneInput.value.trim() || getTeacherPhone());
+        const tGrpVal = (groupSelect.value && groupSelect.value !== "__OTHER__") ? groupSelect.value : "تجربة المعلم";
+        await syncExamCatalogAndPolicy();
+        const preparedQuestions = prepareShuffledExam();
+        state = {
+          studentKey: "TEACHER_PREVIEW",
+          studentName: tNameVal,
+          studentPhone: tPhoneVal,
+          studentGroup: tGrpVal,
+          attemptNumber: 1,
+          maxAttempts: 9999,
+          timerMode: liveTimerMode,
+          durationMinutes: liveDurationMinutes,
+          questionTimeSeconds: liveQuestionSeconds,
+          tabSwitches: 0,
+          previousHistory: [],
+          startTimeMs: Date.now(),
+          questionStartTimeMs: Date.now(),
+          currentIndex: 0,
+          questions: preparedQuestions,
+          answers: []
+        };
+        startScreen.classList.add("hidden");
+        closedScreen.classList.add("hidden");
+        examScreen.classList.remove("hidden");
+        renderQuestion();
+        startTimer();
+        return;
+      }
+      let name = "", rawPhone = "", selectedGroup = "", key = "";
+      if (requireRegisteredCode) {
+        const v = verifiedStudent || verifyRegisteredCode();
+        if (!v) return;
+        name = v.name; rawPhone = v.code; selectedGroup = v.group; key = v.codeKey;
+      } else {
+        name = studentNameInput.value.trim();
+        rawPhone = studentPhoneInput.value.trim();
+        selectedGroup = groupSelect.value === "__OTHER__" ? customGroupInput.value.trim() : groupSelect.value.trim();
+        key = normalizeKey(rawPhone);
+        if (name.length < 3) { showStartError("يرجى كتابة اسم الطالب ثلاثياً بشكل صحيح."); return; }
+        if (key.length < 4) { showStartError("يرجى كتابة رقم الموبايل أو كود الطالب بشكل صحيح."); return; }
+        const onlyDigs = normalizeDigitsOnly(rawPhone);
+        const dummyCodes = new Set(["1234", "12345", "123456", "1234567", "12345678", "123456789", "0123", "01234", "012345", "0123456789", "9876", "98765", "987654", "1122", "1212", "0101", "1010", "2020", "2025", "2026", "111222", "123123"]);
+        if (/^(.)\1+$/.test(key) || dummyCodes.has(key) || (onlyDigs && dummyCodes.has(onlyDigs))) {
+          showStartError("⚠️ لا يُسمح بالأكواد العشوائية مثل (1234 أو 0000 أو 1111) حتى لا تتداخل درجتك مع زميل لك! يرجى إدخال رقم موبايلك الحقيقي (11 رقماً) أو كودك الخاص.");
+          return;
+        }
+        if (/^01[0125]/.test(onlyDigs) && onlyDigs.length !== 11 && key === onlyDigs) {
+          showStartError("⚠️ رقم الموبايل غير مكتمل! يرجى كتابة رقم الموبايل كاملاً (11 رقماً) مثل 010xxxxxxxx.");
+          return;
+        }
+        if (!selectedGroup || selectedGroup.length < 2) { showStartError("يرجى اختيار مجموعتك من القائمة."); return; }
+      }
+      startError.style.display = "none";
+      startBtn.disabled = true; startBtn.textContent = "⏳ جاري التحقق من السجل السحابي والمحاولات...";
+
+      let previousHistory = [], nextAttemptNumber = 1, allowedMax = examDefaultMaxAttempts;
+      if (isCloudReady && db) {
+        try {
+          await syncExamCatalogAndPolicy();
+          if (isExamClosed) {
+            document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: ${escapeHtmlSafe(getTeacherPhone())}</span>`;
+            startScreen.classList.add("hidden"); closedScreen.classList.remove("hidden"); return;
+          }
+          const docId = getSubmissionDocId(key);
+          const docRef = db.collection(COLS.submissions).doc(docId);
+          const snap = await docRef.get();
+          if (snap.exists) {
+            const existing = snap.data() || {};
+            // حماية الخصوصية ومنع التداخل: التأكد من أن الاسم المدخل يخص نفس الطالب المسجل بهذا الكود/الرقم
+            const normEntered = normalizeArabicText(name);
+            const normExisting = normalizeArabicText(existing.studentName || "");
+            if (!requireRegisteredCode && normExisting.length >= 3 && normEntered.length >= 3) {
+              const w1 = normEntered.split(" ").filter(Boolean);
+              const w2 = normExisting.split(" ").filter(Boolean);
+              const commonWords = w1.filter(w => w.length >= 2 && w2.includes(w));
+              const sameStudent = (normEntered === normExisting) || (w1[0] && w2[0] && w1[0] === w2[0]) || (commonWords.length >= 2);
+              if (!sameStudent) {
+                showStartError("⚠️ هذا الرقم أو الكود مسجّل بالفعل باسم طالب آخر في هذا الاختبار! يرجى التأكد من كتابة رقم موبايلك الصحيح (أو إضافة حرف مميز بجانبه إذا كنت تمتحن من هاتف أخيك) ثم المحاولة مرة أخرى.");
+                startBtn.disabled = false; startBtn.textContent = "🚀 ابدأ الاختبار الآن";
+                return;
+              }
+            }
+            previousHistory = normalizeHistoryFromDoc(existing);
+            const used = Number(existing.attemptsUsed) || previousHistory.length || 0;
+            allowedMax = getEffectiveMaxAttempts(existing);
+            if (existing.status === "in_progress") {
+              showStartError("⚠️ توجد محاولة نشطة مسجلة لهذا الرقم/الكود بالفعل. أكمل من جهازك الأصلي أو اطلب من الأستاذ إعادة التنشيط.");
+              startBtn.disabled = false; startBtn.textContent = "🚀 ابدأ الاختبار الآن"; return;
+            }
+            if (used >= allowedMax) {
+              try { localStorage.setItem(STORAGE_KEY_DONE, JSON.stringify(existing)); } catch (e) {}
+              showResultScreen(existing, false, `🔒 لقد استنفدت عدد المحاولات المسموح بها (${used} من ${allowedMax}).`);
+              return;
+            }
+            nextAttemptNumber = used + 1;
+          } else { allowedMax = examDefaultMaxAttempts; nextAttemptNumber = 1; }
+
+          const preparedQuestions = prepareShuffledExam();
+          const nowStr = new Date().toLocaleString("ar-EG", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+          const payload = {
+            examId: EXAM_META.examId, gradeId: EXAM_META.gradeId, gradeName: EXAM_META.gradeName,
+            stageId: EXAM_META.stageId, termId: EXAM_META.termId || "", termName: EXAM_META.termName || "", unitId: EXAM_META.unitId || "", unitName: EXAM_META.unitName || "",
+            examTitle: EXAM_META.examTitle, studentKey: key, studentName: name, studentPhone: rawPhone,
+            studentGroup: selectedGroup, status: "in_progress", answeredCount: 0, partialScore: 0,
+            total: computeQuestionsMaxScore(preparedQuestions), tabSwitches: 0,
+            attemptsUsed: previousHistory.length, maxAttempts: allowedMax, currentAttemptNumber: nextAttemptNumber,
+            attemptsHistory: previousHistory, startedAtMs: Date.now(), dateStr: nowStr,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          if (previousHistory.length === 0) Object.assign(payload, { score: 0, percentage: 0, grade: "جاري الحل...", lessonsBreakdown: [], timeSpent: "—", reason: "جاري الحل الآن" });
+          await docRef.set(payload, { merge: true });
+
+          state = {
+            studentKey: key, studentName: name, studentPhone: rawPhone, studentGroup: selectedGroup,
+            attemptNumber: nextAttemptNumber, maxAttempts: allowedMax,
+            timerMode: liveTimerMode, durationMinutes: liveDurationMinutes, questionTimeSeconds: liveQuestionSeconds,
+            tabSwitches: 0, previousHistory, startTimeMs: Date.now(), questionStartTimeMs: Date.now(),
+            currentIndex: 0, questions: preparedQuestions, answers: []
+          };
+          saveActiveState();
+          startScreen.classList.add("hidden"); examScreen.classList.remove("hidden");
+          renderQuestion(); startTimer();
+          return;
+        } catch (err) {
+          console.error("Cloud check error:", err);
+          showStartError("⚠️ تعذّر الاتصال بقاعدة البيانات. تأكد من الإنترنت وحاول مرة أخرى.");
+          startBtn.disabled = false; startBtn.textContent = "🚀 ابدأ الاختبار الآن"; return;
+        }
+      }
+
+      const fallbackQuestions = prepareShuffledExam();
+      state = {
+        studentKey: key, studentName: name, studentPhone: rawPhone, studentGroup: selectedGroup,
+        attemptNumber: nextAttemptNumber, maxAttempts: allowedMax,
+        timerMode: liveTimerMode, durationMinutes: liveDurationMinutes, questionTimeSeconds: liveQuestionSeconds,
+        tabSwitches: 0, previousHistory, startTimeMs: Date.now(), questionStartTimeMs: Date.now(),
+        currentIndex: 0, questions: fallbackQuestions, answers: []
+      };
+      saveActiveState();
+      startScreen.classList.add("hidden"); examScreen.classList.remove("hidden");
+      renderQuestion(); startTimer();
+    });
+
+    nextBtn.addEventListener("click", () => commitCurrentAnswerAndAdvance(false));
+
+    // Startup Sequence
+    (async function init() {
+      await Promise.all([checkTeacherPreviewMode(), loadBranding(), syncExamCatalogAndPolicy(), loadGradeGroupsAndRoster()]);
+
+      if (isTeacherPreview) {
+        // Teacher preview bypasses all locks, schedules, code-only mode, and prior done records
+        codeModeWrap.classList.add("hidden");
+        standardFieldsWrap.classList.remove("hidden");
+        studentNameInput.value = `${getTeacherName()} (تجربة)`;
+        studentPhoneInput.value = getTeacherPhone();
+        startBtn.textContent = "👑 ابدأ تجربة الاختبار الآن (محاولات لا نهائية)";
+        showToast("👑 تم فتح الاختبار بوضع المعلم — محاولات لا نهائية!", "info", 3200);
+        return;
+      }
+
+      try {
+        const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        if (savedActive) {
+          state = JSON.parse(savedActive);
+          if (state.timerMode === "per_question") {
+            const qSec = Math.max(15, Number(state.questionTimeSeconds) || 60);
+            const totalMaxSec = state.questions.length * qSec;
+            if (Math.floor((Date.now() - state.startTimeMs) / 1000) >= totalMaxSec) {
+              finishExam("انتهاء الوقت المحدد"); return;
+            }
+          } else {
+            const durSec = (state.durationMinutes || liveDurationMinutes || 50) * 60;
+            if (Math.floor((Date.now() - state.startTimeMs) / 1000) >= durSec) {
+              finishExam("انتهاء الوقت المحدد"); return;
+            }
+          }
+          startScreen.classList.add("hidden"); examScreen.classList.remove("hidden");
+          renderQuestion(); startTimer(); return;
+        }
+      } catch (e) {}
+
+      try {
+        const savedDoneStr = localStorage.getItem(STORAGE_KEY_DONE);
+        if (savedDoneStr) {
+          const savedDone = JSON.parse(savedDoneStr);
+          if (isCloudReady && db && savedDone.studentKey) {
+            try {
+              const snap = await db.collection(COLS.submissions).doc(getSubmissionDocId(savedDone.studentKey)).get();
+              if (!snap.exists) {
+                if (!isExamClosed) { unlockStartForNewAttempt(savedDone, 0, examDefaultMaxAttempts); return; }
+              } else {
+                const cloudDoc = snap.data() || {};
+                const used = Number(cloudDoc.attemptsUsed) || normalizeHistoryFromDoc(cloudDoc).length || 0;
+                const maxAllowed = getEffectiveMaxAttempts(cloudDoc);
+                if (!isExamClosed && used < maxAllowed && cloudDoc.status !== "in_progress") {
+                  unlockStartForNewAttempt(cloudDoc, used, maxAllowed); return;
+                }
+                showResultScreen(cloudDoc, false, `✅ تم تسجيل هذه المحاولة (${used} من ${maxAllowed}). إذا أعاد الأستاذ تنشيطك أو أتاح المراجعة اضغط زر التحديث بالأسفل.`);
+                return;
+              }
+            } catch (err) {}
+          }
+          showResultScreen(savedDone, false, "✅ تم تسجيل هذه المحاولة مسبقاً."); return;
+        }
+      } catch (e) {}
+
+      if (isExamClosed) {
+        document.getElementById("closedBannerMsg").innerHTML = `${escapeHtmlSafe(closedReasonText).replace(/\n/g, "<br/>")}<br/><span style="font-size:0.88rem; font-weight:700; color:#7f1d1d;">للاستفسار تواصل عبر واتساب: ${escapeHtmlSafe(getTeacherPhone())}</span>`;
+        startScreen.classList.add("hidden"); closedScreen.classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
