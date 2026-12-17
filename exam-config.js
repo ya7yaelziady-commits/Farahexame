@@ -138,6 +138,8 @@ window.FAYROZ_EXAM_CONFIG = {
     var antiCheat = {
       enabled: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.enabled !== false),
       maxWarnings: Math.max(1, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.maxWarnings) || 2),
+      warningMsg: "",
+      lockMsg: "",
       count: 0,
       locked: false
     };
@@ -234,23 +236,21 @@ window.FAYROZ_EXAM_CONFIG = {
         if (es) es.classList.remove("fz-blur-shield");
         if (antiCheat.locked) {
           playWarningBeep();
-          showCheatWarningModal(
-            "🚫 تم إغلاق الامتحان تلقائياً!",
-            "تكرر خروجك من صفحة الامتحان (<strong>" + antiCheat.count + " مرات</strong>)، فتم إنهاء الامتحان تلقائياً وتسليم إجاباتك الحالية ولن تتمكن من فتحه مجدداً إلا بإذن المعلم.",
-            true
-          );
+          var lockBody = (antiCheat.lockMsg && antiCheat.lockMsg.trim())
+            ? renderColoredMarkup(antiCheat.lockMsg.replace(/\{count\}/g, String(antiCheat.count)).replace(/\{max\}/g, String(antiCheat.maxWarnings)))
+            : ("تكرر خروجك من صفحة الامتحان (<strong>" + antiCheat.count + " مرات</strong>)، فتم إنهاء الامتحان تلقائياً وتسليم إجاباتك الحالية ولن تتمكن من فتحه مجدداً إلا بإذن المعلم.");
+          showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", lockBody, true);
           antiCheat.locked = false;
           antiCheat.count = 0;
         } else if (antiCheat.count > 0 && isExamActiveNow()) {
           playWarningBeep();
           var rem = Math.max(0, antiCheat.maxWarnings - antiCheat.count);
-          showCheatWarningModal(
-            "⚠️ تحذير محاولة غش (" + antiCheat.count + " من " + antiCheat.maxWarnings + ")",
-            "تم رصد خروجك من صفحة الامتحان!<br/><strong>تنبيه هام:</strong> لو تكرر الخروج " +
-            (rem === 1 ? "<strong>مرة واحدة أخرى</strong>" : "<strong>" + rem + " مرات أخرى</strong>") +
-            " سيتم <strong>إغلاق الامتحان فوراً</strong> وتسليم إجاباتك الحالية ولن تتمكن من فتحه مجدداً.",
-            false
-          );
+          var warnBody = (antiCheat.warningMsg && antiCheat.warningMsg.trim())
+            ? renderColoredMarkup(antiCheat.warningMsg.replace(/\{count\}/g, String(antiCheat.count)).replace(/\{max\}/g, String(antiCheat.maxWarnings)).replace(/\{rem\}/g, String(rem)))
+            : ("تم رصد خروجك من صفحة الامتحان!<br/><strong>تنبيه هام:</strong> لو تكرر الخروج " +
+               (rem === 1 ? "<strong>مرة واحدة أخرى</strong>" : "<strong>" + rem + " مرات أخرى</strong>") +
+               " سيتم <strong>إغلاق الامتحان فوراً</strong> وتسليم إجاباتك الحالية ولن تتمكن من فتحه مجدداً.");
+          showCheatWarningModal("⚠️ تحذير محاولة غش (" + antiCheat.count + " من " + antiCheat.maxWarnings + ")", warnBody, false);
         }
       }
     });
@@ -371,6 +371,8 @@ window.FAYROZ_EXAM_CONFIG = {
             var d = doc.data() || {};
             if (typeof d.antiCheatEnabled === "boolean") antiCheat.enabled = d.antiCheatEnabled;
             if (Number(d.antiCheatMaxWarnings) >= 1) antiCheat.maxWarnings = Number(d.antiCheatMaxWarnings);
+            if (typeof d.antiCheatWarningMsg === "string") antiCheat.warningMsg = d.antiCheatWarningMsg;
+            if (typeof d.antiCheatLockMsg === "string") antiCheat.lockMsg = d.antiCheatLockMsg;
             if (d.questionOverrides) applyQuestionOverrides(d.questionOverrides);
             if (d.uiOverrides) {
               setTimeout(function () { applyUiOverrides(d.uiOverrides); }, 450);
