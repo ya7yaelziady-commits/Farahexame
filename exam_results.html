@@ -9,7 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="exam-config.js"></script>
   <style>
     :root {
@@ -1212,72 +1211,84 @@
       border: 1px solid #99f6e4;
     }
     .greeting-status-pill.expired { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  
+    /* ================= NEW V2 FEATURES STYLES ================= */
+    .btn-card-sm { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-card-sm:hover { background: #fde68a; }
+    .img-preview-stage {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      max-height: 56vh;
+      overflow-y: auto;
+      margin: 10px 0;
+    }
+    .img-preview-stage img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: block;
+      margin: 0 auto 10px;
+    }
+    .color-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 7px 9px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      margin-bottom: 10px;
+    }
+    .ct-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ct-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .ui-live-preview {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin: 10px 0;
+      font-size: 0.86rem;
+      line-height: 1.7;
+    }
+    .qe-item {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .qe-item.deleted {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      opacity: 0.72;
+    }
+    .qe-item.added {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .qe-edit-form {
+      background: #fff;
+      border: 1.5px solid #99f6e4;
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
 
-    /* ================= NEW ENHANCEMENTS STYLES ================= */
-    .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-    .pass-wrap { position: relative; margin-bottom: 10px; }
-    .pass-eye-btn {
-      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
-      border: none; background: transparent; font-size: 1.05rem; cursor: pointer;
-      padding: 4px 6px; border-radius: 8px; line-height: 1;
-    }
-    .pass-eye-btn:hover { background: #f1f5f9; }
-    .login-remember {
-      display: flex; align-items: center; justify-content: center; gap: 7px;
-      font-size: 0.82rem; font-weight: 800; color: #334155; margin-bottom: 12px; cursor: pointer;
-    }
-    .login-remember input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
-    .db-dual-bars { display: flex; flex-direction: column; gap: 7px; }
-    .db-ex-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .db-ex-tools .input { flex: 1; min-width: 140px; padding: 6px 10px; font-size: 0.8rem; }
-
-    /* Live Now Monitor */
-    .live-btn-has-active { border-color: #16a34a !important; color: #15803d !important; background: #f0fdf4 !important; }
-    .live-btn-active { background: linear-gradient(135deg, #15803d, #16a34a) !important; color: #fff !important; border-color: #15803d !important; box-shadow: 0 4px 12px rgba(22,163,74,0.28); }
-    .live-btn-active .badge { background: rgba(255,255,255,0.25) !important; color: #fff !important; }
-    .live-pulse-dot {
-      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,0.6);
-      animation: livePulse 1.5s infinite;
-    }
-    .live-btn-active .live-pulse-dot { background: #bbf7d0; }
-    @keyframes livePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
-    }
-    .live-banner {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 9px 12px; margin: 8px 0 6px;
-      background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
-      border: 1.5px solid #86efac; border-radius: 13px;
-      font-size: 0.82rem; font-weight: 800; color: #166534;
-      animation: fadePop 0.16s ease-out;
-    }
-    .live-banner-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-    /* Group Comparison Cards */
-    .gc-list { display: flex; flex-direction: column; gap: 9px; max-height: 58vh; overflow-y: auto; padding-left: 2px; }
-    .gc-card {
-      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px;
-      padding: 11px 13px; display: flex; flex-direction: column; gap: 7px;
-    }
-    .gc-card.rank-1 { background: linear-gradient(135deg, #f0fdfa, #ecfdf5); border-color: #5eead4; }
-    .gc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .gc-name { font-weight: 900; font-size: 0.92rem; color: #0f172a; }
-    .gc-metrics { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.76rem; font-weight: 800; }
-    .gc-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .gc-bar-fill { height: 100%; background: linear-gradient(90deg, #0f766e, #16a34a); border-radius: 999px; transition: width 0.3s; }
-
-    /* Daily Report Modal */
-    .dr-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    @media (max-width: 480px) { .dr-controls { grid-template-columns: 1fr; } }
-    .dr-sec { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 10px 12px; margin-bottom: 9px; }
-    .dr-sec h4 { font-size: 0.86rem; font-weight: 900; margin-bottom: 6px; color: #0f766e; }
-    .dr-sec.warn-sec { background: #fffbeb; border-color: #fde68a; }
-    .dr-sec.warn-sec h4 { color: #b45309; }
-    .dr-sec.abs-sec { background: #fef2f2; border-color: #fecaca; }
-    .dr-sec.abs-sec h4 { color: #991b1b; }
-    .dr-sec ul { padding-right: 18px; font-size: 0.82rem; font-weight: 700; display: flex; flex-direction: column; gap: 3px; }
   </style>
 </head>
 <body>
@@ -1308,7 +1319,6 @@
           <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
           <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 صورتك وثيم المناسبات</span></button>
           <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل روابط الامتحانات</span></button>
-          <button type="button" class="dd-item" id="openDailyReportBtn"><span>📅 تقرير نهاية اليوم</span></button>
           <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🔧 ضبط وتصنيف الامتحانات القديمة</span></button>
           <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 تنظيف قاعدة البيانات والسعة</span></button>
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
@@ -1324,19 +1334,9 @@
     <section id="loginView" class="card login-card">
       <h2>🔒 دخول المعلم</h2>
       <p>أدخل كلمة المرور لفتح لوحة متابعة الامتحانات والمجموعات.</p>
-      <form id="loginForm" autocomplete="on">
-        <input type="text" name="username" value="teacher_fayroz" autocomplete="username" style="position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;" tabindex="-1" aria-hidden="true" />
-        <div class="pass-wrap">
-          <input type="password" id="passInput" name="password" class="input" placeholder="كلمة المرور" autocomplete="current-password" style="text-align:center; padding-left:42px;" />
-          <button type="button" id="togglePassEyeBtn" class="pass-eye-btn" title="إظهار أو إخفاء كلمة المرور">👁️</button>
-        </div>
-        <label class="login-remember">
-          <input type="checkbox" id="rememberMeChk" checked />
-          <span>تذكرني على هذا الجهاز (دخول مباشر في المرات القادمة)</span>
-        </label>
-        <div id="passError" style="color:#dc2626; font-weight:700; font-size:0.86rem; margin-bottom:10px; display:none;">كلمة المرور غير صحيحة!</div>
-        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
-      </form>
+      <input type="password" id="passInput" class="input" placeholder="كلمة المرور" style="margin-bottom:12px; text-align:center;" />
+      <div id="passError" style="color:#dc2626; font-weight:700; font-size:0.86rem; margin-bottom:10px; display:none;">كلمة المرور غير صحيحة!</div>
+      <button id="loginBtn" type="button" class="btn btn-primary" style="width:100%;">دخول</button>
     </section>
 
     <!-- ================= DASHBOARD VIEW ================= -->
@@ -1387,21 +1387,12 @@
             </div>
           </div>
 
-          <div class="db-dual-bars">
-            <div class="db-home-bar-wrap">
-              <div class="db-home-bar-meta">
-                <span id="dbHomeStorageLabel">💾 السعة التخزينية الثابتة (من 1 GB)</span>
-                <span id="dbHomeStoragePct" class="ltr-num">0%</span>
-              </div>
-              <div class="db-bar" style="margin-top:0;"><div id="dbHomeStorageFill" class="db-bar-fill" style="width:1%;"></div></div>
+          <div class="db-home-bar-wrap">
+            <div class="db-home-bar-meta">
+              <span id="dbHomeBarLabel">مؤشر امتلاء السجلات والسعة (حد مجاني: 1 GB • 50,000 قراءة/يوم)</span>
+              <span id="dbHomeBarPct">0%</span>
             </div>
-            <div class="db-home-bar-wrap">
-              <div class="db-home-bar-meta">
-                <span id="dbHomeReadsLabel">⚡ قراءات اليوم (تتصفّر تلقائياً كل 24 ساعة)</span>
-                <span id="dbHomeReadsPct" class="ltr-num">0%</span>
-              </div>
-              <div class="db-bar" style="margin-top:0;"><div id="dbHomeReadsFill" class="db-bar-fill" style="width:1%;"></div></div>
-            </div>
+            <div class="db-bar" style="margin-top:0;"><div id="dbHomeBarFill" class="db-bar-fill" style="width:1%;"></div></div>
           </div>
 
           <div class="db-home-actions">
@@ -1469,20 +1460,12 @@
             <input type="text" id="searchInput" class="input toolbar-search" placeholder="🔎 ابحث بالاسم أو الكود..." />
             <div class="toolbar-btns">
               <button id="openExamControlBtn" type="button" class="btn btn-primary hidden">⚙️ تحكم الاختبار</button>
-              <button id="liveNowToggleBtn" type="button" class="btn btn-outline" title="متابعة الطلاب الذين يمتحنون الآن لحظياً">
-                <span class="live-pulse-dot"></span>
-                <span>يحلّون الآن</span>
-                <span id="liveNowBadge" class="badge b-soft">0</span>
-              </button>
               <button id="toggleFiltersBtn" type="button" class="btn btn-outline">🔽 تصفية</button>
               <button id="toggleSelectModeBtn" type="button" class="btn btn-outline">☑️ تحديد</button>
               <div class="menu-wrap">
                 <button id="actionsMenuBtn" type="button" class="btn btn-outline">⚡ إجراءات ▾</button>
                 <div id="actionsDropdown" class="dropdown-panel hidden">
                   <button type="button" class="dd-item" id="openAbsentBtn"><span>🔍 كشف الغائبين (أوتوماتيك)</span></button>
-                  <button type="button" class="dd-item" id="openGroupCompareBtn"><span>📊 مقارنة أداء المجموعات</span></button>
-                  <button type="button" class="dd-item" id="ddDailyReportBtn"><span>📅 تقرير نهاية اليوم</span></button>
-                  <div class="dd-sep"></div>
                   <button type="button" class="dd-item" id="bulkReactivateBtn"><span>🔄 تنشيط الكل (+1 محاولة)</span></button>
                   <button type="button" class="dd-item" id="finalizeAllExpiredBtn"><span>⏱️ تثبيت كل المنتهي وقتهم</span></button>
                   <div class="dd-sep"></div>
@@ -1491,6 +1474,7 @@
                   <div class="dd-sep"></div>
                   <button type="button" class="dd-item" id="exportCurrentCsvBtn"><span>📥 تصدير شيت Excel</span></button>
                   <button type="button" class="dd-item" id="exportAllGroupsBtn"><span>📑 شيت منفصل لكل مجموعة</span></button>
+                  <button type="button" class="dd-item" id="openGroupReportBtn"><span>📊 تقرير المجموعة (صورة للواتس)</span></button>
                   <button type="button" class="dd-item" id="copySummaryBtn"><span>🏆 نسخ لوحة الشرف</span></button>
                   <div class="dd-sep"></div>
                   <button type="button" class="dd-item" id="copyResetLinkBtn"><span>🔓 نسخ رابط فك التعلق (تبديل طالب)</span></button>
@@ -1519,12 +1503,6 @@
               <option value="score_asc">الأقل درجة</option>
               <option value="name">الاسم أبجدياً</option>
             </select>
-          </div>
-
-          <!-- LIVE MONITORING BANNER (Shown when Live Now mode is active) -->
-          <div id="liveNowBanner" class="live-banner hidden">
-            <div id="liveNowBannerStats" class="live-banner-stats"></div>
-            <button id="exitLiveNowBtn" type="button" class="btn btn-sm btn-outline">✕ عرض الجميع</button>
           </div>
 
           <!-- BULK SELECTION BAR (Shown when Select Mode is active) -->
@@ -1663,6 +1641,8 @@
         <button id="copyExamLinkBtn" type="button" class="btn btn-primary btn-sm hidden">📋 نسخ الرابط</button>
         <button id="openAnswerKeyBtn" type="button" class="btn btn-violet btn-sm">📄 نموذج الإجابة</button>
         <button id="openRadarBtn" type="button" class="btn btn-amber btn-sm">🎯 رادار الأصعب</button>
+        <button id="openQuestionEditorBtn" type="button" class="btn btn-primary btn-sm">✏️ تعديل الأسئلة</button>
+        <button id="openUiEditorBtn" type="button" class="btn btn-outline btn-sm">🎨 تعديل واجهة الامتحان</button>
       </div>
 
       <div class="cp-grid">
@@ -1731,6 +1711,23 @@
           <div class="cp-inline">
             <input type="number" id="examDefaultMaxInput" class="input cp-num" min="1" max="20" value="1" />
             <button id="saveExamPolicyBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ العدد</button>
+          </div>
+        </div>
+
+        <div class="cp-box" style="grid-column: 1 / -1; background:#fff5f5; border-color:#fecaca;">
+          <label style="color:#991b1b;">🛡️ نظام مكافحة الغش (التنبيه + القفل التلقائي عند الخروج):</label>
+          <div class="cp-inline">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.82rem; color:#0f172a;">
+              <input type="checkbox" id="cpAntiCheatChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
+              <span>تفعيل تنبيه الغش والقفل التلقائي</span>
+            </label>
+            <span style="font-size:0.78rem; font-weight:800; color:#475569;">يُغلق عند الخروج رقم:</span>
+            <select id="cpAntiCheatMaxSel" class="input" style="width:auto; padding:5px 10px; font-size:0.82rem;">
+              <option value="2">2 (الأولى إنذار والثانية قفل)</option>
+              <option value="3">3 (إنذاران والثالثة قفل)</option>
+              <option value="1">1 (قفل فوري من أول خروج)</option>
+            </select>
+            <button id="saveAntiCheatBtn" type="button" class="btn btn-danger btn-sm">💾 حفظ الحماية</button>
           </div>
         </div>
 
@@ -1957,11 +1954,6 @@
           <button id="gmCloseRosterBtn" type="button" class="btn btn-outline btn-sm">إخفاء</button>
         </div>
         <p style="font-size:0.79rem; color:#475569; margin-bottom:6px;">اكتب كل طالب في سطر بصيغة <strong>الكود - الاسم الثلاثي</strong> (مثال: <code>101 - أحمد محمد علي</code>):</p>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-bottom:7px;">
-          <input type="file" id="gmRosterFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden" />
-          <button id="gmImportRosterBtn" type="button" class="btn btn-sm btn-primary">📥 استيراد من Excel / CSV</button>
-          <span style="font-size:0.74rem; color:#475569; font-weight:700;">يدعم ملفات Excel وCSV ويستخرج الكود والاسم تلقائياً</span>
-        </div>
         <textarea id="gmRosterTextarea" placeholder="101 - أحمد محمد علي&#10;102 - سارة محمود حسن"></textarea>
         <button id="gmApplyRosterBtn" type="button" class="btn btn-primary btn-sm">✓ تطبيق القائمة</button>
       </div>
@@ -2095,15 +2087,6 @@
 
       <div id="dbStorageMeter" class="db-meter-box"></div>
 
-      <div class="db-clean-card" style="background:#f0fdf4; border-color:#86efac;">
-        <div style="font-weight:900; font-size:0.88rem; color:#166534;">💾 نسخة احتياطية كاملة قبل أي حذف (موصى به):</div>
-        <div style="font-size:0.78rem; color:#166534; font-weight:700;">ينزّل ملفاً محفوظاً على جهازك يحتوي على كل درجات الطلاب، المجموعات، قوائم الطلاب، والامتحانات.</div>
-        <div style="display:flex; gap:7px; flex-wrap:wrap;">
-          <button id="dbBackupJsonBtn" type="button" class="btn btn-sm btn-success">📥 تنزيل نسخة احتياطية (JSON)</button>
-          <button id="dbBackupAllCsvBtn" type="button" class="btn btn-sm btn-primary">📊 تنزيل كل الدرجات (Excel)</button>
-        </div>
-      </div>
-
       <div class="db-clean-card">
         <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">1) مسح تسليمات الاختبار المحدد حالياً فقط:</div>
         <div id="dbCurExamInfo" style="font-size:0.8rem; color:#475569; font-weight:700;"></div>
@@ -2137,107 +2120,10 @@
         <div style="font-size:0.76rem; color:#7f1d1d; font-weight:700;">
           حدّد الامتحانات القديمة أو التجريبية لمسح سجل الامتحان + جميع درجات طلابه نهائياً من Firestore (لتخفيف القاعدة وتنظيف القوائم).
         </div>
-        <div class="db-ex-tools">
-          <input type="text" id="dbExSearchInput" class="input" placeholder="🔎 ابحث باسم الامتحان أو المسار..." />
-          <select id="dbExGradeFilter" class="input" style="max-width:170px;"><option value="all">كل الصفوف</option></select>
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button id="dbSelectEmptyExamsBtn" type="button" class="btn btn-sm btn-outline">☑️ تحديد الفارغة (0 تسليم)</button>
-          <button id="dbUncheckAllExamsBtn" type="button" class="btn btn-sm btn-soft">☐ إلغاء التحديد</button>
-        </div>
         <div id="dbExamsChecklist" class="db-exam-checklist"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="dbDeleteCheckedExamsBtn" type="button" class="btn btn-sm btn-danger" disabled>🗑️ حذف الامتحانات المحددة نهائياً</button>
         </div>
-      </div>
-
-      <div class="db-clean-card danger-box" style="margin-top:9px; margin-bottom:0; border-width:2px;">
-        <div style="font-weight:900; font-size:0.88rem; color:#991b1b;">5) تصفير جميع تسليمات القاعدة بالكامل (كل الصفوف):</div>
-        <div style="font-size:0.77rem; color:#7f1d1d; font-weight:700;">
-          يمسح كل سجلات تسليمات الطلاب من جميع الصفوف ويُفرّغ المساحة، مع الإبقاء على إعداداتك والمجموعات وقوائم الطلاب وروابط الامتحانات.
-        </div>
-        <div>
-          <button id="dbResetAllSubsBtn" type="button" class="btn btn-sm btn-danger">🔥 تصفير كل تسليمات القاعدة</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 14: EDIT STUDENT RECORD                                          -->
-  <!-- ===================================================================== -->
-  <div id="editStudentModal" class="modal-backdrop hidden">
-    <div class="modal modal-sm">
-      <div class="modal-head">
-        <h3 style="color:#0f766e;">✏️ تعديل بيانات الطالب</h3>
-        <button id="closeEditStudentBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
-        <div>
-          <label for="esNameInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">👤 اسم الطالب:</label>
-          <input type="text" id="esNameInput" class="input" placeholder="الاسم الثلاثي" />
-        </div>
-        <div>
-          <label for="esGroupInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">👥 المجموعة:</label>
-          <input type="text" id="esGroupInput" class="input" list="esGroupDatalist" placeholder="اختر أو اكتب المجموعة" />
-          <datalist id="esGroupDatalist"></datalist>
-        </div>
-        <div>
-          <label for="esPhoneInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">🆔 الكود / رقم الموبايل:</label>
-          <input type="text" id="esPhoneInput" class="input" dir="ltr" style="text-align:right;" placeholder="الكود أو الموبايل" />
-        </div>
-      </div>
-      <button id="saveEditStudentBtn" type="button" class="btn btn-success" style="width:100%;">💾 حفظ التعديلات</button>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 15: GROUP PERFORMANCE COMPARISON                                 -->
-  <!-- ===================================================================== -->
-  <div id="groupCompareModal" class="modal-backdrop hidden">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 id="gcModalTitle" style="color:#0f766e;">📊 مقارنة أداء المجموعات</h3>
-          <div id="gcModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;"></div>
-        </div>
-        <button id="closeGroupCompareBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <span style="font-size:0.8rem; color:#475569; font-weight:700;">مرتّبة تنازلياً حسب متوسط الدرجات لنفس الاختبار</span>
-        <button id="copyGroupCompareBtn" type="button" class="btn btn-success btn-sm">📋 نسخ المقارنة للواتساب</button>
-      </div>
-      <div id="gcModalBody" class="gc-list"></div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 16: END OF DAY REPORT                                            -->
-  <!-- ===================================================================== -->
-  <div id="dailyReportModal" class="modal-backdrop hidden">
-    <div class="modal">
-      <div class="modal-head">
-        <div>
-          <h3 style="color:#0f766e;">📅 تقرير نهاية اليوم</h3>
-          <div id="drModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">ملخص شامل لتسليمات وأوائل وغيابات اليوم</div>
-        </div>
-        <button id="closeDailyReportBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
-      </div>
-      <div class="dr-controls">
-        <div>
-          <label for="drDateInput" style="display:block; font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">📆 التاريخ:</label>
-          <input type="date" id="drDateInput" class="input" style="padding:7px 10px; font-size:0.83rem;" />
-        </div>
-        <div>
-          <label for="drGradeFilter" style="display:block; font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">🎓 الصف الدراسي:</label>
-          <select id="drGradeFilter" class="input" style="padding:7px 10px; font-size:0.83rem;"><option value="all">كل الصفوف</option></select>
-        </div>
-      </div>
-      <div id="drKpiGrid" class="paper-summary-grid"></div>
-      <div id="drBody" style="max-height:46vh; overflow-y:auto; padding-left:2px;"></div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <a id="drWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="flex:1;">📲 فتح في واتساب</a>
-        <button id="drCopyBtn" type="button" class="btn btn-primary">📋 نسخ التقرير</button>
       </div>
     </div>
   </div>
@@ -2277,6 +2163,154 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button id="saveIdentityBtn" type="button" class="btn btn-success" style="flex:1;">💾 حفظ وتطبيق فوراً</button>
         <button id="resetIdentityDefaultBtn" type="button" class="btn btn-outline btn-sm">↩️ الافتراضي</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 14: STUDENT RESULT CARD IMAGE (PNG FOR WHATSAPP)                 -->
+  <!-- ===================================================================== -->
+  <div id="studentCardModal" class="modal-backdrop hidden" style="z-index:1600;">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="scModalTitle" style="color:#0f766e;">🖼️ بطاقة نتيجة الطالب والأخطاء</h3>
+          <div id="scModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">صورة جاهزة للإرسال المباشر على واتساب</div>
+        </div>
+        <button id="closeStudentCardBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div id="scPreviewStage" class="img-preview-stage">
+        <div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة...</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button id="scShareBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة الصورة مباشرة (واتس)</button>
+        <button id="scDownloadBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل الصورة PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 15: GROUP SUMMARY REPORT IMAGE (FOR PARENTS WHATSAPP GROUP)      -->
+  <!-- ===================================================================== -->
+  <div id="groupReportModal" class="modal-backdrop hidden" style="z-index:1600;">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="color:#0f766e;">📊 تقرير المجموعة المصوّر لجروب الأهالي</h3>
+        <button id="closeGroupReportBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px;">
+        <select id="grGroupSelect" class="input" style="flex:1; min-width:170px; padding:7px 10px;"></select>
+        <button id="grGenerateBtn" type="button" class="btn btn-primary btn-sm">🎨 تحديث الصورة</button>
+      </div>
+      <label class="chk-row" style="margin:6px 0;">
+        <input type="checkbox" id="grIncludeAbsentChk" checked />
+        <span>تضمين أسماء الغائبين (إن كانت قائمة المجموعة محفوظة)</span>
+      </label>
+      <div id="grPreviewStage" class="img-preview-stage"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button id="grShareBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة الصورة (واتس)</button>
+        <button id="grDownloadBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل الصور PNG</button>
+        <button id="grCopyTextBtn" type="button" class="btn btn-outline">📋 نسخ نص للواتس</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 16: EXAM QUESTIONS EDITOR (EDIT / DELETE / ADD / RE-GRADE)       -->
+  <!-- ===================================================================== -->
+  <div id="questionEditorModal" class="modal-backdrop hidden" style="z-index:1600;">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="qeModalTitle" style="color:#0f766e;">✏️ تعديل أسئلة الامتحان</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">يمكنك حذف سؤال أو تعديله أو إضافة سؤال جديد ويُطبّق فوراً على الامتحان!</div>
+        </div>
+        <button id="closeQuestionEditorBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px;">
+        <button id="qeToggleAddBtn" type="button" class="btn btn-primary btn-sm">➕ إضافة سؤال جديد</button>
+        <button id="qeSaveAllBtn" type="button" class="btn btn-success btn-sm">💾 حفظ التعديلات في السحابة</button>
+        <button id="qeRegradeBtn" type="button" class="btn btn-amber btn-sm">🔄 إعادة تصحيح درجات الطلاب السابقين</button>
+      </div>
+
+      <div id="qeAddForm" class="qe-edit-form hidden" style="margin-bottom:12px; background:#f0fdf4; border-color:#86efac;">
+        <strong style="color:#166534; font-size:0.86rem;">➕ إضافة سؤال اختيار من متعدد جديد:</strong>
+        <input type="text" id="qeNewLesson" class="input" placeholder="اسم القسم / الوحدة (اختياري)" />
+        <textarea id="qeNewText" style="min-height:70px; margin-bottom:0;" placeholder="اكتب نص السؤال الجديد هنا..."></textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <input type="text" id="qeNewOpt0" class="input" placeholder="الاختيار (أ) *" />
+          <input type="text" id="qeNewOpt1" class="input" placeholder="الاختيار (ب) *" />
+          <input type="text" id="qeNewOpt2" class="input" placeholder="الاختيار (جـ) *" />
+          <input type="text" id="qeNewOpt3" class="input" placeholder="الاختيار (د) *" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label style="font-size:0.82rem; font-weight:800;">الإجابة الصحيحة:</label>
+          <select id="qeNewCorrect" class="input" style="width:auto; padding:5px 10px;">
+            <option value="0">أ</option><option value="1">ب</option><option value="2">جـ</option><option value="3">د</option>
+          </select>
+          <button id="qeConfirmAddBtn" type="button" class="btn btn-success btn-sm">✓ إضافة للقائمة</button>
+          <button id="qeCancelAddBtn" type="button" class="btn btn-soft btn-sm">إلغاء</button>
+        </div>
+      </div>
+
+      <div id="qeListBody" style="max-height:55vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 17: EXAM INTERFACE & COLORED WORDS EDITOR                        -->
+  <!-- ===================================================================== -->
+  <div id="uiEditorModal" class="modal-backdrop hidden" style="z-index:1600;">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">🎨 تعديل واجهة الامتحان وتلوين الكلمات</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">ظلّل أي كلمة في أي مربع واضغط على لون لتلوينها تلقائياً للفت انتباه الطالب</div>
+        </div>
+        <button id="closeUiEditorBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div class="color-toolbar" id="uiColorToolbar">
+        <span style="font-size:0.76rem; font-weight:900; color:#334155; align-self:center;">🎨 تلوين الكلمة المظلّلة:</span>
+        <button type="button" class="ct-btn" data-tag="red" style="color:#dc2626;">🔴 أحمر</button>
+        <button type="button" class="ct-btn" data-tag="green" style="color:#16a34a;">🟢 أخضر</button>
+        <button type="button" class="ct-btn" data-tag="blue" style="color:#2563eb;">🔵 أزرق</button>
+        <button type="button" class="ct-btn" data-tag="orange" style="color:#ea580c;">🟠 برتقالي</button>
+        <button type="button" class="ct-btn" data-tag="purple" style="color:#7c3aed;">🟣 بنفسجي</button>
+        <button type="button" class="ct-btn" data-tag="mark" style="background:#fef08a;">🟡 تمييز أصفر</button>
+        <button type="button" class="ct-btn" data-tag="b"><strong>B عريض</strong></button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:3px;">1) العنوان الترحيبي (أعلى كارت الدخول):</label>
+          <input type="text" id="uiHeroInput" class="input ui-editable" placeholder="اتركه فارغاً لاستخدام عنوان الامتحان الافتراضي" />
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:3px;">2) السطر الإرشادي أسفل العنوان:</label>
+          <textarea id="uiIntroInput" class="ui-editable" style="min-height:60px; margin-bottom:0;" placeholder="مثال: اختر مجموعتك وأدخل اسمك ثلاثياً..."></textarea>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:3px;">3) عنوان صندوق التعليمات:</label>
+          <input type="text" id="uiRulesTitleInput" class="input ui-editable" placeholder="⚠️ تعليمات هامة قبل الدخول:" />
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:3px;">4) نقاط التعليمات (كل نقطة في سطر — يمكنك الحذف أو الإضافة والتلوين):</label>
+          <textarea id="uiRulesListInput" class="ui-editable" style="min-height:110px; margin-bottom:0;" placeholder="كل سطر يظهر كنقطة مستقلة..."></textarea>
+        </div>
+      </div>
+
+      <div class="ui-live-preview">
+        <div style="font-size:0.75rem; font-weight:900; color:#92400e; margin-bottom:5px;">👁️ معاينة مباشرة لما سيراه الطالب:</div>
+        <div id="uiLivePreviewBox"></div>
+      </div>
+
+      <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:10px;">
+        <button id="uiSaveExamBtn" type="button" class="btn btn-primary" style="flex:1;">💾 حفظ لهذا الامتحان فقط</button>
+        <button id="uiSaveGlobalBtn" type="button" class="btn btn-success" style="flex:1;">🌍 تطبيق على كل الامتحانات</button>
+        <button id="uiResetBtn" type="button" class="btn btn-outline btn-sm">↩️ الافتراضي</button>
       </div>
     </div>
   </div>
@@ -2436,9 +2470,6 @@
     let activePaperFilter = "all";
     let dbHomeAlertShown = false;
     let dbHomeCollapsed = localStorage.getItem("fayroz_db_home_collapsed") === "1";
-    let liveNowOnly = false;
-    let lastGroupCompareText = "";
-    let lastDailyReportText = "";
 
     function getTodayKey() {
       const d = new Date();
@@ -2648,7 +2679,6 @@
       renderKPIsAndTable();
     });
 
-    let persistenceRequested = false;
     function initFirebase() {
       const fc = CFG.firebaseConfig || {};
       if (!fc.apiKey || !fc.projectId || typeof firebase === "undefined") {
@@ -2657,10 +2687,6 @@
       }
       if (!firebase.apps.length) firebase.initializeApp(fc);
       db = firebase.firestore();
-      if (!persistenceRequested && db.enablePersistence) {
-        persistenceRequested = true;
-        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-      }
       return true;
     }
 
@@ -3004,22 +3030,15 @@
         }
       }, () => {});
 
-      let catInit = false, subInit = false, legInit = false;
       db.collection(COLS.catalog).onSnapshot((snap) => {
-        if (!snap.metadata.fromCache) {
-          addTodayLocalReads(catInit ? snap.docChanges().length : Math.max(1, snap.size));
-          catInit = true;
-        }
+        addTodayLocalReads(Math.max(1, snap.size));
         catalogById = {};
         snap.forEach((doc) => { catalogById[doc.id] = { examId: doc.id, ...doc.data() }; });
         renderAll();
       }, () => {});
 
       db.collection(COLS.submissions).onSnapshot((snap) => {
-        if (!snap.metadata.fromCache) {
-          addTodayLocalReads(subInit ? snap.docChanges().length : Math.max(1, snap.size));
-          subInit = true;
-        }
+        addTodayLocalReads(Math.max(1, snap.size));
         newSubmissions = [];
         snap.forEach((doc) => { newSubmissions.push({ _docId: doc.id, _col: COLS.submissions, ...doc.data() }); });
         mergeAllSubmissions();
@@ -3029,10 +3048,7 @@
 
       if (COLS.legacy) {
         db.collection(COLS.legacy).onSnapshot((snap) => {
-          if (!snap.metadata.fromCache) {
-            addTodayLocalReads(legInit ? snap.docChanges().length : snap.size);
-            legInit = true;
-          }
+          addTodayLocalReads(snap.size);
           legacySubmissions = [];
           snap.forEach((doc) => {
             const d = doc.data() || {};
@@ -3124,7 +3140,7 @@
           const exCnt = getExamsForGrade(g.id).length;
           const opt = document.createElement("option");
           opt.value = g.id;
-          opt.textContent = `${g.shortName || g.name}${exCnt ? ` (${exCnt})` : ""}${cnt ? ` • ${cnt} ط` : ""}`;
+          opt.textContent = `${g.shortName || g.name}${exCnt ? ` • ${exCnt} اختبار` : ""}${cnt ? ` (${cnt} تسليم)` : ""}`;
           gSel.appendChild(opt);
         });
         gSel.value = activeGradeId;
@@ -3377,6 +3393,11 @@
       }
 
       const cat = classifyExamTermAndUnit(ex, ex.gradeId || activeGradeId);
+      const acChk = document.getElementById("cpAntiCheatChk");
+      const acSel = document.getElementById("cpAntiCheatMaxSel");
+      if (acChk) acChk.checked = (ex.antiCheatEnabled !== false);
+      if (acSel) acSel.value = String(Math.max(1, Math.min(3, Number(ex.antiCheatMaxWarnings) || 2)));
+
       const cpTermEl = document.getElementById("cpTermSelect");
       if (cpTermEl) {
         cpTermEl.value = cat.termId;
@@ -3701,32 +3722,6 @@
     function renderKPIsAndTable() {
       const scopeRows = getRowsByCurrentScope();
       const doneRows = scopeRows.filter(r => r.status === "completed");
-      const liveRows = scopeRows.filter(r => r.status === "in_progress" && !isRowExpired(r));
-
-      // تحديث زر وشريط المتابعة الحية (يحلّون الآن)
-      const liveBtn = document.getElementById("liveNowToggleBtn");
-      const liveBadge = document.getElementById("liveNowBadge");
-      const liveBanner = document.getElementById("liveNowBanner");
-      if (liveBtn && liveBadge && liveBanner) {
-        liveBadge.textContent = liveRows.length;
-        liveBadge.className = "badge " + (liveRows.length > 0 ? "b-done" : "b-soft");
-        liveBtn.className = "btn " + (liveNowOnly ? "live-btn-active" : (liveRows.length > 0 ? "btn-outline live-btn-has-active" : "btn-outline"));
-        if (liveNowOnly) {
-          const avgAns = liveRows.length
-            ? Math.round(liveRows.reduce((s, r) => s + (Number(r.answeredCount) || 0), 0) / liveRows.length)
-            : 0;
-          const totalSw = liveRows.reduce((s, r) => s + (Number(r.tabSwitches) || 0), 0);
-          document.getElementById("liveNowBannerStats").innerHTML = `
-            <span>🟢 يمتحنون الآن: <strong>${liveRows.length}</strong> طالب</span>
-            ${liveRows.length ? `<span>• متوسط المحلول: <strong>${avgAns}</strong> سؤال</span>` : ""}
-            ${totalSw > 0 ? `<span class="badge b-weak">⚠️ حالات خروج: ${totalSw}</span>` : ""}
-          `;
-          liveBanner.classList.remove("hidden");
-        } else {
-          liveBanner.classList.add("hidden");
-        }
-      }
-
       document.getElementById("kpiTotal").textContent = scopeRows.length;
       document.getElementById("kpiDone").textContent = doneRows.length;
       document.getElementById("kpiAvg").textContent = doneRows.length > 0
@@ -3851,13 +3846,14 @@
             <div style="display:flex; align-items:center; gap:5px;">
               ${hasEssays ? `<button type="button" class="btn btn-sm btn-amber essay-btn" style="background:#fef3c7;color:#92400e;" title="مراجعة المقالي">✍️</button>` : ""}
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-btn" title="كراسة إجابة الطالب (الصح والغلط)">📝</button>` : ""}
+              ${(isDone || hist.length > 0) ? `<button type="button" class="btn btn-sm btn-card-sm card-img-btn" title="بطاقة النتيجة والأخطاء (صورة للواتس)">🖼️</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-btn" title="إعادة تنشيط">🔄</button>
               <div class="menu-wrap">
                 <button type="button" class="btn btn-sm btn-soft row-more-btn">•••</button>
                 <div class="dropdown-panel hidden" style="min-width:190px;">
                   ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
+                  ${(isDone || hist.length > 0) ? `<button type="button" class="dd-item card-img-dd-btn"><span>🖼️ بطاقة النتيجة والأخطاء (صورة)</span></button>` : ""}
                   ${expired ? `<button type="button" class="dd-item fin-btn"><span>🔒 تثبيت النتيجة الجزئية</span></button>` : ""}
-                  <button type="button" class="dd-item edit-stu-btn"><span>✏️ تعديل الاسم / المجموعة</span></button>
                   <button type="button" class="dd-item prof-btn"><span>👤 ملف الطالب الشامل</span></button>
                   ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="dd-item"><span>📲 إرسال لولي الأمر</span></a>` : ""}
                   <div class="dd-sep"></div>
@@ -3872,12 +3868,13 @@
         const eBtn = tr.querySelector(".essay-btn"); if (eBtn) eBtn.addEventListener("click", () => openEssayReviewModal(r));
         const pBtn = tr.querySelector(".paper-btn"); if (pBtn) pBtn.addEventListener("click", () => openStudentPaperModal(r));
         const pDdBtn = tr.querySelector(".paper-dd-btn"); if (pDdBtn) pDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentPaperModal(r); });
+        const ciBtn = tr.querySelector(".card-img-btn"); if (ciBtn) ciBtn.addEventListener("click", () => openStudentCardModal(r));
+        const ciDdBtn = tr.querySelector(".card-img-dd-btn"); if (ciDdBtn) ciDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentCardModal(r); });
         tr.querySelector(".react-btn").addEventListener("click", () => openReactivateModal(r));
         const mBtn = tr.querySelector(".row-more-btn"); const mPanel = tr.querySelector(".dropdown-panel");
         mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) openAndPositionDropdown(mPanel, mBtn); });
         const fBtn = tr.querySelector(".fin-btn");
         if (fBtn) fBtn.addEventListener("click", async () => { closeAllDropdowns(); await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
-        tr.querySelector(".edit-stu-btn").addEventListener("click", () => { closeAllDropdowns(); openEditStudentModal(r); });
         tr.querySelector(".prof-btn").addEventListener("click", () => { closeAllDropdowns(); openStudentPortfolioByRow(r); });
         tr.querySelector(".del-btn").addEventListener("click", () => { closeAllDropdowns(); handleDeleteRow(r); });
         tbody.appendChild(tr);
@@ -3909,10 +3906,10 @@
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-m-btn" title="عرض إجابات الطالب كاملة">📝 إجابته</button>` : ""}
               ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn">🔒 تثبيت</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
-              <button type="button" class="btn btn-sm btn-soft edit-stu-m-btn" title="تعديل بيانات الطالب">✏️</button>
               <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤</button>
               ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm">📲</a>` : ""}
               <button type="button" class="btn btn-sm btn-danger-sm del-m-btn">🗑️</button>
+              ${(isDone || hist.length > 0) ? `<button type="button" class="btn btn-sm btn-card-sm card-img-m-btn" title="بطاقة النتيجة والأخطاء (صورة للواتس)">🖼️ بطاقة النتيجة</button>` : ""}
             </div>
           </div>
         `;
@@ -3922,9 +3919,9 @@
         const pmBtn = card.querySelector(".paper-m-btn"); if (pmBtn) pmBtn.addEventListener("click", () => openStudentPaperModal(r));
         const fmBtn = card.querySelector(".fin-m-btn"); if (fmBtn) fmBtn.addEventListener("click", async () => { await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
         card.querySelector(".react-m-btn").addEventListener("click", () => openReactivateModal(r));
-        card.querySelector(".edit-stu-m-btn").addEventListener("click", () => openEditStudentModal(r));
         card.querySelector(".prof-m-btn").addEventListener("click", () => openStudentPortfolioByRow(r));
         card.querySelector(".del-m-btn").addEventListener("click", () => handleDeleteRow(r));
+        const cimBtn = card.querySelector(".card-img-m-btn"); if (cimBtn) cimBtn.addEventListener("click", () => openStudentCardModal(r));
         mobWrap.appendChild(card);
       });
     }
@@ -4524,23 +4521,9 @@
       navigator.clipboard.writeText(link).then(() => showToast("📋 تم نسخ رابط الطلاب بنجاح!", "success"));
     });
 
-    function setLiveNowMode(enabled) {
-      liveNowOnly = !!enabled;
-      document.getElementById("statusFilter").value = liveNowOnly ? "in_progress" : "all";
-      resultsCurrentPage = 1;
-      renderKPIsAndTable();
-    }
-    document.getElementById("liveNowToggleBtn").addEventListener("click", () => setLiveNowMode(!liveNowOnly));
-    document.getElementById("exitLiveNowBtn").addEventListener("click", () => setLiveNowMode(false));
-
     ["searchInput", "statusFilter", "tierFilter", "sortSelect"].forEach((id) => {
-      const handler = () => {
-        if (id === "statusFilter") liveNowOnly = (document.getElementById("statusFilter").value === "in_progress");
-        resultsCurrentPage = 1;
-        renderKPIsAndTable();
-      };
-      document.getElementById(id).addEventListener("input", handler);
-      document.getElementById(id).addEventListener("change", handler);
+      document.getElementById(id).addEventListener("input", () => { resultsCurrentPage = 1; renderKPIsAndTable(); });
+      document.getElementById(id).addEventListener("change", () => { resultsCurrentPage = 1; renderKPIsAndTable(); });
     });
 
     // Group & Roster Manager Modal
@@ -4613,125 +4596,6 @@
       gmRosterEditor.classList.add("hidden");
       renderGmList();
       showToast("✓ تم تحديث القائمة (اضغط حفظ في السحابة)", "info");
-    });
-
-    // استيراد قائمة طلاب المجموعة مباشرة من ملف Excel أو CSV
-    function parseDelimitedTextToRows(text) {
-      const clean = String(text || "").replace(/^\uFEFF/, "");
-      const lines = clean.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (!lines.length) return [];
-      const sample = lines[0];
-      const delim = sample.includes("\t") ? "\t" : (sample.split(";").length > sample.split(",").length ? ";" : ",");
-      return lines.map((line) => {
-        const cols = [];
-        let cur = "", inQ = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-            else inQ = !inQ;
-          } else if (ch === delim && !inQ) {
-            cols.push(cur.trim()); cur = "";
-          } else { cur += ch; }
-        }
-        cols.push(cur.trim());
-        return cols;
-      });
-    }
-
-    function extractRosterLinesFromRows(rows) {
-      if (!Array.isArray(rows) || !rows.length) return [];
-      const headerRe = /^(?:الاسم|اسم|اسم الطالب|الطالب|الكود|كود|كود الطالب|الموبايل|موبايل|رقم|الهاتف|التليفون|م|مسلسل|#|no\.?|name|student|code|id|phone|mobile)$/i;
-      let startIdx = 0;
-      const firstNonEmpty = rows[0].map(c => String(c ?? "").trim()).filter(Boolean);
-      if (firstNonEmpty.length && firstNonEmpty.some(c => headerRe.test(c) || /اسم الطالب|كود الطالب|رقم الموبايل/i.test(c))) {
-        startIdx = 1;
-      }
-
-      const out = [];
-      for (let i = startIdx; i < rows.length; i++) {
-        const cells = (rows[i] || []).map(c => String(c ?? "").trim()).filter(Boolean);
-        if (!cells.length) continue;
-        if (cells.length === 1) {
-          out.push(cells[0]);
-          continue;
-        }
-        // تحديد عمود الاسم (يحتوي حروفاً عربية أو إنجليزية وليس أرقاماً صرفة)
-        let nameIdx = -1;
-        let bestNameScore = -1;
-        cells.forEach((val, idx) => {
-          const letters = (val.match(/[\u0600-\u06FFa-zA-Z]/g) || []).length;
-          if (letters >= 2 && letters > bestNameScore) {
-            bestNameScore = letters;
-            nameIdx = idx;
-          }
-        });
-
-        // تحديد عمود الكود/الموبايل (تجاهل عمود المسلسل 1,2,3 إذا وجد عمود كود أوضح)
-        let codeIdx = -1;
-        const digitCandidates = [];
-        cells.forEach((val, idx) => {
-          if (idx === nameIdx) return;
-          const d = normalizeDigitsOnly(val);
-          if (d.length >= 2) digitCandidates.push({ idx, val, dlen: d.length });
-        });
-        if (digitCandidates.length === 1) {
-          codeIdx = digitCandidates[0].idx;
-        } else if (digitCandidates.length > 1) {
-          // نفضل العمود ذو الأرقام الأطول (كود الطالب أو الموبايل وليس رقم الصف)
-          digitCandidates.sort((a, b) => b.dlen - a.dlen);
-          codeIdx = digitCandidates[0].idx;
-        }
-
-        if (nameIdx !== -1 && codeIdx !== -1) {
-          out.push(`${cells[codeIdx]} - ${cells[nameIdx]}`);
-        } else if (nameIdx !== -1) {
-          out.push(cells[nameIdx]);
-        } else {
-          out.push(cells.join(" - "));
-        }
-      }
-      return [...new Set(out.map(s => s.trim()).filter(Boolean))];
-    }
-
-    document.getElementById("gmImportRosterBtn").addEventListener("click", () => {
-      const inp = document.getElementById("gmRosterFileInput");
-      inp.value = "";
-      inp.click();
-    });
-
-    document.getElementById("gmRosterFileInput").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const ext = (file.name.split(".").pop() || "").toLowerCase();
-        let rows = [];
-        if ((ext === "xlsx" || ext === "xls") && typeof XLSX !== "undefined") {
-          const buf = await file.arrayBuffer();
-          const wb = XLSX.read(buf, { type: "array" });
-          const firstSheet = wb.Sheets[wb.SheetNames[0]];
-          rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
-        } else if (ext === "xlsx" || ext === "xls") {
-          showToast("⚠️ تعذر تحميل مكتبة Excel (تحقق من الاتصال بالإنترنت أو احفظ الملف بصيغة CSV).", "warn", 4500);
-          return;
-        } else {
-          const text = await file.text();
-          rows = parseDelimitedTextToRows(text);
-        }
-
-        const imported = extractRosterLinesFromRows(rows);
-        if (!imported.length) {
-          showToast("⚠️ لم يتم العثور على أسماء طلاب صالحة داخل الملف.", "warn");
-          return;
-        }
-        const existing = gmRosterTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        const merged = [...new Set([...existing, ...imported])];
-        const addedCount = merged.length - existing.length;
-        gmRosterTextarea.value = merged.join("\n");
-        showToast(`📥 تم استيراد (${imported.length}) طالب (أُضيف ${addedCount} جديد) — اضغط «تطبيق القائمة» ثم «حفظ في السحابة»`, "success", 4500);
-      } catch (err) {
-        showToast("⚠️ تعذر قراءة الملف: " + err.message, "error");
-      }
     });
     document.getElementById("gmSaveBtn").addEventListener("click", async () => {
       if (!db) return;
@@ -5570,25 +5434,19 @@
       tag.className = "db-alert-tag " + st.level;
       tag.textContent = st.tagText;
 
-      document.getElementById("dbHomeMiniSum").innerHTML = `${st.totalSubs} سجل • ${st.totalCatalog} امتحان • <span class="ltr-num">${st.sizeStr}</span>`;
+      document.getElementById("dbHomeMiniSum").textContent = `${st.totalSubs} سجل • ${st.totalCatalog} امتحان • ${st.sizeStr}`;
       document.getElementById("dbStatStudents").textContent = st.uniqueStudents;
       document.getElementById("dbStatRecords").textContent = `${st.totalSubs} (${st.totalCatalog} اختبار)`;
-      document.getElementById("dbStatSize").innerHTML = `<span class="ltr-num">${st.sizeStr} / 1 GB</span>`;
-      document.getElementById("dbStatReads").innerHTML = `<span class="ltr-num">${st.todayReads.toLocaleString("en-US")} / 50k</span>`;
+      document.getElementById("dbStatSize").textContent = `${st.sizeStr} / 1 GB`;
+      document.getElementById("dbStatReads").textContent = `${st.todayReads.toLocaleString("en-US")} / 50k`;
 
-      const stFill = document.getElementById("dbHomeStorageFill");
-      const stLvl = st.storagePct >= 75 ? "danger" : (st.storagePct >= 45 ? "warn" : "");
-      stFill.className = "db-bar-fill" + (stLvl ? " " + stLvl : "");
-      stFill.style.width = `${Math.max(1, st.storagePct).toFixed(1)}%`;
-      document.getElementById("dbHomeStorageLabel").innerHTML = `💾 السعة الثابتة: <span class="ltr-num">${st.sizeStr} / 1 GB</span>`;
-      document.getElementById("dbHomeStoragePct").textContent = `${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}%`;
+      const barFill = document.getElementById("dbHomeBarFill");
+      barFill.className = "db-bar-fill" + (st.level === "warn" ? " warn" : (st.level === "danger" ? " danger" : ""));
+      barFill.style.width = `${st.barPct.toFixed(1)}%`;
 
-      const rdFill = document.getElementById("dbHomeReadsFill");
-      const rdLvl = st.readsPct >= 80 ? "danger" : (st.readsPct >= 50 ? "warn" : "");
-      rdFill.className = "db-bar-fill" + (rdLvl ? " " + rdLvl : "");
-      rdFill.style.width = `${Math.max(1, st.readsPct).toFixed(1)}%`;
-      document.getElementById("dbHomeReadsLabel").textContent = `⚡ قراءات اليوم (تتجدد كل 24 ساعة • الفتحة ~${st.readsPerOpen})`;
-      document.getElementById("dbHomeReadsPct").textContent = `${st.readsPct < 1 && st.todayReads > 0 ? "<1" : Math.round(st.readsPct)}%`;
+      document.getElementById("dbHomeBarLabel").textContent =
+        `تكلفة الفتحة الواحدة: ~${st.readsPerOpen} قراءة • السعة المستخدمة: ${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}% من 1 GB`;
+      document.getElementById("dbHomeBarPct").textContent = `${Math.round(st.barPct)}%`;
 
       const projId = (CFG.firebaseConfig && CFG.firebaseConfig.projectId) || "";
       const consoleLink = document.getElementById("dbConsoleUsageLink");
@@ -5603,8 +5461,8 @@
         dbHomeAlertShown = true;
         showToast(
           st.level === "danger"
-            ? "🔴 تنبيه: استهلاك قاعدة البيانات مرتفع! يُفضّل أخذ نسخة احتياطية وتنظيف القديم الآن."
-            : "🟡 ملاحظة: بدأ استهلاك قاعدة البيانات في الزيادة، يمكنك متابعته من عدّاد Firebase.",
+            ? "🔴 تنبيه: عدد سجلات قاعدة البيانات مرتفع! يُفضّل تصفير الامتحانات القديمة الآن."
+            : "🟡 ملاحظة: بدأ عدد سجلات قاعدة البيانات في الزيادة، يمكنك أرشفة القديم من عدّاد Firebase.",
           st.level === "danger" ? "error" : "warn",
           5000
         );
@@ -5648,49 +5506,6 @@
       btn.textContent = cnt > 0 ? `🗑️ حذف الامتحانات المحددة نهائياً (${cnt})` : "🗑️ حذف الامتحانات المحددة نهائياً";
     }
 
-    function renderDbExamsChecklistOnly() {
-      const listEl = document.getElementById("dbExamsChecklist");
-      if (!listEl) return;
-      const q = normalizeArabic(document.getElementById("dbExSearchInput").value);
-      const gFilt = document.getElementById("dbExGradeFilter").value || "all";
-
-      const allCatExams = Object.values(catalogById)
-        .filter((ex) => {
-          if (gFilt !== "all" && ex.gradeId !== gFilt) return false;
-          if (q) {
-            const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].name) || "";
-            const hay = normalizeArabic(`${ex.examTitle || ""} ${ex.examId || ""} ${ex.filePath || ""} ${gName}`);
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0));
-
-      if (!allCatExams.length) {
-        listEl.innerHTML = `<div class="empty-state" style="padding:10px;">لا توجد امتحانات مطابقة للبحث.</div>`;
-        syncCheckedExamsUI();
-        return;
-      }
-      listEl.innerHTML = allCatExams.map((ex) => {
-        const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || ex.gradeId || "";
-        const subCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
-        return `
-          <label class="db-exam-chk-row">
-            <div class="db-exam-chk-left">
-              <input type="checkbox" class="row-chk db-ex-chk" value="${escapeHtml(ex.examId)}" data-subs="${subCnt}" />
-              <div style="min-width:0;">
-                <div class="db-exam-chk-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
-                <div class="sub-txt">${escapeHtml(gName)} • ${escapeHtml(ex.filePath || ex.fileName || "")}</div>
-              </div>
-            </div>
-            <span class="badge ${subCnt > 0 ? "b-react" : "b-soft"}" style="flex-shrink:0;">${subCnt} تسليم</span>
-          </label>
-        `;
-      }).join("");
-      listEl.querySelectorAll(".db-ex-chk").forEach(chk => chk.addEventListener("change", syncCheckedExamsUI));
-      syncCheckedExamsUI();
-    }
-
     function renderDbCleanupModal() {
       const st = computeDbUsageStats();
 
@@ -5699,13 +5514,13 @@
           <span>📊 ${st.totalSubs} سجل (${st.uniqueStudents} طالب • ${st.totalCatalog} امتحان)</span>
           <span class="db-alert-tag ${st.level}">${st.tagText}</span>
         </div>
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.76rem; font-weight:800; color:#334155; margin-top:5px;">
-          <span>💾 السعة الثابتة: <span class="ltr-num">${st.sizeStr} / 1 GB</span> (${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}%)</span>
-          <span>⚡ قراءات اليوم: <span class="ltr-num">${st.todayReads.toLocaleString("en-US")} / 50,000</span></span>
+        <div style="display:flex; justify-content:space-between; font-size:0.76rem; font-weight:800; color:#334155; margin-top:5px;">
+          <span>💾 الحجم التقريبي: ${st.sizeStr} / 1 GB</span>
+          <span>⚡ قراءات اليوم: ${st.todayReads.toLocaleString("en-US")} / 50,000</span>
         </div>
-        <div class="db-bar"><div class="db-bar-fill ${st.level === "ok" ? "" : st.level}" style="width:${Math.max(1, st.storagePct).toFixed(1)}%"></div></div>
+        <div class="db-bar"><div class="db-bar-fill ${st.level === "ok" ? "" : st.level}" style="width:${st.barPct.toFixed(1)}%"></div></div>
         <div style="font-size:0.74rem; color:#475569; font-weight:700; margin-top:5px;">
-          مساحة 1 GB ثابتة وتكفي عشرات الآلاف من السجلات، بينما حصة 50,000 قراءة يومية تتجدد تلقائياً كل 24 ساعة.
+          باقة Firebase المجانية تعطيك 1 جيجابايت تخزين و 50,000 قراءة يومياً؛ حذف سجلات الدفعات السابقة والامتحانات التجريبية يُبقي لوحة التحكم سريعة دائماً.
         </div>
       `;
 
@@ -5738,28 +5553,33 @@
       if ([...gSel.options].some(o => o.value === prevG)) gSel.value = prevG;
       else gSel.value = activeGradeId;
 
-      // 4) فلتر الصفوف وقائمة الامتحانات المسجلة
-      const gf = document.getElementById("dbExGradeFilter");
-      if (gf) {
-        const prevGF = gf.value || "all";
-        gf.innerHTML = `<option value="all">كل الصفوف</option>`;
-        STAGES.forEach((stItem) => {
-          stItem.grades.forEach((g) => {
-            const opt = document.createElement("option");
-            opt.value = g.id;
-            opt.textContent = g.shortName || g.name;
-            gf.appendChild(opt);
-          });
-        });
-        if ([...gf.options].some(o => o.value === prevGF)) gf.value = prevGF;
+      // 4) قائمة الامتحانات المسجلة في القاعدة (لحذف امتحانات/ملفات محددة بالكامل)
+      const listEl = document.getElementById("dbExamsChecklist");
+      const allCatExams = Object.values(catalogById).sort((a, b) =>
+        ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0)
+      );
+      if (!allCatExams.length) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:10px;">لا توجد امتحانات مسجلة في القاعدة حالياً.</div>`;
+      } else {
+        listEl.innerHTML = allCatExams.map((ex) => {
+          const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || ex.gradeId || "";
+          const subCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
+          return `
+            <label class="db-exam-chk-row">
+              <div class="db-exam-chk-left">
+                <input type="checkbox" class="row-chk db-ex-chk" value="${escapeHtml(ex.examId)}" />
+                <div style="min-width:0;">
+                  <div class="db-exam-chk-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
+                  <div class="sub-txt">${escapeHtml(gName)} • ${escapeHtml(ex.filePath || ex.fileName || "")}</div>
+                </div>
+              </div>
+              <span class="badge ${subCnt > 0 ? "b-react" : "b-soft"}" style="flex-shrink:0;">${subCnt} تسليم</span>
+            </label>
+          `;
+        }).join("");
+        listEl.querySelectorAll(".db-ex-chk").forEach(chk => chk.addEventListener("change", syncCheckedExamsUI));
       }
-      renderDbExamsChecklistOnly();
-
-      const resetAllBtn = document.getElementById("dbResetAllSubsBtn");
-      if (resetAllBtn) {
-        resetAllBtn.disabled = !allSubmissions.length;
-        resetAllBtn.textContent = `🔥 تصفير كل تسليمات القاعدة (${allSubmissions.length})`;
-      }
+      syncCheckedExamsUI();
     }
 
     document.getElementById("dbDeleteCheckedExamsBtn").addEventListener("click", async () => {
@@ -5864,353 +5684,6 @@
       } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
     });
 
-    // ================= BACKUP, EXAMS FILTER & FULL RESET LOGIC =================
-    document.getElementById("dbExSearchInput").addEventListener("input", renderDbExamsChecklistOnly);
-    document.getElementById("dbExGradeFilter").addEventListener("change", renderDbExamsChecklistOnly);
-    document.getElementById("dbSelectEmptyExamsBtn").addEventListener("click", () => {
-      let picked = 0;
-      document.querySelectorAll("#dbExamsChecklist .db-ex-chk").forEach((chk) => {
-        const isEmpty = Number(chk.getAttribute("data-subs")) === 0;
-        chk.checked = isEmpty;
-        if (isEmpty) picked++;
-      });
-      syncCheckedExamsUI();
-      showToast(picked ? `☑️ تم تحديد (${picked}) امتحان فارغ بدون تسليمات` : "لا توجد امتحانات فارغة في القائمة المعروضة", "info");
-    });
-    document.getElementById("dbUncheckAllExamsBtn").addEventListener("click", () => {
-      document.querySelectorAll("#dbExamsChecklist .db-ex-chk").forEach(chk => { chk.checked = false; });
-      syncCheckedExamsUI();
-    });
-
-    document.getElementById("dbBackupJsonBtn").addEventListener("click", () => {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        brand: getBrandName(),
-        submissions: allSubmissions,
-        catalog: catalogById,
-        groupsByGrade,
-        rostersByGrade,
-        brandingConfig
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `fayroz_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      showToast("💾 تم تنزيل النسخة الاحتياطية الكاملة بنجاح!", "success");
-    });
-
-    document.getElementById("dbBackupAllCsvBtn").addEventListener("click", () => {
-      if (!allSubmissions.length) { showToast("لا توجد درجات لتصديرها حالياً.", "info"); return; }
-      downloadCsvForRows(allSubmissions, `ارشيف_كل_الدرجات_${new Date().toISOString().slice(0, 10)}.csv`);
-      showToast("📊 تم تنزيل شيت Excel بكل الدرجات!", "success");
-    });
-
-    document.getElementById("dbResetAllSubsBtn").addEventListener("click", async () => {
-      if (!db) return;
-      if (!allSubmissions.length) { showToast("لا توجد تسليمات في القاعدة بالفعل.", "info"); return; }
-      const ok1 = await showConfirm({
-        title: "تصفير جميع تسليمات القاعدة بالكامل",
-        message: `سيتم مسح (${allSubmissions.length}) سجل تسليم من جميع الصفوف نهائياً من Firestore (ستبقى المجموعات وقوائم الطلاب والامتحانات). يُنصح بتنزيل نسخة احتياطية أولاً. هل تريد المتابعة؟`,
-        confirmText: "⚠️ نعم، متابعة التصفير",
-        danger: true
-      });
-      if (!ok1) return;
-      const ok2 = await showConfirm({
-        title: "تأكيد نهائي قبل المسح",
-        message: "هل أنت متأكد تماماً أنك حفظت نسختك الاحتياطية وتريد حذف جميع تسليمات الطلاب الآن؟ لا يمكن التراجع بعد هذه الخطوة.",
-        confirmText: `🔥 احذف الكل (${allSubmissions.length})`,
-        danger: true
-      });
-      if (!ok2) return;
-      try {
-        const deleted = await batchDeleteRowsFromFirestore(allSubmissions.slice());
-        showToast(`🔥 تم تصفير قاعدة التسليمات بنجاح (${deleted} سجل)!`, "success", 4500);
-        setTimeout(renderDbCleanupModal, 400);
-      } catch (err) { showToast("⚠️ تعذر التصفير: " + err.message, "error"); }
-    });
-
-    // ================= MODAL 14: EDIT STUDENT RECORD =================
-    const editStudentModal = document.getElementById("editStudentModal");
-    let editStudentTarget = null;
-    function openEditStudentModal(r) {
-      editStudentTarget = r;
-      document.getElementById("esNameInput").value = r.studentName || "";
-      document.getElementById("esGroupInput").value = r.studentGroup || "";
-      document.getElementById("esPhoneInput").value = r.studentPhone || r.studentKey || "";
-      const dl = document.getElementById("esGroupDatalist");
-      const grps = groupsByGrade[r.gradeId] || [];
-      dl.innerHTML = grps.map(g => `<option value="${escapeHtml(g)}"></option>`).join("");
-      editStudentModal.classList.remove("hidden");
-    }
-    document.getElementById("closeEditStudentBtn").addEventListener("click", () => editStudentModal.classList.add("hidden"));
-    document.getElementById("saveEditStudentBtn").addEventListener("click", async () => {
-      if (!db || !editStudentTarget) return;
-      const newName = document.getElementById("esNameInput").value.trim();
-      const newGroup = document.getElementById("esGroupInput").value.trim();
-      const newPhone = document.getElementById("esPhoneInput").value.trim();
-      if (newName.length < 2) { showToast("⚠️ اكتب اسم الطالب بشكل صحيح.", "warn"); return; }
-      const btn = document.getElementById("saveEditStudentBtn");
-      btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
-      try {
-        await db.collection(editStudentTarget._col || COLS.submissions).doc(editStudentTarget._docId).set({
-          studentName: newName,
-          studentGroup: newGroup,
-          studentPhone: newPhone,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-        editStudentModal.classList.add("hidden");
-        showToast("✅ تم تعديل بيانات الطالب وحفظها فوراً!", "success");
-      } catch (err) {
-        showToast("⚠️ تعذر التعديل: " + err.message, "error");
-      } finally {
-        btn.disabled = false; btn.textContent = "💾 حفظ التعديلات";
-      }
-    });
-
-    // ================= MODAL 15: GROUP PERFORMANCE COMPARISON =================
-    const groupCompareModal = document.getElementById("groupCompareModal");
-    function renderGroupCompareModal() {
-      const gInfo = GRADES_MAP[activeGradeId] || {};
-      const ex = catalogById[activeExamId];
-      const examRows = allSubmissions.filter((s) => {
-        if (s.gradeId !== activeGradeId) return false;
-        if (activeExamId && s.examId !== activeExamId) return false;
-        return true;
-      });
-      const configured = groupsByGrade[activeGradeId] || [];
-      const submittedGrps = examRows.map(r => (r.studentGroup || "").trim()).filter(Boolean);
-      const allGroupNames = [...new Set([...configured, ...submittedGrps])];
-      const hasUnassigned = examRows.some(r => !(r.studentGroup || "").trim());
-      if (hasUnassigned) allGroupNames.push("بدون مجموعة");
-
-      document.getElementById("gcModalTitle").textContent = `📊 مقارنة مجموعات ${gInfo.shortName || activeGradeId}`;
-      document.getElementById("gcModalSub").textContent = ex ? (ex.examTitle || ex.examId) : "جميع اختبارات هذا الصف";
-
-      const body = document.getElementById("gcModalBody");
-      if (!allGroupNames.length) {
-        body.innerHTML = `<div class="empty-state">لا توجد مجموعات أو تسليمات لمقارنتها في هذا الصف بعد.</div>`;
-        lastGroupCompareText = "";
-        return;
-      }
-
-      const stats = allGroupNames.map((gName) => {
-        const rows = examRows.filter(r => ((r.studentGroup || "").trim() || "بدون مجموعة") === gName);
-        const done = rows.filter(r => r.status === "completed");
-        const avgPct = done.length ? Math.round(done.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / done.length) : null;
-        const passCnt = done.filter(r => (Number(r.percentage) || 0) >= 60).length;
-        const passRate = done.length ? Math.round((passCnt / done.length) * 100) : null;
-        const excCnt = done.filter(r => (Number(r.percentage) || 0) >= 80).length;
-        const topRow = done.length ? done.reduce((b, r) => ((Number(r.score) || 0) > (Number(b.score) || 0) ? r : b), done[0]) : null;
-        const roster = gName === "بدون مجموعة" ? [] : getSavedRosterFor(activeGradeId, gName);
-        let absentCnt = null;
-        let attendPct = null;
-        if (roster.length) {
-          const m = computeRosterMatches(roster, rows);
-          absentCnt = m.absent.length;
-          attendPct = Math.round(((roster.length - absentCnt) / roster.length) * 100);
-        }
-        return { gName, entered: rows.length, doneCnt: done.length, avgPct, passRate, excCnt, topRow, rosterLen: roster.length, absentCnt, attendPct };
-      }).sort((a, b) => (b.avgPct ?? -1) - (a.avgPct ?? -1) || b.doneCnt - a.doneCnt);
-
-      const medals = ["🥇", "🥈", "🥉"];
-      body.innerHTML = stats.map((st, idx) => {
-        const rankIcon = (st.avgPct !== null && idx < 3) ? medals[idx] : `#${idx + 1}`;
-        const tier = st.avgPct !== null ? getTierInfo(st.avgPct) : null;
-        return `
-          <div class="gc-card ${idx === 0 && st.avgPct !== null ? "rank-1" : ""}">
-            <div class="gc-top">
-              <div class="gc-name">${rankIcon} ${escapeHtml(st.gName)}</div>
-              <div>
-                ${st.avgPct !== null ? `<strong style="color:#0f766e; font-size:0.96rem;">${st.avgPct}%</strong> <span class="badge ${tier.cls}">${tier.label}</span>` : `<span class="badge b-soft">لا توجد تسليمات مكتملة</span>`}
-              </div>
-            </div>
-            <div class="gc-metrics">
-              <span class="badge b-react">👤 دخلوا: ${st.entered}${st.rosterLen ? ` / ${st.rosterLen} (${st.attendPct}%)` : ""}</span>
-              <span class="badge b-done">✅ أنهوا: ${st.doneCnt}</span>
-              ${st.passRate !== null ? `<span class="badge b-good">🎯 نجاح: ${st.passRate}%</span>` : ""}
-              ${st.doneCnt > 0 ? `<span class="badge b-exc">🌟 متفوقون: ${st.excCnt}</span>` : ""}
-              ${st.topRow ? `<span class="badge b-prog">🏆 أعلى درجة: ${st.topRow.score}/${st.topRow.total || 30}</span>` : ""}
-              ${st.absentCnt !== null ? `<span class="badge b-weak">❌ غائبون: ${st.absentCnt}</span>` : ""}
-            </div>
-            <div class="gc-bar"><div class="gc-bar-fill" style="width:${st.avgPct ?? 0}%;"></div></div>
-          </div>
-        `;
-      }).join("");
-
-      const lines = [
-        `📊 *مقارنة أداء مجموعات ${gInfo.name || activeGradeId}*`,
-        ex ? `📝 *الاختبار:* ${ex.examTitle || ex.examId}` : "",
-        `${getBrandName()} — ${getTeacherName()}`,
-        "——————————————"
-      ].filter(Boolean);
-      stats.forEach((st, idx) => {
-        const ic = (st.avgPct !== null && idx < 3) ? medals[idx] : `${idx + 1})`;
-        const attStr = st.rosterLen ? ` | حضور: ${st.entered}/${st.rosterLen} (${st.attendPct}%)` : ` | دخلوا: ${st.entered}`;
-        const avgStr = st.avgPct !== null ? `متوسط: *${st.avgPct}%* | نجاح: ${st.passRate}% | متفوقون: ${st.excCnt}` : "لم يُسلّم أحد بعد";
-        lines.push(`${ic} *${st.gName}*: ${avgStr}${attStr}`);
-      });
-      lastGroupCompareText = lines.join("\n");
-    }
-
-    document.getElementById("openGroupCompareBtn").addEventListener("click", () => {
-      closeAllDropdowns();
-      renderGroupCompareModal();
-      groupCompareModal.classList.remove("hidden");
-    });
-    document.getElementById("closeGroupCompareBtn").addEventListener("click", () => groupCompareModal.classList.add("hidden"));
-    document.getElementById("copyGroupCompareBtn").addEventListener("click", () => {
-      if (!lastGroupCompareText) { showToast("لا توجد بيانات مقارنة لنسخها.", "warn"); return; }
-      navigator.clipboard.writeText(lastGroupCompareText).then(() => showToast("📋 تم نسخ مقارنة المجموعات للواتساب!", "success"));
-    });
-
-    // ================= MODAL 16: END OF DAY REPORT =================
-    const dailyReportModal = document.getElementById("dailyReportModal");
-    function getLocalDateKeyFromMs(ms) {
-      if (!ms || isNaN(ms)) return "";
-      const d = new Date(Number(ms));
-      if (isNaN(d.getTime())) return "";
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    function renderDailyReportModal() {
-      const dateInp = document.getElementById("drDateInput");
-      if (!dateInp.value) dateInp.value = getTodayKey();
-      const targetDate = dateInp.value;
-
-      const gSel = document.getElementById("drGradeFilter");
-      const prevG = gSel.value || "all";
-      gSel.innerHTML = `<option value="all">كل الصفوف</option>`;
-      STAGES.forEach((st) => {
-        const og = document.createElement("optgroup");
-        og.label = st.name;
-        st.grades.forEach((g) => {
-          const opt = document.createElement("option");
-          opt.value = g.id;
-          opt.textContent = g.name;
-          og.appendChild(opt);
-        });
-        gSel.appendChild(og);
-      });
-      if ([...gSel.options].some(o => o.value === prevG)) gSel.value = prevG;
-
-      const gradeFilt = gSel.value;
-      const dayRows = allSubmissions.filter((r) => {
-        if (gradeFilt !== "all" && r.gradeId !== gradeFilt) return false;
-        const ts = Number(r.finishedAtMs || r.startedAtMs || 0);
-        if (ts > 0) return getLocalDateKeyFromMs(ts) === targetDate;
-        return false;
-      });
-
-      const doneRows = dayRows.filter(r => r.status === "completed");
-      const expiredRows = dayRows.filter(isRowExpired);
-      const weakRows = doneRows.filter(r => (Number(r.percentage) || 0) < 60);
-      const activeExamIds = [...new Set(dayRows.map(r => r.examId).filter(Boolean))];
-      const avgPct = doneRows.length ? Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length) : null;
-
-      document.getElementById("drModalSub").textContent = `تقرير يوم ${targetDate} • ${gradeFilt === "all" ? "كل الصفوف" : ((GRADES_MAP[gradeFilt] && GRADES_MAP[gradeFilt].name) || gradeFilt)}`;
-
-      document.getElementById("drKpiGrid").innerHTML = `
-        <div class="paper-stat"><div class="k">دخلوا اليوم</div><div class="v">${dayRows.length}</div></div>
-        <div class="paper-stat ok"><div class="k">أنهوا (${activeExamIds.length} اختبار)</div><div class="v">${doneRows.length}</div></div>
-        <div class="paper-stat"><div class="k">المتوسط العام</div><div class="v">${avgPct !== null ? avgPct + "%" : "—"}</div></div>
-        <div class="paper-stat bad"><div class="k">تحت 60% / منتهي</div><div class="v">${weakRows.length + expiredRows.length}</div></div>
-      `;
-
-      const topList = doneRows.slice().sort((a, b) => (Number(b.percentage) || 0) - (Number(a.percentage) || 0) || (Number(b.score) || 0) - (Number(a.score) || 0)).slice(0, 10);
-
-      // حساب الغائبين في الامتحانات النشطة اليوم للمجموعات ذات القوائم المحفوظة
-      const absentGroups = [];
-      activeExamIds.forEach((eid) => {
-        const exRowsAll = allSubmissions.filter(s => s.examId === eid);
-        const exObj = catalogById[eid] || exRowsAll[0] || {};
-        const gid = exObj.gradeId;
-        if (!gid || (gradeFilt !== "all" && gid !== gradeFilt)) return;
-        const grps = Object.keys(rostersByGrade[gid] || {});
-        grps.forEach((gName) => {
-          const roster = getSavedRosterFor(gid, gName);
-          if (!roster.length) return;
-          const grpDayActivity = dayRows.some(r => r.examId === eid && (r.studentGroup || "").trim() === gName);
-          if (!grpDayActivity) return;
-          const grpExamRows = exRowsAll.filter(r => (r.studentGroup || "").trim() === gName);
-          const { absent } = computeRosterMatches(roster, grpExamRows);
-          if (absent.length) {
-            absentGroups.push({
-              gradeShort: (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid,
-              groupName: gName,
-              examTitle: exObj.examTitle || eid,
-              absent
-            });
-          }
-        });
-      });
-
-      const body = document.getElementById("drBody");
-      if (!dayRows.length) {
-        body.innerHTML = `<div class="empty-state">لا توجد تسليمات مسجلة في تاريخ (${escapeHtml(targetDate)}).</div>`;
-      } else {
-        let htmlOut = "";
-        if (topList.length) {
-          htmlOut += `<div class="dr-sec"><h4>🏆 أوائل اليوم (أعلى ${topList.length}):</h4><ul>${topList.map((r, i) => `<li>${i + 1}) ${escapeHtml(r.studentName)} (${escapeHtml((GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].shortName) || "")} - ${escapeHtml(r.studentGroup || "")}) — <strong style="color:#0f766e;">${r.score}/${r.total || 30} (${r.percentage}%)</strong></li>`).join("")}</ul></div>`;
-        }
-        if (weakRows.length || expiredRows.length) {
-          const needItems = [
-            ...weakRows.map(r => `<li>📉 ${escapeHtml(r.studentName)} (${escapeHtml(r.studentGroup || "")}) — ${r.score}/${r.total || 30} (${r.percentage}%)</li>`),
-            ...expiredRows.map(r => `<li>⏱️ ${escapeHtml(r.studentName)} (${escapeHtml(r.studentGroup || "")}) — انتهى الوقت بدون تسليم</li>`)
-          ];
-          htmlOut += `<div class="dr-sec warn-sec"><h4>⚠️ يحتاجون متابعة (${needItems.length}):</h4><ul>${needItems.join("")}</ul></div>`;
-        }
-        if (absentGroups.length) {
-          htmlOut += `<div class="dr-sec abs-sec"><h4>❌ الغائبون في امتحانات اليوم:</h4>${absentGroups.map(ag => `<div style="margin-bottom:6px;"><strong style="font-size:0.8rem; color:#7f1d1d;">${escapeHtml(ag.gradeShort)} • ${escapeHtml(ag.groupName)} (${ag.absent.length} غائب)</strong><ul>${ag.absent.map(n => `<li>${escapeHtml(n)}</li>`).join("")}</ul></div>`).join("")}</div>`;
-        }
-        body.innerHTML = htmlOut;
-      }
-
-      const lines = [
-        `📅 *تقرير نهاية اليوم — ${targetDate}*`,
-        `🏫 *${getBrandName()}*`,
-        gradeFilt !== "all" ? `🎓 *الصف:* ${(GRADES_MAP[gradeFilt] && GRADES_MAP[gradeFilt].name) || gradeFilt}` : "",
-        `📊 دخلوا: *${dayRows.length}* | أنهوا: *${doneRows.length}* | المتوسط: *${avgPct !== null ? avgPct + "%" : "—"}*`,
-        "——————————————"
-      ].filter(Boolean);
-
-      if (topList.length) {
-        lines.push("🏆 *أوائل اليوم:*");
-        topList.forEach((r, i) => lines.push(`${i + 1}) ${r.studentName} (${r.studentGroup || ""}) — *${r.score}/${r.total || 30}* (${r.percentage}%)`));
-      }
-      if (weakRows.length || expiredRows.length) {
-        lines.push("", "⚠️ *طلاب يحتاجون متابعة:*");
-        weakRows.forEach(r => lines.push(`• ${r.studentName} (${r.studentGroup || ""}) — ${r.score}/${r.total || 30} (${r.percentage}%)`));
-        expiredRows.forEach(r => lines.push(`• ${r.studentName} (${r.studentGroup || ""}) — انتهى الوقت بدون تسليم`));
-      }
-      if (absentGroups.length) {
-        lines.push("", "❌ *الغائبون اليوم:*");
-        absentGroups.forEach(ag => {
-          lines.push(`📌 ${ag.gradeShort} (${ag.groupName}) — ${ag.absent.length} غائب:`);
-          ag.absent.forEach((n, i) => lines.push(`  ${i + 1}) ${n}`));
-        });
-      }
-      lines.push("", `— ${getTeacherName()} (${getTeacherPhone()})`);
-      lastDailyReportText = lines.join("\n");
-      document.getElementById("drWaBtn").href = `https://wa.me/?text=${encodeURIComponent(lastDailyReportText)}`;
-    }
-
-    function openDailyReportModal() {
-      closeAllDropdowns();
-      document.getElementById("drDateInput").value = getTodayKey();
-      renderDailyReportModal();
-      dailyReportModal.classList.remove("hidden");
-    }
-    document.getElementById("openDailyReportBtn").addEventListener("click", openDailyReportModal);
-    document.getElementById("ddDailyReportBtn").addEventListener("click", openDailyReportModal);
-    document.getElementById("closeDailyReportBtn").addEventListener("click", () => dailyReportModal.classList.add("hidden"));
-    document.getElementById("drDateInput").addEventListener("change", renderDailyReportModal);
-    document.getElementById("drGradeFilter").addEventListener("change", renderDailyReportModal);
-    document.getElementById("drCopyBtn").addEventListener("click", () => {
-      if (!lastDailyReportText) { showToast("لا يوجد تقرير لنسخه.", "warn"); return; }
-      navigator.clipboard.writeText(lastDailyReportText).then(() => showToast("📋 تم نسخ تقرير نهاية اليوم للواتساب!", "success"));
-    });
-
     // Identity & Interface Modal
     const identityModal = document.getElementById("identityModal");
     document.getElementById("openIdentityBtn").addEventListener("click", () => {
@@ -6273,20 +5746,12 @@
       if (activeMode === "portfolio") renderPortfolioView();
       if (!linksDirModal.classList.contains("hidden")) renderLinksDirectoryModal();
       if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
-      if (!groupCompareModal.classList.contains("hidden")) renderGroupCompareModal();
-      if (!dailyReportModal.classList.contains("hidden")) renderDailyReportModal();
     }
 
     setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) renderKPIsAndTable(); }, 60000);
 
-    let dashboardUnlocked = false;
-    function unlockDashboard(persistDevice) {
-      if (dashboardUnlocked) return;
-      dashboardUnlocked = true;
+    function unlockDashboard() {
       sessionStorage.setItem("fayroz_exam_admin_v7", "1");
-      if (persistDevice) {
-        try { localStorage.setItem("fayroz_exam_admin_persist_v7", "1"); } catch (e) {}
-      }
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("dashboardView").classList.remove("hidden");
       startRealtimeListeners();
@@ -6302,7 +5767,6 @@
       });
       if (!ok) return;
       sessionStorage.removeItem("fayroz_exam_admin_v7");
-      try { localStorage.removeItem("fayroz_exam_admin_persist_v7"); } catch (e) {}
       window.location.reload();
     });
 
@@ -6317,60 +5781,842 @@
       return activeTeacherPassword;
     }
 
-    function tryInstantAutoLogin() {
-      if (dashboardUnlocked) return;
+    document.getElementById("loginBtn").addEventListener("click", async () => {
       const val = document.getElementById("passInput").value.trim();
-      if (val && val === activeTeacherPassword) {
-        document.getElementById("passError").style.display = "none";
-        const rem = document.getElementById("rememberMeChk").checked;
-        unlockDashboard(rem);
-      }
-    }
-
-    document.getElementById("togglePassEyeBtn").addEventListener("click", () => {
-      const inp = document.getElementById("passInput");
-      const isPass = inp.type === "password";
-      inp.type = isPass ? "text" : "password";
-      document.getElementById("togglePassEyeBtn").textContent = isPass ? "🙈" : "👁️";
-    });
-
-    document.getElementById("passInput").addEventListener("input", () => {
-      document.getElementById("passError").style.display = "none";
-      tryInstantAutoLogin();
-    });
-    document.getElementById("passInput").addEventListener("change", tryInstantAutoLogin);
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (dashboardUnlocked) return;
-      const val = document.getElementById("passInput").value.trim();
-      const rem = document.getElementById("rememberMeChk").checked;
       const btn = document.getElementById("loginBtn");
       btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
       try {
         const expected = await fetchCloudPasswordBeforeLogin();
-        if (val === expected) {
-          document.getElementById("passError").style.display = "none";
-          unlockDashboard(rem);
-        } else {
-          document.getElementById("passError").style.display = "block";
-        }
+        if (val === expected) { document.getElementById("passError").style.display = "none"; unlockDashboard(); }
+        else { document.getElementById("passError").style.display = "block"; }
       } finally { btn.disabled = false; btn.textContent = "دخول"; }
     });
 
-    const hasSavedSession =
-      sessionStorage.getItem("fayroz_exam_admin_v7") === "1" ||
-      localStorage.getItem("fayroz_exam_admin_persist_v7") === "1";
+    document.getElementById("passInput").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
+    if (sessionStorage.getItem("fayroz_exam_admin_v7") === "1") unlockDashboard();
 
-    if (hasSavedSession) {
-      unlockDashboard(localStorage.getItem("fayroz_exam_admin_persist_v7") === "1");
-    } else {
-      fetchCloudPasswordBeforeLogin().then(() => {
-        tryInstantAutoLogin();
-        setTimeout(tryInstantAutoLogin, 450);
-        setTimeout(tryInstantAutoLogin, 1200);
+    // =========================================================================
+    // V2 FEATURES: 1) STUDENT CARD PNG  2) GROUP REPORT PNG  3) QUESTION EDITOR
+    //              4) ANTI-CHEAT CONTROL  5) UI & COLORED WORDS EDITOR
+    // =========================================================================
+
+    function wrapCanvasText(ctx, text, maxW) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? (cur + " " + w) : w;
+        if (ctx.measureText(test).width <= maxW) cur = test;
+        else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines.length ? lines : [""];
+    }
+
+    function loadImgSafe(src) {
+      return new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
       });
     }
+
+    async function shareOrDownloadCanvasPng(dataUrl, filename) {
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], filename, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          return true;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return false;
+      }
+      const a = document.createElement("a");
+      a.download = filename;
+      a.href = dataUrl;
+      a.click();
+      showToast("💾 تم تحميل الصورة — يمكنك إرسالها الآن على واتساب!", "success");
+      return true;
+    }
+
+    // ---------- 1) INDIVIDUAL STUDENT RESULT & MISTAKES CARD (PNG) ----------
+    const studentCardModal = document.getElementById("studentCardModal");
+    let lastStudentCardUrl = "";
+    let lastStudentCardFile = "result.png";
+
+    function findStudentProgressDelta(r) {
+      const nameNorm = normalizeArabic(r.studentName || "");
+      const keyNorm = normalizeCodeKey(r.studentKey || r.studentPhone);
+      const curTs = Number(r.finishedAtMs || r.startedAtMs || 0);
+      const prevs = allSubmissions.filter((s) => {
+        if (s._docId === r._docId || s.status !== "completed" || s.gradeId !== r.gradeId) return false;
+        const ts = Number(s.finishedAtMs || s.startedAtMs || 0);
+        if (curTs && ts && ts >= curTs) return false;
+        const sKey = normalizeCodeKey(s.studentKey || s.studentPhone);
+        const sName = normalizeArabic(s.studentName || "");
+        return (keyNorm && sKey && keyNorm === sKey) || (nameNorm.length >= 4 && sName === nameNorm);
+      }).sort((a, b) => Number(b.finishedAtMs || 0) - Number(a.finishedAtMs || 0));
+      if (!prevs.length) return null;
+      const diff = Math.round((Number(r.percentage) || 0) - (Number(prevs[0].percentage) || 0));
+      return { diff, prevPct: Number(prevs[0].percentage) || 0 };
+    }
+
+    async function generateStudentCardPng(r) {
+      const built = buildNormalizedPaperItems(r);
+      const items = built.items || [];
+      const mistakes = items.filter(it => it.status === "bad" || it.status === "partial");
+      const hasPerQ = (built.mode === "full" || built.mode === "reconstructed");
+      const total = Number(r.total) || 30;
+      const score = Number(r.score) || 0;
+      const pct = Number(r.percentage) || 0;
+      const okCount = hasPerQ ? items.filter(it => it.status === "ok").length : score;
+      const badCount = hasPerQ ? mistakes.length : Math.max(0, Math.round((total - score) * 10) / 10);
+      const delta = findStudentProgressDelta(r);
+
+      const W = 1080;
+      const tempC = document.createElement("canvas");
+      const tctx = tempC.getContext("2d");
+
+      const measuredMistakes = mistakes.slice(0, 20).map((m, idx) => {
+        tctx.font = "800 22px Cairo, Tahoma, Arial";
+        const qLines = wrapCanvasText(tctx, `${idx + 1}) ${m.text}`, W - 150);
+        tctx.font = "700 20px Cairo, Tahoma, Arial";
+        const uLines = wrapCanvasText(tctx, `❌ إجابتك: ${m.userAnswer}`, W - 170);
+        const cLines = wrapCanvasText(tctx, `✅ الصحيح: ${m.correctAnswer}`, W - 170);
+        const boxH = 26 + qLines.length * 32 + uLines.length * 28 + cLines.length * 28 + 26;
+        return { qLines, uLines, cLines, boxH };
+      });
+
+      const mistakesTotalH = measuredMistakes.length
+        ? (64 + measuredMistakes.reduce((s, m) => s + m.boxH + 14, 0))
+        : 150;
+      const H = Math.max(920, 560 + mistakesTotalH + 95);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.direction = "rtl";
+
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#f0fdfa");
+      bg.addColorStop(0.5, "#ffffff");
+      bg.addColorStop(1, "#f8fafc");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#0f766e";
+      ctx.lineWidth = 12;
+      ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      const hdrGrad = ctx.createLinearGradient(30, 30, W - 30, 195);
+      hdrGrad.addColorStop(0, "#0f766e");
+      hdrGrad.addColorStop(0.6, "#0d9488");
+      hdrGrad.addColorStop(1, "#115e59");
+      ctx.fillStyle = hdrGrad;
+      ctx.fillRect(30, 30, W - 60, 165);
+
+      const avatarImg = await loadImgSafe(brandingConfig.teacherAvatar);
+      if (avatarImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(W - 115, 112, 54, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(avatarImg, W - 169, 58, 108, 108);
+        ctx.restore();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(W - 115, 112, 54, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 38px Cairo, Tahoma, Arial";
+      ctx.fillText(getBrandName(), W / 2 - 20, 96);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "800 23px Cairo, Tahoma, Arial";
+      ctx.fillText(`إعداد: ${getTeacherName()}   |   📞 ${getTeacherPhone()}`, W / 2 - 20, 140);
+      ctx.fillStyle = "#ccfbf1";
+      ctx.font = "700 20px Cairo, Tahoma, Arial";
+      ctx.fillText("بطاقة النتيجة التفصيلية ومراجعة الأخطاء", W / 2 - 20, 176);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(52, 218, W - 104, 150);
+      ctx.strokeRect(52, 218, W - 104, 150);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 34px Cairo, Tahoma, Arial";
+      ctx.fillText(`👤 ${r.studentName || "—"}`, W - 78, 268);
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 22px Cairo, Tahoma, Arial";
+      const gName = r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || "";
+      ctx.fillText(`🎓 ${gName}  •  👥 ${r.studentGroup || ""}`, W - 78, 308);
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "800 21px Cairo, Tahoma, Arial";
+      ctx.fillText(`📋 ${String(r.examTitle || "").slice(0, 58)}`, W - 78, 346);
+
+      ctx.fillStyle = pct >= 80 ? "#dcfce7" : (pct >= 60 ? "#dbeafe" : "#fee2e2");
+      ctx.strokeStyle = pct >= 80 ? "#16a34a" : (pct >= 60 ? "#2563eb" : "#dc2626");
+      ctx.lineWidth = 3;
+      ctx.fillRect(72, 236, 225, 114);
+      ctx.strokeRect(72, 236, 225, 114);
+      ctx.textAlign = "center";
+      ctx.fillStyle = pct >= 80 ? "#15803d" : (pct >= 60 ? "#1d4ed8" : "#b91c1c");
+      ctx.font = "900 40px Cairo, Tahoma, Arial";
+      ctx.fillText(`${score} / ${total}`, 184, 286);
+      ctx.font = "900 26px Cairo, Tahoma, Arial";
+      ctx.fillText(`${pct}%`, 184, 326);
+
+      const statsY = 390;
+      const pillW = (W - 134) / 3;
+      const pills = [
+        { lbl: "✅ الإجابات الصحيحة", val: String(okCount), bg: "#f0fdf4", bd: "#86efac", fg: "#15803d" },
+        { lbl: "❌ الإجابات الخاطئة", val: String(badCount), bg: "#fef2f2", bd: "#fca5a5", fg: "#dc2626" },
+        { lbl: delta ? (delta.diff >= 0 ? "📈 التطور عن السابق" : "📉 مقارنة بالسابق") : "⏱️ الوقت المستغرق",
+          val: delta ? `${delta.diff >= 0 ? "+" : ""}${delta.diff}%` : String(r.timeSpent || "—").slice(0, 16),
+          bg: "#eff6ff", bd: "#93c5fd", fg: "#1d4ed8" }
+      ];
+      pills.forEach((p, i) => {
+        const px = W - 52 - (i + 1) * pillW - i * 15;
+        ctx.fillStyle = p.bg; ctx.strokeStyle = p.bd; ctx.lineWidth = 2;
+        ctx.fillRect(px, statsY, pillW, 92);
+        ctx.strokeRect(px, statsY, pillW, 92);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#475569"; ctx.font = "800 19px Cairo, Tahoma, Arial";
+        ctx.fillText(p.lbl, px + pillW / 2, statsY + 34);
+        ctx.fillStyle = p.fg; ctx.font = "900 30px Cairo, Tahoma, Arial";
+        ctx.fillText(p.val, px + pillW / 2, statsY + 74);
+      });
+
+      let y = 510;
+      if (measuredMistakes.length === 0) {
+        ctx.fillStyle = "#f0fdf4";
+        ctx.strokeStyle = "#16a34a";
+        ctx.lineWidth = 3;
+        ctx.fillRect(52, y, W - 104, 130);
+        ctx.strokeRect(52, y, W - 104, 130);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#15803d";
+        ctx.font = "900 34px Cairo, Tahoma, Arial";
+        ctx.fillText(badCount === 0 ? "🏆 ممتاز! الدرجة النهائية بدون أي أخطاء 🎉" : "🌟 أحسنت! تم رصد نتيجتك بنجاح", W / 2, y + 58);
+        ctx.fillStyle = "#166534";
+        ctx.font = "700 22px Cairo, Tahoma, Arial";
+        ctx.fillText(`التقدير: ${r.grade || getGradeLabelDash(pct)} — استمر في التفوق!`, W / 2, y + 102);
+      } else {
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "900 26px Cairo, Tahoma, Arial";
+        ctx.fillText(`📌 مراجعة الأسئلة التي أخطأ فيها الطالب (${mistakes.length} سؤال):`, W - 60, y + 26);
+        y += 48;
+
+        measuredMistakes.forEach((m) => {
+          ctx.fillStyle = "#fff5f5";
+          ctx.strokeStyle = "#fca5a5";
+          ctx.lineWidth = 2;
+          ctx.fillRect(52, y, W - 104, m.boxH);
+          ctx.strokeRect(52, y, W - 104, m.boxH);
+
+          let cy = y + 32;
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 22px Cairo, Tahoma, Arial";
+          m.qLines.forEach((ln) => { ctx.fillText(ln, W - 74, cy); cy += 32; });
+
+          ctx.fillStyle = "#b91c1c";
+          ctx.font = "700 20px Cairo, Tahoma, Arial";
+          m.uLines.forEach((ln) => { ctx.fillText(ln, W - 84, cy); cy += 28; });
+
+          ctx.fillStyle = "#15803d";
+          ctx.font = "800 20px Cairo, Tahoma, Arial";
+          m.cLines.forEach((ln) => { ctx.fillText(ln, W - 84, cy); cy += 28; });
+
+          y += m.boxH + 14;
+        });
+      }
+
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(30, H - 72, W - 60, 42);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 19px Cairo, Tahoma, Arial";
+      ctx.fillText(`${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()}) • ${r.dateStr || ""}`, W / 2, H - 44);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    async function openStudentCardModal(r) {
+      studentCardModal.classList.remove("hidden");
+      document.getElementById("scModalTitle").textContent = `🖼️ بطاقة نتيجة: ${r.studentName || ""}`;
+      const stage = document.getElementById("scPreviewStage");
+      stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة والأخطاء...</div>`;
+      lastStudentCardFile = `نتيجة_${(r.studentName || "طالب").replace(/\s+/g, "_")}.png`;
+      lastStudentCardUrl = await generateStudentCardPng(r);
+      stage.innerHTML = `<img src="${lastStudentCardUrl}" alt="بطاقة النتيجة" />`;
+    }
+    document.getElementById("closeStudentCardBtn").addEventListener("click", () => studentCardModal.classList.add("hidden"));
+    document.getElementById("scShareBtn").addEventListener("click", () => { if (lastStudentCardUrl) shareOrDownloadCanvasPng(lastStudentCardUrl, lastStudentCardFile); });
+    document.getElementById("scDownloadBtn").addEventListener("click", () => {
+      if (!lastStudentCardUrl) return;
+      const a = document.createElement("a"); a.download = lastStudentCardFile; a.href = lastStudentCardUrl; a.click();
+      showToast("💾 تم تحميل بطاقة النتيجة بنجاح!", "success");
+    });
+
+    // ---------- 2) GROUP SUMMARY REPORT IMAGE (FOR PARENTS WHATSAPP) ----------
+    const groupReportModal = document.getElementById("groupReportModal");
+    let lastGroupReportUrls = [];
+    let lastGroupReportText = "";
+
+    async function generateGroupReportImages() {
+      const grp = document.getElementById("grGroupSelect").value || "all";
+      const includeAbsent = document.getElementById("grIncludeAbsentChk").checked;
+      const ex = catalogById[activeExamId] || {};
+      const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
+      const grpLabel = grp === "all" ? "كل المجموعات" : grp;
+
+      const scopeRows = allSubmissions.filter((s) =>
+        s.gradeId === activeGradeId &&
+        (!activeExamId || s.examId === activeExamId) &&
+        (grp === "all" || (s.studentGroup || "").trim() === grp)
+      );
+      const doneRows = scopeRows.filter(r => r.status === "completed")
+        .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+
+      const roster = grp !== "all" ? getSavedRosterFor(activeGradeId, grp) : [];
+      const absentList = (includeAbsent && roster.length) ? computeRosterMatches(roster, scopeRows).absent : [];
+
+      const stage = document.getElementById("grPreviewStage");
+      if (!doneRows.length && !absentList.length) {
+        stage.innerHTML = `<div style="color:#fef08a; padding:24px; font-weight:800;">لا توجد نتائج مكتملة لهذه المجموعة في هذا الاختبار بعد.</div>`;
+        lastGroupReportUrls = [];
+        lastGroupReportText = "";
+        return;
+      }
+
+      stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري تصميم تقرير المجموعة...</div>`;
+
+      const avgPct = doneRows.length ? Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length) : 0;
+      const txtLines = [
+        `📊 *تقرير نتائج ${ex.examTitle || "الاختبار"}*`,
+        `🎓 *الصف:* ${gName} — *المجموعة:* ${grpLabel}`,
+        `👥 *أنهوا الاختبار:* ${doneRows.length} | 📈 *المتوسط:* ${avgPct}%`,
+        "——————————————"
+      ];
+      doneRows.forEach((r, i) => {
+        const pct = Number(r.percentage) || 0;
+        const badge = pct >= 80 ? "🏆 متفوق" : (pct >= 60 ? "👍 جيد" : "⚠️ يحتاج تحسين");
+        txtLines.push(`${i + 1}) ${r.studentName} — *${r.score}/${r.total || 30}* (${pct}%) ${badge}`);
+      });
+      if (absentList.length) {
+        txtLines.push("——————————————", `❌ *الغائبون (${absentList.length}):*`, ...absentList.map((n, i) => `${i + 1}) ${n}`));
+      }
+      txtLines.push("", `— ${getTeacherName()} (${getTeacherPhone()})`);
+      lastGroupReportText = txtLines.join("\n");
+
+      const PER_PAGE = 18;
+      const chunks = [];
+      for (let i = 0; i < doneRows.length; i += PER_PAGE) chunks.push(doneRows.slice(i, i + PER_PAGE));
+      if (!chunks.length) chunks.push([]);
+
+      const avatarImg = await loadImgSafe(brandingConfig.teacherAvatar);
+      const urls = [];
+
+      for (let pIdx = 0; pIdx < chunks.length; pIdx++) {
+        const chunk = chunks[pIdx];
+        const isLastPage = pIdx === chunks.length - 1;
+        const showAbsHere = isLastPage && absentList.length > 0;
+        const absRowsH = showAbsHere ? (66 + Math.ceil(Math.min(absentList.length, 30) / 2) * 34) : 0;
+        const W = 1080;
+        const H = Math.max(720, 395 + chunk.length * 48 + absRowsH + 85);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        ctx.direction = "rtl";
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(16, 16, W - 32, H - 32);
+
+        const hdrGrad = ctx.createLinearGradient(28, 28, W - 28, 175);
+        hdrGrad.addColorStop(0, "#0f766e"); hdrGrad.addColorStop(1, "#115e59");
+        ctx.fillStyle = hdrGrad;
+        ctx.fillRect(28, 28, W - 56, 148);
+
+        if (avatarImg) {
+          ctx.save(); ctx.beginPath(); ctx.arc(W - 102, 102, 46, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+          ctx.drawImage(avatarImg, W - 148, 56, 92, 92); ctx.restore();
+          ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(W - 102, 102, 46, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff"; ctx.font = "900 34px Cairo, Tahoma, Arial";
+        ctx.fillText(getBrandName(), W / 2 - 15, 84);
+        ctx.fillStyle = "#fef08a"; ctx.font = "800 22px Cairo, Tahoma, Arial";
+        ctx.fillText(`تقرير نتائج: ${gName} — مجموعة (${grpLabel})${chunks.length > 1 ? ` (${pIdx + 1}/${chunks.length})` : ""}`, W / 2 - 15, 124);
+        ctx.fillStyle = "#ccfbf1"; ctx.font = "700 19px Cairo, Tahoma, Arial";
+        ctx.fillText(String(ex.examTitle || "").slice(0, 62), W / 2 - 15, 158);
+
+        const maxScoreTxt = doneRows.length ? `${doneRows[0].score}/${doneRows[0].total || 30}` : "—";
+        const kpis = [
+          { k: "👥 أنهوا الاختبار", v: String(doneRows.length), c: "#0f766e" },
+          { k: "📈 المتوسط العام", v: `${avgPct}%`, c: "#0284c7" },
+          { k: "🏆 أعلى درجة", v: maxScoreTxt, c: "#16a34a" },
+          { k: "❌ الغائبون", v: String(absentList.length), c: "#dc2626" }
+        ];
+        const kw = (W - 116) / 4;
+        kpis.forEach((kp, i) => {
+          const kx = W - 44 - (i + 1) * kw - i * 10;
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+          ctx.fillRect(kx, 194, kw, 76); ctx.strokeRect(kx, 194, kw, 76);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#64748b"; ctx.font = "700 17px Cairo, Tahoma, Arial";
+          ctx.fillText(kp.k, kx + kw / 2, 222);
+          ctx.fillStyle = kp.c; ctx.font = "900 26px Cairo, Tahoma, Arial";
+          ctx.fillText(kp.v, kx + kw / 2, 256);
+        });
+
+        let ty = 290;
+        ctx.fillStyle = "#0f766e";
+        ctx.fillRect(44, ty, W - 88, 44);
+        ctx.fillStyle = "#ffffff"; ctx.font = "800 20px Cairo, Tahoma, Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("#", W - 76, ty + 30);
+        ctx.textAlign = "right";
+        ctx.fillText("اسم الطالب", W - 120, ty + 30);
+        ctx.textAlign = "center";
+        ctx.fillText("الدرجة", 415, ty + 30);
+        ctx.fillText("النسبة", 290, ty + 30);
+        ctx.fillText("التقييم", 145, ty + 30);
+        ty += 44;
+
+        chunk.forEach((r, idx) => {
+          const rank = pIdx * PER_PAGE + idx + 1;
+          const pct = Number(r.percentage) || 0;
+          const total = r.total || 30;
+          ctx.fillStyle = idx % 2 === 0 ? "#ffffff" : "#f1f5f9";
+          ctx.fillRect(44, ty, W - 88, 48);
+          ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+          ctx.strokeRect(44, ty, W - 88, 48);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = rank <= 3 ? "#b45309" : "#475569";
+          ctx.font = "900 20px Cairo, Tahoma, Arial";
+          ctx.fillText(rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : String(rank))), W - 76, ty + 31);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#0f172a"; ctx.font = "800 21px Cairo, Tahoma, Arial";
+          ctx.fillText(String(r.studentName || "—").slice(0, 34), W - 120, ty + 31);
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0f766e"; ctx.font = "900 21px Cairo, Tahoma, Arial";
+          ctx.fillText(`${r.score}/${total}`, 415, ty + 31);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillText(`${pct}%`, 290, ty + 31);
+
+          const statusTxt = pct >= 80 ? "🏆 متفوق" : (pct >= 60 ? "👍 جيد" : "⚠️ يحتاج تحسين");
+          ctx.fillStyle = pct >= 80 ? "#15803d" : (pct >= 60 ? "#1d4ed8" : "#dc2626");
+          ctx.font = "800 18px Cairo, Tahoma, Arial";
+          ctx.fillText(statusTxt, 145, ty + 31);
+          ty += 48;
+        });
+
+        if (showAbsHere) {
+          ty += 18;
+          ctx.fillStyle = "#fef2f2"; ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 2;
+          ctx.fillRect(44, ty, W - 88, absRowsH - 12);
+          ctx.strokeRect(44, ty, W - 88, absRowsH - 12);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#b91c1c"; ctx.font = "900 21px Cairo, Tahoma, Arial";
+          ctx.fillText(`❌ الطلاب الغائبون عن الاختبار (${absentList.length}):`, W - 64, ty + 34);
+          ctx.fillStyle = "#7f1d1d"; ctx.font = "700 19px Cairo, Tahoma, Arial";
+          const shownAbs = absentList.slice(0, 30);
+          shownAbs.forEach((name, i) => {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const ax = col === 0 ? (W - 72) : (W / 2 - 10);
+            ctx.fillText(`• ${String(name).slice(0, 28)}`, ax, ty + 68 + row * 34);
+          });
+        }
+
+        ctx.fillStyle = "#0f766e";
+        ctx.fillRect(28, H - 64, W - 56, 36);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff"; ctx.font = "700 18px Cairo, Tahoma, Arial";
+        ctx.fillText(`${getTeacherName()}  |  📞 ${getTeacherPhone()}  |  ${new Date().toLocaleDateString("ar-EG")}`, W / 2, H - 40);
+
+        urls.push(canvas.toDataURL("image/png"));
+      }
+
+      lastGroupReportUrls = urls;
+      stage.innerHTML = urls.map((u, i) => `<img src="${u}" alt="تقرير المجموعة ${i + 1}" />`).join("");
+    }
+
+    document.getElementById("openGroupReportBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const sel = document.getElementById("grGroupSelect");
+      const gradeRows = allSubmissions.filter(s => s.gradeId === activeGradeId);
+      const uniqueGrps = [...new Set([...(groupsByGrade[activeGradeId] || []), ...gradeRows.map(r => (r.studentGroup || "").trim()).filter(Boolean)])];
+      sel.innerHTML = `<option value="all">كل المجموعات</option>` + uniqueGrps.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+      sel.value = activeGroup || "all";
+      groupReportModal.classList.remove("hidden");
+      generateGroupReportImages();
+    });
+    document.getElementById("closeGroupReportBtn").addEventListener("click", () => groupReportModal.classList.add("hidden"));
+    document.getElementById("grGenerateBtn").addEventListener("click", generateGroupReportImages);
+    document.getElementById("grGroupSelect").addEventListener("change", generateGroupReportImages);
+    document.getElementById("grIncludeAbsentChk").addEventListener("change", generateGroupReportImages);
+    document.getElementById("grShareBtn").addEventListener("click", () => {
+      if (!lastGroupReportUrls.length) return;
+      shareOrDownloadCanvasPng(lastGroupReportUrls[0], `تقرير_المجموعة_${new Date().toISOString().slice(0,10)}.png`);
+    });
+    document.getElementById("grDownloadBtn").addEventListener("click", () => {
+      if (!lastGroupReportUrls.length) return;
+      lastGroupReportUrls.forEach((u, i) => {
+        setTimeout(() => {
+          const a = document.createElement("a");
+          a.download = `تقرير_المجموعة_${i + 1}_${new Date().toISOString().slice(0,10)}.png`;
+          a.href = u; a.click();
+        }, i * 300);
+      });
+      showToast(`💾 تم تحميل (${lastGroupReportUrls.length}) صورة لتقرير المجموعة!`, "success");
+    });
+    document.getElementById("grCopyTextBtn").addEventListener("click", () => {
+      if (!lastGroupReportText) return;
+      navigator.clipboard.writeText(lastGroupReportText).then(() => showToast("📋 تم نسخ ملخص المجموعة للواتساب!", "success"));
+    });
+
+    // ---------- 3) ANTI-CHEAT SAVE ----------
+    document.getElementById("saveAntiCheatBtn").addEventListener("click", () => {
+      const enabled = document.getElementById("cpAntiCheatChk").checked;
+      const maxW = Math.max(1, Math.min(3, parseInt(document.getElementById("cpAntiCheatMaxSel").value, 10) || 2));
+      updateSelectedExamCatalog(
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW },
+        enabled ? `🛡️ تم تفعيل نظام مكافحة الغش (القفل عند الخروج رقم ${maxW})` : "🔓 تم إيقاف القفل التلقائي للغش في هذا الامتحان"
+      );
+    });
+
+    // ---------- 4) EXAM QUESTIONS EDITOR (DELETE / EDIT / ADD / RE-GRADE) ----------
+    const questionEditorModal = document.getElementById("questionEditorModal");
+    let draftQOverrides = { deletedIds: [], edited: {}, added: [] };
+    let qeBaseQuestions = [];
+    let qeEditingId = null;
+
+    function renderQuestionEditorList() {
+      const body = document.getElementById("qeListBody");
+      const delSet = new Set((draftQOverrides.deletedIds || []).map(String));
+      const edMap = draftQOverrides.edited || {};
+      const addedList = Array.isArray(draftQOverrides.added) ? draftQOverrides.added : [];
+
+      const allItems = [
+        ...qeBaseQuestions.map(q => ({ ...q, _isAdded: false })),
+        ...addedList.map(q => ({ ...q, _isAdded: true, correctAnswer: (q.options && q.options[q.correct]) || q.modelAnswer || "" }))
+      ];
+
+      if (!allItems.length) {
+        body.innerHTML = `<div class="empty-state">افتح رابط الامتحان مرة واحدة أولاً ليرفع أسئلته هنا، أو أضف سؤالاً جديداً من الزر أعلاه.</div>`;
+        return;
+      }
+
+      body.innerHTML = allItems.map((q, idx) => {
+        const sid = String(q.id);
+        const isDel = delSet.has(sid);
+        const ed = edMap[sid] || null;
+        const dispText = (ed && ed.text) || q.text || "";
+        const dispAns = (ed && ed.correctAnswer) || (ed && ed.options && ed.options[ed.correct]) || q.correctAnswer || "";
+        const isEditing = qeEditingId === sid;
+
+        let editHtml = "";
+        if (isEditing) {
+          const curOpts = (ed && ed.options) || q.options || [dispAns, "", "", ""];
+          const curCorr = ed ? (Number(ed.correct) || 0) : (Number(q.correct) || 0);
+          editHtml = `
+            <div class="qe-edit-form">
+              <textarea class="qe-ed-text" style="min-height:60px; margin-bottom:0;">${escapeHtml(dispText)}</textarea>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <input type="text" class="input qe-ed-o0" value="${escapeHtml(curOpts[0] || "")}" placeholder="الاختيار أ" />
+                <input type="text" class="input qe-ed-o1" value="${escapeHtml(curOpts[1] || "")}" placeholder="الاختيار ب" />
+                <input type="text" class="input qe-ed-o2" value="${escapeHtml(curOpts[2] || "")}" placeholder="الاختيار جـ" />
+                <input type="text" class="input qe-ed-o3" value="${escapeHtml(curOpts[3] || "")}" placeholder="الاختيار د" />
+              </div>
+              <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+                <label style="font-size:0.78rem; font-weight:800;">الإجابة الصحيحة:</label>
+                <select class="input qe-ed-corr" style="width:auto; padding:4px 8px;">
+                  <option value="0" ${curCorr === 0 ? "selected" : ""}>أ</option>
+                  <option value="1" ${curCorr === 1 ? "selected" : ""}>ب</option>
+                  <option value="2" ${curCorr === 2 ? "selected" : ""}>جـ</option>
+                  <option value="3" ${curCorr === 3 ? "selected" : ""}>د</option>
+                </select>
+                <button type="button" class="btn btn-success btn-sm qe-apply-ed" data-id="${escapeHtml(sid)}">✓ تطبيق</button>
+                <button type="button" class="btn btn-soft btn-sm qe-cancel-ed">إلغاء</button>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div class="qe-item ${isDel ? "deleted" : ""} ${q._isAdded ? "added" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="font-weight:800; font-size:0.85rem; color:#0f172a; line-height:1.5;">
+                ${idx + 1}) ${escapeHtml(dispText)}
+                ${isDel ? `<span class="badge b-weak">محذوف</span>` : ""}
+                ${ed ? `<span class="badge b-react">معدّل</span>` : ""}
+                ${q._isAdded ? `<span class="badge b-done">مُضاف</span>` : ""}
+              </div>
+              <div style="display:flex; gap:5px; flex-shrink:0;">
+                ${!isDel ? `<button type="button" class="btn btn-sm btn-outline qe-edit-btn" data-id="${escapeHtml(sid)}">✏️</button>` : ""}
+                <button type="button" class="btn btn-sm ${isDel ? "btn-wa-sm" : "btn-danger-sm"} qe-del-btn" data-id="${escapeHtml(sid)}" data-added="${q._isAdded ? "1" : "0"}">${isDel ? "↩️ استعادة" : "🗑️ حذف"}</button>
+              </div>
+            </div>
+            <div style="font-size:0.79rem; font-weight:800; color:#15803d; margin-top:4px;">✅ ${escapeHtml(dispAns)}</div>
+            ${editHtml}
+          </div>`;
+      }).join("");
+
+      body.querySelectorAll(".qe-del-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const sid = b.getAttribute("data-id");
+          const isAdded = b.getAttribute("data-added") === "1";
+          if (isAdded) {
+            draftQOverrides.added = (draftQOverrides.added || []).filter(x => String(x.id) !== sid);
+          } else {
+            const arr = (draftQOverrides.deletedIds || []).map(String);
+            if (arr.includes(sid)) draftQOverrides.deletedIds = arr.filter(x => x !== sid);
+            else draftQOverrides.deletedIds = [...arr, sid];
+          }
+          renderQuestionEditorList();
+        });
+      });
+
+      body.querySelectorAll(".qe-edit-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          qeEditingId = b.getAttribute("data-id");
+          renderQuestionEditorList();
+        });
+      });
+
+      body.querySelectorAll(".qe-cancel-ed").forEach((b) => {
+        b.addEventListener("click", () => { qeEditingId = null; renderQuestionEditorList(); });
+      });
+
+      body.querySelectorAll(".qe-apply-ed").forEach((b) => {
+        b.addEventListener("click", () => {
+          const sid = b.getAttribute("data-id");
+          const card = b.closest(".qe-item");
+          const txt = card.querySelector(".qe-ed-text").value.trim();
+          const opts = [0,1,2,3].map(i => card.querySelector(`.qe-ed-o${i}`).value.trim()).filter(Boolean);
+          const corr = Math.min(opts.length - 1, Math.max(0, parseInt(card.querySelector(".qe-ed-corr").value, 10) || 0));
+          if (!txt) { showToast("اكتب نص السؤال أولاً", "warn"); return; }
+          const addedItem = (draftQOverrides.added || []).find(x => String(x.id) === sid);
+          if (addedItem) {
+            addedItem.text = txt;
+            if (opts.length >= 2) { addedItem.options = opts; addedItem.correct = corr; }
+          } else {
+            draftQOverrides.edited = draftQOverrides.edited || {};
+            draftQOverrides.edited[sid] = {
+              text: txt,
+              options: opts.length >= 2 ? opts : undefined,
+              correct: corr,
+              correctAnswer: opts[corr] || ""
+            };
+          }
+          qeEditingId = null;
+          renderQuestionEditorList();
+          showToast("✓ تم تعديل السؤال — اضغط «حفظ التعديلات في السحابة» لتطبيقه", "info");
+        });
+      });
+    }
+
+    document.getElementById("openQuestionEditorBtn").addEventListener("click", () => {
+      examControlModal.classList.add("hidden");
+      const ex = catalogById[activeExamId];
+      if (!ex) { showToast("اختر اختباراً أولاً.", "warn"); return; }
+      qeBaseQuestions = Array.isArray(ex.answerKey) ? JSON.parse(JSON.stringify(ex.answerKey)) : [];
+      draftQOverrides = JSON.parse(JSON.stringify(ex.questionOverrides || { deletedIds: [], edited: {}, added: [] }));
+      qeEditingId = null;
+      document.getElementById("qeModalTitle").textContent = `✏️ تعديل أسئلة: ${ex.examTitle || ex.examId}`;
+      document.getElementById("qeAddForm").classList.add("hidden");
+      renderQuestionEditorList();
+      questionEditorModal.classList.remove("hidden");
+    });
+    document.getElementById("closeQuestionEditorBtn").addEventListener("click", () => questionEditorModal.classList.add("hidden"));
+    document.getElementById("qeToggleAddBtn").addEventListener("click", () => document.getElementById("qeAddForm").classList.toggle("hidden"));
+    document.getElementById("qeCancelAddBtn").addEventListener("click", () => document.getElementById("qeAddForm").classList.add("hidden"));
+    document.getElementById("qeConfirmAddBtn").addEventListener("click", () => {
+      const txt = document.getElementById("qeNewText").value.trim();
+      const opts = [0,1,2,3].map(i => document.getElementById(`qeNewOpt${i}`).value.trim());
+      const corr = parseInt(document.getElementById("qeNewCorrect").value, 10) || 0;
+      const lName = document.getElementById("qeNewLesson").value.trim() || "أسئلة إضافية";
+      if (!txt || opts.some(o => !o)) { showToast("⚠️ اكتب نص السؤال والاختيارات الأربعة كاملة.", "warn"); return; }
+      draftQOverrides.added = draftQOverrides.added || [];
+      draftQOverrides.added.push({
+        id: "custom_" + Date.now(),
+        type: "mcq", lesson: 1, lessonName: lName, maxScore: 1,
+        text: txt, options: opts, correct: corr
+      });
+      ["qeNewText","qeNewOpt0","qeNewOpt1","qeNewOpt2","qeNewOpt3"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("qeAddForm").classList.add("hidden");
+      renderQuestionEditorList();
+      showToast("✅ تمت إضافة السؤال — اضغط «حفظ التعديلات في السحابة»", "success");
+    });
+
+    document.getElementById("qeSaveAllBtn").addEventListener("click", async () => {
+      if (!db || !activeExamId) return;
+      await updateSelectedExamCatalog(
+        { questionOverrides: draftQOverrides },
+        "✅ تم حفظ تعديلات الأسئلة في السحابة وتطبيقها على الامتحان فوراً!"
+      );
+    });
+
+    document.getElementById("qeRegradeBtn").addEventListener("click", async () => {
+      if (!db || !activeExamId) return;
+      const rows = allSubmissions.filter(s => s.examId === activeExamId && s.status === "completed" && Array.isArray(s.reviewItems) && s.reviewItems.length > 0);
+      if (!rows.length) { showToast("لا توجد تسليمات مكتملة بتفاصيل أسئلة لإعادة تصحيحها.", "info"); return; }
+      const ok = await showConfirm({
+        title: "إعادة تصحيح درجات الطلاب السابقين",
+        message: `سيتم إعادة حساب درجات (${rows.length}) طالب بناءً على الأسئلة المحذوفة والإجابات المعدّلة حالياً. هل تريد المتابعة؟`,
+        confirmText: "🔄 إعادة التصحيح الآن",
+        icon: "🔄"
+      });
+      if (!ok) return;
+      const delSet = new Set((draftQOverrides.deletedIds || []).map(String));
+      const edMap = draftQOverrides.edited || {};
+      try {
+        for (let i = 0; i < rows.length; i += 400) {
+          const batch = db.batch();
+          rows.slice(i, i + 400).forEach((r) => {
+            let newScore = 0, newTotal = 0;
+            const newWrong = [];
+            const newRev = (r.reviewItems || []).filter(it => !delSet.has(String(it.id))).map((it) => {
+              const ed = edMap[String(it.id)];
+              const corrAns = (ed && ed.correctAnswer) ? ed.correctAnswer : it.correctAnswer;
+              const isOk = (it.type === "essay") ? !!it.isCorrect : (normalizeArabic(it.userAnswer) === normalizeArabic(corrAns));
+              newTotal += 1;
+              if (isOk) newScore += 1; else newWrong.push(it.id);
+              return { ...it, correctAnswer: corrAns, isCorrect: isOk };
+            });
+            const newPct = newTotal > 0 ? Math.round((newScore / newTotal) * 100) : 0;
+            const newGrade = getGradeLabelDash(newPct);
+            const ref = db.collection(r._col || COLS.submissions).doc(r._docId);
+            batch.set(ref, {
+              score: newScore, total: newTotal, percentage: newPct, grade: newGrade,
+              wrongQuestionIds: newWrong, reviewItems: newRev,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          });
+          await batch.commit();
+        }
+        showToast(`✅ تمت إعادة تصحيح درجات (${rows.length}) طالب بنجاح!`, "success", 4200);
+      } catch (err) { showToast("⚠️ تعذر إعادة التصحيح: " + err.message, "error"); }
+    });
+
+    // ---------- 5) EXAM INTERFACE & COLORED WORDS EDITOR ----------
+    const uiEditorModal = document.getElementById("uiEditorModal");
+    let lastFocusedUiField = null;
+    document.querySelectorAll(".ui-editable").forEach((el) => {
+      el.addEventListener("focus", () => { lastFocusedUiField = el; });
+      el.addEventListener("input", refreshUiLivePreview);
+    });
+
+    function refreshUiLivePreview() {
+      const renderFn = window.FAYROZ_RENDER_COLORED || escapeHtml;
+      const hero = document.getElementById("uiHeroInput").value.trim();
+      const intro = document.getElementById("uiIntroInput").value.trim();
+      const rTitle = document.getElementById("uiRulesTitleInput").value.trim();
+      const rLines = document.getElementById("uiRulesListInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      let html = "";
+      if (hero) html += `<div style="font-size:1rem;font-weight:900;color:#0f766e;margin-bottom:4px;">${renderFn(hero)}</div>`;
+      if (intro) html += `<div style="color:#475569;margin-bottom:8px;">${renderFn(intro)}</div>`;
+      if (rTitle) html += `<div style="font-weight:900;color:#92400e;margin-bottom:4px;">${renderFn(rTitle)}</div>`;
+      if (rLines.length) html += `<ul style="padding-right:18px;color:#78350f;">${rLines.map(l => `<li>${renderFn(l)}</li>`).join("")}</ul>`;
+      document.getElementById("uiLivePreviewBox").innerHTML = html || `<span style="color:#94a3b8;">اكتب أي نص بالأعلى لتظهر المعاينة هنا...</span>`;
+    }
+
+    document.querySelectorAll("#uiColorToolbar .ct-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tag = btn.getAttribute("data-tag");
+        const field = lastFocusedUiField || document.getElementById("uiRulesListInput");
+        const s = field.selectionStart || 0;
+        const e = field.selectionEnd || 0;
+        const val = field.value;
+        const sel = val.slice(s, e) || "كلمة مميزة";
+        const wrapped = `[${tag}]${sel}[/${tag}]`;
+        field.value = val.slice(0, s) + wrapped + val.slice(e);
+        field.focus();
+        field.setSelectionRange(s + wrapped.length, s + wrapped.length);
+        refreshUiLivePreview();
+      });
+    });
+
+    function collectUiOverridesFromModal() {
+      const rulesItems = document.getElementById("uiRulesListInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      return {
+        heroSubtitle: document.getElementById("uiHeroInput").value.trim(),
+        startInstruction: document.getElementById("uiIntroInput").value.trim(),
+        rulesTitle: document.getElementById("uiRulesTitleInput").value.trim(),
+        rulesItems
+      };
+    }
+
+    document.getElementById("openUiEditorBtn").addEventListener("click", () => {
+      examControlModal.classList.add("hidden");
+      const ex = catalogById[activeExamId] || {};
+      const ui = ex.uiOverrides || brandingConfig.globalUiOverrides || {};
+      document.getElementById("uiHeroInput").value = ui.heroSubtitle || "";
+      document.getElementById("uiIntroInput").value = ui.startInstruction || "";
+      document.getElementById("uiRulesTitleInput").value = ui.rulesTitle || "⚠️ تعليمات هامة قبل الدخول:";
+      document.getElementById("uiRulesListInput").value = (Array.isArray(ui.rulesItems) && ui.rulesItems.length)
+        ? ui.rulesItems.join("\n")
+        : [
+            "بمجرد الضغط على [b]«السؤال التالي»[/b] يختفي السؤال نهائياً ولا يمكن الرجوع إليه مرة أخرى.",
+            "يُغلق الاختبار تلقائياً فور انتهاء الوقت المحدد وتُحتسب الإجابات التي تم تسليمها فقط.",
+            "تجنّب الخروج من شاشة الاختبار أثناء الحل [red](يتم رصد الغش وإغلاق الامتحان تلقائياً عند التكرار)[/red].",
+            "احتفظ بنفس [b]الكود أو رقم الموبايل[/b] في كل الامتحانات ليتجمع ملفك الشامل تلقائياً."
+          ].join("\n");
+      refreshUiLivePreview();
+      uiEditorModal.classList.remove("hidden");
+    });
+    document.getElementById("closeUiEditorBtn").addEventListener("click", () => uiEditorModal.classList.add("hidden"));
+    document.getElementById("uiResetBtn").addEventListener("click", () => {
+      document.getElementById("uiHeroInput").value = "";
+      document.getElementById("uiIntroInput").value = "";
+      document.getElementById("uiRulesTitleInput").value = "";
+      document.getElementById("uiRulesListInput").value = "";
+      refreshUiLivePreview();
+      showToast("↩️ تم مسح التخصيص — اضغط حفظ لاستعادة الافتراضي", "info");
+    });
+    document.getElementById("uiSaveExamBtn").addEventListener("click", async () => {
+      await updateSelectedExamCatalog({ uiOverrides: collectUiOverridesFromModal() }, "✅ تم حفظ واجهة هذا الامتحان بنجاح!");
+      uiEditorModal.classList.add("hidden");
+    });
+    document.getElementById("uiSaveGlobalBtn").addEventListener("click", async () => {
+      if (!db) return;
+      try {
+        const ui = collectUiOverridesFromModal();
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          globalUiOverrides: ui,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.globalUiOverrides = ui;
+        showToast("🌍 تم تطبيق تعديلات الواجهة والألوان على كل الامتحانات القديمة والجديدة!", "success", 4200);
+        uiEditorModal.classList.add("hidden");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    });
+
   </script>
 </body>
 </html>
