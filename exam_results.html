@@ -1598,6 +1598,323 @@
     .btn-edit-sm { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
     .btn-edit-sm:hover { background: #bae6fd; }
 
+
+    /* ================= V7 CUSTOM CERTIFICATE STUDIO + SHARED DEVICE + NOTES ================= */
+    .cert-studio-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #f0fdfa 100%);
+      border: 2px solid #0d9488;
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .cert-sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    @media (max-width: 540px) { .cert-sliders-grid { grid-template-columns: 1fr; } }
+    .cert-ctrl-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: #334155;
+    }
+    .cert-ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cert-ctrl-row input[type="range"] { flex: 1; accent-color: #0f766e; }
+    .cert-ctrl-row input[type="color"] { width: 32px; height: 26px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1px; cursor: pointer; }
+    .cert-live-stage {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .cert-live-stage img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+    .shared-dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .teacher-note-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px dashed #7dd3fc;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+
+    /* ================= V8 MULTI-CERTIFICATE TOUCH DRAG-AND-DROP STUDIO ================= */
+    .cs-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin: 8px 0 10px;
+      max-height: 195px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .cs-tpl-card {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: 0.14s;
+      position: relative;
+    }
+    .cs-tpl-card:hover { border-color: #0d9488; }
+    .cs-tpl-card.selected {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+    }
+    .cs-tpl-thumb {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0f172a;
+      display: block;
+    }
+    .cs-tpl-name {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cs-tpl-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.67rem;
+      font-weight: 800;
+      color: #64748b;
+    }
+    .cs-active-star {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      background: #fef08a;
+      color: #854d0e;
+      border: 1.5px solid #eab308;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .cs-touch-wrap {
+      background: #0f172a;
+      border-radius: 15px;
+      padding: 8px;
+      margin: 8px 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .cs-touch-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background: #1e293b;
+      margin: 0 auto;
+    }
+    .cs-touch-stage img.cs-bg-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .cs-center-guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      border-left: 2px dashed #2dd4bf;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 20;
+    }
+    .cs-center-guide.visible { opacity: 1; }
+    .cs-drag-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      touch-action: none;
+      white-space: nowrap;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(15, 118, 110, 0.55);
+      background: rgba(255, 255, 255, 0.28);
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      font-weight: 900;
+      line-height: 1.15;
+      z-index: 10;
+      transition: box-shadow 0.12s, border-color 0.12s;
+    }
+    .cs-drag-item:active { cursor: grabbing; }
+    .cs-drag-item.active-sel {
+      border: 2px solid #0f766e;
+      background: rgba(240, 253, 250, 0.55);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.35), 0 4px 12px rgba(0, 0, 0, 0.22);
+      z-index: 30;
+    }
+    .cs-drag-item.is-hidden-el { display: none !important; }
+    .cs-el-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0;
+    }
+    .cs-el-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .cs-el-pill.active {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+      box-shadow: 0 2px 7px rgba(15,118,110,0.25);
+    }
+    .cs-el-pill.el-off { opacity: 0.52; text-decoration: line-through; }
+    .cs-inspector {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cs-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .cs-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+    }
+    .cs-swatch:hover { transform: scale(1.12); }
+
+
+    /* ================= V9 SIBLING REQUESTS & ONE-TIME OTP CONTROL ================= */
+    .sib-alert-banner {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 17px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(217, 119, 6, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadePop 0.2s ease-out;
+    }
+    .sib-alert-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: #92400e;
+    }
+    .sib-req-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sib-req-card.pending {
+      border-color: #f59e0b;
+      background: #fffdf7;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.12);
+    }
+    .sib-req-card.approved { border-color: #86efac; background: #f0fdf4; }
+    .sib-req-card.rejected { border-color: #fecaca; background: #fef2f2; opacity: 0.82; }
+    .sib-req-card.used     { border-color: #cbd5e1; background: #f8fafc; opacity: 0.8; }
+    .sib-req-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .sib-otp-code-pill {
+      display: inline-block;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 2px dashed #0d9488;
+      border-radius: 11px;
+      padding: 4px 14px;
+      direction: ltr;
+    }
+
   </style>
 </head>
 <body>
@@ -1627,11 +1944,14 @@
         <div id="mainMenuDropdown" class="dropdown-panel hidden">
           <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
           <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 صورتك وثيم المناسبات</span></button>
+          <button type="button" class="dd-item" id="openCertStudioMenuBtn"><span>📜 مكتبة الشهادات المخصصة (تاتش)</span></button>
+          <button type="button" class="dd-item" id="openSiblingAuthMenuBtn"><span>👨‍👩‍👧‍👦 طلبات الإخوة وأكواد السماح</span><span id="sibMenuBadge" class="badge b-soft">0</span></button>
           <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل روابط الامتحانات</span></button>
           <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🗂️ نقل ونسخ وتصنيف الامتحانات</span></button>
           <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 تنظيف قاعدة البيانات والسعة</span></button>
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
           <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
+          <button type="button" class="dd-item" id="toggleAutoLockBtn"><span>🔒 قفل تلقائي (30د خمول)</span><span id="autoLockStatePill" class="badge b-soft">مقفول</span></button>
           <button type="button" class="dd-item" id="openPassModalBtn"><span>🔑 تغيير كلمة المرور</span></button>
           <div class="dd-sep"></div>
           <button type="button" class="dd-item danger" id="logoutBtn"><span>🚪 تسجيل الخروج</span></button>
@@ -1660,6 +1980,17 @@
           <span id="modeStudentsCount" class="seg-cnt">0</span>
         </button>
       </div>
+
+      <!-- =============================================================== -->
+      <!-- LIVE PENDING SIBLING ENTRY REQUESTS BANNER (V9)                 -->
+      <!-- =============================================================== -->
+      <section id="sibPendingBanner" class="sib-alert-banner hidden">
+        <div class="sib-alert-head">
+          <span id="sibPendingBannerTitle">🔔 طلبات دخول إخوة بانتظار موافقتك (0)</span>
+          <button id="sibBannerOpenModalBtn" type="button" class="btn btn-amber btn-sm">🔑 فتح إدارة الطلبات والأكواد</button>
+        </div>
+        <div id="sibPendingBannerList" style="display:flex; flex-direction:column; gap:7px;"></div>
+      </section>
 
       <!-- =============================================================== -->
       <!-- LIVE FIREBASE STORAGE & USAGE MONITOR (MAIN DASHBOARD WIDGET)   -->
@@ -1815,6 +2146,7 @@
               <option value="reactivated">مُعاد تنشيطه</option>
               <option value="cheated">🚨 محاولات الغش فقط</option>
               <option value="fast_suspect">⚡ حل سريع مشبوه فقط</option>
+              <option value="shared_device">📱 جهاز مشترك (أكثر من طالب)</option>
               <option value="teacher_test">🧪 تجارب المعلم فقط</option>
               <option value="real_only">🎓 الطلاب الحقيقيون فقط (إخفاء التجارب)</option>
             </select>
@@ -2149,6 +2481,10 @@
             <input type="checkbox" id="cpPreventDupCodeChk" style="width:17px;height:17px;accent-color:#2563eb;" checked />
             <span>🔐 منع تكرار الكود بين طالبين مختلفين (تظهر رسالة لتغيير الكود بدلاً من عرض درجة زميله)</span>
           </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#92400e; background:#fffbeb; padding:7px 9px; border-radius:9px; border:1px solid #fcd34d;">
+            <input type="checkbox" id="cpDeviceLockChk" style="width:17px;height:17px;accent-color:#d97706;" checked />
+            <span>📱 قفل الجهاز على طالب واحد في هذا الامتحان (دخول الأخ بإذنك من اللوحة أو كود سماح 4 أرقام)</span>
+          </label>
           <input type="text" id="cpAntiCheatWarnMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة التحذير عند الخروج (اختياري — {count} {max} {rem})" />
           <input type="text" id="cpAntiCheatLockMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة القفل التلقائي (اختياري)" />
           <button id="saveAntiCheatBtn" type="button" class="btn btn-danger btn-sm" style="align-self:flex-start;">💾 حفظ إعدادات الحماية</button>
@@ -2348,6 +2684,20 @@
         </label>
       </div>
 
+
+      <div id="customCertStudioSection" class="cert-studio-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div style="font-weight:900; color:#0f766e; font-size:0.9rem;">6) 📜 مكتبة الشهادات المخصصة (ارفع أكثر من شهادة وحرّك الاسم بالتاتش):</div>
+          <span id="customCertActiveBadge" class="badge b-soft">0 شهادة</span>
+        </div>
+        <div id="brandingCertSummaryTxt" style="font-size:0.76rem; color:#475569; font-weight:700;">
+          ارفع شهاداتك الخاصة، واضبط مكان الاسم والدرجة بالتاتش مع حفظ تلقائي، ومسح حقيقي من Firestore، مع الإبقاء التام على الشهادات القديمة كما هي.
+        </div>
+        <div>
+          <button id="openCertStudioFromBrandingBtn" type="button" class="btn btn-primary btn-sm">📜 فتح استوديو الشهادات المخصصة (رفع وتحريك بالتاتش)</button>
+        </div>
+      </div>
+
       <div style="display:flex; justify-content:flex-end;">
         <button id="saveBrandingBtn" type="button" class="btn btn-success">💾 حفظ وتطبيق على كل الامتحانات</button>
       </div>
@@ -2497,7 +2847,7 @@
 
       <label class="chk-row" style="background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">
         <input type="checkbox" id="gmRequireCodeChk" />
-        <span>🔐 <strong>وضع الكود المسجّل فقط (مستقبلاً بعد توزيع الأكواد):</strong> يمنع أي طالب غير مسجل في قائمة Excel أعلاه</span>
+        <span>🔐 <strong>وضع الكود المسجّل فقط (مستقبلاً بعد توزيع الأكواد):</strong> يجلب اسم الطالب ومجموعته تلقائياً من شيت Excel ويقفل تعديل الاسم ويمنع أي اسم وهمي</span>
       </label>
       <label class="chk-row">
         <input type="checkbox" id="gmAllowManualChk" />
@@ -2634,6 +2984,15 @@
         </div>
       </div>
 
+      <div class="db-clean-card" style="background:#fffbeb; border-color:#fcd34d;">
+        <div style="font-weight:900; font-size:0.88rem; color:#92400e;">📜 مسح قوالب الشهادات المرفوعة من Firestore (لتفريغ المساحة):</div>
+        <div id="dbCustomCertsInfo" style="font-size:0.8rem; color:#78350f; font-weight:700;">جاري الحساب...</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button id="dbOpenCertStudioBtn" type="button" class="btn btn-sm btn-primary">📜 إدارة الشهادات</button>
+          <button id="dbDeleteAllCertsBtn" type="button" class="btn btn-sm btn-danger">🗑️ مسح كل الشهادات المرفوعة نهائياً</button>
+        </div>
+      </div>
+
       <div class="db-clean-card" style="background:#eef2ff; border-color:#a5b4fc;">
         <div style="font-weight:900; font-size:0.88rem; color:#312e81;">🧪 مسح جميع «تجارب المعلم» من القاعدة بالكامل (بدون المساس بالطلاب الحقيقيين):</div>
         <div id="dbAllTestsInfo" style="font-size:0.8rem; color:#3730a3; font-weight:700;">جاري الحساب...</div>
@@ -2734,6 +3093,19 @@
           <div id="scModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">صورة جاهزة للإرسال المباشر على واتساب</div>
         </div>
         <button id="closeStudentCardBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div class="mini-seg" style="margin-bottom:8px;">
+        <button type="button" id="scModeCardBtn" class="active">🖼️ بطاقة النتيجة والأخطاء</button>
+        <button type="button" id="scModeCustomCertBtn">📜 شهادة التقدير (بقالبك المخصص)</button>
+      </div>
+      <div id="scCustomCertBar" class="hidden" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:11px; padding:7px 9px; margin-bottom:8px;">
+        <span style="font-size:0.77rem; font-weight:900; color:#92400e;">📜 اختر الشهادة:</span>
+        <select id="scCertTemplateSelect" class="nav-select" style="flex:1; min-width:150px;"></select>
+        <button id="scEditCertTouchBtn" type="button" class="btn btn-primary btn-sm">🎯 تحريك بالتاتش</button>
+      </div>
+      <div id="scNoTemplateNotice" class="hidden" style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:12px; padding:10px 12px; margin-bottom:8px; text-align:center; font-size:0.82rem; font-weight:800; color:#92400e;">
+        لم ترفع أي شهادة خاصة من جهازك بعد! ارفع شهادة أو أكثر وحدّد أماكن الكلام بالتاتش مرة واحدة فقط.
+        <div style="margin-top:7px;"><button id="scOpenCertStudioBtn" type="button" class="btn btn-amber btn-sm">📤 فتح استوديو الشهادات ورفع شهادة الآن</button></div>
       </div>
       <div class="card-theme-bar" id="scThemeBar">
         <span style="font-size:0.75rem;font-weight:900;color:#475569;align-self:center;">🎨 تصميم الشهادة:</span>
@@ -3215,6 +3587,19 @@
           <label for="esPhoneInput" style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:3px;">📞 رقم الموبايل / الكود الظاهر:</label>
           <input type="text" id="esPhoneInput" class="input" dir="ltr" style="text-align:right;" />
         </div>
+        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:11px; padding:8px 10px;">
+          <label for="esScoreInput" style="display:block; font-size:0.8rem; font-weight:900; color:#166534; margin-bottom:4px;">🎯 تعديل الدرجة / إضافة بونص (اختياري):</label>
+          <div class="cp-inline">
+            <input type="number" step="0.5" min="0" id="esScoreInput" class="input cp-num" />
+            <span id="esTotalHint" style="font-size:0.82rem; font-weight:900; color:#15803d;">/ 30</span>
+            <button type="button" id="esBonusHalfBtn" class="cp-chip-btn">+0.5</button>
+            <button type="button" id="esBonusOneBtn" class="cp-chip-btn">+1 بونص</button>
+          </div>
+        </div>
+        <div>
+          <label for="esTeacherNoteInput" style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:3px;">📝 ملاحظة خاصة للمعلم (تظهر لك فقط في اللوحة):</label>
+          <input type="text" id="esTeacherNoteInput" class="input" placeholder="مثال: تواصلت مع ولي الأمر / ممتاز في الشفوي..." />
+        </div>
       </div>
       <button id="saveEditStudentBtn" type="button" class="btn btn-success" style="width:100%;">💾 حفظ التعديلات</button>
     </div>
@@ -3267,6 +3652,216 @@
         <button id="chShareBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة الصورة (واتس)</button>
         <button id="chDownloadBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل الصورة PNG</button>
         <button id="chCopyTextBtn" type="button" class="btn btn-outline">📋 نسخ نص للواتس</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 26: MULTI-CERTIFICATE TOUCH DRAG-AND-DROP STUDIO (V8)            -->
+  <!-- ===================================================================== -->
+  <div id="certStudioModal" class="modal-backdrop hidden" style="z-index:1700;">
+    <div class="modal" style="max-width:820px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">📜 مكتبة الشهادات المخصصة (تحريك بالتاتش)</h3>
+          <div id="csHeaderSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">ارفع أكثر من شهادة • اسحب الاسم والدرجة بأصبعك • حفظ تلقائي في السحابة مع بقاء الشهادات القديمة كما هي</div>
+        </div>
+        <button id="closeCertStudioBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <!-- شريط الرفع والإدارة الجماعية -->
+      <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:space-between; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:13px; padding:9px 11px; margin-bottom:9px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <input type="file" id="csUploadInput" accept="image/*" class="hidden" />
+          <button id="csUploadBtn" type="button" class="btn btn-primary btn-sm">➕ رفع شهادة جديدة من جهازي</button>
+          <span id="csCountSizeBadge" class="badge b-react">0 شهادة • 0 KB</span>
+        </div>
+        <button id="csDeleteAllBtn" type="button" class="btn btn-danger-sm btn-sm" disabled>🧹 مسح كل الشهادات من Firestore</button>
+      </div>
+
+      <!-- تفعيل الشهادة المخصصة للطلاب (إضافية مع الإبقاء على الشهادات القديمة) -->
+      <div class="cp-two-col" style="margin-bottom:8px;">
+        <label class="chk-row" style="margin:0; background:#fff; border-color:#99f6e4; color:#0f766e;">
+          <input type="checkbox" id="csGlobalEnableChk" />
+          <span>✅ إصدار الشهادة النشطة تلقائياً للطالب (إضافية مع الإبقاء على القديمة)</span>
+        </label>
+        <div style="display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid #cbd5e1; border-radius:11px; padding:5px 9px;">
+          <span style="font-size:0.76rem; font-weight:800; white-space:nowrap;">🏅 الحد الأدنى:</span>
+          <select id="csMinPctSel" class="input" style="padding:4px 7px; font-size:0.79rem;">
+            <option value="0">0% (للجميع)</option>
+            <option value="50">50% فأكثر</option>
+            <option value="60">60% فأكثر</option>
+            <option value="70">70% فأكثر</option>
+            <option value="80">80% فأكثر (للمتفوقين)</option>
+            <option value="90">90% فأكثر (الامتياز)</option>
+          </select>
+          <button id="csSaveGlobalSettingsBtn" type="button" class="btn btn-success btn-sm">💾 حفظ</button>
+        </div>
+      </div>
+
+      <!-- معرض الشهادات المرفوعة -->
+      <div id="csGalleryEmpty" style="text-align:center; padding:18px 12px; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:13px; font-size:0.83rem; font-weight:800; color:#64748b; margin-bottom:8px;">
+        لا توجد شهادات مرفوعة حالياً — اضغط «➕ رفع شهادة جديدة من جهازي» لرفع أول شهادة وتجربة التحريك بالتاتش!
+      </div>
+      <div id="csGalleryGrid" class="cs-gallery-grid hidden"></div>
+
+      <!-- منطقة التحرير باللمس (تظهر عند اختيار شهادة) -->
+      <div id="csEditorArea" class="hidden" style="display:flex; flex-direction:column; gap:8px; border-top:1.5px dashed #cbd5e1; padding-top:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <input type="text" id="csTplNameInput" class="input" style="flex:1; min-width:170px; padding:6px 10px; font-size:0.84rem;" placeholder="اسم الشهادة (مثال: شهادة المتفوقين الذهبية)" />
+          <button id="csSetActiveBtn" type="button" class="btn btn-amber btn-sm">⭐ اعتمادها للطلاب</button>
+          <button id="csDeleteOneBtn" type="button" class="btn btn-danger-sm btn-sm">🗑️ مسح هذه الشهادة</button>
+        </div>
+
+        <div style="font-size:0.76rem; font-weight:800; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:9px; padding:6px 10px;">
+          👆 <strong>اسحب أي عنصر بأصبعك (تاتش)</strong> مباشرةً فوق صورة الشهادة لوضعه في مكانه الدقيق — يظهر خط إرشادي في المنتصف للتوسيط الدقيق!
+        </div>
+
+        <!-- مسرح اللمس الحي -->
+        <div class="cs-touch-wrap">
+          <div id="csTouchStage" class="cs-touch-stage">
+            <img id="csStageBgImg" class="cs-bg-img" alt="قالب الشهادة" />
+            <div id="csCenterGuide" class="cs-center-guide"></div>
+            <div id="csDrag_name"  class="cs-drag-item active-sel" data-el="name">أحمد محمد علي الزيادي</div>
+            <div id="csDrag_score" class="cs-drag-item" data-el="score">الدرجة: 29 / 30 (97%)</div>
+            <div id="csDrag_exam"  class="cs-drag-item" data-el="exam">الشامل الخامس — 2 إعدادي</div>
+            <div id="csDrag_note"  class="cs-drag-item" data-el="note">فخور بك يا بطل 🌟 • ٢٠٢٦/١٢/١٨</div>
+            <div id="csDrag_stamp" class="cs-drag-item" data-el="stamp">✍️ التوقيع</div>
+          </div>
+        </div>
+
+        <!-- أزرار اختيار العنصر النشط -->
+        <div class="cs-el-pills" id="csElPills">
+          <button type="button" class="cs-el-pill active" data-el="name">👤 اسم الطالب</button>
+          <button type="button" class="cs-el-pill" data-el="score">🎯 الدرجة والنسبة</button>
+          <button type="button" class="cs-el-pill" data-el="exam">📋 اسم الامتحان</button>
+          <button type="button" class="cs-el-pill" data-el="note">💬 الملاحظة والتاريخ</button>
+          <button type="button" class="cs-el-pill" data-el="stamp">✍️ التوقيع</button>
+        </div>
+
+        <!-- لوحة ضبط العنصر المحدد (حجم + لون + توسيط + إظهار/إخفاء) -->
+        <div class="cs-inspector">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+            <strong id="csInspectorTitle" style="font-size:0.83rem; color:#0f766e;">🎛️ ضبط: 👤 اسم الطالب</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              <span id="csCoordsPill" class="badge b-soft" dir="ltr">X: 50% • Y: 46%</span>
+              <button id="csCenterXBtn" type="button" class="btn btn-outline btn-sm">↔️ توسيط أفقي</button>
+              <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; font-weight:800; cursor:pointer; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:4px 8px;">
+                <input type="checkbox" id="csElVisibleChk" checked />
+                <span>👁️ إظهار</span>
+              </label>
+              <label id="csDateChkWrap" class="hidden" style="display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; font-weight:800; cursor:pointer; background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:4px 8px;">
+                <input type="checkbox" id="csShowDateChk" checked />
+                <span>📅 التاريخ</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="cp-two-col">
+            <div class="cert-ctrl-row" style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:6px 9px;">
+              <span id="csSizeLabel" style="font-size:0.77rem; font-weight:800; white-space:nowrap;">الحجم:</span>
+              <button id="csSizeMinusBtn" type="button" class="cp-chip-btn">−</button>
+              <input type="range" id="csSizeRange" min="14" max="90" value="46" />
+              <button id="csSizePlusBtn" type="button" class="cp-chip-btn">+</button>
+              <span id="csSizeVal" style="font-size:0.76rem; font-weight:900; min-width:30px; text-align:center;">46</span>
+            </div>
+
+            <div id="csColorCtrlWrap" class="cs-swatch-row" style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:6px 9px;">
+              <span style="font-size:0.77rem; font-weight:800;">اللون:</span>
+              <input type="color" id="csColorInput" value="#0f172a" style="width:30px; height:26px; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer;" />
+              <button type="button" class="cs-swatch" data-c="#0f172a" style="background:#0f172a;" title="أسود"></button>
+              <button type="button" class="cs-swatch" data-c="#ffffff" style="background:#ffffff;" title="أبيض"></button>
+              <button type="button" class="cs-swatch" data-c="#b45309" style="background:#b45309;" title="ذهبي داكن"></button>
+              <button type="button" class="cs-swatch" data-c="#0f766e" style="background:#0f766e;" title="فيروزي"></button>
+              <button type="button" class="cs-swatch" data-c="#1e3a8a" style="background:#1e3a8a;" title="كحلي"></button>
+              <button type="button" class="cs-swatch" data-c="#991b1b" style="background:#991b1b;" title="عنابي"></button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <span style="font-size:0.75rem; font-weight:800; color:#475569;">🧪 اسم تجريبي للمعاينة:</span>
+            <input type="text" id="csSampleNameInput" class="input" style="flex:1; min-width:150px; padding:5px 9px; font-size:0.8rem;" value="أحمد محمد علي الزيادي" />
+            <button id="csResetPosBtn" type="button" class="btn btn-soft btn-sm">↩️ مواضع افتراضية</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="csSaveLayoutBtn" type="button" class="btn btn-success" style="flex:1;">💾 حفظ أماكن وتصميم هذه الشهادة في السحابة</button>
+          <button id="csDownloadSampleBtn" type="button" class="btn btn-primary">👁️ تصدير معاينة HD</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 27: SIBLING ENTRY REQUESTS & ONE-TIME OTP GENERATOR (V9)         -->
+  <!-- ===================================================================== -->
+  <div id="siblingAuthModal" class="modal-backdrop hidden" style="z-index:1710;">
+    <div class="modal" style="max-width:760px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">👨‍👩‍👧‍👦 طلبات دخول الإخوة وأكواد السماح المؤقتة (OTP)</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">تحكم كامل في فتح الامتحان لأخ آخر على نفس الجهاز — لا يُفتح إلا بموافقتك أو بكود 4 أرقام لمرة واحدة</div>
+        </div>
+        <button id="closeSiblingAuthBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div class="mini-seg" style="margin-bottom:11px;">
+        <button type="button" id="sibTabRequestsBtn" class="active">📩 طلبات الدخول المباشرة (<span id="sibPendingTabCnt">0</span>)</button>
+        <button type="button" id="sibTabOtpBtn">🔑 توليد كود سماح لمرة واحدة (OTP)</button>
+      </div>
+
+      <!-- تبويب 1: طلبات الإخوة -->
+      <div id="sibPaneRequests" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span id="sibReqSummaryTxt" style="font-size:0.79rem; font-weight:800; color:#475569;">لا توجد طلبات حالياً</span>
+          <button id="sibClearOldReqsBtn" type="button" class="btn btn-soft btn-sm">🧹 مسح الطلبات المنتهية من Firestore</button>
+        </div>
+        <div id="sibRequestsList" style="display:flex; flex-direction:column; gap:8px; max-height:54vh; overflow-y:auto;"></div>
+      </div>
+
+      <!-- تبويب 2: توليد كود سماح لمرة واحدة (4 أرقام) -->
+      <div id="sibPaneOtp" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4;">
+          <label style="color:#0f766e;">🔑 توليد كود سماح لمرة واحدة فقط (يُتلف تلقائياً فور استخدامه):</label>
+          <div class="cp-two-col">
+            <div>
+              <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">🎯 الامتحان المستهدف:</div>
+              <select id="sibOtpExamSel" class="nav-select"></select>
+            </div>
+            <div>
+              <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">⏳ صلاحية الكود:</div>
+              <select id="sibOtpHoursSel" class="nav-select">
+                <option value="2" selected>ساعتان (2 ساعة)</option>
+                <option value="6">6 ساعات</option>
+                <option value="24">24 ساعة (يوم)</option>
+                <option value="72">3 أيام</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">👤 تقييد الكود باسم أخ محدد (اختياري — يُقفل اسمه تلقائياً عند الدخول):</div>
+            <input type="text" id="sibOtpStudentNameInp" class="input" style="font-size:0.84rem; padding:7px 10px;" placeholder="اتركه فارغاً أو اكتب اسم الأخ ثلاثياً لقفله عليه فقط..." />
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button id="sibGenOtpBtn" type="button" class="btn btn-primary">⚡ توليد كود 4 أرقام الآن</button>
+            <button id="sibClearOldOtpsBtn" type="button" class="btn btn-soft btn-sm">🧹 مسح الأكواد المستخدمة/المنتهية</button>
+          </div>
+        </div>
+
+        <div id="sibLatestOtpBox" class="hidden" style="background:#fffbeb; border:2px solid #f59e0b; border-radius:14px; padding:12px; text-align:center;">
+          <div style="font-size:0.82rem; font-weight:900; color:#92400e; margin-bottom:6px;">✅ تم توليد كود السماح (يعمل مرة واحدة فقط):</div>
+          <div id="sibLatestOtpCode" class="sib-otp-code-pill">0000</div>
+          <div id="sibLatestOtpMeta" style="font-size:0.76rem; font-weight:800; color:#475569; margin:6px 0 8px;"></div>
+          <div style="display:flex; justify-content:center; gap:7px; flex-wrap:wrap;">
+            <button id="sibCopyOtpMsgBtn" type="button" class="btn btn-success btn-sm">📲 نسخ رسالة واتساب بالكود</button>
+            <button id="sibCopyOtpOnlyBtn" type="button" class="btn btn-outline btn-sm">📋 نسخ الرقم فقط</button>
+          </div>
+        </div>
+
+        <div id="sibOtpList" style="display:flex; flex-direction:column; gap:7px; max-height:36vh; overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -3361,6 +3956,11 @@
 
     let db = null;
     let catalogById = {};
+    let customCertTemplatesMap = {};
+    let siblingRequestsList = [];
+    let siblingOtpsList = [];
+    let knownPendingSibReqIds = new Set();
+    let sibReqsInitialDone = false;
     let newSubmissions = [];
     let legacySubmissions = [];
     let allSubmissions = [];
@@ -3374,7 +3974,10 @@
       showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
       greetingScope: "all", greetingTargetGrades: [], greetingTargetExamId: "", gradeGreetings: {}, teacherExamDefaults: null, certFooterNote: "",
       brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "",
-      teacherSignature: "", showOfficialStamp: true
+      teacherSignature: "", showOfficialStamp: true,
+      customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
+      activeCustomCertId: "", customCertIndex: [],
+      customCertLayout: { nameX: 50, nameY: 46, nameSize: 46, nameColor: "#0f172a", showName: true, scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true, examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true, noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true, stampX: 18, stampY: 82, stampScale: 100, showStamp: true }
     };
 
     function getBrandName() { return (brandingConfig.brandName && brandingConfig.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
@@ -3429,6 +4032,15 @@
     let activeStageId = "prep";
     let activeGradeId = "prep1";
     let activeGroup = "all";
+    try {
+      const savedNav = JSON.parse(localStorage.getItem("fayroz_dash_nav_v1") || "null");
+      if (savedNav && savedNav.stageId && STAGES.some(s => s.id === savedNav.stageId)) activeStageId = savedNav.stageId;
+      if (savedNav && savedNav.gradeId && GRADES_MAP[savedNav.gradeId]) activeGradeId = savedNav.gradeId;
+      if (savedNav && savedNav.group) activeGroup = savedNav.group;
+    } catch (e) {}
+    function persistDashNavState() {
+      try { localStorage.setItem("fayroz_dash_nav_v1", JSON.stringify({ stageId: activeStageId, gradeId: activeGradeId, group: activeGroup })); } catch (e) {}
+    }
     let activeTerm = "";           // يُختار تلقائياً الترم الذي يحتوي امتحانات عند تبديل الصف
     let userPickedTerm = false;
     let activeUnit = "";           // يُختار تلقائياً أول تبويب يحتوي امتحانات داخل الترم
@@ -4131,7 +4743,56 @@
           brandingConfig = { ...brandingConfig, ...(doc.data() || {}) };
           applyDashboardHeaderAvatar();
           applyDashboardIdentity();
+          if (typeof syncBrandingCertSummary === "function") syncBrandingCertSummary();
+          if (typeof renderDbHomeWidget === "function") renderDbHomeWidget();
         }
+      }, () => {});
+
+      // مزامنة طلبات دخول الإخوة (sibling_request) لحظياً
+      db.collection(COLS.settings).where("type", "==", "sibling_request").onSnapshot((snap) => {
+        addTodayLocalReads(snap.size);
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
+        siblingRequestsList = list;
+
+        if (!sibReqsInitialDone) {
+          list.forEach((r) => { if (r.status === "pending") knownPendingSibReqIds.add(r.id); });
+          sibReqsInitialDone = true;
+        } else {
+          list.forEach((r) => {
+            if (r.status === "pending" && !knownPendingSibReqIds.has(r.id)) {
+              knownPendingSibReqIds.add(r.id);
+              playChime();
+              showToast(`🔔 طلب دخول أخ جديد: «${r.siblingName || "طالب"}» (أخو ${r.firstStudentName || ""})`, "warn", 6500);
+            }
+          });
+        }
+        if (typeof renderSiblingAuthUI === "function") renderSiblingAuthUI();
+      }, () => {});
+
+      // مزامنة أكواد السماح المؤقتة (sibling_otp)
+      db.collection(COLS.settings).where("type", "==", "sibling_otp").onSnapshot((snap) => {
+        addTodayLocalReads(snap.size);
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
+        siblingOtpsList = list;
+        if (typeof renderSiblingOtpList === "function") renderSiblingOtpList();
+      }, () => {});
+
+      // مزامنة قوالب الشهادات المرفوعة المنفصلة (cert_tpl_*)
+      db.collection(COLS.settings).where("type", "==", "custom_cert_template").onSnapshot((snap) => {
+        addTodayLocalReads(snap.size);
+        customCertTemplatesMap = {};
+        snap.forEach((d) => {
+          customCertTemplatesMap[d.id] = { id: d.id, ...d.data() };
+        });
+        if (typeof syncBrandingCertSummary === "function") syncBrandingCertSummary();
+        if (typeof renderDbHomeWidget === "function") renderDbHomeWidget();
+        if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
+        const csMod = document.getElementById("certStudioModal");
+        if (csMod && !csMod.classList.contains("hidden") && typeof renderCertStudioGallery === "function") renderCertStudioGallery();
       }, () => {});
 
       db.collection(COLS.catalog).onSnapshot((snap) => {
@@ -4521,6 +5182,8 @@
       if (locChk) locChk.checked = (ex.antiCheatLockOnCopy === true);
       const dupChk = document.getElementById("cpPreventDupCodeChk");
       if (dupChk) dupChk.checked = (ex.preventDuplicateCode !== false);
+      const dlChk = document.getElementById("cpDeviceLockChk");
+      if (dlChk) dlChk.checked = (ex.deviceLockEnabled !== false);
 
       const sqChk = document.getElementById("cpShuffleQuestionsChk");
       if (sqChk) sqChk.checked = (ex.shuffleQuestions === true);
@@ -4961,6 +5624,7 @@
         const ciF = getStudentCheatInfo(r);
         if (status === "cheated" && ciF.totalCheats === 0 && !ciF.isLocked) return false;
         if (status === "fast_suspect" && !ciF.isFastSuspect) return false;
+        if (status === "shared_device" && !getSharedDevicePeers(r).length) return false;
         if (status === "teacher_test" && !isTeacherTestRow(r)) return false;
         if (status === "real_only" && isTeacherTestRow(r)) return false;
         if (tier !== "all") {
@@ -5150,7 +5814,14 @@
         }
 
         const testBadge = isTeacherTestRow(r) ? `<span class="test-sim-badge">🧪 تجربة معلم</span>` : "";
-        const cheatTag = `${testBadge}${testBadge && (cheatInfo.redBadgeHtml || cheatInfo.fastBadgeHtml) ? " " : ""}${cheatInfo.redBadgeHtml}${cheatInfo.fastBadgeHtml ? " " + cheatInfo.fastBadgeHtml : ""}`;
+        const sharedPeers = getSharedDevicePeers(r);
+        const sharedDevBadge = sharedPeers.length
+          ? `<span class="shared-dev-badge" title="نفس الجهاز استُخدم أيضاً بواسطة: ${escapeHtml(sharedPeers.join("، "))}">📱 جهاز مشترك (${sharedPeers.length + 1})</span>`
+          : "";
+        const cheatTag = [testBadge, sharedDevBadge, cheatInfo.redBadgeHtml, cheatInfo.fastBadgeHtml].filter(Boolean).join(" ");
+        const teacherNoteHtml = (r.teacherNote && String(r.teacherNote).trim())
+          ? `<div class="teacher-note-pill">📝 ${escapeHtml(r.teacherNote)}</div>`
+          : "";
 
         let scoreHtml = `<span style="color:#94a3b8;">—</span>`;
         if (isDone || hist.length > 0) {
@@ -5177,6 +5848,7 @@
           <td>
             <div style="font-weight:900; color:#0f172a;">${escapeHtml(r.studentName || "—")}</div>
             <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
+            ${teacherNoteHtml}
           </td>
           <td>
             <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${stBadge} <span class="badge ${isReactivated ? "b-react" : "b-done"}">${used}/${maxA}</span> ${cheatTag}</div>
@@ -5233,6 +5905,7 @@
               <div>
                 <div class="sc-name">${escapeHtml(r.studentName || "—")}</div>
                 <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
+                ${teacherNoteHtml}
               </div>
             </div>
             <div class="sc-score-box">${scoreHtml}</div>
@@ -5471,6 +6144,7 @@
       if (cfEl) cfEl.value = draftBranding.certFooterNote || "";
       renderGreetingScopeUI();
       renderGradeGreetingsUI();
+      syncBrandingCertSummary();
       updateGreetingStatusInfo();
     }
 
@@ -6705,7 +7379,7 @@
       const scoreVal = typeof r.score === "number" ? r.score : (Number(r.score) || 0);
 
       document.getElementById("spPaperTitle").textContent = `📝 كراسة إجابة: ${r.studentName || "—"}`;
-      document.getElementById("spPaperSub").textContent = `${r.examTitle || ""} • ${r.studentGroup || ""} • ${r.dateStr || ""}`;
+      document.getElementById("spPaperSub").textContent = `${r.examTitle || ""} • ${r.studentGroup || ""} • ${r.dateStr || ""}${r.deviceLabel ? ` • 📱 ${r.deviceLabel}` : ""}`;
 
       const hasPerQStats = (mode === "full" || mode === "reconstructed");
       const displayOk = hasPerQStats ? okCount : `${scoreVal}`;
@@ -6879,7 +7553,8 @@
           new Blob([JSON.stringify(catalogById)]).size +
           new Blob([JSON.stringify(groupsByGrade)]).size +
           new Blob([JSON.stringify(rostersByGrade)]).size +
-          new Blob([JSON.stringify(brandingConfig)]).size;
+          new Blob([JSON.stringify(brandingConfig)]).size +
+          new Blob([JSON.stringify(customCertTemplatesMap)]).size;
       } catch (e) {
         rawBytes = totalSubs * 4200 + totalCatalog * 6000;
       }
@@ -7032,6 +7707,22 @@
           باقة Firebase المجانية تعطيك 1 جيجابايت تخزين و 50,000 قراءة يومياً؛ حذف سجلات الدفعات السابقة والامتحانات التجريبية يُبقي لوحة التحكم سريعة دائماً.
         </div>
       `;
+
+      // 0.4) عدد وحجم قوالب الشهادات المرفوعة في Firestore
+      const certDocsList = Object.values(customCertTemplatesMap);
+      const hasLegacyBlob = !!(brandingConfig.customCertTemplate && brandingConfig.customCertTemplate.length > 50);
+      const certTotalBytes = new Blob([JSON.stringify(customCertTemplatesMap)]).size + (hasLegacyBlob ? brandingConfig.customCertTemplate.length : 0);
+      const certTotalKB = Math.round(certTotalBytes / 1024);
+      const certCountAll = certDocsList.length + (hasLegacyBlob ? 1 : 0);
+      const dbCertInfo = document.getElementById("dbCustomCertsInfo");
+      const dbCertBtn = document.getElementById("dbDeleteAllCertsBtn");
+      if (dbCertInfo && dbCertBtn) {
+        dbCertInfo.textContent = certCountAll
+          ? `يوجد (${certCountAll}) قالب شهادة مرفوع يشغل حوالي (${certTotalKB} KB) في Firestore.`
+          : "لا توجد قوالب شهادات مرفوعة حالياً — صفر بايت مستهلك.";
+        dbCertBtn.disabled = !certCountAll;
+        dbCertBtn.textContent = `🗑️ مسح كل الشهادات المرفوعة نهائياً (${certCountAll})`;
+      }
 
       // 0.5) عدد تجارب المعلم في القاعدة بالكامل
       const allTestSubs = allSubmissions.filter(isTeacherTestRow);
@@ -7260,6 +7951,7 @@
       document.getElementById("modeExamsCount").textContent = allSubmissions.length;
       document.getElementById("modeStudentsCount").textContent = buildStudentPortfolios().length;
       renderDbHomeWidget();
+      persistDashNavState();
       renderStageAndGrades();
       renderGroupTabs();
       renderExamCards();
@@ -7596,13 +8288,53 @@
       return canvas.toDataURL("image/png");
     }
 
+    let activeScMode = "card"; // "card" | "custom_cert"
+    let activeScCertId = "";
+
     async function renderCurrentStudentCard() {
       if (!currentScRow) return;
       const stage = document.getElementById("scPreviewStage");
-      stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة بجودة HD...</div>`;
-      lastStudentCardFile = `نتيجة_${(currentScRow.studentName || "طالب").replace(/\s+/g, "_")}.png`;
-      lastStudentCardUrl = await generateStudentCardPng(currentScRow);
-      stage.innerHTML = `<img src="${lastStudentCardUrl}" alt="بطاقة النتيجة" />`;
+      const noTpl = document.getElementById("scNoTemplateNotice");
+      const certBar = document.getElementById("scCustomCertBar");
+      const certSel = document.getElementById("scCertTemplateSelect");
+      const themeBar = document.getElementById("scThemeBar");
+      document.getElementById("scModeCardBtn").classList.toggle("active", activeScMode === "card");
+      document.getElementById("scModeCustomCertBtn").classList.toggle("active", activeScMode === "custom_cert");
+
+      if (activeScMode === "custom_cert") {
+        themeBar.classList.add("hidden");
+        const allTpls = getAllAvailableCertTemplates();
+        if (!allTpls.length) {
+          certBar.classList.add("hidden");
+          noTpl.classList.remove("hidden");
+          stage.innerHTML = `<div style="color:#fef08a; padding:22px; font-weight:800;">📜 اضغط على «فتح استوديو الشهادات» أعلاه لرفع شهادتك الأولى وتحديد أماكن الكلام بالتاتش.</div>`;
+          lastStudentCardUrl = "";
+          return;
+        }
+        noTpl.classList.add("hidden");
+        certBar.classList.remove("hidden");
+        if (!activeScCertId || !allTpls.some(t => t.id === activeScCertId)) {
+          activeScCertId = (brandingConfig.activeCustomCertId && allTpls.some(t => t.id === brandingConfig.activeCustomCertId))
+            ? brandingConfig.activeCustomCertId
+            : allTpls[0].id;
+        }
+        certSel.innerHTML = allTpls.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}${t.id === brandingConfig.activeCustomCertId ? " ⭐" : ""}</option>`).join("");
+        certSel.value = activeScCertId;
+        const chosenTpl = allTpls.find(t => t.id === activeScCertId) || allTpls[0];
+
+        stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري إصدار «${escapeHtml(chosenTpl.name)}» بجودة HD...</div>`;
+        lastStudentCardFile = `شهادة_${(currentScRow.studentName || "طالب").replace(/\s+/g, "_")}.png`;
+        lastStudentCardUrl = await renderCustomTemplateCertPng(currentScRow, chosenTpl);
+        stage.innerHTML = `<img src="${lastStudentCardUrl}" alt="شهادة التقدير المخصصة" />`;
+      } else {
+        certBar.classList.add("hidden");
+        noTpl.classList.add("hidden");
+        themeBar.classList.remove("hidden");
+        stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة بجودة HD...</div>`;
+        lastStudentCardFile = `نتيجة_${(currentScRow.studentName || "طالب").replace(/\s+/g, "_")}.png`;
+        lastStudentCardUrl = await generateStudentCardPng(currentScRow);
+        stage.innerHTML = `<img src="${lastStudentCardUrl}" alt="بطاقة النتيجة" />`;
+      }
     }
 
     function openStudentCardModal(r) {
@@ -7903,9 +8635,10 @@
       const warnMsg = document.getElementById("cpAntiCheatWarnMsg").value.trim();
       const lockMsg = document.getElementById("cpAntiCheatLockMsg").value.trim();
       const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
+      const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : false;
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup },
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock },
         enabled ? `🛡️ تم حفظ الحماية (القفل عند الخروج رقم ${maxW}${preventDup ? " + منع تكرار الكود" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
@@ -9461,6 +10194,7 @@
       antiCheatMaxWarnings: 2,
       antiCheatLockOnCopy: false,
       preventDuplicateCode: true,
+      deviceLockEnabled: true,
       antiCheatWarningMsg: "",
       antiCheatLockMsg: "",
       examAccessPin: "",
@@ -9621,6 +10355,7 @@
           antiCheatMaxWarnings: Math.max(1, Number(srcEx.antiCheatMaxWarnings) || 2),
           antiCheatLockOnCopy: srcEx.antiCheatLockOnCopy === true,
           preventDuplicateCode: srcEx.preventDuplicateCode !== false,
+          deviceLockEnabled: srcEx.deviceLockEnabled !== false,
           antiCheatWarningMsg: srcEx.antiCheatWarningMsg || "",
           antiCheatLockMsg: srcEx.antiCheatLockMsg || "",
           examAccessPin: srcEx.examAccessPin || ""
@@ -9675,25 +10410,62 @@
       const allOpts = [...new Set([...officialGrps, (r.studentGroup || "").trim()].filter(Boolean))];
       gSel.innerHTML = allOpts.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
       if (r.studentGroup && allOpts.includes(r.studentGroup.trim())) gSel.value = r.studentGroup.trim();
+
+      const total = Number(r.total) || 30;
+      const scInp = document.getElementById("esScoreInput");
+      scInp.max = String(total);
+      scInp.value = (typeof r.score === "number") ? String(r.score) : "";
+      document.getElementById("esTotalHint").textContent = `/ ${total}`;
+      document.getElementById("esTeacherNoteInput").value = r.teacherNote || "";
       editStudentModal.classList.remove("hidden");
     }
+
+    document.getElementById("esBonusHalfBtn").addEventListener("click", () => {
+      const inp = document.getElementById("esScoreInput");
+      const maxV = Number(inp.max) || 30;
+      inp.value = String(Math.min(maxV, Math.round(((parseFloat(inp.value) || 0) + 0.5) * 10) / 10));
+    });
+    document.getElementById("esBonusOneBtn").addEventListener("click", () => {
+      const inp = document.getElementById("esScoreInput");
+      const maxV = Number(inp.max) || 30;
+      inp.value = String(Math.min(maxV, Math.round(((parseFloat(inp.value) || 0) + 1) * 10) / 10));
+    });
 
     document.getElementById("closeEditStudentBtn").addEventListener("click", () => editStudentModal.classList.add("hidden"));
     document.getElementById("saveEditStudentBtn").addEventListener("click", async () => {
       if (!db || !editStudentTarget) return;
+      const r = editStudentTarget;
       const newName = document.getElementById("esNameInput").value.trim();
       const newGrp = document.getElementById("esGroupSelect").value.trim();
       const newPhone = document.getElementById("esPhoneInput").value.trim();
+      const newNote = document.getElementById("esTeacherNoteInput").value.trim();
       if (newName.length < 2) { showToast("⚠️ اكتب اسم الطالب بشكل صحيح.", "warn"); return; }
+
+      const patch = {
+        studentName: newName,
+        studentGroup: newGrp,
+        studentPhone: newPhone,
+        teacherNote: newNote,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      const scRaw = document.getElementById("esScoreInput").value.trim();
+      if (scRaw !== "" && !isNaN(parseFloat(scRaw))) {
+        const total = Number(r.total) || 30;
+        const newScore = Math.max(0, Math.min(total, Math.round(parseFloat(scRaw) * 10) / 10));
+        if (newScore !== Number(r.score)) {
+          const newPct = total > 0 ? Math.round((newScore / total) * 100) : 0;
+          const newGrade = getGradeLabelDash(newPct);
+          const hist = getAttemptsHistory(r).slice();
+          if (hist.length) hist[hist.length - 1] = { ...hist[hist.length - 1], score: newScore, percentage: newPct, grade: newGrade };
+          Object.assign(patch, { score: newScore, percentage: newPct, grade: newGrade, attemptsHistory: hist });
+        }
+      }
+
       try {
-        await db.collection(editStudentTarget._col || COLS.submissions).doc(editStudentTarget._docId).set({
-          studentName: newName,
-          studentGroup: newGrp,
-          studentPhone: newPhone,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        await db.collection(r._col || COLS.submissions).doc(r._docId).set(patch, { merge: true });
         editStudentModal.classList.add("hidden");
-        showToast(`✅ تم تعديل بيانات «${newName}» بنجاح مع الاحتفاظ بدرجته كاملة!`, "success");
+        showToast(`✅ تم حفظ تعديلات «${newName}» بنجاح!`, "success");
       } catch (err) { showToast("⚠️ تعذر التعديل: " + err.message, "error"); }
     });
 
@@ -9869,6 +10641,1058 @@
     document.getElementById("chCopyTextBtn").addEventListener("click", () => {
       if (!lastChText) return;
       navigator.clipboard.writeText(lastChText).then(() => showToast("📋 تم نسخ لوحة الشرف التراكمية للواتساب!", "success"));
+    });
+
+
+    // =========================================================================
+    // V7 MODULES: CUSTOM CERTIFICATE STUDIO + SHARED DEVICE DETECTOR + AUTO-LOCK
+    // =========================================================================
+
+    // ---------- 1) كاشف الجهاز المشترك (Shared Device Detector) ----------
+    function getSharedDevicePeers(r) {
+      if (!r || !r.deviceId || !r.examId || isTeacherTestRow(r)) return [];
+      const myKey = normalizeCodeKey(r.studentKey || r.studentPhone || r._docId);
+      const peers = [];
+      allSubmissions.forEach((other) => {
+        if (!other || other._docId === r._docId || other.examId !== r.examId || isTeacherTestRow(other)) return;
+        if (other.deviceId && other.deviceId === r.deviceId) {
+          const oKey = normalizeCodeKey(other.studentKey || other.studentPhone || other._docId);
+          if (oKey !== myKey) peers.push(other.studentName || oKey);
+        }
+      });
+      return [...new Set(peers)];
+    }
+
+    // ---------- 2) قفل اللوحة تلقائياً بعد 30 دقيقة خمول ----------
+    let autoLockEnabled = localStorage.getItem("fayroz_auto_lock_30m") === "1";
+    let lastAdminActivityTs = Date.now();
+    function updateAutoLockPill() {
+      const p = document.getElementById("autoLockStatePill");
+      if (!p) return;
+      p.textContent = autoLockEnabled ? "مفعّل" : "مقفول";
+      p.className = "badge " + (autoLockEnabled ? "b-done" : "b-soft");
+    }
+    updateAutoLockPill();
+    document.getElementById("toggleAutoLockBtn").addEventListener("click", () => {
+      autoLockEnabled = !autoLockEnabled;
+      try { localStorage.setItem("fayroz_auto_lock_30m", autoLockEnabled ? "1" : "0"); } catch (e) {}
+      lastAdminActivityTs = Date.now();
+      updateAutoLockPill();
+      showToast(autoLockEnabled ? "🔒 تم تفعيل القفل التلقائي للوحة بعد 30 دقيقة خمول" : "🔓 تم إيقاف القفل التلقائي عند الخمول", "info");
+    });
+    ["click", "keydown", "touchstart"].forEach((ev) => {
+      document.addEventListener(ev, () => { lastAdminActivityTs = Date.now(); }, { passive: true });
+    });
+    setInterval(() => {
+      if (!autoLockEnabled) return;
+      if (document.getElementById("dashboardView").classList.contains("hidden")) return;
+      if (Date.now() - lastAdminActivityTs > 30 * 60 * 1000) {
+        sessionStorage.removeItem("fayroz_exam_admin_v7");
+        window.location.reload();
+      }
+    }, 60000);
+
+    // ---------- 3) استوديو مكتبة الشهادات المخصصة (متعددة + تحريك بالتاتش + مسح حقيقي من Firestore) ----------
+    const DEFAULT_CERT_LAYOUT = {
+      nameX: 50, nameY: 46, nameSize: 46, nameColor: "#0f172a", showName: true,
+      scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true,
+      examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true,
+      noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true,
+      stampX: 18, stampY: 82, stampScale: 100, showStamp: true
+    };
+
+    const CS_EL_META = {
+      name:  { label: "👤 اسم الطالب",        xK: "nameX",  yK: "nameY",  sK: "nameSize",   cK: "nameColor",  vK: "showName",  minS: 18, maxS: 92 },
+      score: { label: "🎯 الدرجة والنسبة",     xK: "scoreX", yK: "scoreY", sK: "scoreSize",  cK: "scoreColor", vK: "showScore", minS: 16, maxS: 72 },
+      exam:  { label: "📋 اسم الامتحان",       xK: "examX",  yK: "examY",  sK: "examSize",   cK: "examColor",  vK: "showExam",  minS: 14, maxS: 58 },
+      note:  { label: "💬 الملاحظة والتاريخ",  xK: "noteX",  yK: "noteY",  sK: "noteSize",   cK: "noteColor",  vK: "showNote",  minS: 12, maxS: 44 },
+      stamp: { label: "✍️ التوقيع / الختم",    xK: "stampX", yK: "stampY", sK: "stampScale", cK: null,         vK: "showStamp", minS: 40, maxS: 200 }
+    };
+
+    const certStudioModal = document.getElementById("certStudioModal");
+    let csSelectedTplId = "";
+    let csEditingLayout = { ...DEFAULT_CERT_LAYOUT };
+    let csActiveElKey = "name";
+    let csDragState = null;
+
+    function getNormalizedCertLayout(raw) {
+      return { ...DEFAULT_CERT_LAYOUT, ...(raw && typeof raw === "object" ? raw : {}) };
+    }
+
+    function getAllAvailableCertTemplates() {
+      const list = Object.values(customCertTemplatesMap)
+        .filter(t => t && t.imageData)
+        .sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
+      if (!list.length && brandingConfig.customCertTemplate && brandingConfig.customCertTemplate.length > 50) {
+        list.push({
+          id: "__legacy_cert__",
+          name: "شهادتي المحفوظة",
+          imageData: brandingConfig.customCertTemplate,
+          sizeKB: Math.round(brandingConfig.customCertTemplate.length / 1024),
+          layout: getNormalizedCertLayout(brandingConfig.customCertLayout),
+          createdAtMs: 0,
+          _isLegacy: true
+        });
+      }
+      return list;
+    }
+
+    function syncBrandingCertSummary() {
+      const list = getAllAvailableCertTemplates();
+      const totalKB = list.reduce((s, t) => s + (Number(t.sizeKB) || Math.round(String(t.imageData || "").length / 1024)), 0);
+      const badge = document.getElementById("customCertActiveBadge");
+      if (badge) {
+        badge.className = "badge " + (list.length && brandingConfig.customCertEnabled ? "b-done" : "b-soft");
+        badge.textContent = list.length
+          ? `${list.length} شهادة (${totalKB} KB) • ${brandingConfig.customCertEnabled ? "مفعّلة للطلاب" : "للإصدار اليدوي"}`
+          : "0 شهادة";
+      }
+      const txt = document.getElementById("brandingCertSummaryTxt");
+      if (txt) {
+        const activeTpl = list.find(t => t.id === brandingConfig.activeCustomCertId) || list[0];
+        txt.textContent = list.length
+          ? `لديك (${list.length}) شهادة مرفوعة في مكتبتك (${totalKB} KB). النشطة حالياً: «${activeTpl ? activeTpl.name : "—"}» — الشهادات الأصلية باقية كما هي بدون أي تغيير.`
+          : "ارفع شهادة أو أكثر من جهازك، وحرّك الاسم والدرجة بالتاتش مع حفظ تلقائي للأماكن ومسح حقيقي من Firestore، مع بقاء الشهادات القديمة كما هي.";
+      }
+    }
+
+    // محرك رسم الشهادة عالية الجودة HD باستخدام إحداثيات التاتش المحفوظة (X%, Y%)
+    async function renderCustomTemplateCertPng(rowOrSample, tplObj, overrideLayout) {
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+      const imgSrc = tplObj && (tplObj.imageData || tplObj.customCertTemplate);
+      if (!imgSrc) return "";
+      const bgImg = await loadImgSafe(imgSrc);
+      if (!bgImg) return "";
+
+      const W = Math.max(1200, bgImg.width || 1200);
+      const H = Math.round(W * ((bgImg.height || 850) / (bgImg.width || 1200)));
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.drawImage(bgImg, 0, 0, W, H);
+
+      const lay = getNormalizedCertLayout(overrideLayout || (tplObj && tplObj.layout));
+      const scaleF = W / 1200;
+
+      function drawAtPct(text, xPct, yPct, basePx, color, weight) {
+        if (!text) return;
+        const cx = (Number(xPct) / 100) * W;
+        const cy = (Number(yPct) / 100) * H;
+        let px = Math.round(Number(basePx) * scaleF);
+        const maxW = W * 0.84;
+        ctx.font = `${weight} ${px}px Cairo, Tahoma, Arial`;
+        const w = ctx.measureText(text).width;
+        if (w > maxW) {
+          px = Math.max(14, Math.floor(px * (maxW / w)));
+          ctx.font = `${weight} ${px}px Cairo, Tahoma, Arial`;
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(text, cx, cy);
+      }
+
+      const sampleInp = document.getElementById("csSampleNameInput");
+      const stuName = (rowOrSample && rowOrSample.studentName) || (sampleInp && sampleInp.value.trim()) || "أحمد محمد علي الزيادي";
+      const score = (rowOrSample && typeof rowOrSample.score === "number") ? rowOrSample.score : 29;
+      const total = (rowOrSample && Number(rowOrSample.total)) || 30;
+      const pct = (rowOrSample && typeof rowOrSample.percentage === "number") ? rowOrSample.percentage : Math.round((score / total) * 100);
+      const exObj = (rowOrSample && rowOrSample.examId && catalogById[rowOrSample.examId]) ? catalogById[rowOrSample.examId] : {};
+      const exTitle = (exObj.shortCertTitle && exObj.shortCertTitle.trim()) ||
+        (rowOrSample && rowOrSample.examTitle) || "الاختبار الشامل — الصف الثاني الإعدادي";
+
+      const customInp = document.getElementById("scCustomFooterInput");
+      const activeFooter = (rowOrSample && !rowOrSample._isSample && customInp && customInp.value.trim())
+        ? customInp.value.trim()
+        : (exObj.certFooterNote || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟");
+
+      if (lay.showName !== false) drawAtPct(stuName, lay.nameX, lay.nameY, lay.nameSize, lay.nameColor, "900");
+      if (lay.showScore !== false) drawAtPct(`الدرجة: ${score} / ${total} (${pct}%)`, lay.scoreX, lay.scoreY, lay.scoreSize, lay.scoreColor, "900");
+      if (lay.showExam !== false) drawAtPct(exTitle, lay.examX, lay.examY, lay.examSize, lay.examColor, "800");
+
+      if (lay.showNote !== false || lay.showDate !== false) {
+        const notePart = lay.showNote !== false ? activeFooter : "";
+        const datePart = lay.showDate !== false ? ((rowOrSample && rowOrSample.dateStr) || new Date().toLocaleDateString("ar-EG")) : "";
+        const bottomTxt = [notePart, datePart].filter(Boolean).join("  •  ");
+        if (bottomTxt) drawAtPct(bottomTxt, lay.noteX, lay.noteY, lay.noteSize, lay.noteColor, "700");
+      }
+
+      if (lay.showStamp !== false) {
+        const sigSrc = brandingConfig.teacherSignature || "";
+        const sx = (Number(lay.stampX) / 100) * W;
+        const sy = (Number(lay.stampY) / 100) * H;
+        const sScale = Math.max(40, Math.min(200, Number(lay.stampScale) || 100)) / 100;
+        if (sigSrc) {
+          const sigImg = await loadImgSafe(sigSrc);
+          if (sigImg) {
+            const maxSW = W * 0.18 * sScale, maxSH = H * 0.12 * sScale;
+            const rr = Math.min(maxSW / sigImg.width, maxSH / sigImg.height, 1.5);
+            const sw = sigImg.width * rr, sh = sigImg.height * rr;
+            ctx.drawImage(sigImg, sx - sw / 2, sy - sh / 2, sw, sh);
+          }
+        } else {
+          drawAtPct(`✍️ ${getTeacherName()}`, lay.stampX, lay.stampY, Math.round(20 * sScale), "#0f766e", "800");
+        }
+      }
+      return canvas.toDataURL("image/png");
+    }
+
+    function applyLayoutToTouchStage() {
+      const stage = document.getElementById("csTouchStage");
+      if (!stage) return;
+      const stageW = Math.max(260, stage.clientWidth || 600);
+      const ratio = stageW / 1200;
+      const lay = csEditingLayout;
+
+      const sampleName = (document.getElementById("csSampleNameInput") && document.getElementById("csSampleNameInput").value.trim()) || "أحمد محمد علي الزيادي";
+      const noteTxt = (brandingConfig.certFooterNote && brandingConfig.certFooterNote.trim()) || "فخور بك يا بطل 🌟";
+      const dateStr = new Date().toLocaleDateString("ar-EG");
+
+      const elName = document.getElementById("csDrag_name");
+      elName.textContent = sampleName;
+      elName.style.left = lay.nameX + "%";
+      elName.style.top = lay.nameY + "%";
+      elName.style.fontSize = Math.max(10, Math.round(lay.nameSize * ratio)) + "px";
+      elName.style.color = lay.nameColor;
+      elName.classList.toggle("is-hidden-el", lay.showName === false);
+
+      const elScore = document.getElementById("csDrag_score");
+      elScore.style.left = lay.scoreX + "%";
+      elScore.style.top = lay.scoreY + "%";
+      elScore.style.fontSize = Math.max(9, Math.round(lay.scoreSize * ratio)) + "px";
+      elScore.style.color = lay.scoreColor;
+      elScore.classList.toggle("is-hidden-el", lay.showScore === false);
+
+      const elExam = document.getElementById("csDrag_exam");
+      elExam.style.left = lay.examX + "%";
+      elExam.style.top = lay.examY + "%";
+      elExam.style.fontSize = Math.max(8, Math.round(lay.examSize * ratio)) + "px";
+      elExam.style.color = lay.examColor;
+      elExam.classList.toggle("is-hidden-el", lay.showExam === false);
+
+      const elNote = document.getElementById("csDrag_note");
+      const nLine = [lay.showNote !== false ? noteTxt : "", lay.showDate !== false ? dateStr : ""].filter(Boolean).join(" • ");
+      elNote.textContent = nLine || "الملاحظة والتاريخ";
+      elNote.style.left = lay.noteX + "%";
+      elNote.style.top = lay.noteY + "%";
+      elNote.style.fontSize = Math.max(8, Math.round(lay.noteSize * ratio)) + "px";
+      elNote.style.color = lay.noteColor;
+      elNote.classList.toggle("is-hidden-el", lay.showNote === false && lay.showDate === false);
+
+      const elStamp = document.getElementById("csDrag_stamp");
+      elStamp.style.left = lay.stampX + "%";
+      elStamp.style.top = lay.stampY + "%";
+      const sScale = Math.max(40, Math.min(200, Number(lay.stampScale) || 100)) / 100;
+      if (brandingConfig.teacherSignature) {
+        const wPx = Math.max(40, Math.round(stageW * 0.16 * sScale));
+        elStamp.innerHTML = `<img src="${brandingConfig.teacherSignature}" style="max-width:${wPx}px; max-height:${Math.round(wPx * 0.65)}px; display:block; pointer-events:none;" alt="التوقيع" />`;
+      } else {
+        elStamp.textContent = `✍️ ${getTeacherName()}`;
+        elStamp.style.fontSize = Math.max(9, Math.round(20 * sScale * ratio)) + "px";
+        elStamp.style.color = "#0f766e";
+      }
+      elStamp.classList.toggle("is-hidden-el", lay.showStamp === false);
+
+      // تحديث حالة الاختيار على العناصر والأزرار
+      Object.keys(CS_EL_META).forEach((k) => {
+        const meta = CS_EL_META[k];
+        const dEl = document.getElementById("csDrag_" + k);
+        if (dEl) dEl.classList.toggle("active-sel", k === csActiveElKey);
+        const pill = document.querySelector(`#csElPills .cs-el-pill[data-el="${k}"]`);
+        if (pill) {
+          pill.classList.toggle("active", k === csActiveElKey);
+          const isOff = (k === "note") ? (lay.showNote === false && lay.showDate === false) : (lay[meta.vK] === false);
+          pill.classList.toggle("el-off", isOff);
+        }
+      });
+
+      syncCsInspectorControls();
+    }
+
+    function syncCsInspectorControls() {
+      const meta = CS_EL_META[csActiveElKey] || CS_EL_META.name;
+      const lay = csEditingLayout;
+      document.getElementById("csInspectorTitle").textContent = `🎛️ ضبط: ${meta.label}`;
+      document.getElementById("csCoordsPill").textContent = `X: ${Math.round(lay[meta.xK])}% • Y: ${Math.round(lay[meta.yK])}%`;
+
+      const sr = document.getElementById("csSizeRange");
+      sr.min = String(meta.minS);
+      sr.max = String(meta.maxS);
+      sr.value = String(Math.round(Number(lay[meta.sK]) || meta.minS));
+      document.getElementById("csSizeVal").textContent = csActiveElKey === "stamp" ? `${sr.value}%` : sr.value;
+      document.getElementById("csSizeLabel").textContent = csActiveElKey === "stamp" ? "حجم التوقيع:" : "حجم الخط:";
+
+      const colorWrap = document.getElementById("csColorCtrlWrap");
+      if (meta.cK) {
+        colorWrap.classList.remove("hidden");
+        document.getElementById("csColorInput").value = lay[meta.cK] || "#0f172a";
+      } else {
+        colorWrap.classList.add("hidden");
+      }
+
+      document.getElementById("csElVisibleChk").checked = lay[meta.vK] !== false;
+      const dateWrap = document.getElementById("csDateChkWrap");
+      dateWrap.classList.toggle("hidden", csActiveElKey !== "note");
+      document.getElementById("csShowDateChk").checked = lay.showDate !== false;
+    }
+
+    function selectCertTemplateInStudio(tplId) {
+      const allTpls = getAllAvailableCertTemplates();
+      const tpl = allTpls.find(t => t.id === tplId) || allTpls[0] || null;
+      const editorArea = document.getElementById("csEditorArea");
+      if (!tpl) {
+        csSelectedTplId = "";
+        editorArea.classList.add("hidden");
+        return;
+      }
+      csSelectedTplId = tpl.id;
+      csEditingLayout = getNormalizedCertLayout(tpl.layout);
+      editorArea.classList.remove("hidden");
+      document.getElementById("csTplNameInput").value = tpl.name || "";
+      const isAct = brandingConfig.activeCustomCertId === tpl.id;
+      const actBtn = document.getElementById("csSetActiveBtn");
+      actBtn.textContent = isAct ? "⭐ هي الشهادة النشطة للطلاب" : "⭐ اعتمادها للطلاب";
+      actBtn.className = "btn btn-sm " + (isAct ? "btn-success" : "btn-amber");
+
+      const bgEl = document.getElementById("csStageBgImg");
+      bgEl.onload = () => setTimeout(applyLayoutToTouchStage, 40);
+      bgEl.src = tpl.imageData;
+      setTimeout(applyLayoutToTouchStage, 80);
+
+      document.querySelectorAll("#csGalleryGrid .cs-tpl-card").forEach((c) => {
+        c.classList.toggle("selected", c.getAttribute("data-id") === csSelectedTplId);
+      });
+    }
+
+    function renderCertStudioGallery() {
+      const allTpls = getAllAvailableCertTemplates();
+      const totalKB = allTpls.reduce((s, t) => s + (Number(t.sizeKB) || Math.round(String(t.imageData || "").length / 1024)), 0);
+      document.getElementById("csCountSizeBadge").textContent = `${allTpls.length} شهادة • ${totalKB} KB`;
+      document.getElementById("csDeleteAllBtn").disabled = !allTpls.length;
+      document.getElementById("csGlobalEnableChk").checked = brandingConfig.customCertEnabled === true;
+      document.getElementById("csMinPctSel").value = String(Number(brandingConfig.customCertMinPct) || 0);
+
+      const emptyEl = document.getElementById("csGalleryEmpty");
+      const gridEl = document.getElementById("csGalleryGrid");
+      if (!allTpls.length) {
+        emptyEl.classList.remove("hidden");
+        gridEl.classList.add("hidden");
+        document.getElementById("csEditorArea").classList.add("hidden");
+        csSelectedTplId = "";
+        return;
+      }
+      emptyEl.classList.add("hidden");
+      gridEl.classList.remove("hidden");
+      gridEl.innerHTML = "";
+
+      allTpls.forEach((tpl) => {
+        const isAct = brandingConfig.activeCustomCertId === tpl.id;
+        const card = document.createElement("div");
+        card.className = "cs-tpl-card" + (tpl.id === csSelectedTplId ? " selected" : "");
+        card.setAttribute("data-id", tpl.id);
+        card.innerHTML = `
+          ${isAct ? `<span class="cs-active-star">⭐ للطلاب</span>` : ""}
+          <img src="${tpl.imageData}" class="cs-tpl-thumb" alt="${escapeHtml(tpl.name)}" />
+          <div class="cs-tpl-name">${escapeHtml(tpl.name || "شهادة")}</div>
+          <div class="cs-tpl-meta"><span>${tpl.sizeKB || Math.round(String(tpl.imageData || "").length / 1024)} KB</span><span>👆 اضغط للتعديل</span></div>
+        `;
+        card.addEventListener("click", () => selectCertTemplateInStudio(tpl.id));
+        gridEl.appendChild(card);
+      });
+
+      if (!csSelectedTplId || !allTpls.some(t => t.id === csSelectedTplId)) {
+        selectCertTemplateInStudio(brandingConfig.activeCustomCertId || allTpls[0].id);
+      } else {
+        selectCertTemplateInStudio(csSelectedTplId);
+      }
+    }
+
+    function openCertStudioModal(preselectId) {
+      closeAllDropdowns();
+      if (preselectId) csSelectedTplId = preselectId;
+      certStudioModal.classList.remove("hidden");
+      renderCertStudioGallery();
+    }
+
+    // ---------- تفعيل التحريك بالتاتش والماوس (Pointer Events + Center Snap) ----------
+    (function wireTouchDragOnCertStage() {
+      const stage = document.getElementById("csTouchStage");
+      const guide = document.getElementById("csCenterGuide");
+      if (!stage) return;
+
+      stage.querySelectorAll(".cs-drag-item").forEach((el) => {
+        el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const key = el.getAttribute("data-el");
+          if (!CS_EL_META[key]) return;
+          csActiveElKey = key;
+          const rect = stage.getBoundingClientRect();
+          const meta = CS_EL_META[key];
+          csDragState = {
+            key, el, meta, rect,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            origX: Number(csEditingLayout[meta.xK]) || 50,
+            origY: Number(csEditingLayout[meta.yK]) || 50
+          };
+          try { el.setPointerCapture(e.pointerId); } catch (ex) {}
+          applyLayoutToTouchStage();
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (!csDragState || csDragState.el !== el) return;
+          e.preventDefault();
+          const dxPct = ((e.clientX - csDragState.startClientX) / csDragState.rect.width) * 100;
+          const dyPct = ((e.clientY - csDragState.startClientY) / csDragState.rect.height) * 100;
+          let nx = Math.max(4, Math.min(96, csDragState.origX + dxPct));
+          let ny = Math.max(4, Math.min(96, csDragState.origY + dyPct));
+
+          // جذب مغناطيسي للمنتصف الأفقي (50%) لتسهيل التوسيط على الموبايل
+          if (Math.abs(nx - 50) <= 1.8) {
+            nx = 50;
+            if (guide) guide.classList.add("visible");
+          } else {
+            if (guide) guide.classList.remove("visible");
+          }
+
+          nx = Math.round(nx * 10) / 10;
+          ny = Math.round(ny * 10) / 10;
+          csEditingLayout[csDragState.meta.xK] = nx;
+          csEditingLayout[csDragState.meta.yK] = ny;
+          el.style.left = nx + "%";
+          el.style.top = ny + "%";
+          document.getElementById("csCoordsPill").textContent = `X: ${Math.round(nx)}% • Y: ${Math.round(ny)}%`;
+        });
+
+        const endDrag = (e) => {
+          if (!csDragState || csDragState.el !== el) return;
+          try { el.releasePointerCapture(e.pointerId); } catch (ex) {}
+          csDragState = null;
+          if (guide) guide.classList.remove("visible");
+        };
+        el.addEventListener("pointerup", endDrag);
+        el.addEventListener("pointercancel", endDrag);
+      });
+
+      window.addEventListener("resize", () => {
+        if (!certStudioModal.classList.contains("hidden") && csSelectedTplId) applyLayoutToTouchStage();
+      });
+    })();
+
+    // أزرار اختيار العناصر والضبط
+    document.querySelectorAll("#csElPills .cs-el-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        csActiveElKey = b.getAttribute("data-el") || "name";
+        applyLayoutToTouchStage();
+      });
+    });
+
+    document.getElementById("csCenterXBtn").addEventListener("click", () => {
+      const meta = CS_EL_META[csActiveElKey];
+      if (!meta) return;
+      csEditingLayout[meta.xK] = 50;
+      applyLayoutToTouchStage();
+      showToast("↔️ تم التوسيط الأفقي الدقيق في المنتصف (50%)", "info", 1800);
+    });
+
+    document.getElementById("csSizeRange").addEventListener("input", (e) => {
+      const meta = CS_EL_META[csActiveElKey];
+      if (!meta) return;
+      csEditingLayout[meta.sK] = Number(e.target.value);
+      applyLayoutToTouchStage();
+    });
+    document.getElementById("csSizeMinusBtn").addEventListener("click", () => {
+      const meta = CS_EL_META[csActiveElKey]; if (!meta) return;
+      const step = csActiveElKey === "stamp" ? 10 : 2;
+      csEditingLayout[meta.sK] = Math.max(meta.minS, (Number(csEditingLayout[meta.sK]) || meta.minS) - step);
+      applyLayoutToTouchStage();
+    });
+    document.getElementById("csSizePlusBtn").addEventListener("click", () => {
+      const meta = CS_EL_META[csActiveElKey]; if (!meta) return;
+      const step = csActiveElKey === "stamp" ? 10 : 2;
+      csEditingLayout[meta.sK] = Math.min(meta.maxS, (Number(csEditingLayout[meta.sK]) || meta.minS) + step);
+      applyLayoutToTouchStage();
+    });
+
+    document.getElementById("csColorInput").addEventListener("input", (e) => {
+      const meta = CS_EL_META[csActiveElKey];
+      if (!meta || !meta.cK) return;
+      csEditingLayout[meta.cK] = e.target.value;
+      applyLayoutToTouchStage();
+    });
+    document.querySelectorAll("#csColorCtrlWrap .cs-swatch").forEach((sw) => {
+      sw.addEventListener("click", () => {
+        const meta = CS_EL_META[csActiveElKey];
+        if (!meta || !meta.cK) return;
+        csEditingLayout[meta.cK] = sw.getAttribute("data-c");
+        applyLayoutToTouchStage();
+      });
+    });
+
+    document.getElementById("csElVisibleChk").addEventListener("change", (e) => {
+      const meta = CS_EL_META[csActiveElKey]; if (!meta) return;
+      csEditingLayout[meta.vK] = e.target.checked;
+      applyLayoutToTouchStage();
+    });
+    document.getElementById("csShowDateChk").addEventListener("change", (e) => {
+      csEditingLayout.showDate = e.target.checked;
+      applyLayoutToTouchStage();
+    });
+    document.getElementById("csSampleNameInput").addEventListener("input", applyLayoutToTouchStage);
+    document.getElementById("csResetPosBtn").addEventListener("click", () => {
+      csEditingLayout = { ...DEFAULT_CERT_LAYOUT };
+      applyLayoutToTouchStage();
+      showToast("↩️ تم إرجاع مواضع العناصر للافتراضي", "info");
+    });
+
+    // ---------- رفع شهادة جديدة إلى Firestore في مستند مستقل (cert_tpl_*) ----------
+    document.getElementById("csUploadBtn").addEventListener("click", () => document.getElementById("csUploadInput").click());
+    document.getElementById("csUploadInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f || !db) return;
+      const btn = document.getElementById("csUploadBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري ضغط ورفع الشهادة...";
+      try {
+        const dataUrl = await compressImageFile(f, 1360, 960, 0.80);
+        const sizeKB = Math.round(dataUrl.length / 1024);
+        if (sizeKB > 850) {
+          showToast("⚠️ حجم الصورة كبير جداً بعد الضغط — يرجى اختيار صورة أصغر.", "error");
+          return;
+        }
+        const tplId = `cert_tpl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const existingCnt = Object.keys(customCertTemplatesMap).length;
+        const cleanBaseName = (f.name || "").replace(/\.[^.]+$/, "").slice(0, 32);
+        const tplName = cleanBaseName || `شهادة مخصصة #${existingCnt + 1}`;
+        const newDoc = {
+          type: "custom_cert_template",
+          id: tplId,
+          name: tplName,
+          imageData: dataUrl,
+          sizeKB,
+          layout: { ...DEFAULT_CERT_LAYOUT },
+          createdAtMs: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection(COLS.settings).doc(tplId).set(newDoc);
+
+        const nextIdx = [
+          ...Object.values(customCertTemplatesMap).map(t => ({ id: t.id, name: t.name, sizeKB: t.sizeKB || 0, createdAtMs: t.createdAtMs || 0 })),
+          { id: tplId, name: tplName, sizeKB, createdAtMs: newDoc.createdAtMs }
+        ];
+        const nextActiveId = brandingConfig.activeCustomCertId || tplId;
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          customCertIndex: nextIdx,
+          activeCustomCertId: nextActiveId,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        customCertTemplatesMap[tplId] = { ...newDoc };
+        brandingConfig.activeCustomCertId = nextActiveId;
+        brandingConfig.customCertIndex = nextIdx;
+        csSelectedTplId = tplId;
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        renderDbHomeWidget();
+        showToast(`✅ تم رفع «${tplName}» (${sizeKB} KB)! اسحب الاسم والدرجة بأصبعك ثم اضغط حفظ.`, "success", 4500);
+      } catch (err) {
+        showToast("⚠️ تعذر رفع الشهادة: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "➕ رفع شهادة جديدة من جهازي";
+      }
+    });
+
+    // ---------- حفظ أماكن وتصميم الشهادة الحالية في Firestore ----------
+    document.getElementById("csSaveLayoutBtn").addEventListener("click", async () => {
+      if (!db || !csSelectedTplId) return;
+      const newName = document.getElementById("csTplNameInput").value.trim() || "شهادة مخصصة";
+      const btn = document.getElementById("csSaveLayoutBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+      try {
+        // لو كانت شهادة قديمة من الإصدار السابق نرقّيها لمستند مستقل ونمسح الحقل الثقيل من branding_v1
+        if (csSelectedTplId === "__legacy_cert__") {
+          const tplId = `cert_tpl_${Date.now()}_mig`;
+          const imgData = brandingConfig.customCertTemplate;
+          const sizeKB = Math.round(String(imgData || "").length / 1024);
+          await db.collection(COLS.settings).doc(tplId).set({
+            type: "custom_cert_template", id: tplId, name: newName, imageData: imgData, sizeKB,
+            layout: { ...csEditingLayout }, createdAtMs: Date.now(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            customCertTemplate: firebase.firestore.FieldValue.delete(),
+            activeCustomCertId: tplId,
+            customCertIndex: [{ id: tplId, name: newName, sizeKB, createdAtMs: Date.now() }],
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          brandingConfig.customCertTemplate = "";
+          brandingConfig.activeCustomCertId = tplId;
+          csSelectedTplId = tplId;
+        } else {
+          await db.collection(COLS.settings).doc(csSelectedTplId).set({
+            name: newName,
+            layout: { ...csEditingLayout },
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          if (customCertTemplatesMap[csSelectedTplId]) {
+            customCertTemplatesMap[csSelectedTplId].name = newName;
+            customCertTemplatesMap[csSelectedTplId].layout = { ...csEditingLayout };
+          }
+        }
+        showToast("💾 تم حفظ أماكن العناصر وتصميم الشهادة بنجاح — ستظهر في نفس الأماكن دائماً!", "success", 3800);
+        renderCertStudioGallery();
+      } catch (err) {
+        showToast("⚠️ تعذر الحفظ: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ أماكن وتصميم هذه الشهادة في السحابة";
+      }
+    });
+
+    // ---------- اعتماد الشهادة المحددة لتصدر تلقائياً للطلاب + حفظ الإعداد العام ----------
+    document.getElementById("csSetActiveBtn").addEventListener("click", async () => {
+      if (!db || !csSelectedTplId || csSelectedTplId === "__legacy_cert__") {
+        showToast("اضغط «حفظ أماكن الشهادة» أولاً لاعتمادها.", "info");
+        return;
+      }
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          activeCustomCertId: csSelectedTplId,
+          customCertEnabled: true,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.activeCustomCertId = csSelectedTplId;
+        brandingConfig.customCertEnabled = true;
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        showToast("⭐ تم اعتماد هذه الشهادة لتصدر تلقائياً للطلاب (مع الإبقاء على الشهادة الأصلية)!", "success", 4000);
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    });
+
+    document.getElementById("csSaveGlobalSettingsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const enabled = document.getElementById("csGlobalEnableChk").checked;
+      const minPct = Math.max(0, parseInt(document.getElementById("csMinPctSel").value, 10) || 0);
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          customCertEnabled: enabled,
+          customCertMinPct: minPct,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.customCertEnabled = enabled;
+        brandingConfig.customCertMinPct = minPct;
+        syncBrandingCertSummary();
+        showToast(enabled ? `✅ تم تفعيل الشهادة المخصصة للطلاب (الحد الأدنى ${minPct}%)` : "⏸️ تم إيقاف الإصدار التلقائي للطلاب (تبقى متاحة لك لإصدارها يدوياً)", "success");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    });
+
+    // ---------- مسح شهادة واحدة نهائياً من Firestore ----------
+    document.getElementById("csDeleteOneBtn").addEventListener("click", async () => {
+      if (!db || !csSelectedTplId) return;
+      const tpl = getAllAvailableCertTemplates().find(t => t.id === csSelectedTplId);
+      const ok = await showConfirm({
+        title: "مسح الشهادة نهائياً من Firestore",
+        message: `سيتم حذف الشهادة «${tpl ? tpl.name : ""}» نهائياً من قاعدة البيانات وتفريغ مساحتها بالكامل (${tpl ? tpl.sizeKB : 0} KB). هل تريد المتابعة؟`,
+        confirmText: "🗑️ نعم، امسحها نهائياً",
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        if (csSelectedTplId === "__legacy_cert__") {
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            customCertTemplate: firebase.firestore.FieldValue.delete(),
+            customCertEnabled: false,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          brandingConfig.customCertTemplate = "";
+        } else {
+          await db.collection(COLS.settings).doc(csSelectedTplId).delete();
+          delete customCertTemplatesMap[csSelectedTplId];
+          const remaining = Object.values(customCertTemplatesMap);
+          const nextActive = (brandingConfig.activeCustomCertId === csSelectedTplId)
+            ? (remaining[0] ? remaining[0].id : "")
+            : brandingConfig.activeCustomCertId;
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            activeCustomCertId: nextActive,
+            customCertEnabled: remaining.length ? brandingConfig.customCertEnabled : false,
+            customCertIndex: remaining.map(t => ({ id: t.id, name: t.name, sizeKB: t.sizeKB || 0, createdAtMs: t.createdAtMs || 0 })),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          brandingConfig.activeCustomCertId = nextActive;
+        }
+        csSelectedTplId = "";
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        renderDbHomeWidget();
+        showToast("🧹 تم مسح الشهادة نهائياً من قاعدة البيانات وتفريغ مساحتها!", "success", 3800);
+      } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
+    });
+
+    // ---------- مسح جميع الشهادات المرفوعة نهائياً من Firestore ----------
+    async function deleteAllCustomCertificatesFromFirestore() {
+      if (!db) return;
+      const allDocs = Object.values(customCertTemplatesMap);
+      const hasLegacy = !!(brandingConfig.customCertTemplate && brandingConfig.customCertTemplate.length > 50);
+      const totalCnt = allDocs.length + (hasLegacy ? 1 : 0);
+      if (!totalCnt) { showToast("لا توجد شهادات مرفوعة لحذفها.", "info"); return; }
+
+      const totalKB = Math.round((new Blob([JSON.stringify(customCertTemplatesMap)]).size + (hasLegacy ? brandingConfig.customCertTemplate.length : 0)) / 1024);
+      const ok = await showConfirm({
+        title: "مسح كل الشهادات المرفوعة نهائياً",
+        message: `سيتم حذف جميع الشهادات المرفوعة (${totalCnt} شهادة — حوالي ${totalKB} KB) نهائياً من Cloud Firestore لتفريغ المساحة بالكامل. لن تتأثر أي درجات أو شهادات أصلية. هل تريد المتابعة؟`,
+        confirmText: `🧹 مسح الكل (${totalCnt}) نهائياً`,
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        for (let i = 0; i < allDocs.length; i += 400) {
+          const batch = db.batch();
+          allDocs.slice(i, i + 400).forEach((d) => batch.delete(db.collection(COLS.settings).doc(d.id)));
+          await batch.commit();
+        }
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          customCertTemplate: firebase.firestore.FieldValue.delete(),
+          customCertIndex: [],
+          activeCustomCertId: "",
+          customCertEnabled: false,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        customCertTemplatesMap = {};
+        brandingConfig.customCertTemplate = "";
+        brandingConfig.customCertIndex = [];
+        brandingConfig.activeCustomCertId = "";
+        brandingConfig.customCertEnabled = false;
+        csSelectedTplId = "";
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        renderDbHomeWidget();
+        if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
+        showToast(`🧹 تم مسح (${totalCnt}) شهادة وتفريغ (${totalKB} KB) من Firestore بنجاح!`, "success", 4200);
+      } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
+    }
+
+    document.getElementById("csDeleteAllBtn").addEventListener("click", deleteAllCustomCertificatesFromFirestore);
+    document.getElementById("dbDeleteAllCertsBtn").addEventListener("click", deleteAllCustomCertificatesFromFirestore);
+    document.getElementById("dbOpenCertStudioBtn").addEventListener("click", () => {
+      dbCleanupModal.classList.add("hidden");
+      openCertStudioModal("");
+    });
+
+    // معاينة وتصدير الشهادة الحالية من الاستوديو بجودة HD
+    document.getElementById("csDownloadSampleBtn").addEventListener("click", async () => {
+      const tpl = getAllAvailableCertTemplates().find(t => t.id === csSelectedTplId);
+      if (!tpl) return;
+      const url = await renderCustomTemplateCertPng({ _isSample: true }, tpl, csEditingLayout);
+      if (!url) return;
+      await shareOrDownloadCanvasPng(url, `معاينة_${(tpl.name || "شهادة").replace(/\s+/g, "_")}.png`);
+    });
+
+    // اختصارات فتح الاستوديو وإغلاقه وربطه بنافذة بطاقة الطالب
+    document.getElementById("openCertStudioMenuBtn").addEventListener("click", () => openCertStudioModal(""));
+    document.getElementById("openCertStudioFromBrandingBtn").addEventListener("click", () => {
+      brandingModal.classList.add("hidden");
+      openCertStudioModal("");
+    });
+    document.getElementById("closeCertStudioBtn").addEventListener("click", () => certStudioModal.classList.add("hidden"));
+
+    document.getElementById("scOpenCertStudioBtn").addEventListener("click", () => {
+      studentCardModal.classList.add("hidden");
+      openCertStudioModal("");
+    });
+    document.getElementById("scEditCertTouchBtn").addEventListener("click", () => {
+      studentCardModal.classList.add("hidden");
+      openCertStudioModal(activeScCertId);
+    });
+    document.getElementById("scCertTemplateSelect").addEventListener("change", (e) => {
+      activeScCertId = e.target.value;
+      renderCurrentStudentCard();
+    });
+
+    document.getElementById("scModeCardBtn").addEventListener("click", () => { activeScMode = "card"; renderCurrentStudentCard(); });
+    document.getElementById("scModeCustomCertBtn").addEventListener("click", () => { activeScMode = "custom_cert"; renderCurrentStudentCard(); });
+
+
+    // =========================================================================
+    // V9 MODULE: SIBLING ENTRY APPROVALS & SINGLE-USE 4-DIGIT OTP ENGINE
+    // =========================================================================
+    const siblingAuthModal = document.getElementById("siblingAuthModal");
+    let lastGeneratedOtpMsg = "";
+    let lastGeneratedOtpCode = "";
+
+    async function updateSiblingRequestStatus(reqObj, newStatus) {
+      if (!db || !reqObj || !reqObj.id) return;
+      try {
+        await db.collection(COLS.settings).doc(reqObj.id).set({
+          status: newStatus,
+          decidedAtMs: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(
+          newStatus === "approved"
+            ? `✅ تمت الموافقة على دخول «${reqObj.siblingName}» — سيُفتح الامتحان عنده تلقائياً الآن!`
+            : `❌ تم رفض طلب «${reqObj.siblingName}»`,
+          newStatus === "approved" ? "success" : "info",
+          3800
+        );
+      } catch (err) { showToast("⚠️ تعذر تحديث الطلب: " + err.message, "error"); }
+    }
+
+    async function deleteSiblingDoc(docId) {
+      if (!db || !docId) return;
+      try {
+        await db.collection(COLS.settings).doc(docId).delete();
+        showToast("🗑️ تم الحذف من Firestore بنجاح", "info", 2200);
+      } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
+    }
+
+    function buildSiblingReqCardHtml(r, compactMode) {
+      const st = r.status || "pending";
+      const stBadge = st === "pending"
+        ? `<span class="badge b-prog">⏳ بانتظار موافقتك</span>`
+        : (st === "approved" ? `<span class="badge b-done">✅ تمت الموافقة</span>`
+        : (st === "used" ? `<span class="badge b-react">✓ دخل الامتحان</span>`
+        : `<span class="badge b-closed">❌ مرفوض</span>`));
+      const timeTxt = r.createdAtMs ? new Date(r.createdAtMs).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }) : "";
+      return `
+        <div class="sib-req-card ${st}" data-reqid="${escapeHtml(r.id)}">
+          <div class="sib-req-top">
+            <div>
+              <strong style="font-size:0.88rem; color:#0f172a;">👤 الأخ الطالب: ${escapeHtml(r.siblingName || "—")}</strong>
+              <span class="sub-txt" style="display:inline; margin-right:6px;">(${escapeHtml(r.siblingGroup || "")} • <span dir="ltr">${escapeHtml(r.siblingCode || "")}</span>)</span>
+            </div>
+            ${stBadge}
+          </div>
+          <div class="sub-txt" style="color:#334155;">
+            🔒 الطالب السابق على نفس الجهاز: <strong>${escapeHtml(r.firstStudentName || "—")}</strong>
+            • 📋 ${escapeHtml(r.examTitle || r.examId || "")}
+            ${r.deviceLabel ? ` • 📱 ${escapeHtml(r.deviceLabel)}` : ""}
+            ${timeTxt ? ` • 🕒 ${escapeHtml(timeTxt)}` : ""}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
+            ${st === "pending" ? `
+              <button type="button" class="btn btn-sm btn-success sib-act-approve">✅ موافقة (فتح مرة واحدة)</button>
+              <button type="button" class="btn btn-sm btn-danger sib-act-reject">❌ رفض</button>
+            ` : ""}
+            ${!compactMode ? `<button type="button" class="btn btn-sm btn-soft sib-act-del">🗑️ حذف</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function wireSiblingReqCardButtons(container) {
+      container.querySelectorAll(".sib-req-card").forEach((card) => {
+        const id = card.getAttribute("data-reqid");
+        const obj = siblingRequestsList.find(x => x.id === id);
+        if (!obj) return;
+        const ap = card.querySelector(".sib-act-approve");
+        if (ap) ap.addEventListener("click", () => updateSiblingRequestStatus(obj, "approved"));
+        const rj = card.querySelector(".sib-act-reject");
+        if (rj) rj.addEventListener("click", () => updateSiblingRequestStatus(obj, "rejected"));
+        const dl = card.querySelector(".sib-act-del");
+        if (dl) dl.addEventListener("click", () => deleteSiblingDoc(obj.id));
+      });
+    }
+
+    function renderSiblingAuthUI() {
+      const pending = siblingRequestsList.filter(r => r.status === "pending");
+      const menuBadge = document.getElementById("sibMenuBadge");
+      if (menuBadge) {
+        menuBadge.textContent = String(pending.length);
+        menuBadge.className = "badge " + (pending.length > 0 ? "b-weak" : "b-soft");
+      }
+      const tabCnt = document.getElementById("sibPendingTabCnt");
+      if (tabCnt) tabCnt.textContent = String(pending.length);
+
+      // الشريط العاجل أعلى لوحة التحكم (يظهر فقط عند وجود طلبات معلقة)
+      const banner = document.getElementById("sibPendingBanner");
+      const bannerList = document.getElementById("sibPendingBannerList");
+      if (banner && bannerList) {
+        if (pending.length > 0) {
+          document.getElementById("sibPendingBannerTitle").textContent = `🔔 طلبات دخول إخوة بانتظار موافقتك (${pending.length})`;
+          bannerList.innerHTML = pending.slice(0, 3).map(r => buildSiblingReqCardHtml(r, true)).join("");
+          wireSiblingReqCardButtons(bannerList);
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+
+      // القائمة الكاملة داخل النافذة
+      const modalList = document.getElementById("sibRequestsList");
+      const sumTxt = document.getElementById("sibReqSummaryTxt");
+      if (modalList && sumTxt) {
+        sumTxt.textContent = siblingRequestsList.length
+          ? `إجمالي الطلبات: ${siblingRequestsList.length} (بانتظار الموافقة: ${pending.length})`
+          : "لا توجد طلبات دخول إخوة حالياً.";
+        if (!siblingRequestsList.length) {
+          modalList.innerHTML = `<div class="empty-state" style="padding:18px;">لا توجد طلبات دخول إخوة حتى الآن.</div>`;
+        } else {
+          const ordered = [
+            ...pending,
+            ...siblingRequestsList.filter(r => r.status !== "pending")
+          ];
+          modalList.innerHTML = ordered.map(r => buildSiblingReqCardHtml(r, false)).join("");
+          wireSiblingReqCardButtons(modalList);
+        }
+      }
+    }
+
+    function renderSiblingOtpList() {
+      const wrap = document.getElementById("sibOtpList");
+      if (!wrap) return;
+      if (!siblingOtpsList.length) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:14px;">لم يتم توليد أكواد سماح مؤقتة بعد.</div>`;
+        return;
+      }
+      const now = Date.now();
+      wrap.innerHTML = siblingOtpsList.map((o) => {
+        const isUsed = o.used === true;
+        const isExp = !isUsed && o.expiresAtMs && now > Number(o.expiresAtMs);
+        const stCls = isUsed ? "used" : (isExp ? "rejected" : "approved");
+        const stBadge = isUsed
+          ? `<span class="badge b-react">✓ استُخدم${o.usedByName ? ` (${escapeHtml(o.usedByName)})` : ""}</span>`
+          : (isExp ? `<span class="badge b-closed">⏱️ منتهي الصلاحية</span>` : `<span class="badge b-done">🟢 جاهز للاستخدام (مرة واحدة)</span>`);
+        return `
+          <div class="sib-req-card ${stCls}">
+            <div class="sib-req-top">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:1rem; letter-spacing:2px; color:#0f766e;" dir="ltr">🔑 ${escapeHtml(o.code || "")}</strong>
+                <span class="sub-txt" style="display:inline;">📋 ${escapeHtml(o.examTitle || "أي امتحان")}${o.lockedStudentName ? ` • 👤 مخصص لـ: ${escapeHtml(o.lockedStudentName)}` : ""}</span>
+              </div>
+              ${stBadge}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${(!isUsed && !isExp) ? `<button type="button" class="btn btn-sm btn-wa-sm copy-otp-row" data-code="${escapeHtml(o.code)}" data-exam="${escapeHtml(o.examTitle || "")}" data-name="${escapeHtml(o.lockedStudentName || "")}">📲 نسخ للواتس</button>` : ""}
+              <button type="button" class="btn btn-sm btn-soft del-otp-row" data-id="${escapeHtml(o.id)}">🗑️ حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll(".copy-otp-row").forEach((b) => {
+        b.addEventListener("click", () => {
+          const code = b.getAttribute("data-code");
+          const exT = b.getAttribute("data-exam") || "الاختبار";
+          const nm = b.getAttribute("data-name") || "";
+          const msg = `🔑 *كود السماح المؤقت (لمرة واحدة فقط) — ${getBrandName()}*\n${nm ? `👤 *للطالب:* ${nm}\n` : ""}📋 *الاختبار:* ${exT}\n🔢 *الكود:* *${code}*\nافتح رابط الامتحان ← اضغط «دخول أخ بإذن الأستاذ» ← «لديّ كود سماح» واكتب الكود.`;
+          navigator.clipboard.writeText(msg).then(() => showToast("📲 تم نسخ رسالة الكود للواتساب!", "success"));
+        });
+      });
+      wrap.querySelectorAll(".del-otp-row").forEach((b) => {
+        b.addEventListener("click", () => deleteSiblingDoc(b.getAttribute("data-id")));
+      });
+    }
+
+    function openSiblingAuthModal(initialTab) {
+      closeAllDropdowns();
+      const exSel = document.getElementById("sibOtpExamSel");
+      const allEx = getAllCatalogExamsFlat();
+      exSel.innerHTML = `<option value="any">🌍 أي امتحان (مرة واحدة)</option>` +
+        allEx.map(ex => {
+          const gShort = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || "";
+          return `<option value="${escapeHtml(ex.examId)}">${gShort ? `[${escapeHtml(gShort)}] ` : ""}${escapeHtml(ex.examTitle || ex.examId)}</option>`;
+        }).join("");
+      if (activeExamId && allEx.some(e => e.examId === activeExamId)) exSel.value = activeExamId;
+      document.getElementById("sibOtpStudentNameInp").value = "";
+      document.getElementById("sibLatestOtpBox").classList.add("hidden");
+
+      const showOtp = initialTab === "otp";
+      document.getElementById("sibTabRequestsBtn").classList.toggle("active", !showOtp);
+      document.getElementById("sibTabOtpBtn").classList.toggle("active", showOtp);
+      document.getElementById("sibPaneRequests").classList.toggle("hidden", showOtp);
+      document.getElementById("sibPaneOtp").classList.toggle("hidden", !showOtp);
+
+      renderSiblingAuthUI();
+      renderSiblingOtpList();
+      siblingAuthModal.classList.remove("hidden");
+    }
+
+    document.getElementById("openSiblingAuthMenuBtn").addEventListener("click", () => openSiblingAuthModal("requests"));
+    document.getElementById("sibBannerOpenModalBtn").addEventListener("click", () => openSiblingAuthModal("requests"));
+    document.getElementById("closeSiblingAuthBtn").addEventListener("click", () => siblingAuthModal.classList.add("hidden"));
+    document.getElementById("sibTabRequestsBtn").addEventListener("click", () => {
+      document.getElementById("sibTabRequestsBtn").classList.add("active");
+      document.getElementById("sibTabOtpBtn").classList.remove("active");
+      document.getElementById("sibPaneRequests").classList.remove("hidden");
+      document.getElementById("sibPaneOtp").classList.add("hidden");
+    });
+    document.getElementById("sibTabOtpBtn").addEventListener("click", () => {
+      document.getElementById("sibTabOtpBtn").classList.add("active");
+      document.getElementById("sibTabRequestsBtn").classList.remove("active");
+      document.getElementById("sibPaneOtp").classList.remove("hidden");
+      document.getElementById("sibPaneRequests").classList.add("hidden");
+    });
+
+    document.getElementById("sibGenOtpBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const exId = document.getElementById("sibOtpExamSel").value || "any";
+      const hrs = Math.max(1, parseInt(document.getElementById("sibOtpHoursSel").value, 10) || 2);
+      const lockedName = document.getElementById("sibOtpStudentNameInp").value.trim();
+      const exObj = catalogById[exId];
+      const exTitle = exId === "any" ? "أي امتحان" : ((exObj && exObj.examTitle) || exId);
+      const code = String(1000 + Math.floor(Math.random() * 9000));
+      const docId = "sibling_otp_" + code;
+      try {
+        await db.collection(COLS.settings).doc(docId).set({
+          type: "sibling_otp",
+          id: docId,
+          code,
+          examId: exId,
+          examTitle: exTitle,
+          lockedStudentName: lockedName,
+          used: false,
+          createdAtMs: Date.now(),
+          expiresAtMs: Date.now() + hrs * 3600 * 1000,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        lastGeneratedOtpCode = code;
+        lastGeneratedOtpMsg = `🔑 *كود السماح المؤقت (لمرة واحدة فقط) — ${getBrandName()}*\n${lockedName ? `👤 *للطالب:* ${lockedName}\n` : ""}📋 *الاختبار:* ${exTitle}\n🔢 *الكود:* *${code}*\n⏳ *صالح لمدة:* ${hrs} ساعة فقط.\nافتح رابط الامتحان ← اضغط «دخول أخ بإذن الأستاذ» ← «لديّ كود سماح» واكتب الكود.`;
+        document.getElementById("sibLatestOtpCode").textContent = code;
+        document.getElementById("sibLatestOtpMeta").textContent = `📋 ${exTitle}${lockedName ? ` • 👤 مخصص لـ: ${lockedName}` : ""} • ⏳ صالح ${hrs} ساعة`;
+        document.getElementById("sibLatestOtpBox").classList.remove("hidden");
+        showToast(`🔑 تم توليد كود السماح (${code}) لمرة واحدة بنجاح!`, "success");
+      } catch (err) { showToast("⚠️ تعذر توليد الكود: " + err.message, "error"); }
+    });
+
+    document.getElementById("sibCopyOtpMsgBtn").addEventListener("click", () => {
+      if (!lastGeneratedOtpMsg) return;
+      navigator.clipboard.writeText(lastGeneratedOtpMsg).then(() => showToast("📲 تم نسخ رسالة واتساب بالكود!", "success"));
+    });
+    document.getElementById("sibCopyOtpOnlyBtn").addEventListener("click", () => {
+      if (!lastGeneratedOtpCode) return;
+      navigator.clipboard.writeText(lastGeneratedOtpCode).then(() => showToast("📋 تم نسخ الكود!", "success"));
+    });
+
+    document.getElementById("sibClearOldReqsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const oldReqs = siblingRequestsList.filter(r => r.status !== "pending");
+      if (!oldReqs.length) { showToast("لا توجد طلبات منتهية لحذفها.", "info"); return; }
+      try {
+        for (let i = 0; i < oldReqs.length; i += 400) {
+          const b = db.batch();
+          oldReqs.slice(i, i + 400).forEach(r => b.delete(db.collection(COLS.settings).doc(r.id)));
+          await b.commit();
+        }
+        showToast(`🧹 تم مسح (${oldReqs.length}) طلب منتهي من Firestore!`, "success");
+      } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
+    });
+
+    document.getElementById("sibClearOldOtpsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const now = Date.now();
+      const oldOtps = siblingOtpsList.filter(o => o.used === true || (o.expiresAtMs && now > Number(o.expiresAtMs)));
+      if (!oldOtps.length) { showToast("لا توجد أكواد مستخدمة أو منتهية لحذفها.", "info"); return; }
+      try {
+        for (let i = 0; i < oldOtps.length; i += 400) {
+          const b = db.batch();
+          oldOtps.slice(i, i + 400).forEach(o => b.delete(db.collection(COLS.settings).doc(o.id)));
+          await b.commit();
+        }
+        showToast(`🧹 تم مسح (${oldOtps.length}) كود مستخدم/منتهي من Firestore!`, "success");
+      } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
     });
 
   </script>

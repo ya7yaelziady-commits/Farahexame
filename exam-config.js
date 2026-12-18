@@ -39,7 +39,8 @@ window.FAYROZ_EXAM_CONFIG = {
     enabled: true,
     maxWarnings: 2,             // 1 = إنذار أول، 2 = إغلاق تلقائي فوري
     lockOnCopy: false,          // هل تُحتسب محاولة النسخ ضمن عدّاد الإغلاق الفوري (أم تُسجّل في المربع الأحمر فقط)
-    preventDuplicateCode: true  // منع دخول طالب بكود مستخدم لزميل آخر
+    preventDuplicateCode: true, // منع دخول طالب بكود مستخدم لزميل آخر
+    deviceLockEnabled: true     // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
   },
 
   // المراحل والصفوف الدراسية (الابتدائية + الإعدادية + الثانوية)
@@ -209,6 +210,9 @@ window.FAYROZ_EXAM_CONFIG = {
       officialGroups: null,
       allowManualGroup: false,
       preventDuplicateCode: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.preventDuplicateCode !== false),
+      deviceLockEnabled: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.deviceLockEnabled !== false),
+      requireRegisteredCode: false,
+      gradeRosterList: [],
       shortCertTitle: "",
       certFooterNote: "",
       bypassDupCheckOnce: false,
@@ -266,6 +270,47 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-pin-input { width:100%; padding:13px 14px; border:2px solid #cbd5e1; border-radius:14px; font-family:inherit; font-size:1.25rem; font-weight:900; text-align:center; letter-spacing:4px; outline:none; margin:10px 0 8px; direction:ltr; }",
       ".fz-pin-input:focus { border-color:#0f766e; box-shadow:0 0 0 4px rgba(15,118,110,0.16); }",
       ".fz-pin-btn { width:100%; padding:12px 18px; border:none; border-radius:14px; background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; font-family:inherit; font-size:0.98rem; font-weight:900; cursor:pointer; }",
+      "#examScreen { -webkit-user-select:none; user-select:none; }",
+      "#examScreen input, #examScreen textarea { -webkit-user-select:text; user-select:text; }",
+      ".fz-net-banner { position:fixed; top:0; left:0; right:0; z-index:99997; padding:9px 14px; text-align:center; font-weight:900; font-size:0.84rem; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,0.22); transition:0.2s; }",
+      ".fz-net-banner.offline { background:linear-gradient(135deg,#b91c1c,#dc2626); }",
+      ".fz-net-banner.online  { background:linear-gradient(135deg,#15803d,#16a34a); }",
+      ".fz-comfort-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:13px; padding:6px 10px; margin:0 auto 10px; max-width:900px; font-size:0.78rem; font-weight:800; color:#0f766e; }",
+      ".fz-comfort-btns { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }",
+      ".fz-cbtn { border:1px solid #99f6e4; background:#fff; color:#0f766e; border-radius:8px; padding:4px 9px; font-family:inherit; font-size:0.76rem; font-weight:900; cursor:pointer; }",
+      ".fz-cbtn:hover { background:#ccfbf1; }",
+      ".fz-cbtn.active { background:#0f766e; color:#fff; border-color:#0f766e; }",
+      "body.fz-dark { background:#0f172a !important; color:#e2e8f0 !important; }",
+      "body.fz-dark .card, body.fz-dark .q-card, body.fz-dark .question-card, body.fz-dark .start-card, body.fz-dark .result-card, body.fz-dark #examScreen, body.fz-dark .rules-box { background:#1e293b !important; color:#f1f5f9 !important; border-color:#334155 !important; }",
+      "body.fz-dark .opt, body.fz-dark .option, body.fz-dark .option-btn, body.fz-dark label.opt-label { background:#0f172a !important; color:#f1f5f9 !important; border-color:#475569 !important; }",
+      "body.fz-dark input, body.fz-dark select, body.fz-dark textarea { background:#0f172a !important; color:#f8fafc !important; border-color:#475569 !important; }",
+      "body.fz-dark .fz-comfort-bar { background:#1e293b; border-color:#475569; color:#99f6e4; }",
+      "body.fz-dark .fz-cbtn { background:#0f172a; color:#99f6e4; border-color:#475569; }",
+      ".fz-remember-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:linear-gradient(135deg,#ecfdf5,#f0fdfa); border:1.5px solid #86efac; border-radius:13px; padding:8px 11px; margin:8px 0 10px; font-size:0.81rem; font-weight:800; color:#166534; }",
+      ".fz-switch-btn { border:1px solid #0f766e; background:#fff; color:#0f766e; border-radius:9px; padding:4px 10px; font-family:inherit; font-size:0.76rem; font-weight:900; cursor:pointer; }",
+      ".fz-switch-btn:hover { background:#0f766e; color:#fff; }",
+      ".fz-custom-cert-card { background:linear-gradient(135deg,#fffbeb,#f0fdfa); border:2px solid #0f766e; border-radius:18px; padding:14px; margin:14px 0; text-align:center; box-shadow:0 10px 26px rgba(15,118,110,0.14); }",
+      ".fz-custom-cert-card img { max-width:100%; height:auto; border-radius:12px; border:2px solid #cbd5e1; margin:10px auto; display:block; box-shadow:0 8px 20px rgba(0,0,0,0.16); }",
+      ".fz-cert-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }",
+      ".fz-cert-btn { border:none; border-radius:12px; padding:10px 16px; font-family:inherit; font-size:0.88rem; font-weight:900; cursor:pointer; color:#fff; }",
+      ".fz-cert-btn.dl { background:linear-gradient(135deg,#0f766e,#0d9488); }",
+      ".fz-cert-btn.sh { background:linear-gradient(135deg,#15803d,#16a34a); }",
+      ".fz-safe-exit-bar { margin-top:14px; padding-top:12px; border-top:1.5px dashed #cbd5e1; text-align:center; }",
+      ".fz-safe-exit-btn { border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:12px; padding:9px 16px; font-family:inherit; font-size:0.84rem; font-weight:900; cursor:pointer; }",
+      ".fz-safe-exit-btn:hover { border-color:#0f766e; color:#0f766e; background:#f0fdfa; }",
+      ".fz-lock-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1.5px solid #f59e0b; border-radius:13px; padding:9px 11px; margin:8px 0 10px; font-size:0.81rem; font-weight:800; color:#92400e; }",
+      ".fz-lock-bar.approved { background:linear-gradient(135deg,#ecfdf5,#d1fae5); border-color:#16a34a; color:#166534; }",
+      ".fz-sib-btn { border:none; background:linear-gradient(135deg,#d97706,#b45309); color:#fff; border-radius:10px; padding:7px 12px; font-family:inherit; font-size:0.79rem; font-weight:900; cursor:pointer; }",
+      ".fz-sib-btn:hover { filter:brightness(0.95); }",
+      ".fz-sib-modal { background:#fff; border:2.5px solid #0f766e; border-radius:22px; max-width:460px; width:100%; max-height:90vh; overflow-y:auto; padding:20px 18px; text-align:right; box-shadow:0 24px 60px rgba(15,23,42,0.35); animation:fzPop 0.2s ease-out; }",
+      ".fz-sib-tabs { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#e2e8f0; padding:4px; border-radius:12px; margin:10px 0 12px; }",
+      ".fz-sib-tab { border:none; background:transparent; border-radius:9px; padding:7px 6px; font-family:inherit; font-size:0.8rem; font-weight:900; color:#475569; cursor:pointer; }",
+      ".fz-sib-tab.active { background:#fff; color:#0f766e; box-shadow:0 2px 6px rgba(0,0,0,0.08); }",
+      ".fz-sib-inp { width:100%; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:11px; font-family:inherit; font-size:0.88rem; font-weight:800; outline:none; margin-bottom:8px; background:#fff; color:#0f172a; }",
+      ".fz-sib-inp:focus { border-color:#0f766e; box-shadow:0 0 0 3px rgba(15,118,110,0.12); }",
+      ".fz-roster-ok-pill { background:#dcfce7; border:1.5px solid #86efac; color:#166534; border-radius:10px; padding:6px 10px; font-size:0.8rem; font-weight:900; margin:6px 0 8px; }",
+      ".fz-roster-err-pill { background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; border-radius:10px; padding:6px 10px; font-size:0.8rem; font-weight:900; margin:6px 0 8px; }",
+      ".fz-locked-field { background:#f0fdf4 !important; border-color:#86efac !important; color:#14532d !important; font-weight:900 !important; }",
       "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
     ].join("\n");
     document.head.appendChild(style);
@@ -483,6 +528,477 @@ window.FAYROZ_EXAM_CONFIG = {
       }
     }
 
+    function getDeviceLockKey() {
+      return "fayroz_device_lock_v1_" + (examId || "default");
+    }
+
+    function getDeviceLockForThisExam() {
+      if (!examId || isTeacherStudentSim) return null;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return null; } catch (e) {}
+      try {
+        var raw = localStorage.getItem(getDeviceLockKey());
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        if (obj && (obj.studentKey || obj.studentName)) return obj;
+      } catch (e) {}
+      return null;
+    }
+
+    function saveDeviceLockForThisExam(studentName, studentKey, studentGroup) {
+      if (!examId || isTeacherStudentSim) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      if (!studentKey && !studentName) return;
+      try {
+        var existing = getDeviceLockForThisExam();
+        // لا نستبدل القفل الأصلي إلا إذا لم يكن موجوداً (أو بقي مقفولاً على آخر طالب دخل)
+        var dev = getOrCreateDeviceInfo();
+        localStorage.setItem(getDeviceLockKey(), JSON.stringify({
+          studentName: String(studentName || (existing && existing.studentName) || "").trim(),
+          studentKey: normCodeKey(studentKey || (existing && existing.studentKey) || ""),
+          studentGroup: String(studentGroup || (existing && existing.studentGroup) || "").trim(),
+          deviceId: dev.deviceId,
+          lockedAtMs: Date.now()
+        }));
+      } catch (e) {}
+    }
+
+    function getApprovedSiblingPassKey() {
+      return "fayroz_sib_pass_v1_" + (examId || "default");
+    }
+
+    function getApprovedSiblingPass() {
+      if (!examId) return null;
+      try {
+        var raw = sessionStorage.getItem(getApprovedSiblingPassKey());
+        if (!raw) return null;
+        var p = JSON.parse(raw);
+        if (p && p.examId === examId && (!p.expiresAtMs || Date.now() < p.expiresAtMs)) return p;
+      } catch (e) {}
+      return null;
+    }
+
+    function setApprovedSiblingPass(passObj) {
+      if (!examId) return;
+      try {
+        sessionStorage.setItem(getApprovedSiblingPassKey(), JSON.stringify(passObj));
+      } catch (e) {}
+    }
+
+    function clearApprovedSiblingPass() {
+      if (!examId) return;
+      try { sessionStorage.removeItem(getApprovedSiblingPassKey()); } catch (e) {}
+    }
+
+    function parseRosterLineSimple(rawLine, groupName) {
+      var s = String(rawLine || "").trim();
+      if (!s) return null;
+      var arNums = "٠١٢٣٤٥٦٧٨٩";
+      var parts = s.split(/\s*[-–—|,\t:]\s*/).map(function (p) { return p.trim(); }).filter(Boolean);
+      var code = "", phone = "", nameParts = [];
+      parts.forEach(function (p) {
+        var d = p.replace(/[٠-٩]/g, function (ch) { return String(arNums.indexOf(ch)); }).replace(/\D+/g, "");
+        var isEg = /^01[0125]\d{8}$/.test(d);
+        var isCode = d.length >= 2 && (p.replace(/[\s\-_]/g, "").length - d.length <= 3);
+        if (isEg) {
+          if (!phone) phone = d;
+          else if (!code) code = p;
+        } else if (isCode && !code) {
+          code = p;
+        } else {
+          nameParts.push(p);
+        }
+      });
+      if (!code && phone) code = phone;
+      var name = nameParts.join(" ").trim() || s;
+      return {
+        code: code,
+        codeKey: normCodeKey(code),
+        phone: phone,
+        phoneKey: normCodeKey(phone),
+        name: name,
+        group: groupName || ""
+      };
+    }
+
+    function lookupStudentInRoster(rawCode) {
+      var list = runtimeState.gradeRosterList || [];
+      if (!list.length) return null;
+      var key = normCodeKey(rawCode);
+      var digits = key.replace(/\D+/g, "");
+      if (!key) return null;
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        if (it.codeKey && it.codeKey === key) return it;
+        if (it.phoneKey && it.phoneKey === key) return it;
+        if (digits.length >= 8 && it.phone && (it.phone === digits || it.phone.indexOf(digits) !== -1)) return it;
+      }
+      return null;
+    }
+
+    function setupRegisteredCodeAutoFill() {
+      if (isTeacherStudentSim) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      if (!runtimeState.requireRegisteredCode || !runtimeState.gradeRosterList.length) return;
+
+      var inputs = findStudentInputs();
+      var gSel = findGroupSelectEl();
+      if (!inputs.codeEl || !inputs.nameEl) return;
+
+      var badge = document.getElementById("fzRosterLookupBadge");
+      if (!badge && inputs.codeEl.parentNode) {
+        badge = document.createElement("div");
+        badge.id = "fzRosterLookupBadge";
+        badge.style.display = "none";
+        inputs.codeEl.parentNode.appendChild(badge);
+      }
+
+      function applyRosterMatch() {
+        var val = (inputs.codeEl.value || "").trim();
+        if (!val) {
+          if (badge) badge.style.display = "none";
+          inputs.nameEl.readOnly = true;
+          inputs.nameEl.placeholder = "أدخل كودك أولاً ليظهر اسمك تلقائياً...";
+          inputs.nameEl.classList.remove("fz-locked-field");
+          return null;
+        }
+        var m = lookupStudentInRoster(val);
+        if (m) {
+          inputs.nameEl.value = m.name;
+          inputs.nameEl.readOnly = true;
+          inputs.nameEl.classList.add("fz-locked-field");
+          inputs.codeEl.classList.remove("fz-code-error-ring");
+          if (gSel && m.group) {
+            for (var i = 0; i < gSel.options.length; i++) {
+              if (gSel.options[i].value === m.group || normAr(gSel.options[i].value) === normAr(m.group)) {
+                gSel.value = gSel.options[i].value;
+                break;
+              }
+            }
+          }
+          if (badge) {
+            badge.className = "fz-roster-ok-pill";
+            badge.textContent = "✅ تم التعرف على الطالب: " + m.name + (m.group ? (" (" + m.group + ")") : "");
+            badge.style.display = "block";
+          }
+          return m;
+        } else {
+          inputs.nameEl.value = "";
+          inputs.nameEl.readOnly = true;
+          inputs.nameEl.classList.remove("fz-locked-field");
+          if (badge) {
+            badge.className = "fz-roster-err-pill";
+            badge.textContent = "🔐 هذا الكود غير مسجّل في كشف الأستاذ لهذا الصف!";
+            badge.style.display = "block";
+          }
+          return null;
+        }
+      }
+
+      if (!inputs.codeEl.__fzRosterWired) {
+        inputs.codeEl.__fzRosterWired = true;
+        inputs.codeEl.addEventListener("input", applyRosterMatch);
+        inputs.codeEl.addEventListener("blur", applyRosterMatch);
+      }
+      applyRosterMatch();
+    }
+
+    function applyApprovedSiblingPassToForm() {
+      var pass = getApprovedSiblingPass();
+      if (!pass) return false;
+      var inputs = findStudentInputs();
+      var gSel = findGroupSelectEl();
+      if (inputs.nameEl && pass.studentName) {
+        inputs.nameEl.value = pass.studentName;
+        if (pass.lockName) {
+          inputs.nameEl.readOnly = true;
+          inputs.nameEl.classList.add("fz-locked-field");
+        }
+      }
+      if (inputs.codeEl && pass.studentCode) {
+        inputs.codeEl.value = pass.studentCode;
+        if (pass.lockCode) {
+          inputs.codeEl.readOnly = true;
+          inputs.codeEl.classList.add("fz-locked-field");
+        }
+      }
+      if (gSel && pass.studentGroup) {
+        setTimeout(function () {
+          for (var i = 0; i < gSel.options.length; i++) {
+            if (gSel.options[i].value === pass.studentGroup || normAr(gSel.options[i].value) === normAr(pass.studentGroup)) {
+              gSel.value = gSel.options[i].value;
+              break;
+            }
+          }
+        }, 500);
+      }
+      if (inputs.nameEl && inputs.nameEl.parentNode) {
+        var oldBar = document.getElementById("fzDeviceLockBanner");
+        if (oldBar && oldBar.parentNode) oldBar.parentNode.removeChild(oldBar);
+        var b = document.createElement("div");
+        b.id = "fzDeviceLockBanner";
+        b.className = "fz-lock-bar approved";
+        b.innerHTML = '<span>✅ <strong>تمت موافقة الأستاذ على دخول:</strong> ' + escapeSafe(pass.studentName || "الأخ المعتمد") + ' (مرة واحدة) — اضغط «بدء الامتحان» الآن!</span>';
+        inputs.nameEl.parentNode.insertBefore(b, inputs.nameEl.parentNode.firstChild);
+      }
+      return true;
+    }
+
+    function openSiblingPermissionModal(prefillName, prefillCode) {
+      var old = document.getElementById("fzSiblingModalBackdrop");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+
+      var lock = getDeviceLockForThisExam();
+      var firstStuName = (lock && lock.studentName) || runtimeState.activeStudentName || "طالب سابق على هذا الجهاز";
+      var firstStuKey = (lock && lock.studentKey) || runtimeState.activeStudentKey || "";
+      var examTitleNow = (runtimeState.catalogDoc && runtimeState.catalogDoc.examTitle) || examMeta.examTitle || document.title || "الاختبار";
+      var gradeNameNow = (runtimeState.catalogDoc && runtimeState.catalogDoc.gradeName) || examMeta.gradeName || gradeId || "";
+      var groupsList = (Array.isArray(runtimeState.officialGroups) && runtimeState.officialGroups.length)
+        ? runtimeState.officialGroups
+        : ["أولاد", "بنات"];
+      var groupOptsHtml = groupsList.map(function (g) {
+        return '<option value="' + escapeSafe(g) + '">' + escapeSafe(g) + '</option>';
+      }).join("");
+
+      var wrap = document.createElement("div");
+      wrap.id = "fzSiblingModalBackdrop";
+      wrap.className = "fz-cheat-backdrop";
+      wrap.innerHTML =
+        '<div class="fz-sib-modal">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1.5px solid #e2e8f0;">' +
+            '<h3 style="color:#0f766e;font-size:1rem;font-weight:900;margin:0;">👨‍👩‍👧‍👦 دخول أخ على نفس الجهاز (بإذن الأستاذ)</h3>' +
+            '<button type="button" id="fzSibCloseBtn" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:4px 10px;font-family:inherit;font-weight:900;cursor:pointer;">✕</button>' +
+          '</div>' +
+          '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:11px;padding:8px 10px;font-size:0.8rem;font-weight:800;color:#92400e;line-height:1.6;">' +
+            '🔒 هذا الجهاز مسجّل في هذا الاختبار باسم: <strong>' + escapeSafe(firstStuName) + '</strong>.<br/>' +
+            'لدخول أخ آخر في نفس الصف، أرسل طلباً للأستاذ للموافقة الفورية أو أدخل كود السماح المؤقت (4 أرقام).' +
+          '</div>' +
+          '<div class="fz-sib-tabs">' +
+            '<button type="button" id="fzSibTabReq" class="fz-sib-tab active">📩 طلب إذن من الأستاذ</button>' +
+            '<button type="button" id="fzSibTabOtp" class="fz-sib-tab">🔑 لديّ كود سماح (4 أرقام)</button>' +
+          '</div>' +
+          '<div id="fzSibPaneReq">' +
+            '<input type="text" id="fzSibNameInp" class="fz-sib-inp" placeholder="اسم الأخ الجديد (ثلاثياً) *" value="' + escapeSafe(prefillName || "") + '" />' +
+            '<input type="text" id="fzSibCodeInp" class="fz-sib-inp" placeholder="كود أو رقم موبايل الأخ *" dir="ltr" style="text-align:right;" value="' + escapeSafe(prefillCode || "") + '" />' +
+            '<select id="fzSibGroupSel" class="fz-sib-inp">' + groupOptsHtml + '</select>' +
+            '<div id="fzSibReqErr" style="color:#dc2626;font-size:0.81rem;font-weight:800;margin-bottom:7px;display:none;"></div>' +
+            '<button type="button" id="fzSibSendReqBtn" class="fz-pin-btn">📩 إرسال طلب الدخول للأستاذ الآن</button>' +
+            '<div id="fzSibWaitBox" style="display:none;margin-top:10px;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:11px;text-align:center;"></div>' +
+          '</div>' +
+          '<div id="fzSibPaneOtp" style="display:none;">' +
+            '<input type="text" id="fzOtpCodeInp" class="fz-pin-input" placeholder="كود السماح (4 أرقام)" maxlength="8" autocomplete="off" />' +
+            '<input type="text" id="fzOtpNameInp" class="fz-sib-inp" placeholder="اسم الأخ الجديد (ثلاثياً) *" value="' + escapeSafe(prefillName || "") + '" />' +
+            '<input type="text" id="fzOtpStuCodeInp" class="fz-sib-inp" placeholder="كود أو موبايل الأخ *" dir="ltr" style="text-align:right;" value="' + escapeSafe(prefillCode || "") + '" />' +
+            '<select id="fzOtpGroupSel" class="fz-sib-inp">' + groupOptsHtml + '</select>' +
+            '<div id="fzSibOtpErr" style="color:#dc2626;font-size:0.81rem;font-weight:800;margin-bottom:7px;display:none;"></div>' +
+            '<button type="button" id="fzSibVerifyOtpBtn" class="fz-pin-btn" style="background:linear-gradient(135deg,#d97706,#b45309);">🔓 تفعيل كود السماح وفتح الامتحان</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+
+      var unsubReq = null;
+      function closeModal() {
+        if (typeof unsubReq === "function") { try { unsubReq(); } catch (e) {} }
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      }
+      document.getElementById("fzSibCloseBtn").addEventListener("click", closeModal);
+
+      var tabReq = document.getElementById("fzSibTabReq");
+      var tabOtp = document.getElementById("fzSibTabOtp");
+      var paneReq = document.getElementById("fzSibPaneReq");
+      var paneOtp = document.getElementById("fzSibPaneOtp");
+      tabReq.addEventListener("click", function () {
+        tabReq.classList.add("active"); tabOtp.classList.remove("active");
+        paneReq.style.display = "block"; paneOtp.style.display = "none";
+      });
+      tabOtp.addEventListener("click", function () {
+        tabOtp.classList.add("active"); tabReq.classList.remove("active");
+        paneOtp.style.display = "block"; paneReq.style.display = "none";
+      });
+
+      function unlockAndReloadForApprovedSibling(passObj) {
+        setApprovedSiblingPass(passObj);
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set("reset", "fayroz");
+          u.searchParams.set("fz_sib", "1");
+          window.location.href = u.toString();
+        } catch (e) {
+          window.location.reload();
+        }
+      }
+
+      // 1) إرسال طلب إذن مباشر للأستاذ وانتظار الموافقة الحية
+      document.getElementById("fzSibSendReqBtn").addEventListener("click", function () {
+        var sName = (document.getElementById("fzSibNameInp").value || "").trim();
+        var sCode = (document.getElementById("fzSibCodeInp").value || "").trim();
+        var sGrp = (document.getElementById("fzSibGroupSel").value || "").trim();
+        var errEl = document.getElementById("fzSibReqErr");
+        if (sName.length < 4) { errEl.textContent = "⚠️ من فضلك اكتب اسم الأخ ثلاثياً بشكل صحيح."; errEl.style.display = "block"; return; }
+        if (normCodeKey(sCode).length < 2) { errEl.textContent = "⚠️ من فضلك اكتب كود أو رقم موبايل الأخ."; errEl.style.display = "block"; return; }
+        if (namesLikelySameStudent(sName, firstStuName) || (firstStuKey && normCodeKey(sCode) === firstStuKey)) {
+          errEl.textContent = "⚠️ هذا نفس اسم أو كود الطالب السابق! لإعادة المحاولة لنفس الطالب اطلب من الأستاذ «تنشيط محاولة» وليس دخول أخ.";
+          errEl.style.display = "block"; return;
+        }
+        if (typeof firebase === "undefined" || !firebase.apps.length) {
+          errEl.textContent = "⚠️ لا يوجد اتصال بقاعدة البيانات حالياً."; errEl.style.display = "block"; return;
+        }
+        errEl.style.display = "none";
+        var btn = document.getElementById("fzSibSendReqBtn");
+        btn.disabled = true; btn.textContent = "⏳ جاري إرسال الطلب للأستاذ...";
+
+        var dev = getOrCreateDeviceInfo();
+        var reqId = "sibling_req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        var fdb = firebase.firestore();
+        fdb.collection(cols.settings).doc(reqId).set({
+          type: "sibling_request",
+          id: reqId,
+          status: "pending",
+          examId: examId,
+          examTitle: examTitleNow,
+          gradeId: gradeId,
+          gradeName: gradeNameNow,
+          firstStudentName: firstStuName,
+          firstStudentKey: firstStuKey,
+          siblingName: sName,
+          siblingCode: sCode,
+          siblingKey: normCodeKey(sCode),
+          siblingGroup: sGrp,
+          deviceId: dev.deviceId,
+          deviceLabel: dev.deviceLabel,
+          createdAtMs: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(function () {
+          btn.style.display = "none";
+          var waitBox = document.getElementById("fzSibWaitBox");
+          var waPhone = (cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+          var waText = "السلام عليكم يا أستاذ، أنا الطالب (" + sName + ") أخو (" + firstStuName + ") وأرسلت طلب إذن من اللوحة لفتح اختبار (" + examTitleNow + ") على نفس الموبايل.";
+          var waHref = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(waText);
+          waitBox.style.display = "block";
+          waitBox.innerHTML =
+            '<div style="font-weight:900;color:#0f766e;font-size:0.92rem;margin-bottom:5px;">⏳ تم إرسال طلبك للأستاذ بنجاح!</div>' +
+            '<div style="font-size:0.8rem;font-weight:700;color:#334155;margin-bottom:9px;line-height:1.6;">اترك هذه الصفحة مفتوحة؛ فور ضغط الأستاذ على <strong>«موافقة»</strong> سيفتح الامتحان تلقائياً باسم <strong>' + escapeSafe(sName) + '</strong>.</div>' +
+            '<a href="' + waHref + '" target="_blank" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:900;font-size:0.82rem;">📲 تنبيه الأستاذ عبر واتساب</a>';
+
+          unsubReq = fdb.collection(cols.settings).doc(reqId).onSnapshot(function (doc) {
+            if (!doc.exists) return;
+            var d = doc.data() || {};
+            if (d.status === "approved") {
+              waitBox.innerHTML = '<div style="font-weight:900;color:#15803d;font-size:0.95rem;">✅ وافق الأستاذ على دخولك! جاري فتح الامتحان الآن...</div>';
+              setTimeout(function () {
+                unlockAndReloadForApprovedSibling({
+                  reqId: reqId,
+                  examId: examId,
+                  studentName: d.siblingName || sName,
+                  studentCode: d.siblingCode || sCode,
+                  studentGroup: d.siblingGroup || sGrp,
+                  lockName: true,
+                  lockCode: true,
+                  expiresAtMs: Date.now() + 30 * 60 * 1000
+                });
+              }, 700);
+            } else if (d.status === "rejected") {
+              playWarningBeep();
+              waitBox.style.background = "#fef2f2";
+              waitBox.style.borderColor = "#fca5a5";
+              waitBox.innerHTML = '<div style="font-weight:900;color:#b91c1c;font-size:0.92rem;">❌ تم رفض طلب الدخول من قِبل الأستاذ.</div>';
+            }
+          });
+        }).catch(function () {
+          btn.disabled = false; btn.textContent = "📩 إرسال طلب الدخول للأستاذ الآن";
+          errEl.textContent = "⚠️ تعذر إرسال الطلب، تأكد من الاتصال بالإنترنت."; errEl.style.display = "block";
+        });
+      });
+
+      // 2) تفعيل كود السماح لمرة واحدة (OTP — 4 أرقام)
+      document.getElementById("fzSibVerifyOtpBtn").addEventListener("click", function () {
+        var rawOtp = normCodeKey(document.getElementById("fzOtpCodeInp").value);
+        var sName = (document.getElementById("fzOtpNameInp").value || "").trim();
+        var sCode = (document.getElementById("fzOtpStuCodeInp").value || "").trim();
+        var sGrp = (document.getElementById("fzOtpGroupSel").value || "").trim();
+        var errEl = document.getElementById("fzSibOtpErr");
+
+        if (rawOtp.length < 4) { errEl.textContent = "⚠️ أدخل كود السماح المكوّن من 4 أرقام من الأستاذ."; errEl.style.display = "block"; return; }
+        if (typeof firebase === "undefined" || !firebase.apps.length) { errEl.textContent = "⚠️ لا يوجد اتصال بالإنترنت."; errEl.style.display = "block"; return; }
+        errEl.style.display = "none";
+
+        var btn = document.getElementById("fzSibVerifyOtpBtn");
+        btn.disabled = true; btn.textContent = "⏳ جاري التحقق من الكود...";
+
+        var fdb = firebase.firestore();
+        var otpDocId = "sibling_otp_" + rawOtp;
+        fdb.collection(cols.settings).doc(otpDocId).get().then(function (doc) {
+          if (!doc.exists) {
+            playWarningBeep();
+            errEl.textContent = "❌ كود السماح غير صحيح! تأكد من الكود الذي أرسله الأستاذ.";
+            errEl.style.display = "block";
+            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+            return;
+          }
+          var d = doc.data() || {};
+          if (d.used === true) {
+            playWarningBeep();
+            errEl.textContent = "❌ هذا الكود استُخدم من قبل وانتهت صلاحيته (يعمل مرة واحدة فقط).";
+            errEl.style.display = "block";
+            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+            return;
+          }
+          if (d.expiresAtMs && Date.now() > Number(d.expiresAtMs)) {
+            playWarningBeep();
+            errEl.textContent = "❌ انتهت مدة صلاحية هذا الكود، اطلب كوداً جديداً من الأستاذ.";
+            errEl.style.display = "block";
+            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+            return;
+          }
+          if (d.examId && d.examId !== "any" && d.examId !== examId) {
+            playWarningBeep();
+            errEl.textContent = "❌ هذا الكود مخصّص لامتحان آخر وليس لهذا الاختبار.";
+            errEl.style.display = "block";
+            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+            return;
+          }
+
+          var finalName = (d.lockedStudentName && String(d.lockedStudentName).trim()) || sName;
+          if (finalName.length < 4) {
+            errEl.textContent = "⚠️ من فضلك اكتب اسم الأخ ثلاثياً أولاً.";
+            errEl.style.display = "block";
+            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+            return;
+          }
+          if (normCodeKey(sCode).length < 2) {
+            errEl.textContent = "⚠️ من فضلك اكتب كود أو موبايل الأخ.";
+            errEl.style.display = "block";
+            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+            return;
+          }
+
+          // إتلاف الكود فوراً (استخدام لمرة واحدة فقط)
+          fdb.collection(cols.settings).doc(otpDocId).set({
+            used: true,
+            usedByName: finalName,
+            usedByCode: sCode,
+            usedOnExamId: examId,
+            usedAtMs: Date.now(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).then(function () {
+            unlockAndReloadForApprovedSibling({
+              otpCode: rawOtp,
+              examId: examId,
+              studentName: finalName,
+              studentCode: sCode,
+              studentGroup: sGrp,
+              lockName: true,
+              lockCode: true,
+              expiresAtMs: Date.now() + 30 * 60 * 1000
+            });
+          });
+        }).catch(function () {
+          errEl.textContent = "⚠️ تعذر التحقق من الكود، حاول مرة أخرى.";
+          errEl.style.display = "block";
+          btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+        });
+      });
+    }
+
     function attachDuplicateCodeGuard() {
       var startBtn = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');
       if (!startBtn || startBtn.__fzDupGuarded) return;
@@ -495,17 +1011,72 @@ window.FAYROZ_EXAM_CONFIG = {
           runtimeState.bypassDupCheckOnce = false;
           return;
         }
-        if (!runtimeState.preventDuplicateCode) return;
         try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (ex) {}
-        if (!examId || typeof firebase === "undefined" || !firebase.apps.length) return;
+        if (isTeacherStudentSim) return;
 
         var inputs = findStudentInputs();
+        var gSel = findGroupSelectEl();
         if (!inputs.nameEl || !inputs.codeEl) return;
+
+        // 1) التحقق من وضع «الكود المسجّل فقط» وجلب الاسم تلقائياً
+        if (runtimeState.requireRegisteredCode && runtimeState.gradeRosterList.length > 0) {
+          var regMatch = lookupStudentInRoster(inputs.codeEl.value);
+          if (!regMatch) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            inputs.codeEl.classList.add("fz-code-error-ring");
+            playWarningBeep();
+            showAlertModal(
+              "🔐 الكود غير مسجّل في كشف الأستاذ!",
+              "هذا الاختبار مفعّل بوضع <strong>«الأكواد المسجّلة فقط»</strong>.<br/>يرجى كتابة كودك الشخصي المسجّل لدى الأستاذ بشكل صحيح ليظهر اسمك تلقائياً.",
+              "✏️ تصحيح الكود",
+              true,
+              function () { inputs.codeEl.focus(); }
+            );
+            return;
+          }
+          inputs.nameEl.value = regMatch.name;
+          inputs.nameEl.readOnly = true;
+          if (gSel && regMatch.group) {
+            for (var gi = 0; gi < gSel.options.length; gi++) {
+              if (gSel.options[gi].value === regMatch.group || normAr(gSel.options[gi].value) === normAr(regMatch.group)) {
+                gSel.value = gSel.options[gi].value; break;
+              }
+            }
+          }
+        }
 
         var enteredName = (inputs.nameEl.value || "").trim();
         var enteredCodeRaw = (inputs.codeEl.value || "").trim();
         var codeKey = normCodeKey(enteredCodeRaw);
         if (enteredName.length < 3 || codeKey.length < 1) return;
+
+        // 2) حارس قفل الجهاز على طالب واحد في نفس الامتحان (يمنع إعادة الدخول باسم أخ وهمي!)
+        var devLock = getDeviceLockForThisExam();
+        var sibPass = getApprovedSiblingPass();
+        if (runtimeState.deviceLockEnabled && devLock) {
+          var samePerson = (devLock.studentKey && devLock.studentKey === codeKey) || namesLikelySameStudent(enteredName, devLock.studentName);
+          if (!samePerson) {
+            var passValid = sibPass && (!sibPass.lockName || namesLikelySameStudent(enteredName, sibPass.studentName));
+            if (!passValid) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              playWarningBeep();
+              openSiblingPermissionModal(enteredName, enteredCodeRaw);
+              return;
+            }
+          }
+        }
+
+        // 3) حارس منع تكرار الكود بين طالبين مختلفين على السحابة
+        if (!runtimeState.preventDuplicateCode || !examId || typeof firebase === "undefined" || !firebase.apps.length) {
+          saveDeviceLockForThisExam(enteredName, codeKey, gSel ? gSel.value : "");
+          if (sibPass && sibPass.reqId && typeof firebase !== "undefined" && firebase.apps.length) {
+            firebase.firestore().collection(cols.settings).doc(sibPass.reqId).set({ status: "used", usedAtMs: Date.now() }, { merge: true }).catch(function () {});
+          }
+          clearApprovedSiblingPass();
+          return;
+        }
 
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -522,6 +1093,11 @@ window.FAYROZ_EXAM_CONFIG = {
         function proceedNormally() {
           runtimeState.activeStudentKey = codeKey;
           runtimeState.activeStudentName = enteredName;
+          saveDeviceLockForThisExam(enteredName, codeKey, gSel ? gSel.value : "");
+          if (sibPass && sibPass.reqId) {
+            fdb.collection(cols.settings).doc(sibPass.reqId).set({ status: "used", usedAtMs: Date.now() }, { merge: true }).catch(function () {});
+          }
+          clearApprovedSiblingPass();
           inputs.codeEl.classList.remove("fz-code-error-ring");
           startBtn.disabled = false;
           startBtn.textContent = origText;
@@ -1294,12 +1870,487 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     // =========================================================================
+    // 7.6) بصمة الجهاز الآمنة + حماية الاتصال والرجوع + تذكّر الطالب + شريط الراحة + الشهادة المخصصة
+    // =========================================================================
+    function getOrCreateDeviceInfo() {
+      var devId = "";
+      try {
+        devId = localStorage.getItem("fayroz_device_id_v1") || "";
+        if (!devId) {
+          devId = "DEV_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 7).toUpperCase();
+          localStorage.setItem("fayroz_device_id_v1", devId);
+        }
+      } catch (e) { devId = "DEV_TMP"; }
+
+      var ua = String(navigator.userAgent || "");
+      var os = /Android/i.test(ua) ? "Android"
+        : (/iPhone|iPad|iPod/i.test(ua) ? "iPhone/iPad"
+        : (/Windows/i.test(ua) ? "Windows"
+        : (/Mac/i.test(ua) ? "Mac" : "جهاز")));
+      var br = /Edg/i.test(ua) ? "Edge"
+        : (/Chrome|CriOS/i.test(ua) ? "Chrome"
+        : (/Safari/i.test(ua) ? "Safari"
+        : (/Firefox/i.test(ua) ? "Firefox" : "متصفح")));
+      return { deviceId: devId, deviceLabel: os + " • " + br };
+    }
+
+    function pushDeviceTelemetryToCloud() {
+      try {
+        if (isTeacherStudentSim) return;
+        try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (ex) {}
+        captureActiveStudentIdentity();
+        var sKey = runtimeState.activeStudentKey;
+        if (!sKey || !examId || typeof firebase === "undefined" || !firebase.apps.length) return;
+        var dev = getOrCreateDeviceInfo();
+        firebase.firestore().collection(cols.submissions).doc(examId + "__" + sKey).set({
+          deviceId: dev.deviceId,
+          deviceLabel: dev.deviceLabel,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function () {});
+      } catch (e) {}
+    }
+
+    // أ) مراقب الاتصال بالإنترنت (يمنع فقدان تسليم الطالب لو النت فصل لحظياً)
+    function mountNetworkStatusMonitor() {
+      function showNetState(isOnline) {
+        var el = document.getElementById("fzNetBanner");
+        if (!isOnline) {
+          if (!el) {
+            el = document.createElement("div");
+            el.id = "fzNetBanner";
+            document.body.appendChild(el);
+          }
+          el.className = "fz-net-banner offline";
+          el.textContent = "⚠️ انقطع الإنترنت! لا تغلق الصفحة — أكمل الحل وانتظر عودة الشبكة قبل التسليم.";
+        } else if (el) {
+          el.className = "fz-net-banner online";
+          el.textContent = "✅ عاد الاتصال بالإنترنت بنجاح — يمكنك التسليم الآن بأمان!";
+          setTimeout(function () {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+          }, 3500);
+        }
+      }
+      window.addEventListener("offline", function () { showNetState(false); });
+      window.addEventListener("online", function () { showNetState(true); });
+      if (typeof navigator !== "undefined" && navigator.onLine === false) showNetState(false);
+    }
+
+    // ب) حماية الطالب من الضغط بالخطأ على زر الرجوع أو التحديث أثناء الحل
+    function mountAccidentalExitGuard() {
+      window.addEventListener("beforeunload", function (e) {
+        if (isExamActiveNow()) {
+          e.preventDefault();
+          e.returnValue = "أنت داخل الامتحان الآن، هل تريد المغادرة؟";
+          return e.returnValue;
+        }
+      });
+      var sentinelPushed = false;
+      function armBackSentinel() {
+        if (sentinelPushed) return;
+        try {
+          window.history.pushState({ fzExamGuard: true }, document.title, window.location.href);
+          sentinelPushed = true;
+        } catch (e) {}
+      }
+      window.addEventListener("popstate", function () {
+        if (isExamActiveNow()) {
+          try { window.history.pushState({ fzExamGuard: true }, document.title, window.location.href); } catch (e) {}
+          showQuickRedToast("⚠️ انتبه! أنت داخل الامتحان — استخدم زر «تسليم» للإنهاء بدلاً من زر الرجوع.");
+        }
+      });
+      var esEl = document.getElementById("examScreen");
+      if (esEl && typeof MutationObserver !== "undefined") {
+        var esObs = new MutationObserver(function () {
+          if (isExamActiveNow()) armBackSentinel();
+        });
+        esObs.observe(esEl, { attributes: true, attributeFilter: ["class"] });
+      }
+    }
+
+    // ج) شريط راحة الطالب (الوضع الليلي + تكبير/تصغير الخط)
+    function mountStudentComfortBar() {
+      var es = document.getElementById("examScreen");
+      if (!es || document.getElementById("fzComfortBar")) return;
+
+      var fontPct = 100;
+      try { fontPct = Math.max(85, Math.min(135, parseInt(localStorage.getItem("fayroz_font_pct"), 10) || 100)); } catch (e) {}
+      var isDark = false;
+      try { isDark = localStorage.getItem("fayroz_dark_mode") === "1"; } catch (e) {}
+
+      function applyComfort() {
+        document.body.classList.toggle("fz-dark", isDark);
+        es.style.fontSize = fontPct + "%";
+        var dBtn = document.getElementById("fzDarkBtn");
+        if (dBtn) {
+          dBtn.classList.toggle("active", isDark);
+          dBtn.textContent = isDark ? "☀️ نهاري" : "🌙 ليلي";
+        }
+      }
+
+      var bar = document.createElement("div");
+      bar.id = "fzComfortBar";
+      bar.className = "fz-comfort-bar";
+      bar.innerHTML =
+        '<span>👁️ راحة القراءة:</span>' +
+        '<div class="fz-comfort-btns">' +
+          '<button type="button" id="fzFontPlus" class="fz-cbtn">أ+</button>' +
+          '<button type="button" id="fzFontReset" class="fz-cbtn">عادي</button>' +
+          '<button type="button" id="fzFontMinus" class="fz-cbtn">أ-</button>' +
+          '<button type="button" id="fzDarkBtn" class="fz-cbtn">🌙 ليلي</button>' +
+        '</div>';
+      es.insertBefore(bar, es.firstChild);
+
+      document.getElementById("fzFontPlus").addEventListener("click", function () {
+        fontPct = Math.min(135, fontPct + 10);
+        try { localStorage.setItem("fayroz_font_pct", String(fontPct)); } catch (e) {}
+        applyComfort();
+      });
+      document.getElementById("fzFontMinus").addEventListener("click", function () {
+        fontPct = Math.max(85, fontPct - 10);
+        try { localStorage.setItem("fayroz_font_pct", String(fontPct)); } catch (e) {}
+        applyComfort();
+      });
+      document.getElementById("fzFontReset").addEventListener("click", function () {
+        fontPct = 100;
+        try { localStorage.setItem("fayroz_font_pct", "100"); } catch (e) {}
+        applyComfort();
+      });
+      document.getElementById("fzDarkBtn").addEventListener("click", function () {
+        isDark = !isDark;
+        try { localStorage.setItem("fayroz_dark_mode", isDark ? "1" : "0"); } catch (e) {}
+        applyComfort();
+      });
+      applyComfort();
+    }
+
+    // د) تذكّر بيانات الطالب حسب الصف + شريط قفل الجهاز الآمن (بدون زر تبديل حر)
+    function mountStudentRememberAndSwitcher() {
+      if (isTeacherStudentSim) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (ex) {}
+
+      // إذا فُتح الرابط برابط الفك السري من المعلم (?reset=fayroz بدون fz_sib=1) نفك قفل الجهاز لهذا الامتحان
+      try {
+        var sp0 = new URLSearchParams(window.location.search);
+        if (sp0.get("reset") === "fayroz") {
+          if (sp0.get("fz_sib") === "1") {
+            setTimeout(function () {
+              try {
+                var cu = new URL(window.location.href);
+                cu.searchParams.delete("reset");
+                cu.searchParams.delete("fz_sib");
+                window.history.replaceState({}, document.title, cu.pathname + cu.search + cu.hash);
+              } catch (e) {}
+            }, 350);
+          } else {
+            try { localStorage.removeItem(getDeviceLockKey()); } catch (e) {}
+          }
+        }
+      } catch (e) {}
+
+      var inputs = findStudentInputs();
+      var gSel = findGroupSelectEl();
+      var sb = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');
+      var remStorageKey = "fayroz_last_student_grade_" + (gradeId || "general");
+
+      // حفظ بيانات الطالب عند بدء الامتحان + إرسال بصمة الجهاز
+      if (sb && !sb.__fzRemWired) {
+        sb.__fzRemWired = true;
+        sb.addEventListener("click", function () {
+          try {
+            var nm = inputs.nameEl ? inputs.nameEl.value.trim() : "";
+            var cd = inputs.codeEl ? inputs.codeEl.value.trim() : "";
+            var gp = gSel ? gSel.value : "";
+            if (nm.length >= 3 && cd.length >= 1) {
+              localStorage.setItem(remStorageKey, JSON.stringify({ name: nm, code: cd, group: gp }));
+            }
+          } catch (e) {}
+          setTimeout(pushDeviceTelemetryToCloud, 1500);
+          setTimeout(pushDeviceTelemetryToCloud, 4000);
+        });
+      }
+
+      // 1) أولوية عليا: إذا وافق الأستاذ على دخول أخ، نعبّئ ونقفل اسمه وكوده فوراً
+      if (applyApprovedSiblingPassToForm()) return;
+
+      // 2) إذا كان هذا الامتحان مقفولاً على طالب في هذا الجهاز، نعرض شريط القفل + زر طلب إذن الأستاذ فقط (لا يوجد تبديل حر)
+      var lock = getDeviceLockForThisExam();
+      if (runtimeState.deviceLockEnabled && lock && inputs.nameEl && inputs.nameEl.parentNode) {
+        if (lock.studentName && !inputs.nameEl.value.trim()) inputs.nameEl.value = lock.studentName;
+        if (lock.studentKey && inputs.codeEl && !inputs.codeEl.value.trim()) inputs.codeEl.value = lock.studentKey;
+        if (!document.getElementById("fzDeviceLockBanner")) {
+          var lBar = document.createElement("div");
+          lBar.id = "fzDeviceLockBanner";
+          lBar.className = "fz-lock-bar";
+          lBar.innerHTML =
+            '<span>🔒 هذا الجهاز مسجّل في هذا الاختبار باسم: <strong>' + escapeSafe(lock.studentName || lock.studentKey) + '</strong></span>' +
+            '<button type="button" id="fzReqSiblingStartBtn" class="fz-sib-btn">👨‍👩‍👧‍👦 دخول أخ بإذن الأستاذ</button>';
+          inputs.nameEl.parentNode.insertBefore(lBar, inputs.nameEl.parentNode.firstChild);
+          document.getElementById("fzReqSiblingStartBtn").addEventListener("click", function () {
+            openSiblingPermissionModal("", "");
+          });
+        }
+        return;
+      }
+
+      // 3) في الامتحانات الجديدة (غير مقفولة بعد على الجهاز): تعبئة مساعدة من آخر دخول في نفس الصف
+      try {
+        var savedRaw = localStorage.getItem(remStorageKey);
+        if (savedRaw && inputs.nameEl && inputs.codeEl) {
+          var saved = JSON.parse(savedRaw);
+          if (saved && saved.name && !inputs.nameEl.value.trim()) {
+            inputs.nameEl.value = saved.name;
+            if (saved.code && !inputs.codeEl.value.trim()) inputs.codeEl.value = saved.code;
+            if (saved.group && gSel) {
+              setTimeout(function () {
+                for (var i = 0; i < gSel.options.length; i++) {
+                  if (gSel.options[i].value === saved.group) { gSel.value = saved.group; break; }
+                }
+              }, 850);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // هـ) محرك إصدار شهادة التقدير بقالب المعلم المخصص تلقائياً للطالب عند ظهور النتيجة
+    function extractStudentResultSummaryFromDom() {
+      var resEl = document.getElementById("resultScreen");
+      var txt = resEl ? (resEl.textContent || "") : "";
+      var arNorm = txt.replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+
+      var name = runtimeState.activeStudentName || "";
+      if (!name) {
+        var inp = findStudentInputs();
+        if (inp.nameEl && inp.nameEl.value) name = inp.nameEl.value.trim();
+      }
+      var resNameEl = document.querySelector("#resStudentName, #certStudentName, .student-name-res");
+      if (!name && resNameEl && resNameEl.textContent) name = resNameEl.textContent.trim();
+
+      var score = null, total = null, pct = null;
+      var scEl = document.querySelector("#finalScore, #scoreDisplay, #resScore, .score-big");
+      var scTxt = scEl ? scEl.textContent.replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }) : arNorm;
+      var mFrac = scTxt.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+      if (mFrac) { score = parseFloat(mFrac[1]); total = parseFloat(mFrac[2]); }
+      var mPct = arNorm.match(/(\d+(?:\.\d+)?)\s*%/);
+      if (mPct) pct = Math.round(parseFloat(mPct[1]));
+      if (pct === null && score !== null && total > 0) pct = Math.round((score / total) * 100);
+
+      var examTitle = runtimeState.shortCertTitle ||
+        (runtimeState.catalogDoc && runtimeState.catalogDoc.examTitle) ||
+        examMeta.examTitle || document.title || "الاختبار";
+
+      return { name: name || "الطالب المتفوق", score: score, total: total, pct: pct, examTitle: examTitle };
+    }
+
+    function renderCustomCertificateForStudentOnResult() {
+      var resScr = document.getElementById("resultScreen");
+      if (!resScr || resScr.classList.contains("hidden")) return;
+
+      // تثبيت قفل الجهاز عند ظهور النتيجة لمنع إعادة الدخول الحر + زر طلب إذن أخ بموافقة الأستاذ فقط
+      var resInfoForLock = extractStudentResultSummaryFromDom();
+      if (!isTeacherStudentSim && (runtimeState.activeStudentKey || resInfoForLock.name)) {
+        var gSelNow = findGroupSelectEl();
+        saveDeviceLockForThisExam(runtimeState.activeStudentName || resInfoForLock.name, runtimeState.activeStudentKey, gSelNow ? gSelNow.value : "");
+      }
+
+      if (!document.getElementById("fzSafeExitBar") && !isTeacherStudentSim && runtimeState.deviceLockEnabled) {
+        var exitBar = document.createElement("div");
+        exitBar.id = "fzSafeExitBar";
+        exitBar.className = "fz-safe-exit-bar";
+        exitBar.innerHTML =
+          '<button type="button" id="fzSafeExitBtn" class="fz-safe-exit-btn">👨‍👩‍👧‍👦 هل لك أخ في نفس الصف على هذا الجهاز؟ (طلب إذن الأستاذ)</button>';
+        resScr.appendChild(exitBar);
+        document.getElementById("fzSafeExitBtn").addEventListener("click", function () {
+          openSiblingPermissionModal("", "");
+        });
+      }
+
+      // تحديث بصمة الجهاز بعد التسليم
+      setTimeout(pushDeviceTelemetryToCloud, 1200);
+
+      var b = runtimeState.brandingDoc || {};
+      var activeId = (b.activeCustomCertId && String(b.activeCustomCertId).trim()) || "";
+      var hasLegacyTpl = !!(b.customCertTemplate && String(b.customCertTemplate).length > 50);
+      if (b.customCertEnabled !== true || (!activeId && !hasLegacyTpl)) return;
+      if (document.getElementById("fzCustomCertBox")) return;
+
+      var info = extractStudentResultSummaryFromDom();
+      var minPct = Math.max(0, Number(b.customCertMinPct) || 0);
+      var box = document.createElement("div");
+      box.id = "fzCustomCertBox";
+      box.className = "fz-custom-cert-card";
+
+      if (info.pct !== null && minPct > 0 && info.pct < minPct) {
+        box.innerHTML =
+          '<div style="font-weight:900; color:#92400e; font-size:0.95rem;">🏅 شهادة التقدير الإضافية المعتمدة مخصّصة للحاصلين على ' + minPct + '% فأكثر</div>' +
+          '<div style="font-size:0.82rem; color:#475569; font-weight:700; margin-top:4px;">نسبتك الحالية (' + info.pct + '%) — استمر في المراجعة وستصل إليها في الاختبار القادم بإذن الله 💪</div>';
+        resScr.insertBefore(box, document.getElementById("fzSafeExitBar"));
+        return;
+      }
+
+      box.innerHTML = '<div style="font-weight:900; color:#0f766e; font-size:0.98rem;">⏳ جاري تجهيز شهادتك المعتمدة بتصميم الأستاذ...</div>';
+      resScr.insertBefore(box, document.getElementById("fzSafeExitBar"));
+
+      function drawWithTemplate(imageData, layoutObj, certTitleLabel) {
+        if (!imageData) { if (box.parentNode) box.parentNode.removeChild(box); return; }
+        var bgImg = new Image();
+        bgImg.crossOrigin = "anonymous";
+        bgImg.onload = function () {
+          var W = Math.max(1200, bgImg.width || 1200);
+          var H = Math.round(W * ((bgImg.height || 850) / (bgImg.width || 1200)));
+          var canvas = document.createElement("canvas");
+          canvas.width = W; canvas.height = H;
+          var ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.direction = "rtl";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.drawImage(bgImg, 0, 0, W, H);
+
+          var lay = (layoutObj && typeof layoutObj === "object") ? layoutObj : {};
+          var scaleF = W / 1200;
+
+          function drawAtPct(text, xPct, yPct, basePx, color, weight) {
+            if (!text) return;
+            var cx = ((xPct !== undefined && xPct !== null && !isNaN(Number(xPct))) ? Number(xPct) : 50) / 100 * W;
+            var cy = ((yPct !== undefined && yPct !== null && !isNaN(Number(yPct))) ? Number(yPct) : 50) / 100 * H;
+            var px = Math.round((Number(basePx) || 32) * scaleF);
+            var maxW = W * 0.84;
+            ctx.font = (weight || "900") + " " + px + "px Cairo, Tahoma, Arial";
+            var w = ctx.measureText(text).width;
+            if (w > maxW) {
+              px = Math.max(14, Math.floor(px * (maxW / w)));
+              ctx.font = (weight || "900") + " " + px + "px Cairo, Tahoma, Arial";
+            }
+            ctx.fillStyle = color || "#0f172a";
+            ctx.fillText(text, cx, cy);
+          }
+
+          if (lay.showName !== false) {
+            drawAtPct(info.name, lay.nameX !== undefined ? lay.nameX : 50, lay.nameY !== undefined ? lay.nameY : 46, lay.nameSize || 46, lay.nameColor || "#0f172a", "900");
+          }
+
+          if (lay.showScore !== false) {
+            var scoreStr = (info.score !== null && info.total !== null)
+              ? ("الدرجة: " + info.score + " / " + info.total + (info.pct !== null ? " (" + info.pct + "%)" : ""))
+              : (info.pct !== null ? ("النسبة: " + info.pct + "%") : "");
+            if (scoreStr) {
+              drawAtPct(scoreStr, lay.scoreX !== undefined ? lay.scoreX : 50, lay.scoreY !== undefined ? lay.scoreY : 59, lay.scoreSize || 32, lay.scoreColor || "#0f766e", "900");
+            }
+          }
+
+          if (lay.showExam !== false && info.examTitle) {
+            drawAtPct(info.examTitle, lay.examX !== undefined ? lay.examX : 50, lay.examY !== undefined ? lay.examY : 69, lay.examSize || 24, lay.examColor || "#334155", "800");
+          }
+
+          if (lay.showNote !== false || lay.showDate !== false) {
+            var noteStr = (lay.showNote !== false) ? (runtimeState.certFooterNote || b.certFooterNote || "") : "";
+            var datePart = (lay.showDate !== false) ? new Date().toLocaleDateString("ar-EG") : "";
+            var bottomLine = [noteStr, datePart].filter(Boolean).join("  •  ");
+            if (bottomLine) {
+              drawAtPct(bottomLine, lay.noteX !== undefined ? lay.noteX : 50, lay.noteY !== undefined ? lay.noteY : 79, lay.noteSize || 20, lay.noteColor || "#475569", "700");
+            }
+          }
+
+          function finalizeCertCard() {
+            var dataUrl = canvas.toDataURL("image/png");
+            box.innerHTML =
+              '<div style="font-weight:900; color:#0f766e; font-size:1.02rem;">🏅 ' + escapeSafe(certTitleLabel || ("شهادتك المعتمدة — " + (b.brandName || cfg.brandName || "الفيروز"))) + '</div>' +
+              '<img src="' + dataUrl + '" alt="شهادة التقدير المعتمدة" />' +
+              '<div class="fz-cert-actions">' +
+                '<button type="button" id="fzDlCustomCertBtn" class="fz-cert-btn dl">💾 تحميل الشهادة HD</button>' +
+                '<button type="button" id="fzShCustomCertBtn" class="fz-cert-btn sh">📤 مشاركة على واتساب</button>' +
+              '</div>';
+
+            var fname = "شهادة_" + info.name.replace(/\s+/g, "_") + ".png";
+            document.getElementById("fzDlCustomCertBtn").addEventListener("click", function () {
+              var a = document.createElement("a"); a.download = fname; a.href = dataUrl; a.click();
+            });
+            document.getElementById("fzShCustomCertBtn").addEventListener("click", function () {
+              fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+                var file = new File([blob], fname, { type: "image/png" });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                  return navigator.share({ files: [file], title: fname });
+                }
+                var a = document.createElement("a"); a.download = fname; a.href = dataUrl; a.click();
+              }).catch(function () {
+                var a = document.createElement("a"); a.download = fname; a.href = dataUrl; a.click();
+              });
+            });
+          }
+
+          if (lay.showStamp !== false && b.teacherSignature) {
+            var sig = new Image();
+            sig.crossOrigin = "anonymous";
+            sig.onload = function () {
+              var sScale = Math.max(40, Math.min(200, Number(lay.stampScale) || 100)) / 100;
+              var maxSW = W * 0.18 * sScale, maxSH = H * 0.12 * sScale;
+              var ratio = Math.min(maxSW / sig.width, maxSH / sig.height, 1.5);
+              var sw = sig.width * ratio, sh = sig.height * ratio;
+              var sx = ((lay.stampX !== undefined ? Number(lay.stampX) : 18) / 100) * W;
+              var sy = ((lay.stampY !== undefined ? Number(lay.stampY) : 82) / 100) * H;
+              ctx.drawImage(sig, sx - sw / 2, sy - sh / 2, sw, sh);
+              finalizeCertCard();
+            };
+            sig.onerror = finalizeCertCard;
+            sig.src = b.teacherSignature;
+          } else {
+            finalizeCertCard();
+          }
+        };
+        bgImg.onerror = function () { if (box.parentNode) box.parentNode.removeChild(box); };
+        bgImg.src = imageData;
+      }
+
+      if (activeId && typeof firebase !== "undefined" && firebase.apps.length) {
+        firebase.firestore().collection(cols.settings).doc(activeId).get().then(function (doc) {
+          if (doc.exists && doc.data() && doc.data().imageData) {
+            var td = doc.data();
+            drawWithTemplate(td.imageData, td.layout || b.customCertLayout || {}, td.name || "");
+          } else if (hasLegacyTpl) {
+            drawWithTemplate(b.customCertTemplate, b.customCertLayout || {}, "");
+          } else {
+            if (box.parentNode) box.parentNode.removeChild(box);
+          }
+        }).catch(function () {
+          if (hasLegacyTpl) drawWithTemplate(b.customCertTemplate, b.customCertLayout || {}, "");
+          else if (box.parentNode) box.parentNode.removeChild(box);
+        });
+      } else if (hasLegacyTpl) {
+        drawWithTemplate(b.customCertTemplate, b.customCertLayout || {}, "");
+      }
+    }
+
+    function watchResultScreenForV7() {
+      var resScr = document.getElementById("resultScreen");
+      if (!resScr) return;
+      if (!resScr.classList.contains("hidden")) {
+        setTimeout(renderCustomCertificateForStudentOnResult, 500);
+      }
+      if (typeof MutationObserver !== "undefined") {
+        var obs = new MutationObserver(function () {
+          if (!resScr.classList.contains("hidden")) {
+            setTimeout(renderCustomCertificateForStudentOnResult, 500);
+            setTimeout(renderCustomCertificateForStudentOnResult, 1400);
+          }
+        });
+        obs.observe(resScr, { attributes: true, attributeFilter: ["class"] });
+      }
+    }
+
+    // =========================================================================
     // 8) مزامنة الإعدادات من Cloud Firestore فور تهيئة الصفحة
     // =========================================================================
     function syncUniversalCloudPatch() {
       try {
         attachDuplicateCodeGuard();
         mountTeacherStudentSimMode();
+        mountNetworkStatusMonitor();
+        mountAccidentalExitGuard();
+        mountStudentComfortBar();
+        mountStudentRememberAndSwitcher();
+        watchResultScreenForV7();
         if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) return;
         if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
         var fdb = firebase.firestore();
@@ -1312,6 +2363,21 @@ window.FAYROZ_EXAM_CONFIG = {
             runtimeState.allowManualGroup = (d.allowManualGroup === true);
             if (typeof d.preventDuplicateCode === "boolean") {
               runtimeState.preventDuplicateCode = d.preventDuplicateCode;
+            }
+            runtimeState.requireRegisteredCode = (d.requireRegisteredCode === true);
+            if (d.rosters && targetGid && d.rosters[targetGid] && typeof d.rosters[targetGid] === "object") {
+              var flatRoster = [];
+              Object.keys(d.rosters[targetGid]).forEach(function (grpKey) {
+                var arr = d.rosters[targetGid][grpKey];
+                if (Array.isArray(arr)) {
+                  arr.forEach(function (ln) {
+                    var parsed = parseRosterLineSimple(ln, grpKey);
+                    if (parsed && (parsed.codeKey || parsed.phoneKey)) flatRoster.push(parsed);
+                  });
+                }
+              });
+              runtimeState.gradeRosterList = flatRoster;
+              setTimeout(setupRegisteredCodeAutoFill, 200);
             }
             if (d.byGrade && targetGid && Array.isArray(d.byGrade[targetGid]) && d.byGrade[targetGid].length) {
               runtimeState.officialGroups = d.byGrade[targetGid];
@@ -1335,6 +2401,7 @@ window.FAYROZ_EXAM_CONFIG = {
           }
           applyScopedAnnouncement();
           setTimeout(applyScopedAnnouncement, 600);
+          setTimeout(renderCustomCertificateForStudentOnResult, 700);
           setTimeout(applyScopedAnnouncement, 1300);
         }).catch(function () {});
 
@@ -1375,6 +2442,7 @@ window.FAYROZ_EXAM_CONFIG = {
             if (typeof d.antiCheatWarningMsg === "string") antiCheat.warningMsg = d.antiCheatWarningMsg;
             if (typeof d.antiCheatLockMsg === "string") antiCheat.lockMsg = d.antiCheatLockMsg;
             if (typeof d.preventDuplicateCode === "boolean") runtimeState.preventDuplicateCode = d.preventDuplicateCode;
+            if (typeof d.deviceLockEnabled === "boolean") runtimeState.deviceLockEnabled = d.deviceLockEnabled;
             if (d.examAccessPin && String(d.examAccessPin).trim()) enforceExamAccessPin(String(d.examAccessPin).trim());
             if (d.shortCertTitle && String(d.shortCertTitle).trim()) runtimeState.shortCertTitle = String(d.shortCertTitle).trim();
             if (d.certFooterNote && String(d.certFooterNote).trim()) runtimeState.certFooterNote = String(d.certFooterNote).trim();
