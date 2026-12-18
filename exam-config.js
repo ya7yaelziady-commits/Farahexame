@@ -40,7 +40,8 @@ window.FAYROZ_EXAM_CONFIG = {
     maxWarnings: 2,             // 1 = إنذار أول، 2 = إغلاق تلقائي فوري
     lockOnCopy: false,          // هل تُحتسب محاولة النسخ ضمن عدّاد الإغلاق الفوري (أم تُسجّل في المربع الأحمر فقط)
     preventDuplicateCode: true, // منع دخول طالب بكود مستخدم لزميل آخر
-    deviceLockEnabled: true     // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
+    deviceLockEnabled: true,    // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
+    graceSeconds: 3             // تايمر مهلة الخروج وسحب الإشعارات بالثواني (0 = فوري)
   },
 
   // المراحل والصفوف الدراسية (الابتدائية + الإعدادية + الثانوية)
@@ -223,6 +224,7 @@ window.FAYROZ_EXAM_CONFIG = {
     var antiCheat = {
       enabled: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.enabled !== false),
       maxWarnings: Math.max(1, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.maxWarnings) || 2),
+      graceSeconds: Math.max(0, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.graceSeconds !== undefined ? cfg.antiCheatDefaults.graceSeconds : 3)),
       lockOnCopy: !!(cfg.antiCheatDefaults && cfg.antiCheatDefaults.lockOnCopy === true),
       warningMsg: "",
       lockMsg: "",
@@ -231,11 +233,19 @@ window.FAYROZ_EXAM_CONFIG = {
       copyAttempts: 0,
       blurAttempts: 0,
       totalAttempts: 0,
+      totalAwaySeconds: 0,
       locked: false,
       log: [],
+      awayActive: false,
+      awayStartTs: 0,
+      awayKind: "",
+      awayLabel: "",
+      awayCounted: false,
+      awayTimerId: null,
       lastHideTs: 0,
       lastCopyTs: 0,
-      lastBlurTs: 0
+      lastBlurTs: 0,
+      lastSoftWarnTs: 0
     };
 
     // حقن أنماط الحماية ونافذة التحذير والشريط المتحرك والتنبيه السريع
@@ -311,6 +321,12 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-roster-ok-pill { background:#dcfce7; border:1.5px solid #86efac; color:#166534; border-radius:10px; padding:6px 10px; font-size:0.8rem; font-weight:900; margin:6px 0 8px; }",
       ".fz-roster-err-pill { background:#fef2f2; border:1.5px solid #fca5a5; color:#991b1b; border-radius:10px; padding:6px 10px; font-size:0.8rem; font-weight:900; margin:6px 0 8px; }",
       ".fz-locked-field { background:#f0fdf4 !important; border-color:#86efac !important; color:#14532d !important; font-weight:900 !important; }",
+      ".fz-soft-toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:99998; background:linear-gradient(135deg,#fffbeb,#fef3c7); color:#92400e; padding:10px 15px; border-radius:14px; font-weight:900; font-size:0.84rem; box-shadow:0 10px 26px rgba(217,119,6,0.28); border:2px solid #f59e0b; max-width:92vw; text-align:center; animation:fzPop 0.18s ease-out; pointer-events:none; }",
+      ".fz-prestart-note { background:linear-gradient(135deg,#fffbeb,#fefce8); border:1.5px solid #fcd34d; color:#92400e; border-radius:12px; padding:7px 11px; margin:8px 0; font-size:0.79rem; font-weight:800; text-align:center; line-height:1.55; }",
+      ".fz-shield-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:0.73rem; font-weight:900; background:#dcfce7; color:#166534; border:1px solid #86efac; white-space:nowrap; }",
+      ".fz-shield-pill.warn { background:#fef3c7; color:#92400e; border-color:#f59e0b; }",
+      ".fz-shield-pill.danger { background:#fee2e2; color:#b91c1c; border-color:#f87171; }",
+      "body.fz-exam-running, body.fz-exam-running html { overscroll-behavior-y: contain !important; }",
       "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
     ].join("\n");
     document.head.appendChild(style);
@@ -345,6 +361,48 @@ window.FAYROZ_EXAM_CONFIG = {
       setTimeout(function () {
         if (el.parentNode) el.parentNode.removeChild(el);
       }, 3600);
+    }
+
+    function showSoftWarningToast(msg, durationMs) {
+      var old = document.getElementById("fzSoftToast");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var el = document.createElement("div");
+      el.id = "fzSoftToast";
+      el.className = "fz-soft-toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, durationMs || 3200);
+    }
+
+    function playSoftTapBeep() {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        var ctx = new AC();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(620, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    function isCurrentExamComprehensive() {
+      var c = runtimeState.catalogDoc || {};
+      var uid = String(c.unitId || examMeta.unitId || "").trim().toUpperCase();
+      if (uid === "SH1" || uid === "SH2" || /^SH\d*/.test(uid)) return true;
+      var raw = String((c.filePath || "") + " " + (c.fileName || "") + " " + (c.examTitle || examMeta.examTitle || "") + " " + examId + " " + window.location.pathname).toLowerCase();
+      var ar = normAr(raw);
+      if (/(^|[\/_\-\s])sh[12]?([\/_\-\.\s]|$)/.test(raw)) return true;
+      if (/(?:شامل|المنهج كامل|مراجعه عامه|نهايه العام)/.test(ar)) return true;
+      return false;
     }
 
     function showAlertModal(title, msgHtml, btnText, isWarnStyle, onClose) {
@@ -949,12 +1007,38 @@ window.FAYROZ_EXAM_CONFIG = {
             btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
             return;
           }
-          if (d.examId && d.examId !== "any" && d.examId !== examId) {
-            playWarningBeep();
-            errEl.textContent = "❌ هذا الكود مخصّص لامتحان آخر وليس لهذا الاختبار.";
-            errEl.style.display = "block";
-            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-            return;
+          var scopeType = d.scopeType || (d.examId && d.examId !== "any" ? "single" : "any");
+          if (scopeType === "single") {
+            if (d.examId && d.examId !== "any" && d.examId !== examId) {
+              playWarningBeep();
+              errEl.textContent = "❌ هذا الكود مخصّص لامتحان آخر (" + (d.examTitle || d.examId) + ") وليس لهذا الاختبار.";
+              errEl.style.display = "block";
+              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+              return;
+            }
+          } else if (scopeType === "comprehensive") {
+            if (!isCurrentExamComprehensive()) {
+              playWarningBeep();
+              errEl.textContent = "❌ هذا الكود مخصّص للامتحانات الشاملة فقط وليس لامتحانات الوحدات.";
+              errEl.style.display = "block";
+              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+              return;
+            }
+            if (d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) {
+              playWarningBeep();
+              errEl.textContent = "❌ هذا الكود مخصّص للامتحانات الشاملة لصف دراسي آخر.";
+              errEl.style.display = "block";
+              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+              return;
+            }
+          } else if (scopeType === "grade") {
+            if (d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) {
+              playWarningBeep();
+              errEl.textContent = "❌ هذا الكود مخصّص لصف دراسي آخر وليس لهذا الصف.";
+              errEl.style.display = "block";
+              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+              return;
+            }
           }
 
           var finalName = (d.lockedStudentName && String(d.lockedStudentName).trim()) || sName;
@@ -1325,14 +1409,52 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     // =========================================================================
-    // 5) نظام مكافحة الغش الشامل (خروج + تقسيم شاشة + نسخ + ضغط مطوّل + لقطة شاشة)
-    //    مع التسجيل الفوري في Firestore ليظهر المربع الأحمر 🚨 حاول الغش في كل مكان
+    // 5) نظام مكافحة الغش المطور (V10):
+    //    - تنبيه خفيف استباقي قبل سحب شريط الإشعارات / إنزال الصفحة وقبل بدء الامتحان
+    //    - تايمر مهلة عودة مضبوط بالثواني (تمنع الظلم من اللمسة العابرة وتحسب مدة الغياب بدقة)
+    //    - قفل موحّد بين visibilitychange و blur لمنع التكرار المزدوج
+    //    - تسجيل لحظي في Firestore بالمربع الأحمر + مدة الغياب بالثواني
     // =========================================================================
     function isExamActiveNow() {
       var es = document.getElementById("examScreen");
       if (!es || es.classList.contains("hidden")) return false;
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return false; } catch (e) {}
       return true;
+    }
+
+    function updateLiveAntiCheatBadge() {
+      var pill = document.getElementById("fzShieldStatusPill");
+      if (!pill) return;
+      if (!antiCheat.enabled) {
+        pill.style.display = "none";
+        return;
+      }
+      pill.style.display = "inline-flex";
+      var gTxt = antiCheat.graceSeconds > 0 ? (" • مهلة " + antiCheat.graceSeconds + "ث") : " • فوري";
+      pill.textContent = "🛡️ خروج " + antiCheat.count + "/" + antiCheat.maxWarnings + gTxt;
+      pill.className = "fz-shield-pill" + (antiCheat.count >= antiCheat.maxWarnings ? " danger" : (antiCheat.count > 0 ? " warn" : ""));
+    }
+
+    function mountPreStartAntiCheatNote() {
+      var sb = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');
+      if (!sb || !sb.parentNode) return;
+      var old = document.getElementById("fzPreStartNote");
+      if (!antiCheat.enabled) {
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        return;
+      }
+      if (!old) {
+        old = document.createElement("div");
+        old.id = "fzPreStartNote";
+        old.className = "fz-prestart-note";
+        sb.parentNode.insertBefore(old, sb);
+      }
+      var gracePart = antiCheat.graceSeconds > 0
+        ? (" (مهلة العودة: <strong>" + antiCheat.graceSeconds + " ثوانٍ</strong>)")
+        : " (رصد فوري)";
+      old.innerHTML =
+        "🛡️ <strong>تنبيه خفيف قبل الدخول:</strong> لا تسحب شريط الإشعارات أو تخرج من الصفحة أثناء الامتحان" +
+        gracePart + " — الحد الأقصى <strong>" + antiCheat.maxWarnings + "</strong> وبعدها يُغلق الامتحان تلقائياً.";
     }
 
     function detectCurrentQuestionNum() {
@@ -1362,6 +1484,7 @@ window.FAYROZ_EXAM_CONFIG = {
           tabSwitches: Math.max(antiCheat.tabSwitches, antiCheat.count),
           copyAttempts: antiCheat.copyAttempts,
           blurAttempts: antiCheat.blurAttempts,
+          totalAwaySeconds: antiCheat.totalAwaySeconds || 0,
           cheatLocked: !!(isLockedNow || antiCheat.locked),
           lastCheatAtMs: lastEntry ? lastEntry.ts : Date.now(),
           lastCheatType: lastEntry ? lastEntry.type : "محاولة غش",
@@ -1377,17 +1500,17 @@ window.FAYROZ_EXAM_CONFIG = {
     function triggerAutoLockByCheating(reasonText) {
       if (antiCheat.locked) return;
       antiCheat.locked = true;
+      updateLiveAntiCheatBadge();
       pushCheatTelemetryToCloud(true);
       try {
         if (typeof finishExam === "function") {
           finishExam(reasonText);
         }
       } catch (e) {}
-      // إعادة تأكيد حفظ سجل الغش بعد اكتمال دالة التسليم الداخلية للامتحان
       setTimeout(function () { pushCheatTelemetryToCloud(true); }, 1500);
     }
 
-    function recordCheatIncident(kind, label, countsTowardLock) {
+    function recordCheatIncident(kind, label, countsTowardLock, awaySecVal) {
       var now = Date.now();
       antiCheat.totalAttempts++;
       if (kind === "tab_leave") antiCheat.tabSwitches++;
@@ -1395,24 +1518,185 @@ window.FAYROZ_EXAM_CONFIG = {
       else if (kind === "copy" || kind === "contextmenu" || kind === "screenshot") antiCheat.copyAttempts++;
 
       var qNum = detectCurrentQuestionNum();
+      var fullLabel = awaySecVal && awaySecVal > 0 ? (label + " (غاب " + awaySecVal + "ث)") : label;
       antiCheat.log.push({
         ts: now,
         timeStr: new Date(now).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
         kind: kind,
-        type: label,
+        type: fullLabel,
+        awaySec: awaySecVal || 0,
         qNum: qNum
       });
       if (antiCheat.log.length > 25) antiCheat.log = antiCheat.log.slice(-25);
 
       if (countsTowardLock) antiCheat.count++;
-
+      updateLiveAntiCheatBadge();
       pushCheatTelemetryToCloud(antiCheat.locked);
 
       if (countsTowardLock && antiCheat.count >= antiCheat.maxWarnings && !antiCheat.locked) {
-        triggerAutoLockByCheating("🚫 إغلاق تلقائي لمحاولة الغش (" + label + " — تكرار " + antiCheat.count + " مرات)");
-        return true; // تم القفل
+        triggerAutoLockByCheating("🚫 إغلاق تلقائي لمحاولة الغش (" + fullLabel + " — تكرار " + antiCheat.count + " مرات)");
+        return true;
       }
       return false;
+    }
+
+    function showPreDropSoftWarning(reasonText) {
+      var now = Date.now();
+      if (now - antiCheat.lastSoftWarnTs < 3500) return;
+      antiCheat.lastSoftWarnTs = now;
+      playSoftTapBeep();
+      var gNote = antiCheat.graceSeconds > 0
+        ? (" (المهلة " + antiCheat.graceSeconds + "ث فقط)")
+        : " (رصد فوري)";
+      showSoftWarningToast("⚠️ تنبيه خفيف: " + reasonText + " سيُحتسب محاولة غش ويُغلق الامتحان" + gNote + "!", 3000);
+    }
+
+    // مستشعر استباقي قبل سحب شريط الإشعارات / إنزال الصفحة (موبايل + كمبيوتر)
+    (function attachPreDropWarningSensors() {
+      var topTouchStartY = null;
+      var topTouchStartX = null;
+      document.addEventListener("touchstart", function (e) {
+        if (!antiCheat.enabled || !isExamActiveNow()) { topTouchStartY = null; return; }
+        var t = e.touches && e.touches[0];
+        if (!t) return;
+        // لمس قريب من أعلى الشاشة (محاولة سحب شريط الإشعارات) أو أعلى الصفحة عند scrollY === 0
+        if (t.clientY <= 72 || window.scrollY <= 4) {
+          topTouchStartY = t.clientY;
+          topTouchStartX = t.clientX;
+        } else {
+          topTouchStartY = null;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchmove", function (e) {
+        if (topTouchStartY === null || !antiCheat.enabled || !isExamActiveNow()) return;
+        var t = e.touches && e.touches[0];
+        if (!t) return;
+        var dy = t.clientY - topTouchStartY;
+        var dx = Math.abs(t.clientX - (topTouchStartX || 0));
+        if (dy > 18 && dy > dx && (topTouchStartY <= 72 || window.scrollY <= 2)) {
+          topTouchStartY = null;
+          showPreDropSoftWarning("سحب شريط الإشعارات أو إنزال الصفحة");
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function () { topTouchStartY = null; }, { passive: true });
+
+      // على الكمبيوتر: عند صعود الماوس نحو شريط التبويبات للخروج
+      document.addEventListener("mouseleave", function (e) {
+        if (!antiCheat.enabled || !isExamActiveNow()) return;
+        if (e.clientY <= 6) {
+          showPreDropSoftWarning("الخروج من نافذة الامتحان أو تبديل التبويب");
+        }
+      });
+    })();
+
+    // محرك موحّد للخروج وتايمر المهلة (يمنع الازدواجية بين blur و visibilitychange ويحسب مدة الغياب بدقة)
+    function startAwayEpisode(kind, label) {
+      if (!antiCheat.enabled || !isExamActiveNow()) return;
+      var es = document.getElementById("examScreen");
+      if (es) es.classList.add("fz-blur-shield");
+
+      if (antiCheat.awayActive) {
+        // ترقية النوع لو بدأ بـ blur ثم أخفى الصفحة
+        if (kind === "tab_leave") {
+          antiCheat.awayKind = "tab_leave";
+          antiCheat.awayLabel = label;
+        }
+        return;
+      }
+
+      antiCheat.awayActive = true;
+      antiCheat.awayStartTs = Date.now();
+      antiCheat.awayKind = kind;
+      antiCheat.awayLabel = label;
+      antiCheat.awayCounted = false;
+      antiCheat.lastHideTs = antiCheat.awayStartTs;
+
+      if (antiCheat.awayTimerId) {
+        clearTimeout(antiCheat.awayTimerId);
+        antiCheat.awayTimerId = null;
+      }
+
+      var graceMs = Math.max(0, Number(antiCheat.graceSeconds) || 0) * 1000;
+      if (graceMs <= 0) {
+        antiCheat.awayCounted = true;
+        recordCheatIncident(kind, label, true, 0);
+      } else {
+        antiCheat.awayTimerId = setTimeout(function () {
+          antiCheat.awayTimerId = null;
+          if (!antiCheat.awayActive || antiCheat.awayCounted || !isExamActiveNow()) return;
+          antiCheat.awayCounted = true;
+          var elapsed = Math.max(1, Math.round((Date.now() - antiCheat.awayStartTs) / 1000));
+          recordCheatIncident(antiCheat.awayKind || kind, antiCheat.awayLabel || label, true, elapsed);
+        }, graceMs);
+      }
+    }
+
+    function endAwayEpisode() {
+      var es = document.getElementById("examScreen");
+      if (es) es.classList.remove("fz-blur-shield");
+      if (!antiCheat.awayActive) return;
+
+      if (antiCheat.awayTimerId) {
+        clearTimeout(antiCheat.awayTimerId);
+        antiCheat.awayTimerId = null;
+      }
+
+      var awayMs = Math.max(0, Date.now() - antiCheat.awayStartTs);
+      var awaySec = Math.max(1, Math.round(awayMs / 1000));
+      var awaySecFloat = (awayMs / 1000).toFixed(1);
+      var kind = antiCheat.awayKind || "tab_leave";
+      var label = antiCheat.awayLabel || "خروج من صفحة الامتحان";
+      var graceMs = Math.max(0, Number(antiCheat.graceSeconds) || 0) * 1000;
+      var wasCounted = antiCheat.awayCounted;
+
+      antiCheat.awayActive = false;
+      antiCheat.awayCounted = false;
+
+      // 1) إذا عاد الطالب قبل انتهاء تايمر المهلة ولم يُحتسب عليه إنذار → رسالة خفيفة فقط بدون قفل أو خصم!
+      if (!wasCounted && graceMs > 0 && awayMs < graceMs) {
+        if (isExamActiveNow()) {
+          playSoftTapBeep();
+          showSoftWarningToast(
+            "⚠️ تنبيه خفيف: عدت خلال (" + awaySecFloat + " ث) — البقاء خارج الصفحة أكثر من " + antiCheat.graceSeconds + " ثوانٍ يُحتسب محاولة غش!",
+            3800
+          );
+        }
+        return;
+      }
+
+      // 2) إذا تجاوز المهلة (حتى لو جمّد الموبايل التايمر في الخلفية) ولم يُسجّل بعد → نسجّله الآن بدقة
+      antiCheat.totalAwaySeconds = (antiCheat.totalAwaySeconds || 0) + awaySec;
+      if (!wasCounted) {
+        recordCheatIncident(kind, label, true, awaySec);
+      } else if (antiCheat.log.length) {
+        // تحديث مدة الغياب النهائية لآخر سجل في السحابة
+        var lastEv = antiCheat.log[antiCheat.log.length - 1];
+        if (lastEv && (lastEv.kind === "tab_leave" || lastEv.kind === "blur_split")) {
+          lastEv.awaySec = awaySec;
+          lastEv.type = label + " (غاب " + awaySec + "ث)";
+          pushCheatTelemetryToCloud(antiCheat.locked);
+        }
+      }
+
+      // 3) عرض التحذير أو إشعار الإغلاق التلقائي
+      if (antiCheat.locked) {
+        playWarningBeep();
+        var lockBody = (antiCheat.lockMsg && antiCheat.lockMsg.trim())
+          ? renderColoredMarkup(antiCheat.lockMsg.replace(/\{count\}/g, String(antiCheat.count)).replace(/\{max\}/g, String(antiCheat.maxWarnings)))
+          : ("تكرر خروجك من صفحة الامتحان (<strong>" + antiCheat.count + " مرات</strong> — آخر غياب <strong>" + awaySec + " ثانية</strong>)، فتم إنهاء الامتحان تلقائياً وتسليم إجاباتك الحالية ولن تتمكن من فتحه مجدداً إلا بإذن المعلم.");
+        showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", lockBody, true);
+      } else if (antiCheat.count > 0 && isExamActiveNow()) {
+        playWarningBeep();
+        var rem = Math.max(0, antiCheat.maxWarnings - antiCheat.count);
+        var warnBody = (antiCheat.warningMsg && antiCheat.warningMsg.trim())
+          ? renderColoredMarkup(antiCheat.warningMsg.replace(/\{count\}/g, String(antiCheat.count)).replace(/\{max\}/g, String(antiCheat.maxWarnings)).replace(/\{rem\}/g, String(rem)))
+          : ("تم رصد خروجك من صفحة الامتحان لمدة <strong>" + awaySec + " ثانية</strong> وتسجيلها في تقريرك!<br/><strong>تنبيه هام:</strong> لو تكرر الخروج " +
+             (rem === 1 ? "<strong>مرة واحدة أخرى</strong>" : "<strong>" + rem + " مرات أخرى</strong>") +
+             " سيتم <strong>إغلاق الامتحان فوراً</strong> وتسليم إجاباتك الحالية.");
+        showCheatWarningModal("🚨 تحذير محاولة غش (" + antiCheat.count + " من " + antiCheat.maxWarnings + ")", warnBody, false);
+      }
     }
 
     // حماية منع النسخ والقص والضغط المطوّل وتسجيلها كمحاولة غش
@@ -1425,7 +1709,7 @@ window.FAYROZ_EXAM_CONFIG = {
         if (now - antiCheat.lastCopyTs < 3000) return;
         antiCheat.lastCopyTs = now;
         playWarningBeep();
-        var lockedNow = recordCheatIncident("contextmenu", "ضغط مطوّل / قائمة النسخ", antiCheat.lockOnCopy);
+        var lockedNow = recordCheatIncident("contextmenu", "ضغط مطوّل / قائمة النسخ", antiCheat.lockOnCopy, 0);
         if (lockedNow) {
           showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تكررت محاولات النسخ والغش، فتم إنهاء الامتحان تلقائياً وتسجيل المخالفة في تقريرك.", true);
         } else {
@@ -1441,7 +1725,7 @@ window.FAYROZ_EXAM_CONFIG = {
         if (now - antiCheat.lastCopyTs < 2000) return;
         antiCheat.lastCopyTs = now;
         playWarningBeep();
-        var lockedNow = recordCheatIncident("copy", "محاولة نسخ السؤال", antiCheat.lockOnCopy);
+        var lockedNow = recordCheatIncident("copy", "محاولة نسخ السؤال", antiCheat.lockOnCopy, 0);
         if (lockedNow) {
           showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تم إغلاق الامتحان تلقائياً لتكرار محاولات النسخ والغش.", true);
         } else {
@@ -1457,6 +1741,15 @@ window.FAYROZ_EXAM_CONFIG = {
         if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
         e.preventDefault();
       });
+
+      // تفعيل منع pull-to-refresh أثناء فتح الامتحان
+      if (typeof MutationObserver !== "undefined") {
+        var runObs = new MutationObserver(function () {
+          document.body.classList.toggle("fz-exam-running", isExamActiveNow());
+          updateLiveAntiCheatBadge();
+        });
+        runObs.observe(examScreenEl, { attributes: true, attributeFilter: ["class"] });
+      }
     }
 
     // رصد اختصارات النسخ ولقطة الشاشة وأدوات المطورين
@@ -1475,7 +1768,7 @@ window.FAYROZ_EXAM_CONFIG = {
         antiCheat.lastCopyTs = now;
         playWarningBeep();
         var lbl = isShotKey ? "محاولة لقطة شاشة" : (isDevKey ? "فتح أدوات المتصفح" : "اختصار نسخ السؤال");
-        var lockedNow = recordCheatIncident(isShotKey ? "screenshot" : "copy", lbl, antiCheat.lockOnCopy);
+        var lockedNow = recordCheatIncident(isShotKey ? "screenshot" : "copy", lbl, antiCheat.lockOnCopy, 0);
         if (lockedNow) {
           showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تم إغلاق الامتحان تلقائياً بسبب تكرار محاولات الغش (" + escapeSafe(lbl) + ").", true);
         } else {
@@ -1484,68 +1777,31 @@ window.FAYROZ_EXAM_CONFIG = {
       }
     });
 
-    // رصد الخروج من الصفحة وتبديل التبويب
+    // رصد الخروج من الصفحة وتبديل التبويب (عبر المحرك الموحّد)
     document.addEventListener("visibilitychange", function () {
       if (!antiCheat.enabled) return;
-      var es = document.getElementById("examScreen");
       if (document.hidden) {
-        if (isExamActiveNow() && es) {
-          antiCheat.lastHideTs = Date.now();
-          es.classList.add("fz-blur-shield");
-          recordCheatIncident("tab_leave", "خروج من صفحة الامتحان", true);
-        }
+        startAwayEpisode("tab_leave", "خروج من صفحة الامتحان");
       } else {
-        if (es) es.classList.remove("fz-blur-shield");
-        if (antiCheat.locked) {
-          playWarningBeep();
-          var lockBody = (antiCheat.lockMsg && antiCheat.lockMsg.trim())
-            ? renderColoredMarkup(antiCheat.lockMsg.replace(/\{count\}/g, String(antiCheat.count)).replace(/\{max\}/g, String(antiCheat.maxWarnings)))
-            : ("تكرر خروجك من صفحة الامتحان (<strong>" + antiCheat.count + " مرات</strong>)، فتم إنهاء الامتحان تلقائياً وتسليم إجاباتك الحالية ولن تتمكن من فتحه مجدداً إلا بإذن المعلم.");
-          showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", lockBody, true);
-          antiCheat.locked = false;
-          antiCheat.count = 0;
-        } else if (antiCheat.count > 0 && isExamActiveNow() && (Date.now() - antiCheat.lastHideTs < 600000)) {
-          playWarningBeep();
-          var rem = Math.max(0, antiCheat.maxWarnings - antiCheat.count);
-          var warnBody = (antiCheat.warningMsg && antiCheat.warningMsg.trim())
-            ? renderColoredMarkup(antiCheat.warningMsg.replace(/\{count\}/g, String(antiCheat.count)).replace(/\{max\}/g, String(antiCheat.maxWarnings)).replace(/\{rem\}/g, String(rem)))
-            : ("تم رصد خروجك من صفحة الامتحان وتسجيلها في تقريرك!<br/><strong>تنبيه هام:</strong> لو تكرر الخروج " +
-               (rem === 1 ? "<strong>مرة واحدة أخرى</strong>" : "<strong>" + rem + " مرات أخرى</strong>") +
-               " سيتم <strong>إغلاق الامتحان فوراً</strong> وتسليم إجاباتك الحالية.");
-          showCheatWarningModal("🚨 تحذير محاولة غش (" + antiCheat.count + " من " + antiCheat.maxWarnings + ")", warnBody, false);
-        }
+        endAwayEpisode();
       }
     });
 
-    // رصد تقسيم الشاشة أو الشات العائم (واتساب / ماسنجر) عند فقدان التركيز دون إخفاء التبويب
+    // رصد تقسيم الشاشة أو سحب شريط الإشعارات أو الشات العائم عند فقدان التركيز
     window.addEventListener("blur", function () {
       if (!antiCheat.enabled || !isExamActiveNow()) return;
-      var blurTime = Date.now();
+      // تأخير قصير 220ms حتى نتحقق إن كان سيصبح document.hidden أم أنه سحب شريط إشعارات/نافذة عائمة
       setTimeout(function () {
-        // إذا كان document.hidden تفعّل فتم احتسابه بالفعل في visibilitychange فلا نكرره
-        if (document.hidden || (Date.now() - antiCheat.lastHideTs < 1200)) return;
-        if (blurTime - antiCheat.lastBlurTs < 4000) return;
         if (!isExamActiveNow()) return;
-        antiCheat.lastBlurTs = blurTime;
-        var es = document.getElementById("examScreen");
-        if (es) es.classList.add("fz-blur-shield");
-        var lockedNow = recordCheatIncident("blur_split", "تقسيم شاشة / نافذة عائمة", true);
-        if (lockedNow) {
-          if (es) es.classList.remove("fz-blur-shield");
-          playWarningBeep();
-          showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تم رصد فتح نافذة خارجية أو تقسيم الشاشة وتجاوز الحد المسموح، فتم إنهاء الامتحان تلقائياً.", true);
+        if (document.hidden) {
+          startAwayEpisode("tab_leave", "خروج من صفحة الامتحان");
+        } else if (!document.hasFocus()) {
+          startAwayEpisode("blur_split", "سحب الإشعارات / نافذة خارجية");
         }
-      }, 380);
+      }, 220);
     });
     window.addEventListener("focus", function () {
-      var es = document.getElementById("examScreen");
-      if (es) es.classList.remove("fz-blur-shield");
-      if (antiCheat.blurAttempts > 0 && (Date.now() - antiCheat.lastBlurTs < 15000) && isExamActiveNow() && !antiCheat.locked) {
-        if (!document.getElementById("fzCheatModal")) {
-          playWarningBeep();
-          showQuickRedToast("🚨 تم رصد فتح نافذة خارجية / تقسيم شاشة وتسجيلها في تقريرك!");
-        }
-      }
+      if (!document.hidden) endAwayEpisode();
     });
 
     // =========================================================================
@@ -1991,7 +2247,7 @@ window.FAYROZ_EXAM_CONFIG = {
       bar.id = "fzComfortBar";
       bar.className = "fz-comfort-bar";
       bar.innerHTML =
-        '<span>👁️ راحة القراءة:</span>' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>👁️ راحة القراءة:</span><span id="fzShieldStatusPill" class="fz-shield-pill">🛡️ الحماية مفعّلة</span></div>' +
         '<div class="fz-comfort-btns">' +
           '<button type="button" id="fzFontPlus" class="fz-cbtn">أ+</button>' +
           '<button type="button" id="fzFontReset" class="fz-cbtn">عادي</button>' +
@@ -2021,6 +2277,7 @@ window.FAYROZ_EXAM_CONFIG = {
         applyComfort();
       });
       applyComfort();
+      updateLiveAntiCheatBadge();
     }
 
     // د) تذكّر بيانات الطالب حسب الصف + شريط قفل الجهاز الآمن (بدون زر تبديل حر)
@@ -2349,6 +2606,7 @@ window.FAYROZ_EXAM_CONFIG = {
         mountNetworkStatusMonitor();
         mountAccidentalExitGuard();
         mountStudentComfortBar();
+        mountPreStartAntiCheatNote();
         mountStudentRememberAndSwitcher();
         watchResultScreenForV7();
         if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) return;
@@ -2439,6 +2697,9 @@ window.FAYROZ_EXAM_CONFIG = {
             if (typeof d.antiCheatEnabled === "boolean") antiCheat.enabled = d.antiCheatEnabled;
             if (Number(d.antiCheatMaxWarnings) >= 1) antiCheat.maxWarnings = Number(d.antiCheatMaxWarnings);
             if (typeof d.antiCheatLockOnCopy === "boolean") antiCheat.lockOnCopy = d.antiCheatLockOnCopy;
+            if (d.antiCheatGraceSeconds !== undefined && d.antiCheatGraceSeconds !== null && !isNaN(Number(d.antiCheatGraceSeconds))) antiCheat.graceSeconds = Math.max(0, Number(d.antiCheatGraceSeconds));
+            mountPreStartAntiCheatNote();
+            updateLiveAntiCheatBadge();
             if (typeof d.antiCheatWarningMsg === "string") antiCheat.warningMsg = d.antiCheatWarningMsg;
             if (typeof d.antiCheatLockMsg === "string") antiCheat.lockMsg = d.antiCheatLockMsg;
             if (typeof d.preventDuplicateCode === "boolean") runtimeState.preventDuplicateCode = d.preventDuplicateCode;
