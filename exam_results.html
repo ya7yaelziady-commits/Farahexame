@@ -1411,6 +1411,153 @@
       gap: 4px;
     }
 
+
+    /* ================= V5 RED CHEAT BOX + BALANCED MOBILE ACTIONS + WA QUEUE ================= */
+    .cheat-red-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff !important;
+      border: 1.5px solid #7f1d1d;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 7px rgba(220, 38, 38, 0.3);
+      letter-spacing: 0.1px;
+    }
+    .fast-suspect-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1.5px solid #fb923c;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .stu-card.cheated-card {
+      border-color: #f87171 !important;
+      background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%) !important;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.12);
+    }
+    tr.cheated-row td { background: #fff5f5; }
+    .cheat-log-box {
+      background: linear-gradient(135deg, #fef2f2, #fff1f2);
+      border: 2px solid #f87171;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .cheat-log-title {
+      font-weight: 900;
+      font-size: 0.86rem;
+      color: #b91c1c;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cheat-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .cheat-log-entry {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #7f1d1d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    /* Balanced mobile card footer & action grid (no orphan button on row 2) */
+    .sc-foot {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .sc-actions {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px !important;
+      width: 100%;
+    }
+    .sc-actions .btn {
+      width: 100%;
+      justify-content: center;
+      padding: 6px 4px;
+      font-size: 0.75rem;
+    }
+    .sc-actions .btn.span-2 { grid-column: span 2; }
+    .wa-q-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .wa-q-row.sent {
+      background: #f0fdf4;
+      border-color: #86efac;
+      opacity: 0.82;
+    }
+
+
+    .test-sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #e0e7ff;
+      color: #3730a3;
+      border: 1px solid #a5b4fc;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .teacher-test-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin: 8px 0 6px;
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      border: 1.5px solid #a5b4fc;
+      border-radius: 13px;
+      font-size: 0.81rem;
+      font-weight: 800;
+      color: #312e81;
+    }
+    .btn-sim-sm {
+      background: #e0e7ff;
+      color: #3730a3;
+      border: 1px solid #a5b4fc;
+    }
+    .btn-sim-sm:hover { background: #c7d2fe; }
+
   </style>
 </head>
 <body>
@@ -1584,7 +1731,8 @@
             <span id="tableContextBanner">📋 اختر اختباراً لعرض نتائجه</span>
             <div id="quickLinkBar" class="hidden" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span id="quickStatusBadge" class="badge b-open">🟢 مفتوح</span>
-              <a id="quickPreviewExamBtn" href="#" target="_blank" class="btn btn-sm btn-profile-sm hidden" title="فتح الاختبار بوضع المعلم (محاولات لا نهائية)">👑 تجربة</a>
+              <a id="quickPreviewExamBtn" href="#" target="_blank" class="btn btn-sm btn-profile-sm hidden" title="معاينة سريعة بدون تسجيل في القاعدة">👑 معاينة</a>
+              <a id="quickStudentSimBtn" href="#" target="_blank" class="btn btn-sm btn-sim-sm hidden" title="دخول كطالب حقيقي بكود تجريبي جديد في كل مرة (يسجّل الدرجة والغش والشهادة فعلياً)">🧪 تجربة كطالب</a>
               <button id="quickCopyLinkBtn" type="button" class="btn btn-soft btn-sm">📋 نسخ الرابط</button>
             </div>
           </div>
@@ -1609,6 +1757,7 @@
                   <button type="button" class="dd-item" id="exportAllGroupsBtn"><span>📑 شيت منفصل لكل مجموعة</span></button>
                   <button type="button" class="dd-item" id="openGroupReportBtn"><span>📊 تقرير المجموعة (صورة للواتس)</span></button>
                   <button type="button" class="dd-item" id="openTopCompareBtn"><span>🏆 مقارنة الأوائل بين المجموعات (صورة)</span></button>
+                  <button type="button" class="dd-item" id="openWaQueueBtn"><span>📲 طابور واتساب (الغائبين والضعاف &lt;60%)</span></button>
                   <button type="button" class="dd-item" id="copySummaryBtn"><span>🏆 نسخ لوحة الشرف</span></button>
                   <div class="dd-sep"></div>
                   <button type="button" class="dd-item" id="copyResetLinkBtn"><span>🔓 نسخ رابط فك التعلق (تبديل طالب)</span></button>
@@ -1624,6 +1773,10 @@
               <option value="in_progress">جاري الحل الآن</option>
               <option value="expired">انتهى وقته بدون تسليم</option>
               <option value="reactivated">مُعاد تنشيطه</option>
+              <option value="cheated">🚨 محاولات الغش فقط</option>
+              <option value="fast_suspect">⚡ حل سريع مشبوه فقط</option>
+              <option value="teacher_test">🧪 تجارب المعلم فقط</option>
+              <option value="real_only">🎓 الطلاب الحقيقيون فقط (إخفاء التجارب)</option>
             </select>
             <select id="tierFilter" class="input">
               <option value="all">كل المستويات</option>
@@ -1637,6 +1790,12 @@
               <option value="score_asc">الأقل درجة</option>
               <option value="name">الاسم أبجدياً</option>
             </select>
+          </div>
+
+          <!-- TEACHER TEST SUBMISSIONS QUICK CLEAN BAR -->
+          <div id="teacherTestBar" class="teacher-test-bar hidden">
+            <span id="teacherTestBarText">🧪 توجد محاولات تجريبية للمعلم</span>
+            <button id="clearScopeTeacherTestsBtn" type="button" class="btn btn-sm btn-danger">🗑️ مسح تجارب المعلم فقط بضغطة</button>
           </div>
 
           <!-- BULK SELECTION BAR (Shown when Select Mode is active) -->
@@ -1772,7 +1931,8 @@
 
       <!-- شبكة أزرار سريعة متناسقة -->
       <div class="cp-quick-grid">
-        <a id="openExamLink" href="#" target="_blank" class="btn btn-violet btn-sm hidden">👑 تجربة الاختبار</a>
+        <a id="openExamLink" href="#" target="_blank" class="btn btn-violet btn-sm hidden">👑 معاينة بدون حفظ</a>
+        <a id="openStudentSimLink" href="#" target="_blank" class="btn btn-sim-sm btn-sm hidden">🧪 تجربة كطالب حقيقي</a>
         <button id="copyExamLinkBtn" type="button" class="btn btn-primary btn-sm hidden">📋 نسخ الرابط</button>
         <button id="openAnswerKeyBtn" type="button" class="btn btn-soft btn-sm">📄 نموذج الإجابة</button>
         <button id="openRadarBtn" type="button" class="btn btn-amber btn-sm">🎯 رادار الأصعب</button>
@@ -1937,6 +2097,10 @@
             </select>
             <input type="number" id="cpAntiCheatCustomNum" class="input cp-num hidden" min="1" max="50" value="4" />
           </div>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#991b1b; background:#fff; padding:6px 9px; border-radius:9px; border:1px solid #fca5a5;">
+            <input type="checkbox" id="cpAntiCheatLockOnCopyChk" style="width:17px;height:17px;accent-color:#dc2626;" />
+            <span>🚨 احتساب محاولات النسخ والضغط المطوّل ضمن عدّاد الإغلاق التلقائي (بخلاف تسجيلها بالمربع الأحمر)</span>
+          </label>
           <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#1e3a8a; background:#eff6ff; padding:7px 9px; border-radius:9px; border:1px solid #bfdbfe;">
             <input type="checkbox" id="cpPreventDupCodeChk" style="width:17px;height:17px;accent-color:#2563eb;" checked />
             <span>🔐 منع تكرار الكود بين طالبين مختلفين (تظهر رسالة لتغيير الكود بدلاً من عرض درجة زميله)</span>
@@ -2211,7 +2375,8 @@
           <input type="file" id="gmBulkExcelInput" accept=".xlsx,.xls,.csv" class="hidden" />
           <button id="gmBulkImportExcelBtn" type="button" class="btn btn-primary btn-sm">📥 استيراد Excel للصف</button>
           <button id="gmDownloadTemplateBtn" type="button" class="btn btn-outline btn-sm">📄 تحميل نموذج Excel جاهز</button>
-          <button id="gmExportGradeExcelBtn" type="button" class="btn btn-success btn-sm">📤 تصدير أكواد الصف (Excel)</button>
+          <button id="gmExportGradeExcelBtn" type="button" class="btn btn-success btn-sm">📤 تصدير Excel</button>
+          <button id="gmPrintGradeCardsBtn" type="button" class="btn btn-amber btn-sm">🖨️ طباعة كروت الأكواد (A4)</button>
         </div>
         <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.76rem; font-weight:800; color:#334155; cursor:pointer;">
           <input type="checkbox" id="gmAutoGenCodeChk" style="width:15px;height:15px;accent-color:#0f766e;" checked />
@@ -2226,6 +2391,7 @@
             <input type="file" id="gmGroupExcelInput" accept=".xlsx,.xls,.csv" class="hidden" />
             <button id="gmGroupImportExcelBtn" type="button" class="btn btn-primary btn-sm">📥 استيراد Excel للمجموعة</button>
             <button id="gmGroupExportExcelBtn" type="button" class="btn btn-success btn-sm">📤 تصدير Excel</button>
+            <button id="gmPrintGroupCardsBtn" type="button" class="btn btn-amber btn-sm">🖨️ كروت A4</button>
             <button id="gmCloseRosterBtn" type="button" class="btn btn-outline btn-sm">إخفاء</button>
           </div>
         </div>
@@ -2384,6 +2550,14 @@
         </div>
       </div>
 
+      <div class="db-clean-card" style="background:#eef2ff; border-color:#a5b4fc;">
+        <div style="font-weight:900; font-size:0.88rem; color:#312e81;">🧪 مسح جميع «تجارب المعلم» من القاعدة بالكامل (بدون المساس بالطلاب الحقيقيين):</div>
+        <div id="dbAllTestsInfo" style="font-size:0.8rem; color:#3730a3; font-weight:700;">جاري الحساب...</div>
+        <div>
+          <button id="dbDeleteAllTeacherTestsBtn" type="button" class="btn btn-sm btn-danger">🗑️ مسح كل تجارب المعلم نهائياً</button>
+        </div>
+      </div>
+
       <div class="db-clean-card">
         <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">1) مسح تسليمات الاختبار المحدد حالياً فقط:</div>
         <div id="dbCurExamInfo" style="font-size:0.8rem; color:#475569; font-weight:700;"></div>
@@ -2489,6 +2663,10 @@
         <input type="text" id="scCustomFooterInput" class="input" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.8rem;" placeholder="💬 عبارة تشجيعية أو ملاحظة المعلم أسفل الشهادة (اختياري)..." />
         <button id="scApplyFooterBtn" type="button" class="btn btn-primary btn-sm">✓ تحديث</button>
       </div>
+      <label id="scShowCheatWrap" class="chk-row hidden" style="background:#fef2f2; border-color:#fca5a5; color:#991b1b; margin:4px 0 8px;">
+        <input type="checkbox" id="scShowCheatChk" checked />
+        <span>🚨 إظهار تنبيه «تم رصد محاولة غش» داخل بطاقة النتيجة المرسلة لولي الأمر</span>
+      </label>
       <div id="scPreviewStage" class="img-preview-stage">
         <div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة...</div>
       </div>
@@ -2820,6 +2998,39 @@
     </div>
   </div>
 
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 21: FAST WHATSAPP QUEUE (ABSENTEES & LOW SCORERS < 60%)          -->
+  <!-- ===================================================================== -->
+  <div id="waQueueModal" class="modal-backdrop hidden" style="z-index:1670;">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">📲 طابور واتساب السريع لأولياء الأمور</h3>
+          <div id="waQueueSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">إرسال رسائل مخصصة للغائبين أو من درجاتهم أقل من 60% بضغطة لكل طالب</div>
+        </div>
+        <button id="closeWaQueueBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div class="mini-seg" style="margin-bottom:10px;">
+        <button type="button" id="waTabAbsentBtn" class="active">❌ الغائبون (<span id="waAbsentCnt">0</span>)</button>
+        <button type="button" id="waTabWeakBtn">📉 أقل من 60% (<span id="waWeakCnt">0</span>)</button>
+      </div>
+
+      <div class="cp-box" style="margin-bottom:10px; background:#f0fdfa; border-color:#99f6e4;">
+        <label style="color:#0f766e;">💬 قالب الرسالة (يمكنك التعديل — يُستبدل {name} و {score} و {pct} و {exam} تلقائياً):</label>
+        <textarea id="waTemplateInput" style="min-height:74px; margin-bottom:0; font-size:0.83rem;"></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; flex-wrap:wrap; gap:6px;">
+        <span id="waQueueProgressBadge" class="badge b-done">تم الإرسال: 0</span>
+        <button id="waResetSentMarksBtn" type="button" class="btn btn-soft btn-sm">↩️ إعادة تعيين علامات الإرسال</button>
+      </div>
+
+      <div id="waQueueList" style="display:flex; flex-direction:column; gap:7px; max-height:48vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <script>
     const CFG = window.FAYROZ_EXAM_CONFIG || {};
     const COLS = CFG.collections || {
@@ -2846,6 +3057,7 @@
     let soundEnabled = localStorage.getItem("fayroz_sound_notify") !== "0";
     let initialLoadDone = false;
     let knownCompletedIds = new Set();
+    let knownCheatCounts = {};
 
     // ================= هيكل الترمات والتبويبات (ابتدائي/إعدادي vs ثانوي) =================
     const TERM_DEFS = [
@@ -2953,6 +3165,22 @@
       return `${href}${sep}teacher_try=${encodeURIComponent(makeTeacherPreviewToken(activeTeacherPassword))}`;
     }
 
+    function buildStudentSimHref(href) {
+      if (!href) return "";
+      const sep = href.includes("?") ? "&" : "?";
+      return `${href}${sep}reset=fayroz&student_sim=1&sim_try=${encodeURIComponent(makeTeacherPreviewToken(activeTeacherPassword))}`;
+    }
+
+    function isTeacherTestRow(r) {
+      if (!r) return false;
+      if (r.isTeacherTest === true) return true;
+      const key = String(r.studentKey || r.studentPhone || "").trim().toUpperCase();
+      if (/^TEST\d+/.test(key)) return true;
+      const nm = String(r.studentName || "");
+      if (/تجربة المعلم|تجربة حقيقية|\(تجربة\)/.test(nm)) return true;
+      return false;
+    }
+
     const PAGE_SIZE = 20;
     let resultsCurrentPage = 1;
     let portfolioCurrentPage = 1;
@@ -3057,6 +3285,26 @@
         cancelBtn.onclick = () => cleanup(false);
         modal.classList.remove("hidden");
       });
+    }
+
+    function playCheatAlertSound() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        [0, 0.18].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(540, ctx.currentTime + offset);
+          osc.frequency.setValueAtTime(380, ctx.currentTime + offset + 0.08);
+          gain.gain.setValueAtTime(0.11, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.16);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset); osc.stop(ctx.currentTime + offset + 0.17);
+        });
+      } catch (e) {}
     }
 
     function playChime() {
@@ -3243,13 +3491,24 @@
     function parseRosterEntry(rawLine) {
       const s = String(rawLine || "").trim();
       const parts = s.split(/\s*[-–—|,\t:]\s*/).map(p => p.trim()).filter(Boolean);
-      if (parts.length >= 2) {
-        const d0 = normalizeDigitsOnly(parts[0]);
-        const d1 = normalizeDigitsOnly(parts[1]);
-        if (d0.length >= 2 && d0.length >= d1.length) return { code: parts[0], name: parts.slice(1).join(" ") };
-        if (d1.length >= 2) return { code: parts[1], name: parts[0] };
-      }
-      return { code: "", name: s };
+      let code = "", phone = "";
+      const nameParts = [];
+      parts.forEach((p) => {
+        const d = normalizeDigitsOnly(p);
+        const isEgyptianMobile = /^01[0125]\d{8}$/.test(d);
+        const isMostlyCode = d.length >= 2 && (p.replace(/[\s\-_]/g, "").length - d.length <= 3);
+        if (isEgyptianMobile) {
+          if (!phone) phone = d;
+          else if (!code) code = p;
+        } else if (isMostlyCode && !code) {
+          code = p;
+        } else {
+          nameParts.push(p);
+        }
+      });
+      if (!code && phone) code = phone;
+      const name = nameParts.join(" ").trim() || s;
+      return { code, name, phone };
     }
 
     // =========================================================================
@@ -3415,11 +3674,73 @@
 
     function resolveExamHref(ex) {
       if (!ex) return "";
-      if (ex.examUrl && /^https?:\/\//i.test(ex.examUrl)) return ex.examUrl;
-      const rel = ex.filePath || ex.fileName || "";
-      if (!rel) return "";
-      if (/^https?:\/\//i.test(rel)) return rel;
-      return window.location.href.replace(/[^/]*$/, "") + rel.replace(/^\/+/, "");
+      let base = "";
+      if (ex.examUrl && /^https?:\/\//i.test(ex.examUrl)) base = ex.examUrl;
+      else {
+        const rel = ex.filePath || ex.fileName || "";
+        if (!rel) return "";
+        base = /^https?:\/\//i.test(rel) ? rel : (window.location.href.replace(/[^/]*$/, "") + rel.replace(/^\/+/, ""));
+      }
+      if (ex.isVirtualCopy && ex.examId && !base.includes("eid=")) {
+        base += (base.includes("?") ? "&" : "?") + "eid=" + encodeURIComponent(ex.examId);
+      }
+      return base;
+    }
+
+    // ================= كاشف الغش الموحّد والسرعة المشبوهة =================
+    function parseTimeSpentToSeconds(r) {
+      if (!r) return 0;
+      const st = Number(r.startedAtMs) || 0;
+      const fn = Number(r.finishedAtMs) || 0;
+      if (st > 0 && fn > st && (fn - st) < 14400000) {
+        return Math.round((fn - st) / 1000);
+      }
+      const raw = String(r.timeSpent || "").replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+      let secs = 0;
+      const mMin = raw.match(/(\d+)\s*دقيق/);
+      const mSec = raw.match(/(\d+)\s*ثاني/);
+      if (mMin) secs += parseInt(mMin[1], 10) * 60;
+      if (mSec) secs += parseInt(mSec[1], 10);
+      if (!secs) {
+        const mmss = raw.match(/(\d+):(\d+)/);
+        if (mmss) secs = parseInt(mmss[1], 10) * 60 + parseInt(mmss[2], 10);
+      }
+      return secs;
+    }
+
+    function getStudentCheatInfo(r) {
+      if (!r) return { totalCheats: 0, tabSwitches: 0, copyAttempts: 0, blurAttempts: 0, isLocked: false, isFastSuspect: false, avgSecPerQ: 0, cheatLog: [], summaryText: "", redBadgeHtml: "", fastBadgeHtml: "" };
+      const tabSwitches = Number(r.tabSwitches) || 0;
+      const copyAttempts = Number(r.copyAttempts) || 0;
+      const blurAttempts = Number(r.blurAttempts) || 0;
+      const cheatLog = Array.isArray(r.cheatLog) ? r.cheatLog : [];
+      const isLocked = r.cheatLocked === true || /محاولة الغش|تجاوز حد الخروج|إغلاق تلقائي لمحاولة/.test(String(r.reason || ""));
+      const totalCheats = Math.max(Number(r.cheatAttempts) || 0, tabSwitches + copyAttempts, cheatLog.length, isLocked ? 1 : 0);
+
+      // كشف الحل السريع المشبوه (أقل من 5 ثوانٍ للسؤال بنسبة >= 75% لعدد أسئلة >= 10)
+      const totalQ = Number(r.total) || 30;
+      const pct = Number(r.percentage) || 0;
+      const spentSec = parseTimeSpentToSeconds(r);
+      const avgSecPerQ = (totalQ > 0 && spentSec > 0) ? (spentSec / totalQ) : 0;
+      const isFastSuspect = (r.status === "completed" && totalQ >= 10 && pct >= 75 && spentSec > 0 && avgSecPerQ < 5);
+
+      const parts = [];
+      if (tabSwitches > 0) parts.push(`خروج ${tabSwitches}×`);
+      if (copyAttempts > 0) parts.push(`نسخ ${copyAttempts}×`);
+      if (!parts.length && totalCheats > 0) parts.push(`${totalCheats}×`);
+      const summaryText = parts.join(" • ");
+
+      let redBadgeHtml = "";
+      if (isLocked) {
+        redBadgeHtml = `<span class="cheat-red-box">🚫 أُغلق للغش${summaryText ? ` (${summaryText})` : ""}</span>`;
+      } else if (totalCheats > 0) {
+        redBadgeHtml = `<span class="cheat-red-box">🚨 حاول الغش (${summaryText})</span>`;
+      }
+      const fastBadgeHtml = isFastSuspect
+        ? `<span class="fast-suspect-box" title="متوسط ${avgSecPerQ.toFixed(1)} ثانية لكل سؤال فقط">⚡ حل سريع مشبوه (${avgSecPerQ.toFixed(1)}ث/س)</span>`
+        : "";
+
+      return { totalCheats, tabSwitches, copyAttempts, blurAttempts, isLocked, isFastSuspect, avgSecPerQ, cheatLog, summaryText, redBadgeHtml, fastBadgeHtml };
     }
 
     function getUnitLabelForExam(ex) {
@@ -3460,13 +3781,13 @@
         const parsed = parseRosterEntry(line);
         const normName = normalizeArabic(parsed.name || line);
         const codeKey = normalizeCodeKey(parsed.code);
-        const lineDigits = normalizeDigitsOnly(parsed.code || line);
+        const phoneDigits = normalizeDigitsOnly(parsed.phone || parsed.code);
         const match = rows.find((r) => {
           const rName = normalizeArabic(r.studentName);
           const rKey = normalizeCodeKey(r.studentKey || r.studentPhone);
           const rPhoneDigits = normalizeDigitsOnly(r.studentPhone || r.studentKey);
-          if (codeKey && rKey && (rKey === codeKey || (lineDigits.length >= 6 && rPhoneDigits && (rPhoneDigits.includes(lineDigits) || lineDigits.includes(rPhoneDigits))))) return true;
-          if (!codeKey && lineDigits.length >= 6 && rPhoneDigits && (rPhoneDigits.includes(lineDigits) || lineDigits.includes(rPhoneDigits))) return true;
+          if (codeKey && rKey && rKey === codeKey) return true;
+          if (phoneDigits.length >= 8 && rPhoneDigits && (rPhoneDigits.includes(phoneDigits) || phoneDigits.includes(rPhoneDigits))) return true;
           if (rKey && normalizeCodeKey(line) === rKey) return true;
           if (rName && normName.length >= 3 && (rName === normName || rName.includes(normName) || normName.includes(rName))) return true;
           return false;
@@ -3492,10 +3813,26 @@
       allSubmissions = merged;
 
       if (!initialLoadDone) {
-        allSubmissions.forEach(r => { if (r.status === "completed") knownCompletedIds.add(`${r._docId}_${r.finishedAtMs || 0}`); });
+        allSubmissions.forEach((r) => {
+          if (r.status === "completed") knownCompletedIds.add(`${r._docId}_${r.finishedAtMs || 0}`);
+          const ci = getStudentCheatInfo(r);
+          knownCheatCounts[r._docId] = ci.totalCheats;
+        });
         initialLoadDone = true;
       } else {
-        allSubmissions.forEach(r => {
+        allSubmissions.forEach((r) => {
+          const ci = getStudentCheatInfo(r);
+          const prevCh = Number(knownCheatCounts[r._docId]) || 0;
+          if (ci.totalCheats > prevCh) {
+            knownCheatCounts[r._docId] = ci.totalCheats;
+            playCheatAlertSound();
+            const typeTxt = r.lastCheatType || ci.summaryText || "محاولة غش";
+            const qTxt = Number(r.lastCheatQNum) > 0 ? ` (سؤال ${r.lastCheatQNum})` : "";
+            showToast(`🚨 تنبيه غش فوري: «${r.studentName || "طالب"}» — ${typeTxt}${qTxt}`, "error", 6500);
+          } else if (knownCheatCounts[r._docId] === undefined) {
+            knownCheatCounts[r._docId] = ci.totalCheats;
+          }
+
           if (r.status === "completed") {
             const sig = `${r._docId}_${r.finishedAtMs || 0}`;
             if (!knownCompletedIds.has(sig)) {
@@ -3904,19 +4241,25 @@
 
       const href = resolveExamHref(ex);
       const openLink = document.getElementById("openExamLink");
+      const simLink = document.getElementById("openStudentSimLink");
       const copyBtn = document.getElementById("copyExamLinkBtn");
       const quickPrev = document.getElementById("quickPreviewExamBtn");
+      const quickSim = document.getElementById("quickStudentSimBtn");
       if (href) {
         openLink.href = buildTeacherPreviewHref(href);
         openLink.setAttribute("data-clean-url", href);
         openLink.classList.remove("hidden");
+        if (simLink) { simLink.href = buildStudentSimHref(href); simLink.classList.remove("hidden"); }
         copyBtn.classList.remove("hidden");
         quickPrev.href = buildTeacherPreviewHref(href);
         quickPrev.classList.remove("hidden");
+        if (quickSim) { quickSim.href = buildStudentSimHref(href); quickSim.classList.remove("hidden"); }
       } else {
         openLink.classList.add("hidden");
+        if (simLink) simLink.classList.add("hidden");
         copyBtn.classList.add("hidden");
         quickPrev.classList.add("hidden");
+        if (quickSim) quickSim.classList.add("hidden");
       }
 
       const cat = classifyExamTermAndUnit(ex, ex.gradeId || activeGradeId);
@@ -3934,6 +4277,8 @@
       if (acWMsg) acWMsg.value = ex.antiCheatWarningMsg || "";
       if (acLMsg) acLMsg.value = ex.antiCheatLockMsg || "";
 
+      const locChk = document.getElementById("cpAntiCheatLockOnCopyChk");
+      if (locChk) locChk.checked = (ex.antiCheatLockOnCopy === true);
       const dupChk = document.getElementById("cpPreventDupCodeChk");
       if (dupChk) dupChk.checked = (ex.preventDuplicateCode !== false);
 
@@ -4218,6 +4563,7 @@
             const newId = `${eid}_copy_${destGid}_${destUid}_${Date.now() + idx}`;
             const copyData = {
               ...orig, examId: newId,
+              isVirtualCopy: true, sourceExamId: orig.sourceExamId || orig.examId || eid,
               examTitle: `${orig.examTitle || eid} (نسخة)`,
               gradeId: destGid, gradeName: gObj.name || destGid, stageId: gObj.stageId || "",
               termId: destTid, termName: tName, unitId: destUid, unitName: uObj ? uObj.label : destUid,
@@ -4363,6 +4709,11 @@
         if (status === "in_progress" && (r.status !== "in_progress" || expired)) return false;
         if (status === "expired" && !expired) return false;
         if (status === "reactivated" && !isReactivated) return false;
+        const ciF = getStudentCheatInfo(r);
+        if (status === "cheated" && ciF.totalCheats === 0 && !ciF.isLocked) return false;
+        if (status === "fast_suspect" && !ciF.isFastSuspect) return false;
+        if (status === "teacher_test" && !isTeacherTestRow(r)) return false;
+        if (status === "real_only" && isTeacherTestRow(r)) return false;
         if (tier !== "all") {
           if (r.status !== "completed") return false;
           if (getTierInfo(Number(r.percentage) || 0).key !== tier) return false;
@@ -4474,6 +4825,17 @@
 
       const gInfo = GRADES_MAP[activeGradeId];
       const grpText = activeGroup === "all" ? "كل المجموعات" : activeGroup;
+      const scopeTestRows = scopeRows.filter(isTeacherTestRow);
+      const tBar = document.getElementById("teacherTestBar");
+      if (tBar) {
+        if (scopeTestRows.length > 0) {
+          document.getElementById("teacherTestBarText").textContent = `🧪 توجد (${scopeTestRows.length}) محاولة تجريبية للمعلم في هذا الامتحان (معروضة لتشاهد كل آثار الغش والشهادات والدرجات)`;
+          tBar.classList.remove("hidden");
+        } else {
+          tBar.classList.add("hidden");
+        }
+      }
+
       const rows = getFilteredRows();
       document.getElementById("tableContextBanner").textContent = `📋 ${gInfo ? gInfo.shortName : ""} • ${grpText} (${rows.length} طالب)`;
 
@@ -4523,7 +4885,7 @@
         const used = getAttemptsUsed(r);
         const maxA = getEffectiveMaxForRow(r);
         const isReactivated = r.status !== "in_progress" && used < maxA;
-        const switches = Number(r.tabSwitches) || 0;
+        const cheatInfo = getStudentCheatInfo(r);
         const hasEssays = Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0;
         const partial = (typeof r.partialScore === "number") ? r.partialScore : null;
 
@@ -4538,7 +4900,8 @@
           stBadge = `<span class="badge b-done">✅ أنهى</span>`;
         }
 
-        const cheatTag = switches > 0 ? `<span class="badge b-weak">⚠️ خرج ${switches}×</span>` : "";
+        const testBadge = isTeacherTestRow(r) ? `<span class="test-sim-badge">🧪 تجربة معلم</span>` : "";
+        const cheatTag = `${testBadge}${testBadge && (cheatInfo.redBadgeHtml || cheatInfo.fastBadgeHtml) ? " " : ""}${cheatInfo.redBadgeHtml}${cheatInfo.fastBadgeHtml ? " " + cheatInfo.fastBadgeHtml : ""}`;
 
         let scoreHtml = `<span style="color:#94a3b8;">—</span>`;
         if (isDone || hist.length > 0) {
@@ -4557,6 +4920,7 @@
 
         // ---- Desktop Table Row ----
         const tr = document.createElement("tr");
+        if (cheatInfo.totalCheats > 0 || cheatInfo.isLocked) tr.classList.add("cheated-row");
         if (isSelected) tr.classList.add("selected-row");
         tr.innerHTML = `
           ${selectionMode ? `<td class="sel-col"><input type="checkbox" class="row-chk row-sel-chk" ${isSelected ? "checked" : ""} /></td>` : ""}
@@ -4607,9 +4971,9 @@
         tr.querySelector(".del-btn").addEventListener("click", () => { closeAllDropdowns(); handleDeleteRow(r); });
         tbody.appendChild(tr);
 
-        // ---- Mobile Card ----
+        // ---- Mobile Card (Red Cheat Highlight + Balanced Action Grid) ----
         const card = document.createElement("div");
-        card.className = "stu-card" + (expired ? " expired-card" : "") + (isSelected ? " selected-row" : "");
+        card.className = "stu-card" + (expired ? " expired-card" : "") + ((cheatInfo.totalCheats > 0 || cheatInfo.isLocked) ? " cheated-card" : "") + (isSelected ? " selected-row" : "");
         card.innerHTML = `
           <div class="sc-top">
             <div class="sc-name-row">
@@ -4630,14 +4994,14 @@
           <div class="sc-foot">
             <span class="sub-txt">${expired ? "انتهى الوقت قبل التسليم" : escapeHtml(r.timeSpent || "—")} • ${escapeHtml(r.dateStr || "")}</span>
             <div class="sc-actions">
-              ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn" style="background:#fef3c7;color:#92400e;">✍️ مقالي</button>` : ""}
-              ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-m-btn" title="عرض إجابات الطالب كاملة">📝 إجابته</button>` : ""}
-              ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn">🔒 تثبيت</button>` : ""}
+              ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-m-btn">📝 إجابته</button>` : ""}
+              ${(isDone || hist.length > 0) ? `<button type="button" class="btn btn-sm btn-card-sm card-img-m-btn">🖼️ الشهادة</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
-              <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤</button>
-              ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm">📲</a>` : ""}
-              <button type="button" class="btn btn-sm btn-danger-sm del-m-btn">🗑️</button>
-              ${(isDone || hist.length > 0) ? `<button type="button" class="btn btn-sm btn-card-sm card-img-m-btn" title="بطاقة النتيجة والأخطاء (صورة للواتس)">🖼️ بطاقة النتيجة</button>` : ""}
+              <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤 ملفه</button>
+              ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn span-2" style="background:#fef3c7;color:#92400e;">✍️ تصحيح المقالي</button>` : ""}
+              ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn span-2">🔒 تثبيت النتيجة</button>` : ""}
+              ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm span-2">📲 واتس ولي الأمر</a>` : ""}
+              <button type="button" class="btn btn-sm btn-danger-sm del-m-btn ${(isDone || hist.length > 0) ? "span-2" : ""}">🗑️ حذف</button>
             </div>
           </div>
         `;
@@ -5135,18 +5499,21 @@
       pageList.forEach((p, localIdx) => {
         const idx = pStartIdx + localIdx;
         const tier = p.avgPct !== null ? getTierInfo(p.avgPct) : null;
+        const totalStudentCheats = p.exams.reduce((sum, ex) => sum + getStudentCheatInfo(ex.rawRow).totalCheats, 0);
+        const portCheatBadge = totalStudentCheats > 0 ? ` <span class="cheat-red-box">🚨 حاول الغش (${totalStudentCheats}×)</span>` : "";
         const examsHtml = p.exams.map((ex) => {
           const attTxt = ex.attemptsHistory.length
             ? ex.attemptsHistory.map((h, i) => `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}`).join(" | ")
             : (ex.expired ? "انتهى الوقت بدون تسليم" : "جاري الحل");
-          return `<div class="p-exam-pill"><strong>${escapeHtml(ex.examTitle)}</strong><br/><span>${escapeHtml(attTxt)}</span></div>`;
+          const exCi = getStudentCheatInfo(ex.rawRow);
+          return `<div class="p-exam-pill"><strong>${escapeHtml(ex.examTitle)}</strong> ${exCi.redBadgeHtml}<br/><span>${escapeHtml(attTxt)}</span></div>`;
         }).join("");
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${idx + 1}</td>
           <td>
-            <div style="font-weight:900;">${escapeHtml(p.studentName)}</div>
+            <div style="font-weight:900; display:flex; flex-wrap:wrap; align-items:center; gap:5px;">${escapeHtml(p.studentName)}${portCheatBadge}</div>
             <div class="sub-txt">${escapeHtml(p.gradeName)} • ${escapeHtml(p.groupsList.join(" / "))}</div>
             <div class="sub-txt" dir="ltr" style="text-align:right;">${escapeHtml(p.phonesList.join(" / "))}</div>
           </td>
@@ -5167,7 +5534,7 @@
             <div class="sc-name-row">
               <span class="sc-idx">${idx + 1}</span>
               <div>
-                <div class="sc-name">${escapeHtml(p.studentName)}</div>
+                <div class="sc-name" style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">${escapeHtml(p.studentName)}${portCheatBadge}</div>
                 <div class="sub-txt">${escapeHtml(p.gradeName)} • ${escapeHtml(p.groupsList.join(" / "))}</div>
               </div>
             </div>
@@ -5200,7 +5567,8 @@
         const atts = ex.attemptsHistory.length
           ? ex.attemptsHistory.map((h, i) => `<div class="sp-attempt-row ${i === ex.attemptsHistory.length - 1 ? "latest" : ""}"><span>م#${h.attemptNumber || (i + 1)}</span><strong style="color:#0f766e;">${h.score}/${h.total} (${h.percentage}%)</strong><span style="color:#64748b;">${escapeHtml(h.dateStr || "")}</span></div>`).join("")
           : `<div class="sp-attempt-row">${ex.expired ? "⏱️ انتهى الوقت بدون تسليم" : "⏳ جاري الحل"}</div>`;
-        return `<div class="sp-exam-card"><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${atts}</div>`;
+        const exCi = getStudentCheatInfo(ex.rawRow);
+        return `<div class="sp-exam-card" ${exCi.totalCheats > 0 ? 'style="border-color:#f87171; background:#fff5f5;"' : ""}><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${exCi.redBadgeHtml}${exCi.fastBadgeHtml}<button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${atts}</div>`;
       }).join("");
       document.getElementById("spModalBody").innerHTML = `
         <div class="sp-header-grid">
@@ -5233,14 +5601,14 @@
     document.getElementById("exportPortfolioCsvBtn").addEventListener("click", () => {
       const list = buildStudentPortfolios();
       if (!list.length) { showToast("لا يوجد طلاب لتصديرهم.", "warn"); return; }
-      const lines = [["#", "اسم الطالب", "الكود / الموبايل", "الصف", "المجموعة", "عدد الامتحانات", "إجمالي المحاولات", "المتوسط %", "التفاصيل"].join(",")];
+      const aoa = [["#", "اسم الطالب", "الكود / الموبايل", "الصف", "المجموعة", "عدد الامتحانات", "إجمالي المحاولات", "المتوسط %", "محاولات الغش", "التفاصيل"]];
       list.forEach((p, i) => {
+        const totalCheats = p.exams.reduce((s, ex) => s + getStudentCheatInfo(ex.rawRow).totalCheats, 0);
         const det = p.exams.map(ex => `[${ex.examTitle}: ${ex.attemptsHistory.map((h, k) => `م${h.attemptNumber || (k + 1)}:${h.score}/${h.total}`).join(" | ")}]`).join(" — ");
-        lines.push([i + 1, p.studentName, `'${p.phonesList.join(" / ")}`, p.gradeName, p.groupsList.join(" / "), p.examsCount, p.totalAttempts, p.avgPct ?? "", det].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+        aoa.push([i + 1, p.studentName, p.phonesList.join(" / "), p.gradeName, p.groupsList.join(" / "), p.examsCount, p.totalAttempts, p.avgPct !== null ? `${p.avgPct}%` : "", totalCheats > 0 ? `حاول الغش (${totalCheats}×)` : "سليم", det]);
       });
-      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `السجل_الشامل_${new Date().toISOString().slice(0,10)}.csv`; a.click();
-      showToast("📥 تم تحميل ملف السجل الشامل!", "success");
+      exportGenericExcelSheet(aoa, "السجل الشامل", `السجل_الشامل_${new Date().toISOString().slice(0,10)}.xlsx`, [5, 26, 18, 20, 14, 14, 14, 12, 18, 45]);
+      showToast("📥 تم تحميل السجل الشامل بصيغة Excel (.xlsx)!", "success");
     });
 
     ["pSearchInput", "pGradeFilter", "pGroupFilter", "pSortSelect", "pMergeByNameChk"].forEach((id) => {
@@ -5248,17 +5616,34 @@
       document.getElementById(id).addEventListener("change", () => { portfolioCurrentPage = 1; renderPortfolioView(); });
     });
 
-    // CSV & Honor Roll Exports
+    // Real Excel (.xlsx) & Honor Roll Exports (with automatic CSV fallback if offline)
+    function exportGenericExcelSheet(aoa, sheetName, filename, colWidths) {
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws["!views"] = [{ rightToLeft: true }];
+        if (Array.isArray(colWidths)) ws["!cols"] = colWidths.map(w => ({ wch: w }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, String(sheetName || "Sheet1").slice(0, 30));
+        XLSX.writeFile(wb, filename.replace(/\.csv$/i, ".xlsx"));
+      } else {
+        const lines = aoa.map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename.replace(/\.xlsx$/i, ".csv"); a.click();
+      }
+    }
+
     function downloadCsvForRows(rows, filename) {
-      const lines = [["#", "الصف", "الاختبار", "المجموعة", "الطالب", "الكود/الموبايل", "الحالة", "المحاولات", "الدرجة", "من", "النسبة %", "خروج", "كل المحاولات", "الوقت", "التاريخ"].join(",")];
+      const aoa = [["#", "الصف", "الاختبار", "المجموعة", "الطالب", "الكود / الموبايل", "الحالة", "المحاولات", "الدرجة", "من", "النسبة %", "محاولات الغش", "تفاصيل الغش / السرعة", "كل المحاولات", "الوقت", "التاريخ"]];
       rows.forEach((r, i) => {
         const hist = getAttemptsHistory(r);
         const hStr = hist.map((h, k) => `م${h.attemptNumber || (k + 1)}: ${h.score}/${h.total}`).join(" | ");
         const stTxt = r.status === "completed" ? "أنهى" : (isRowExpired(r) ? "انتهى الوقت" : "جاري الحل");
-        lines.push([i + 1, r.gradeName || "", r.examTitle || "", r.studentGroup || "", r.studentName || "", `'${r.studentPhone || r.studentKey || ""}`, stTxt, `${getAttemptsUsed(r)}/${getEffectiveMaxForRow(r)}`, hist.length ? r.score : (r.partialScore ?? ""), r.total || 30, hist.length ? r.percentage : "", Number(r.tabSwitches) || 0, hStr, r.timeSpent || "", r.dateStr || ""].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+        const ci = getStudentCheatInfo(r);
+        const cheatLabel = ci.isLocked ? "أُغلق للغش" : (ci.totalCheats > 0 ? `حاول الغش (${ci.totalCheats}×)` : "سليم");
+        const cheatDetails = [ci.summaryText, ci.isFastSuspect ? `حل سريع مشبوه (${ci.avgSecPerQ.toFixed(1)}ث/س)` : ""].filter(Boolean).join(" | ");
+        aoa.push([i + 1, r.gradeName || "", r.examTitle || "", r.studentGroup || "", r.studentName || "", String(r.studentPhone || r.studentKey || ""), stTxt, `${getAttemptsUsed(r)}/${getEffectiveMaxForRow(r)}`, hist.length ? r.score : (r.partialScore ?? ""), r.total || 30, hist.length ? `${r.percentage}%` : "", cheatLabel, cheatDetails, hStr, r.timeSpent || "", r.dateStr || ""]);
       });
-      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+      exportGenericExcelSheet(aoa, "درجات الطلاب", filename.replace(/\.csv$/i, ".xlsx"), [5, 18, 30, 12, 26, 16, 12, 10, 8, 6, 10, 16, 26, 20, 16, 20]);
     }
 
     document.getElementById("exportCurrentCsvBtn").addEventListener("click", () => {
@@ -5671,7 +6056,7 @@
               📁 ${escapeHtml(ex.filePath || ex.fileName || "—")}
             </div>
             <div style="display:flex; gap:6px; flex-shrink:0;">
-              ${href ? `<a href="${escapeHtml(previewHref)}" target="_blank" class="btn btn-sm btn-profile-sm" title="تجربة بوضع المعلم (محاولات لا نهائية)">👑 تجربة</a><button type="button" class="btn btn-sm btn-primary copy-dir" data-url="${escapeHtml(href)}">📋 نسخ للطلاب</button>` : ""}
+              ${href ? `<a href="${escapeHtml(previewHref)}" target="_blank" class="btn btn-sm btn-profile-sm" title="معاينة سريعة بدون حفظ">👑 معاينة</a><a href="${escapeHtml(buildStudentSimHref(href))}" target="_blank" class="btn btn-sm btn-sim-sm" title="دخول كطالب حقيقي بكود تجريبي جديد">🧪 كطالب</a><button type="button" class="btn btn-sm btn-primary copy-dir" data-url="${escapeHtml(href)}">📋 نسخ</button>` : ""}
             </div>
           </div>
         </div>
@@ -6102,6 +6487,21 @@
 
       const listEl = document.getElementById("spPaperList");
       let headerExtraHtml = "";
+      const paperCi = getStudentCheatInfo(r);
+      if (paperCi.totalCheats > 0 || paperCi.isLocked || paperCi.isFastSuspect) {
+        const logRowsHtml = paperCi.cheatLog.length
+          ? `<div class="cheat-log-list">${paperCi.cheatLog.map((ev, k) => `<div class="cheat-log-entry"><span>${k + 1}) 🚨 ${escapeHtml(ev.type || "محاولة غش")}${ev.qNum ? ` — السؤال رقم (${ev.qNum})` : ""}</span><span style="color:#64748b;" dir="ltr">${escapeHtml(ev.timeStr || "")}</span></div>`).join("")}</div>`
+          : `<div style="font-size:0.8rem; font-weight:800; color:#7f1d1d;">${paperCi.summaryText ? `تفاصيل الرصد: ${escapeHtml(paperCi.summaryText)}` : ""}${r.reason ? ` • السبب: ${escapeHtml(r.reason)}` : ""}</div>`;
+        headerExtraHtml += `
+          <div class="cheat-log-box">
+            <div class="cheat-log-title">
+              <span>🚨 سجل محاولات الغش والتنبيهات الأمنية</span>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">${paperCi.redBadgeHtml}${paperCi.fastBadgeHtml}</div>
+            </div>
+            ${logRowsHtml}
+          </div>
+        `;
+      }
 
       // عرض تحليل الدرجات حسب الدروس/الأقسام دائماً للمحاولات القديمة والجديدة إذا كان متاحاً
       const bdList = Array.isArray(r.lessonsBreakdown) ? r.lessonsBreakdown : [];
@@ -6379,6 +6779,18 @@
         </div>
       `;
 
+      // 0.5) عدد تجارب المعلم في القاعدة بالكامل
+      const allTestSubs = allSubmissions.filter(isTeacherTestRow);
+      const allTestsInfoEl = document.getElementById("dbAllTestsInfo");
+      const allTestsBtnEl = document.getElementById("dbDeleteAllTeacherTestsBtn");
+      if (allTestsInfoEl && allTestsBtnEl) {
+        allTestsInfoEl.textContent = allTestSubs.length
+          ? `تم رصد (${allTestSubs.length}) سجل تجريبي للمعلم عبر جميع الامتحانات.`
+          : "لا توجد سجلات تجريبية للمعلم حالياً — القاعدة نظيفة تماماً.";
+        allTestsBtnEl.disabled = !allTestSubs.length;
+        allTestsBtnEl.textContent = `🗑️ مسح كل تجارب المعلم نهائياً (${allTestSubs.length})`;
+      }
+
       // 1) معلومات الاختبار الحالي
       const curEx = catalogById[activeExamId];
       const curExRows = activeExamId ? allSubmissions.filter(s => s.examId === activeExamId) : [];
@@ -6603,7 +7015,7 @@
       if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
     }
 
-    setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) renderKPIsAndTable(); }, 60000);
+    setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) { renderDbHomeWidget(); renderKPIsAndTable(); } }, 60000);
 
     function unlockDashboard() {
       sessionStorage.setItem("fayroz_exam_admin_v7", "1");
@@ -6761,10 +7173,16 @@
         return { qLines, uLines, cLines, boxH };
       });
 
+      const swAnalysis = computeStrongWeakLessonsForRow(r);
+      const cheatCardInfo = getStudentCheatInfo(r);
+      const showCheatOnCard = (cheatCardInfo.totalCheats > 0 || cheatCardInfo.isLocked) &&
+        document.getElementById("scShowCheatChk") && document.getElementById("scShowCheatChk").checked;
+      const extraTopH = (swAnalysis ? 82 : 0) + (showCheatOnCard ? 66 : 0);
+
       const mistakesTotalH = measuredMistakes.length
         ? (64 + measuredMistakes.reduce((s, m) => s + m.boxH + 14, 0))
         : 150;
-      const H = Math.max(960, 560 + mistakesTotalH + 150);
+      const H = Math.max(980, 560 + extraTopH + mistakesTotalH + 155);
 
       const canvas = document.createElement("canvas");
       canvas.width = W * SCALE;
@@ -6844,7 +7262,41 @@
         ctx.fillStyle = p.fg; ctx.font = "900 30px Cairo, Tahoma, Arial"; ctx.fillText(p.val, px + pillW / 2, statsY + 74);
       });
 
-      let y = 510;
+      let y = 502;
+      // 1) شريط تحليل نقطة القوة والدرس الذي يحتاج مراجعة تلقائياً لولي الأمر
+      if (swAnalysis) {
+        const halfW = (W - 118) / 2;
+        // يمين: نقطة القوة
+        ctx.fillStyle = "#f0fdf4"; ctx.strokeStyle = "#86efac"; ctx.lineWidth = 2;
+        ctx.fillRect(W - 52 - halfW, y, halfW, 68); ctx.strokeRect(W - 52 - halfW, y, halfW, 68);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#15803d"; ctx.font = "900 18px Cairo, Tahoma, Arial";
+        ctx.fillText("🌟 أقوى نقطة (ممتاز فيها):", W - 66, y + 27);
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 18px Cairo, Tahoma, Arial";
+        ctx.fillText(`${String(swAnalysis.best.name).slice(0, 28)} (${swAnalysis.best.pct}%)`, W - 66, y + 54);
+
+        // يسار: يحتاج مراجعة
+        ctx.fillStyle = "#fffbeb"; ctx.strokeStyle = "#fcd34d"; ctx.lineWidth = 2;
+        ctx.fillRect(52, y, halfW, 68); ctx.strokeRect(52, y, halfW, 68);
+        ctx.fillStyle = "#b45309"; ctx.font = "900 18px Cairo, Tahoma, Arial";
+        ctx.fillText("📌 يحتاج مراجعة أكثر:", 52 + halfW - 14, y + 27);
+        ctx.fillStyle = "#0f172a"; ctx.font = "800 18px Cairo, Tahoma, Arial";
+        ctx.fillText(`${String(swAnalysis.weak.name).slice(0, 28)} (${swAnalysis.weak.pct}%)`, 52 + halfW - 14, y + 54);
+        y += 82;
+      }
+
+      // 2) شريط تنبيه محاولة الغش لولي الأمر (باختيار المعلم)
+      if (showCheatOnCard) {
+        ctx.fillStyle = "#dc2626"; ctx.strokeStyle = "#7f1d1d"; ctx.lineWidth = 2.5;
+        ctx.fillRect(52, y, W - 104, 52); ctx.strokeRect(52, y, W - 104, 52);
+        ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "900 21px Cairo, Tahoma, Arial";
+        const cMsg = cheatCardInfo.isLocked
+          ? `🚫 تنبيه لولي الأمر: تم إغلاق الامتحان تلقائياً لتكرار محاولات الغش (${cheatCardInfo.summaryText || cheatCardInfo.totalCheats + "×"})`
+          : `🚨 تنبيه لولي الأمر: تم رصد محاولة غش أثناء الحل (${cheatCardInfo.summaryText || cheatCardInfo.totalCheats + "×"})`;
+        ctx.fillText(cMsg, W / 2, y + 34);
+        y += 66;
+      }
+
       if (measuredMistakes.length === 0) {
         ctx.fillStyle = "#f0fdf4"; ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3;
         ctx.fillRect(52, y, W - 104, 130); ctx.strokeRect(52, y, W - 104, 130);
@@ -6904,6 +7356,14 @@
       const exObj = catalogById[r.examId] || {};
       const inp = document.getElementById("scCustomFooterInput");
       if (inp) inp.value = exObj.certFooterNote || brandingConfig.certFooterNote || "";
+      const ci = getStudentCheatInfo(r);
+      const wrap = document.getElementById("scShowCheatWrap");
+      const chk = document.getElementById("scShowCheatChk");
+      if (wrap && chk) {
+        const hasCh = (ci.totalCheats > 0 || ci.isLocked);
+        wrap.classList.toggle("hidden", !hasCh);
+        chk.checked = hasCh;
+      }
       studentCardModal.classList.remove("hidden");
       document.getElementById("scModalTitle").textContent = `🖼️ بطاقة نتيجة: ${r.studentName || ""}`;
       renderCurrentStudentCard();
@@ -7189,8 +7649,9 @@
       const warnMsg = document.getElementById("cpAntiCheatWarnMsg").value.trim();
       const lockMsg = document.getElementById("cpAntiCheatLockMsg").value.trim();
       const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
+      const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : false;
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup },
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup },
         enabled ? `🛡️ تم حفظ الحماية (القفل عند الخروج رقم ${maxW}${preventDup ? " + منع تكرار الكود" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
@@ -8321,6 +8782,310 @@
       if (!lastSpcUrl) return;
       const a = document.createElement("a"); a.download = lastSpcFile; a.href = lastSpcUrl; a.click();
       showToast("💾 تم تحميل بطاقة تطور الطالب بجودة HD!", "success");
+    });
+
+
+    // =========================================================================
+    // V5 MODULES: STRONG/WEAK LESSON ANALYSIS + B&W A4 CODE CARDS + WA QUEUE
+    // =========================================================================
+
+    function computeStrongWeakLessonsForRow(r) {
+      if (!r) return null;
+      const stats = [];
+      if (Array.isArray(r.lessonsBreakdown) && r.lessonsBreakdown.length >= 2) {
+        r.lessonsBreakdown.forEach((b) => {
+          const mx = Number(b.max) || 0;
+          const gt = Number(b.got) || 0;
+          if (mx > 0) stats.push({ name: b.name || "قسم", pct: Math.round((gt / mx) * 100) });
+        });
+      } else if (Array.isArray(r.reviewItems) && r.reviewItems.length >= 4) {
+        const cat = catalogById[r.examId] || {};
+        const keyMap = {};
+        (cat.answerKey || []).forEach(q => { keyMap[String(q.id)] = q.lessonName || ""; });
+        const byL = {};
+        r.reviewItems.forEach((it) => {
+          const ln = (it.lessonName || keyMap[String(it.id)] || "").trim();
+          if (!ln) return;
+          byL[ln] = byL[ln] || { got: 0, max: 0 };
+          byL[ln].max += 1;
+          if (it.isCorrect) byL[ln].got += 1;
+        });
+        Object.entries(byL).forEach(([name, v]) => {
+          if (v.max > 0) stats.push({ name, pct: Math.round((v.got / v.max) * 100) });
+        });
+      }
+      if (stats.length < 2) return null;
+      stats.sort((a, b) => b.pct - a.pct);
+      return { best: stats[0], weak: stats[stats.length - 1] };
+    }
+
+    const scShowCheatChkEl = document.getElementById("scShowCheatChk");
+    if (scShowCheatChkEl) {
+      scShowCheatChkEl.addEventListener("change", renderCurrentStudentCard);
+    }
+
+    // ---------- طباعة كروت أكواد الطلاب (صفحة A4 أبيض وأسود جاهزة للقص) ----------
+    function printStudentCodeCardsA4(gradeName, entries) {
+      if (!entries || !entries.length) {
+        showToast("⚠️ لا توجد أسماء طلاب مسجّلة لطباعة كروتها.", "warn");
+        return;
+      }
+      const win = window.open("", "_blank");
+      if (!win) { showToast("⚠️ يرجى السماح بالنوافذ المنبثقة لفتح صفحة الطباعة.", "warn"); return; }
+
+      const cardsHtml = entries.map((st, idx) => `
+        <div class="code-card">
+          <div class="cc-top">
+            <span class="cc-brand">${escapeHtml(getBrandName())}</span>
+            <span class="cc-num">#${idx + 1}</span>
+          </div>
+          <div class="cc-meta">${escapeHtml(gradeName)} — مجموعة: <strong>${escapeHtml(st.group)}</strong></div>
+          <div class="cc-name">${escapeHtml(st.name)}</div>
+          <div class="cc-code-box">
+            <span class="cc-code-lbl">كود دخول الامتحان:</span>
+            <span class="cc-code-val" dir="ltr">${escapeHtml(st.code || "—")}</span>
+          </div>
+          <div class="cc-foot">${escapeHtml(getTeacherName())} • ${escapeHtml(getTeacherPhone())} • احتفظ بالكود لكل الامتحانات</div>
+        </div>
+      `).join("");
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>كروت أكواد الطلاب — ${escapeHtml(gradeName)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4 portrait; margin: 5mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Cairo', Tahoma, Arial, sans-serif; color: #000; background: #fff; padding: 6px; }
+  .no-print { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 10px; }
+  .print-btn { padding: 8px 18px; background: #000; color: #fff; border: none; border-radius: 8px; font-family: inherit; font-weight: 900; font-size: 14px; cursor: pointer; }
+  .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .code-card {
+    border: 1.5px dashed #000;
+    border-radius: 6px;
+    padding: 4mm 4.5mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 52mm;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .cc-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #000; padding-bottom: 2px; margin-bottom: 3px; }
+  .cc-brand { font-weight: 900; font-size: 10.5pt; }
+  .cc-num { font-weight: 900; font-size: 9pt; border: 1px solid #000; padding: 0 5px; border-radius: 4px; }
+  .cc-meta { font-size: 9pt; font-weight: 700; margin-bottom: 3px; }
+  .cc-name { font-size: 12pt; font-weight: 900; margin-bottom: 4px; line-height: 1.3; }
+  .cc-code-box {
+    border: 2px solid #000;
+    border-radius: 6px;
+    padding: 3px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .cc-code-lbl { font-size: 9pt; font-weight: 800; }
+  .cc-code-val { font-size: 15pt; font-weight: 900; letter-spacing: 1px; }
+  .cc-foot { font-size: 7.8pt; font-weight: 700; text-align: center; border-top: 1px dotted #444; padding-top: 2px; }
+  @media print { .no-print { display: none !important; } body { padding: 0; } }
+</style>
+</head>
+<body>
+  <div class="no-print">
+    <div><strong>🖨️ كروت أكواد ${escapeHtml(gradeName)} (${entries.length} كارت — 10 كروت في كل صفحة A4 أبيض وأسود جاهزة للقص)</strong></div>
+    <button class="print-btn" onclick="window.print()">🖨️ طباعة الآن</button>
+  </div>
+  <div class="cards-grid">${cardsHtml}</div>
+</body>
+</html>`);
+      win.document.close();
+    }
+
+    document.getElementById("gmPrintGradeCardsBtn").addEventListener("click", () => {
+      const gid = gmGradeSelect.value;
+      const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].name) || gid;
+      const grps = draftGroupsByGrade[gid] || [];
+      const rostersForG = draftRostersByGrade[gid] || {};
+      const entries = [];
+      grps.forEach((g) => {
+        (rostersForG[g] || []).forEach((ln) => {
+          const p = parseRosterEntry(ln);
+          entries.push({ code: p.code || "—", name: p.name || ln, group: g });
+        });
+      });
+      printStudentCodeCardsA4(gName, entries);
+    });
+
+    document.getElementById("gmPrintGroupCardsBtn").addEventListener("click", () => {
+      if (!editingRosterGroup) return;
+      const gid = gmGradeSelect.value;
+      const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].name) || gid;
+      const lines = gmRosterTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const entries = lines.map((ln) => {
+        const p = parseRosterEntry(ln);
+        return { code: p.code || "—", name: p.name || ln, group: editingRosterGroup };
+      });
+      printStudentCodeCardsA4(`${gName} (${editingRosterGroup})`, entries);
+    });
+
+    // ---------- طابور واتساب السريع (الغائبين والضعاف أقل من 60%) ----------
+    const waQueueModal = document.getElementById("waQueueModal");
+    let waQueueTab = "absent";
+    let waSentKeys = new Set();
+
+    function getWaQueueData() {
+      const scopeRows = getRowsByCurrentScope();
+      const ex = catalogById[activeExamId] || {};
+      const exTitle = ex.examTitle || "الاختبار";
+
+      // 1) الغائبون من قوائم المجموعات المحفوظة
+      const groupsToCheck = activeGroup === "all" ? (groupsByGrade[activeGradeId] || []) : [activeGroup];
+      const absents = [];
+      groupsToCheck.forEach((grpName) => {
+        const roster = getSavedRosterFor(activeGradeId, grpName);
+        if (!roster.length) return;
+        const grpRows = scopeRows.filter(r => (r.studentGroup || "").trim() === grpName);
+        const { absent } = computeRosterMatches(roster, grpRows);
+        absent.forEach((ln) => {
+          const p = parseRosterEntry(ln);
+          absents.push({
+            key: `abs_${grpName}_${p.code || p.name}`,
+            name: p.name || ln,
+            phone: p.phone || (normalizeDigitsOnly(p.code).length === 11 ? normalizeDigitsOnly(p.code) : ""),
+            code: p.code || "",
+            group: grpName,
+            info: "غائب عن الاختبار"
+          });
+        });
+      });
+
+      // 2) الضعاف (أقل من 60%)
+      const weaks = scopeRows
+        .filter(r => r.status === "completed" && (Number(r.percentage) || 0) < 60)
+        .sort((a, b) => (Number(a.percentage) || 0) - (Number(b.percentage) || 0))
+        .map((r) => ({
+          key: `weak_${r._docId}`,
+          name: r.studentName || "—",
+          phone: normalizeDigitsOnly(r.studentPhone || r.studentKey),
+          code: r.studentPhone || r.studentKey || "",
+          group: r.studentGroup || "",
+          score: `${r.score}/${r.total || 30}`,
+          pct: `${r.percentage}%`,
+          info: `الدرجة: ${r.score}/${r.total || 30} (${r.percentage}%)`
+        }));
+
+      return { absents, weaks, exTitle };
+    }
+
+    function setDefaultWaTemplateForTab() {
+      const tpl = document.getElementById("waTemplateInput");
+      if (!tpl) return;
+      if (waQueueTab === "absent") {
+        tpl.value = `السلام عليكم ولي أمر الطالب/ة {name} 🌷\nنحيطكم علماً بأن الطالب تغيّب عن أداء ({exam}) في «${getBrandName()}».\nنرجو المتابعة والتواصل معنا.\n— ${getTeacherName()} (${getTeacherPhone()})`;
+      } else {
+        tpl.value = `السلام عليكم ولي أمر الطالب/ة {name} 🌷\nنحيطكم علماً بدرجة الطالب في ({exam}): *{score}* ({pct}).\nالمستوى يحتاج لمراجعة ومتابعة إضافية هذا الأسبوع بإذن الله.\n— ${getTeacherName()} (${getTeacherPhone()})`;
+      }
+    }
+
+    function renderWaQueueModal() {
+      const { absents, weaks, exTitle } = getWaQueueData();
+      document.getElementById("waAbsentCnt").textContent = absents.length;
+      document.getElementById("waWeakCnt").textContent = weaks.length;
+      document.getElementById("waTabAbsentBtn").classList.toggle("active", waQueueTab === "absent");
+      document.getElementById("waTabWeakBtn").classList.toggle("active", waQueueTab === "weak");
+
+      const list = waQueueTab === "absent" ? absents : weaks;
+      const sentInTab = list.filter(x => waSentKeys.has(x.key)).length;
+      document.getElementById("waQueueProgressBadge").textContent = `تم الإرسال: ${sentInTab} من ${list.length}`;
+
+      const wrap = document.getElementById("waQueueList");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="empty-state">${waQueueTab === "absent" ? "لا يوجد غائبون (أو لم تُرفع قائمة طلاب المجموعة بعد من ⚙️ المجموعات)." : "🌟 ممتاز! لا يوجد طلاب أقل من 60% في هذا الاختبار."}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = "";
+      list.forEach((item, i) => {
+        const isSent = waSentKeys.has(item.key);
+        const row = document.createElement("div");
+        row.className = "wa-q-row" + (isSent ? " sent" : "");
+        const hasValidMob = /^01[0125]\d{8}$/.test(item.phone || "");
+        row.innerHTML = `
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:900; font-size:0.86rem; color:#0f172a;">${i + 1}) ${escapeHtml(item.name)} ${isSent ? `<span class="badge b-done">✅ تم</span>` : ""}</div>
+            <div class="sub-txt">${escapeHtml(item.group)} • ${escapeHtml(item.info)}${hasValidMob ? ` • <span dir="ltr">${escapeHtml(item.phone)}</span>` : " • (بدون رقم موبايل محفوظ — سيفتح اختيار جهة الاتصال)"}</div>
+          </div>
+          <button type="button" class="btn btn-sm ${isSent ? "btn-outline" : "btn-success"} wa-send-one-btn">📲 ${isSent ? "إرسال مجدداً" : "إرسال واتساب"}</button>
+        `;
+        row.querySelector(".wa-send-one-btn").addEventListener("click", () => {
+          const tplStr = document.getElementById("waTemplateInput").value || "";
+          const msg = tplStr
+            .replace(/\{name\}/g, item.name)
+            .replace(/\{exam\}/g, exTitle)
+            .replace(/\{score\}/g, item.score || "")
+            .replace(/\{pct\}/g, item.pct || "");
+          const url = hasValidMob
+            ? `https://wa.me/2${item.phone}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+          waSentKeys.add(item.key);
+          window.open(url, "_blank", "noopener,noreferrer");
+          renderWaQueueModal();
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    document.getElementById("openWaQueueBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const { absents, weaks } = getWaQueueData();
+      waQueueTab = (absents.length === 0 && weaks.length > 0) ? "weak" : "absent";
+      setDefaultWaTemplateForTab();
+      renderWaQueueModal();
+      waQueueModal.classList.remove("hidden");
+    });
+    document.getElementById("closeWaQueueBtn").addEventListener("click", () => waQueueModal.classList.add("hidden"));
+    document.getElementById("waTabAbsentBtn").addEventListener("click", () => { waQueueTab = "absent"; setDefaultWaTemplateForTab(); renderWaQueueModal(); });
+    document.getElementById("waTabWeakBtn").addEventListener("click", () => { waQueueTab = "weak"; setDefaultWaTemplateForTab(); renderWaQueueModal(); });
+    document.getElementById("waResetSentMarksBtn").addEventListener("click", () => { waSentKeys.clear(); renderWaQueueModal(); showToast("↩️ تم تصفير علامات الإرسال", "info"); });
+
+
+    // ---------- مسح تجارب المعلم بضغطة واحدة (في الامتحان الحالي أو في كل القاعدة) ----------
+    document.getElementById("clearScopeTeacherTestsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const testRows = getRowsByCurrentScope().filter(isTeacherTestRow);
+      if (!testRows.length) { showToast("لا توجد تجارب معلم لحذفها في هذا القسم.", "info"); return; }
+      const ok = await showConfirm({
+        title: "مسح تجارب المعلم فقط",
+        message: `سيتم حذف (${testRows.length}) محاولة تجريبية للمعلم من هذا الامتحان نهائياً دون المساس بأي طالب حقيقي. هل تريد المتابعة؟`,
+        confirmText: `🗑️ مسح (${testRows.length}) تجربة`,
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        const deleted = await batchDeleteRowsFromFirestore(testRows);
+        showToast(`🧹 تم مسح (${deleted}) محاولة تجريبية للمعلم بنجاح!`, "success");
+      } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
+    });
+
+    document.getElementById("dbDeleteAllTeacherTestsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const testRows = allSubmissions.filter(isTeacherTestRow);
+      if (!testRows.length) { showToast("لا توجد تجارب معلم في القاعدة.", "info"); return; }
+      const ok = await showConfirm({
+        title: "مسح جميع تجارب المعلم من القاعدة",
+        message: `سيتم حذف (${testRows.length}) سجل تجريبي للمعلم من جميع الامتحانات نهائياً مع الإبقاء على جميع درجات الطلاب الحقيقيين سليمة 100%. هل تريد المتابعة؟`,
+        confirmText: `🗑️ مسح (${testRows.length}) تجربة`,
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        const deleted = await batchDeleteRowsFromFirestore(testRows);
+        showToast(`🧹 تم تنظيف (${deleted}) سجل تجريبي للمعلم من القاعدة بالكامل!`, "success", 4200);
+        setTimeout(renderDbCleanupModal, 400);
+      } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
     });
 
   </script>
