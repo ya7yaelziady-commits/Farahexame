@@ -260,6 +260,12 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-sim-btn { border:1px solid rgba(255,255,255,0.4); background:rgba(255,255,255,0.16); color:#fff; border-radius:9px; padding:4px 9px; font-family:inherit; font-size:0.76rem; font-weight:900; cursor:pointer; }",
       ".fz-sim-btn:hover { background:rgba(255,255,255,0.28); }",
       ".fz-sim-btn.accent { background:#fde047; color:#0f172a; border-color:#facc15; }",
+      ".fz-pin-backdrop { position:fixed; inset:0; background:rgba(15,23,42,0.88); backdrop-filter:blur(8px); z-index:99995; display:flex; align-items:center; justify-content:center; padding:16px; }",
+      ".fz-pin-card { background:#fff; border:3px solid #0f766e; border-radius:24px; max-width:410px; width:100%; padding:26px 20px; text-align:center; box-shadow:0 24px 60px rgba(15,118,110,0.35); animation:fzPop 0.2s ease-out; }",
+      ".fz-pin-ico { width:64px; height:64px; border-radius:50%; background:#f0fdfa; color:#0f766e; font-size:2rem; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; border:3px solid #99f6e4; }",
+      ".fz-pin-input { width:100%; padding:13px 14px; border:2px solid #cbd5e1; border-radius:14px; font-family:inherit; font-size:1.25rem; font-weight:900; text-align:center; letter-spacing:4px; outline:none; margin:10px 0 8px; direction:ltr; }",
+      ".fz-pin-input:focus { border-color:#0f766e; box-shadow:0 0 0 4px rgba(15,118,110,0.16); }",
+      ".fz-pin-btn { width:100%; padding:12px 18px; border:none; border-radius:14px; background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; font-family:inherit; font-size:0.98rem; font-weight:900; cursor:pointer; }",
       "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
     ].join("\n");
     document.head.appendChild(style);
@@ -602,42 +608,59 @@ window.FAYROZ_EXAM_CONFIG = {
       var c = runtimeState.catalogDoc || {};
       var now = Date.now();
 
-      var shouldShow = false;
-      var finalText = "";
-
-      var mode = c.examGreetingMode || "inherit";
-      if (mode === "hide") {
-        shouldShow = false;
-      } else if (mode === "custom") {
-        var cExp = Number(c.examGreetingExpiresAtMs) || 0;
-        var cExpired = (cExp > 0 && now > cExp);
-        if (!cExpired && c.examGreetingText && String(c.examGreetingText).trim()) {
-          shouldShow = true;
-          finalText = String(c.examGreetingText).trim();
+      // المستوى 1: الإعلان العام (وفق النطاق: كل الصفوف / صفوف محددة / امتحان محدد)
+      var globalText = "";
+      var gExp = Number(b.greetingExpiresAtMs) || 0;
+      var gExpired = (b.greetingPermanent === false && gExp > 0 && now > gExp);
+      if (b.showGreeting === true && !gExpired && b.greetingText && String(b.greetingText).trim()) {
+        var scope = b.greetingScope || "all";
+        if (scope === "all") {
+          globalText = String(b.greetingText).trim();
+        } else if (scope === "grades") {
+          var targets = Array.isArray(b.greetingTargetGrades) ? b.greetingTargetGrades : [];
+          if (gradeId && targets.indexOf(gradeId) !== -1) globalText = String(b.greetingText).trim();
+        } else if (scope === "exam") {
+          if (examId && b.greetingTargetExamId === examId) globalText = String(b.greetingText).trim();
         }
-      } else {
-        var gExp = Number(b.greetingExpiresAtMs) || 0;
-        var gExpired = (b.greetingPermanent === false && gExp > 0 && now > gExp);
-        if (b.showGreeting === true && !gExpired && b.greetingText && String(b.greetingText).trim()) {
-          var scope = b.greetingScope || "all";
-          if (scope === "all") {
-            shouldShow = true;
-            finalText = String(b.greetingText).trim();
-          } else if (scope === "grades") {
-            var targets = Array.isArray(b.greetingTargetGrades) ? b.greetingTargetGrades : [];
-            if (gradeId && targets.indexOf(gradeId) !== -1) {
-              shouldShow = true;
-              finalText = String(b.greetingText).trim();
-            }
-          } else if (scope === "exam") {
-            if (examId && b.greetingTargetExamId === examId) {
-              shouldShow = true;
-              finalText = String(b.greetingText).trim();
-            }
+      }
+
+      // المستوى 2: إعلان الصف الخاص (يعمل بجانب العام — استبدال أو دمج بفاصل ✦ أو إخفاء)
+      var baseText = globalText;
+      var gradeMap = (b.gradeGreetings && typeof b.gradeGreetings === "object") ? b.gradeGreetings : {};
+      var gg = (gradeId && gradeMap[gradeId]) ? gradeMap[gradeId] : null;
+      if (gg && typeof gg === "object") {
+        var ggExp = Number(gg.expiresAtMs) || 0;
+        var ggExpired = (ggExp > 0 && now > ggExp);
+        if (!ggExpired) {
+          var ggMode = gg.mode || "replace";
+          var ggTxt = String(gg.text || "").trim();
+          if (ggMode === "hide") {
+            baseText = "";
+          } else if (ggMode === "replace" && ggTxt) {
+            baseText = ggTxt;
+          } else if (ggMode === "merge" && ggTxt) {
+            baseText = globalText ? (ggTxt + "   ✦   " + globalText) : ggTxt;
           }
         }
       }
 
+      // المستوى 3: إعلان الامتحان المحدد (أعلى أولوية: اتباع / خاص / دمج / إخفاء)
+      var finalText = baseText;
+      var exMode = c.examGreetingMode || "inherit";
+      if (exMode === "hide") {
+        finalText = "";
+      } else if (exMode === "custom" || exMode === "merge") {
+        var cExp = Number(c.examGreetingExpiresAtMs) || 0;
+        var cExpired = (cExp > 0 && now > cExp);
+        var cTxt = (!cExpired && c.examGreetingText) ? String(c.examGreetingText).trim() : "";
+        if (exMode === "custom") {
+          finalText = cTxt;
+        } else if (exMode === "merge" && cTxt) {
+          finalText = baseText ? (cTxt + "   ✦   " + baseText) : cTxt;
+        }
+      }
+
+      var shouldShow = !!(finalText && finalText.length > 0);
       var existingBar = findExistingAnnouncementBar();
       var customBar = document.getElementById("fzCustomTickerBar");
 
@@ -674,6 +697,55 @@ window.FAYROZ_EXAM_CONFIG = {
         var tSpan = document.getElementById("fzCustomTickerText");
         if (tSpan) tSpan.textContent = finalText;
       }
+    }
+
+    // بوابة رمز دخول الحصة (PIN) الاختيارية قبل بدء الامتحان
+    function enforceExamAccessPin(pinCode) {
+      var cleanPin = normCodeKey(pinCode);
+      if (!cleanPin) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      var unlockKey = "fz_pin_unlocked_" + examId + "_" + cleanPin;
+      if (!isTeacherStudentSim) {
+        try { if (sessionStorage.getItem(unlockKey) === "1") return; } catch (e) {}
+      }
+      if (document.getElementById("fzPinGateBackdrop")) return;
+
+      var wrap = document.createElement("div");
+      wrap.id = "fzPinGateBackdrop";
+      wrap.className = "fz-pin-backdrop";
+      var teacherHintHtml = isTeacherStudentSim
+        ? ('<div style="background:#eef2ff;color:#3730a3;border:1px solid #a5b4fc;border-radius:10px;padding:6px 10px;font-size:0.8rem;font-weight:900;margin-bottom:8px;">🧪 تلميح للمعلم: رمز الدخول المضبوط هو (<span dir="ltr">' + escapeSafe(String(pinCode).trim()) + '</span>)</div>')
+        : "";
+      wrap.innerHTML =
+        '<div class="fz-pin-card">' +
+          '<div class="fz-pin-ico">🔑</div>' +
+          '<h3 style="color:#0f766e;font-size:1.15rem;font-weight:900;margin-bottom:6px;">الاختبار محمي برمز دخول الحصة</h3>' +
+          '<p style="color:#475569;font-size:0.88rem;font-weight:700;line-height:1.6;margin-bottom:8px;">أدخل رمز الدخول (PIN) الذي أعلنه المعلم لفتح الاختبار.</p>' +
+          teacherHintHtml +
+          '<input type="text" id="fzPinInput" class="fz-pin-input" placeholder="أدخل الرمز هنا..." autocomplete="off" />' +
+          '<div id="fzPinErr" style="color:#dc2626;font-size:0.83rem;font-weight:800;margin-bottom:8px;display:none;">❌ الرمز غير صحيح! تأكد من الرمز وحاول مرة أخرى.</div>' +
+          '<button type="button" id="fzPinSubmitBtn" class="fz-pin-btn">🔓 فتح الاختبار الآن</button>' +
+        '</div>';
+      document.body.appendChild(wrap);
+
+      var inp = document.getElementById("fzPinInput");
+      var err = document.getElementById("fzPinErr");
+      var btn = document.getElementById("fzPinSubmitBtn");
+      function verifyPin() {
+        var entered = normCodeKey(inp.value);
+        if (entered === cleanPin) {
+          try { sessionStorage.setItem(unlockKey, "1"); } catch (e) {}
+          if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        } else {
+          err.style.display = "block";
+          inp.classList.add("fz-code-error-ring");
+          playWarningBeep();
+          inp.focus();
+        }
+      }
+      btn.addEventListener("click", verifyPin);
+      inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") verifyPin(); });
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
     }
 
     // =========================================================================
@@ -1303,6 +1375,7 @@ window.FAYROZ_EXAM_CONFIG = {
             if (typeof d.antiCheatWarningMsg === "string") antiCheat.warningMsg = d.antiCheatWarningMsg;
             if (typeof d.antiCheatLockMsg === "string") antiCheat.lockMsg = d.antiCheatLockMsg;
             if (typeof d.preventDuplicateCode === "boolean") runtimeState.preventDuplicateCode = d.preventDuplicateCode;
+            if (d.examAccessPin && String(d.examAccessPin).trim()) enforceExamAccessPin(String(d.examAccessPin).trim());
             if (d.shortCertTitle && String(d.shortCertTitle).trim()) runtimeState.shortCertTitle = String(d.shortCertTitle).trim();
             if (d.certFooterNote && String(d.certFooterNote).trim()) runtimeState.certFooterNote = String(d.certFooterNote).trim();
             if (d.questionOverrides) applyQuestionOverrides(d.questionOverrides);
@@ -1314,6 +1387,7 @@ window.FAYROZ_EXAM_CONFIG = {
             applyScopedAnnouncement();
             setTimeout(applyScopedAnnouncement, 650);
             setTimeout(applyScopedAnnouncement, 1400);
+            setTimeout(applyScopedAnnouncement, 2300);
           }).catch(function () {
             loadOfficialGroupsForGrade(gradeId);
           });
