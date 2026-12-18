@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="exam-config.js"></script>
   <style>
     :root {
@@ -1345,6 +1346,71 @@
     }
     .gr-stu-chk-item input { width: 15px; height: 15px; accent-color: #0f766e; flex-shrink: 0; }
 
+
+    /* ================= V4 ORGANIZED CONTROL MODAL & EXCEL IMPORT ================= */
+    .cp-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) { .cp-quick-grid { grid-template-columns: repeat(2, 1fr); } }
+    .cp-quick-grid .btn { width: 100%; justify-content: center; padding: 8px 6px; font-size: 0.79rem; }
+    .cp-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) { .cp-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .cp-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .cp-tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 7px rgba(15,23,42,0.1); }
+    .cp-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    @media (max-width: 520px) { .cp-two-col { grid-template-columns: 1fr; } }
+    .cp-presets-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .grade-chk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+    @media (max-width: 520px) { .grade-chk-grid { grid-template-columns: repeat(2, 1fr); } }
+    .grade-chk-pill {
+      display: flex; align-items: center; gap: 6px; background: #fff;
+      border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px 8px;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    }
+    .grade-chk-pill input { width: 15px; height: 15px; accent-color: var(--primary); }
+    .excel-import-box {
+      background: #ffffff;
+      border: 1.5px dashed #0d9488;
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .excel-btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .db-daily-wrap {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
   </style>
 </head>
 <body>
@@ -1375,7 +1441,7 @@
           <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
           <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 صورتك وثيم المناسبات</span></button>
           <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل روابط الامتحانات</span></button>
-          <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🔧 ضبط وتصنيف الامتحانات القديمة</span></button>
+          <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🗂️ نقل ونسخ وتصنيف الامتحانات</span></button>
           <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 تنظيف قاعدة البيانات والسعة</span></button>
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
           <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
@@ -1435,26 +1501,37 @@
             </div>
             <div class="db-stat-pill">
               <div class="k">💾 استهلاك السعة</div>
-              <div id="dbStatSize" class="v accent">0 KB</div>
+              <div id="dbStatSize" class="v accent" dir="ltr">0 KB / 1 GB</div>
             </div>
             <div class="db-stat-pill">
-              <div class="k">⚡ قراءات اليوم (تقريبي)</div>
-              <div id="dbStatReads" class="v accent">0 / 50k</div>
+              <div class="k">⚡ قراءات اليوم (يتصفر 12 ص)</div>
+              <div id="dbStatReads" class="v accent" dir="ltr">0 / 50,000</div>
             </div>
           </div>
 
+          <!-- شريط الفتح والقراءات اليومي (يتصفر أوتوماتيك 12:00 ص) -->
+          <div class="db-daily-wrap">
+            <div class="db-home-bar-meta">
+              <span id="dbDailyBarLabel">⚡ الفتح اليومي: 0 مرة • القراءات: 0 / 50,000 • يتصفر تلقائياً 12:00 ص</span>
+              <span id="dbDailyBarPct" dir="ltr">0%</span>
+            </div>
+            <div class="db-bar" style="margin-top:0;"><div id="dbDailyBarFill" class="db-bar-fill" style="width:1%;"></div></div>
+          </div>
+
+          <!-- شريط سعة التخزين السحابي -->
           <div class="db-home-bar-wrap">
             <div class="db-home-bar-meta">
-              <span id="dbHomeBarLabel">مؤشر امتلاء السجلات والسعة (حد مجاني: 1 GB • 50,000 قراءة/يوم)</span>
-              <span id="dbHomeBarPct">0%</span>
+              <span id="dbHomeBarLabel">💾 سعة التخزين السحابي (حد مجاني: 1 GB)</span>
+              <span id="dbHomeBarPct" dir="ltr">0%</span>
             </div>
             <div class="db-bar" style="margin-top:0;"><div id="dbHomeBarFill" class="db-bar-fill" style="width:1%;"></div></div>
           </div>
 
           <div class="db-home-actions">
-            <button id="dbQuickOpenCleanBtn" type="button" class="btn btn-primary">🧹 تصفير / تنظيف القاعدة</button>
+            <button id="dbQuickOpenCleanBtn" type="button" class="btn btn-primary">🧹 تصفير / نسخة احتياطية</button>
             <button id="dbQuickSelectStudentsBtn" type="button" class="btn btn-outline">☑️ تحديد وحذف طلاب</button>
             <button id="dbQuickDeleteFilesBtn" type="button" class="btn btn-outline" style="color:#b91c1c; border-color:#fca5a5;">📂 حذف امتحانات قديمة</button>
+            <button id="dbResetTodayCounterBtn" type="button" class="btn btn-soft">🔄 تصفير عدّاد اليوم</button>
             <a id="dbConsoleUsageLink" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-soft">🔗 لوحة Firebase</a>
           </div>
         </div>
@@ -1681,129 +1758,217 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 0: EXAM FULL CONTROL CENTER                                      -->
+  <!-- MODAL 0: EXAM FULL CONTROL CENTER (CLEAN 4-TAB ORGANIZED LAYOUT)       -->
   <!-- ===================================================================== -->
   <div id="examControlModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <div>
+        <div style="min-width:0;">
           <h3 id="cpExamTitle" style="color:#0f766e;">⚙️ التحكم في الاختبار</h3>
-          <div id="cpExamSub" style="font-size:0.77rem; color:#64748b; font-weight:700;"></div>
+          <div id="cpExamSub" style="font-size:0.75rem; color:#64748b; font-weight:700; word-break:break-all;"></div>
         </div>
         <button id="closeExamControlBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px;">
-        <a id="openExamLink" href="#" target="_blank" class="btn btn-violet btn-sm hidden">👑 تجربة الاختبار (بلا حدود)</a>
+      <!-- شبكة أزرار سريعة متناسقة -->
+      <div class="cp-quick-grid">
+        <a id="openExamLink" href="#" target="_blank" class="btn btn-violet btn-sm hidden">👑 تجربة الاختبار</a>
         <button id="copyExamLinkBtn" type="button" class="btn btn-primary btn-sm hidden">📋 نسخ الرابط</button>
-        <button id="openAnswerKeyBtn" type="button" class="btn btn-violet btn-sm">📄 نموذج الإجابة</button>
+        <button id="openAnswerKeyBtn" type="button" class="btn btn-soft btn-sm">📄 نموذج الإجابة</button>
         <button id="openRadarBtn" type="button" class="btn btn-amber btn-sm">🎯 رادار الأصعب</button>
         <button id="openQuestionEditorBtn" type="button" class="btn btn-primary btn-sm">✏️ تعديل الأسئلة</button>
-        <button id="openUiEditorBtn" type="button" class="btn btn-outline btn-sm">🎨 تعديل واجهة الامتحان</button>
+        <button id="openUiEditorBtn" type="button" class="btn btn-outline btn-sm">🎨 تعديل الواجهة</button>
       </div>
 
-      <div class="cp-grid">
-        <div class="cp-box">
-          <label>🔒 ظهور الأسئلة وحالة الاختبار:</label>
-          <div class="cp-inline">
-            <span id="examStatusBadge" class="badge b-open">🟢 مفتوح</span>
-            <button id="toggleExamClosedBtn" type="button" class="btn btn-outline btn-sm">🔒 إغلاق</button>
+      <!-- تبويبات التحكم الداخلية -->
+      <div class="cp-tabs" id="cpTabsBar">
+        <button type="button" class="cp-tab-btn active" data-cptab="basic">⚡ الحالة والوقت</button>
+        <button type="button" class="cp-tab-btn" data-cptab="msgcert">📢 الرسالة والشهادة</button>
+        <button type="button" class="cp-tab-btn" data-cptab="security">🛡️ الحماية والجدولة</button>
+        <button type="button" class="cp-tab-btn" data-cptab="category">📂 التصنيف والنقل</button>
+      </div>
+
+      <!-- تبويب 1: الحالة والوقت والأسئلة والخلط العشوائي -->
+      <div id="cpTab_basic" class="cp-tab-panel" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="cp-two-col">
+          <div class="cp-box">
+            <label>🔒 حالة الاختبار:</label>
+            <div class="cp-inline" style="justify-content:space-between;">
+              <span id="examStatusBadge" class="badge b-open">🟢 مفتوح</span>
+              <button id="toggleExamClosedBtn" type="button" class="btn btn-outline btn-sm">🔒 إغلاق</button>
+            </div>
+          </div>
+          <div class="cp-box">
+            <label>👁️ مراجعة الأخطاء للطلاب:</label>
+            <div class="cp-inline" style="justify-content:space-between;">
+              <span id="reviewStatusBadge" class="badge b-closed">🙈 مخفية</span>
+              <button id="toggleReviewBtn" type="button" class="btn btn-outline btn-sm">👁️ إظهار</button>
+            </div>
           </div>
         </div>
 
         <div class="cp-box">
-          <label>👁️ مراجعة الأخطاء والإجابات للطلاب:</label>
-          <div class="cp-inline">
-            <span id="reviewStatusBadge" class="badge b-closed">🙈 مخفية</span>
-            <button id="toggleReviewBtn" type="button" class="btn btn-outline btn-sm">👁️ إظهار</button>
-          </div>
-        </div>
-
-        <div class="cp-box" style="grid-column: 1 / -1;">
-          <label>⏱️ نظام المؤقت الزمني (شامل للاختبار أو محدد لكل سؤال):</label>
+          <label>⏱️ نظام المؤقت الزمني:</label>
           <div class="mini-seg">
             <button type="button" id="tmTotalBtn" class="active">⏱️ وقت شامل للاختبار</button>
             <button type="button" id="tmPerQBtn">⚡ وقت محدد لكل سؤال</button>
           </div>
-
-          <div id="tmTotalWrap" class="cp-inline" style="margin-top:4px;">
-            <span style="font-size:0.8rem; font-weight:800;">المدة بالدقائق:</span>
-            <input type="number" id="examDurationInput" class="input cp-num" min="5" max="180" value="40" />
-            <button type="button" class="cp-chip-btn dur-preset" data-min="10">10د</button>
-            <button type="button" class="cp-chip-btn dur-preset" data-min="20">20د</button>
-            <button type="button" class="cp-chip-btn dur-preset" data-min="30">30د</button>
-            <button type="button" class="cp-chip-btn dur-preset" data-min="40">40د</button>
-            <button id="saveTimerSettingsBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ المؤقت</button>
-          </div>
-
-          <div id="tmPerQWrap" class="cp-inline hidden" style="margin-top:4px;">
-            <span style="font-size:0.8rem; font-weight:800;">وقت السؤال بالثواني:</span>
-            <input type="number" id="questionSecInput" class="input cp-num" min="15" max="600" value="60" />
-            <button type="button" class="cp-chip-btn qsec-preset" data-sec="45">45ث</button>
-            <button type="button" class="cp-chip-btn qsec-preset" data-sec="60">1 دقيقة</button>
-            <button type="button" class="cp-chip-btn qsec-preset" data-sec="90">1.5 دقيقة</button>
-            <button type="button" class="cp-chip-btn qsec-preset" data-sec="120">2 دقيقة</button>
-            <button id="saveTimerPerQBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ المؤقت</button>
-          </div>
-          <div style="font-size:0.74rem; color:#64748b; font-weight:700;">في وضع «وقت محدد لكل سؤال» يختفي السؤال فور انتهاء ثوانيه وينتقل للتالي تلقائياً.</div>
-        </div>
-
-        <div class="cp-box">
-          <label>📝 تحديد عدد الاختياري والمقالي (0 = عرض الكل):</label>
-          <div class="qcount-grid">
-            <div>
-              <div style="font-size:0.74rem; font-weight:800; color:#64748b; margin-bottom:3px;">عدد الأختر:</div>
-              <input type="number" id="mcqLimitInput" class="input" min="0" max="100" value="0" style="text-align:center; padding:6px;" />
+          <div id="tmTotalWrap" style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
+            <div class="cp-presets-row">
+              <span style="font-size:0.8rem; font-weight:800;">المدة بالدقائق:</span>
+              <input type="number" id="examDurationInput" class="input cp-num" min="5" max="180" value="40" />
+              <button type="button" class="cp-chip-btn dur-preset" data-min="10">10د</button>
+              <button type="button" class="cp-chip-btn dur-preset" data-min="20">20د</button>
+              <button type="button" class="cp-chip-btn dur-preset" data-min="30">30د</button>
+              <button type="button" class="cp-chip-btn dur-preset" data-min="40">40د</button>
             </div>
-            <div>
-              <div style="font-size:0.74rem; font-weight:800; color:#64748b; margin-bottom:3px;">عدد المقالي:</div>
-              <input type="number" id="essayLimitInput" class="input" min="0" max="50" value="0" style="text-align:center; padding:6px;" />
+            <button id="saveTimerSettingsBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ المؤقت الشامل</button>
+          </div>
+          <div id="tmPerQWrap" class="hidden" style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
+            <div class="cp-presets-row">
+              <span style="font-size:0.8rem; font-weight:800;">وقت السؤال (ثانية):</span>
+              <input type="number" id="questionSecInput" class="input cp-num" min="15" max="600" value="60" />
+              <button type="button" class="cp-chip-btn qsec-preset" data-sec="45">45ث</button>
+              <button type="button" class="cp-chip-btn qsec-preset" data-sec="60">1د</button>
+              <button type="button" class="cp-chip-btn qsec-preset" data-sec="90">1.5د</button>
+              <button type="button" class="cp-chip-btn qsec-preset" data-sec="120">2د</button>
             </div>
+            <button id="saveTimerPerQBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ مؤقت السؤال</button>
           </div>
-          <button id="saveQuestionLimitsBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ عدد الأسئلة</button>
+          <div style="font-size:0.73rem; color:#64748b; font-weight:700;">في وضع «وقت لكل سؤال» ينتقل الاختبار تلقائياً فور انتهاء ثواني السؤال.</div>
         </div>
 
-        <div class="cp-box">
-          <label>🔢 عدد المحاولات الافتراضي للجميع:</label>
-          <div class="cp-inline">
-            <input type="number" id="examDefaultMaxInput" class="input cp-num" min="1" max="20" value="1" />
-            <button id="saveExamPolicyBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ العدد</button>
+        <div class="cp-two-col">
+          <div class="cp-box">
+            <label>📝 عدد الاختياري والمقالي (0 = الكل):</label>
+            <div class="qcount-grid">
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; color:#64748b;">الأختر:</div>
+                <input type="number" id="mcqLimitInput" class="input" min="0" max="100" value="0" style="text-align:center; padding:6px;" />
+              </div>
+              <div>
+                <div style="font-size:0.72rem; font-weight:800; color:#64748b;">المقالي:</div>
+                <input type="number" id="essayLimitInput" class="input" min="0" max="50" value="0" style="text-align:center; padding:6px;" />
+              </div>
+            </div>
+            <button id="saveQuestionLimitsBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ العدد</button>
+          </div>
+
+          <div class="cp-box">
+            <label>🔢 عدد المحاولات الافتراضي:</label>
+            <div class="cp-inline">
+              <input type="number" id="examDefaultMaxInput" class="input cp-num" min="1" max="20" value="1" />
+              <button id="saveExamPolicyBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ العدد</button>
+            </div>
+            <div style="font-size:0.73rem; color:#64748b; font-weight:700;">يطبق تلقائياً على كل طالب جديد يدخل الاختبار.</div>
           </div>
         </div>
 
-        <div class="cp-box" style="grid-column: 1 / -1; background:#fff5f5; border-color:#fecaca;">
-          <label style="color:#991b1b;">🛡️ نظام مكافحة الغش (التنبيه + القفل التلقائي عند الخروج):</label>
-          <div class="cp-inline">
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.82rem; color:#0f172a;">
-              <input type="checkbox" id="cpAntiCheatChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
-              <span>تفعيل تنبيه الغش والقفل التلقائي</span>
+        <div class="cp-box" style="background:#f5f3ff; border-color:#ddd6fe;">
+          <label style="color:#5b21b6;">🔀 نظام الأسئلة العشوائية لكل طالب (لمنع نقل الإجابات):</label>
+          <div class="cp-two-col">
+            <label class="chk-row" style="margin:0; background:#fff; border-color:#c4b5fd; color:#0f172a;">
+              <input type="checkbox" id="cpShuffleQuestionsChk" />
+              <span>🔀 خلط ترتيب الأسئلة عشوائياً</span>
             </label>
-            <span style="font-size:0.78rem; font-weight:800; color:#475569;">يُغلق عند الخروج رقم:</span>
-            <select id="cpAntiCheatMaxSel" class="input" style="width:auto; padding:5px 10px; font-size:0.82rem;">
-              <option value="1">1 (قفل فوري من أول خروج)</option>
-              <option value="2">2 (الأولى إنذار والثانية قفل)</option>
-              <option value="3">3 (إنذاران والثالثة قفل)</option>
-              <option value="custom">✏️ عدد مخصص...</option>
-            </select>
-            <input type="number" id="cpAntiCheatCustomNum" class="input cp-num hidden" min="1" max="50" value="4" title="أدخل عدد مرات الخروج المسموحة" />
+            <label class="chk-row" style="margin:0; background:#fff; border-color:#c4b5fd; color:#0f172a;">
+              <input type="checkbox" id="cpShuffleOptionsChk" />
+              <span>🔀 خلط ترتيب الاختيارات (أ، ب، ج، د)</span>
+            </label>
           </div>
-          <div style="display:grid; grid-template-columns:1fr; gap:6px; margin-top:4px;">
-            <div>
-              <div style="font-size:0.75rem; font-weight:800; color:#7f1d1d; margin-bottom:2px;">💬 رسالة التحذير التي تظهر للطالب عند الخروج (اختياري — يمكنك استخدام {count} و {max} و {rem}):</div>
-              <input type="text" id="cpAntiCheatWarnMsg" class="input" style="font-size:0.82rem; padding:7px 10px;" placeholder="اتركه فارغاً للرسالة الافتراضية، أو اكتب رسالتك هنا..." />
+          <button id="saveShuffleSettingsBtn" type="button" class="btn btn-violet btn-sm" style="align-self:flex-start;">💾 حفظ إعدادات العشوائية</button>
+        </div>
+      </div>
+
+      <!-- تبويب 2: الرسالة المتحركة الخاصة + إعدادات الشهادة -->
+      <div id="cpTab_msgcert" class="cp-tab-panel hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="cp-box" style="background:#fffbeb; border-color:#fde68a;">
+          <label style="color:#92400e;">📢 الشريط المتحرك (الرسالة الترحيبية) في هذا الامتحان:</label>
+          <select id="cpExamGreetMode" class="input" style="padding:7px 10px; font-size:0.84rem;">
+            <option value="inherit">🔄 اتباع الإعداد العام (حسب نطاق الصفوف في ثيم المناسبات)</option>
+            <option value="custom">✨ رسالة خاصة تظهر في هذا الامتحان فقط</option>
+            <option value="hide">🙈 إخفاء الشريط المتحرك تماماً في هذا الامتحان</option>
+          </select>
+          <div id="cpExamGreetCustomWrap" class="hidden" style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
+            <input type="text" id="cpExamGreetText" class="input" placeholder="مثال: بالتوفيق يا أبطال تانية إعدادي — ركّزوا في أسئلة التكاثر!" />
+            <div class="cp-presets-row">
+              <span style="font-size:0.78rem; font-weight:800;">مدة العرض:</span>
+              <select id="cpExamGreetHours" class="input" style="width:auto; padding:5px 10px; font-size:0.8rem;">
+                <option value="0">♾️ دائمة</option>
+                <option value="6">⏳ 6 ساعات</option>
+                <option value="12">⏳ 12 ساعة</option>
+                <option value="24">⏳ 24 ساعة (يوم)</option>
+                <option value="48">⏳ 48 ساعة</option>
+                <option value="168">⏳ أسبوع</option>
+              </select>
             </div>
-            <div>
-              <div style="font-size:0.75rem; font-weight:800; color:#7f1d1d; margin-bottom:2px;">🚫 رسالة القفل التلقائي عند استنفاد المحاولات (اختياري):</div>
-              <input type="text" id="cpAntiCheatLockMsg" class="input" style="font-size:0.82rem; padding:7px 10px;" placeholder="اتركه فارغاً للرسالة الافتراضية، أو اكتب رسالتك هنا..." />
-            </div>
           </div>
-          <div style="display:flex; justify-content:flex-start; margin-top:4px;">
-            <button id="saveAntiCheatBtn" type="button" class="btn btn-danger btn-sm">💾 حفظ إعدادات الحماية والرسائل</button>
-          </div>
+          <button id="saveExamGreetingBtn" type="button" class="btn btn-amber btn-sm" style="align-self:flex-start;">💾 حفظ رسالة هذا الامتحان</button>
         </div>
 
-        <div class="cp-box" style="grid-column: 1 / -1;">
-          <label>📂 تصنيف الاختبار في اللوحة (الترم والوحدة):</label>
+        <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4;">
+          <label style="color:#0f766e;">🏅 تخصيص شهادة التقدير لهذا الامتحان:</label>
+          <div>
+            <div style="font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:3px;">1) اسم مختصر للامتحان داخل الشهادة (يمنع قصّ العنوان الطويل — اختياري):</div>
+            <input type="text" id="cpShortCertTitle" class="input" placeholder="مثال: الشامل الخامس — 2 إعدادي (اتركه فارغاً للاسم الكامل بدون قصّ)" />
+          </div>
+          <div>
+            <div style="font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:3px;">2) عبارة تشجيعية أو ملاحظة المعلم أسفل الشهادة (اختياري):</div>
+            <input type="text" id="cpCertFooterNote" class="input" placeholder="مثال: فخور بك يا بطل! استمر في المراجعة الأسبوعية للوصول للقمة 🌟" />
+          </div>
+          <button id="saveCertMetaBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ إعدادات الشهادة</button>
+        </div>
+      </div>
+
+      <!-- تبويب 3: الحماية والجدولة -->
+      <div id="cpTab_security" class="cp-tab-panel hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="cp-box" style="background:#fff5f5; border-color:#fecaca;">
+          <label style="color:#991b1b;">🛡️ نظام مكافحة الغش ومنع تكرار الكود:</label>
+          <div class="cp-inline">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.82rem;">
+              <input type="checkbox" id="cpAntiCheatChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
+              <span>تفعيل القفل التلقائي عند الخروج</span>
+            </label>
+            <select id="cpAntiCheatMaxSel" class="input" style="width:auto; padding:5px 9px; font-size:0.8rem;">
+              <option value="1">1 (قفل من أول خروج)</option>
+              <option value="2">2 (إنذار ثم قفل)</option>
+              <option value="3">3 (إنذاران ثم قفل)</option>
+              <option value="custom">✏️ مخصص...</option>
+            </select>
+            <input type="number" id="cpAntiCheatCustomNum" class="input cp-num hidden" min="1" max="50" value="4" />
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#1e3a8a; background:#eff6ff; padding:7px 9px; border-radius:9px; border:1px solid #bfdbfe;">
+            <input type="checkbox" id="cpPreventDupCodeChk" style="width:17px;height:17px;accent-color:#2563eb;" checked />
+            <span>🔐 منع تكرار الكود بين طالبين مختلفين (تظهر رسالة لتغيير الكود بدلاً من عرض درجة زميله)</span>
+          </label>
+          <input type="text" id="cpAntiCheatWarnMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة التحذير عند الخروج (اختياري — {count} {max} {rem})" />
+          <input type="text" id="cpAntiCheatLockMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة القفل التلقائي (اختياري)" />
+          <button id="saveAntiCheatBtn" type="button" class="btn btn-danger btn-sm" style="align-self:flex-start;">💾 حفظ إعدادات الحماية</button>
+        </div>
+
+        <div class="cp-box">
+          <label>⏰ جدولة الفتح والإغلاق التلقائي (اختياري):</label>
+          <div class="sched-grid">
+            <div>
+              <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">يفتح من:</div>
+              <input type="datetime-local" id="schedStartInput" class="input" style="padding:7px 9px; font-size:0.82rem;" />
+            </div>
+            <div>
+              <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">يُغلق عند:</div>
+              <input type="datetime-local" id="schedEndInput" class="input" style="padding:7px 9px; font-size:0.82rem;" />
+            </div>
+          </div>
+          <div class="cp-inline" style="margin-top:4px;">
+            <button id="saveScheduleBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ الجدولة</button>
+            <button id="clearScheduleBtn" type="button" class="btn btn-outline btn-sm">✕ إلغاء الجدولة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- تبويب 4: التصنيف والنقل والنسخ -->
+      <div id="cpTab_category" class="cp-tab-panel hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="cp-box">
+          <label>📂 نقل سريع للترم والوحدة داخل نفس الصف:</label>
           <div class="sched-grid">
             <select id="cpTermSelect" class="input" style="padding:7px 9px; font-size:0.84rem;">
               <option value="term1">📅 الترم الأول</option>
@@ -1811,24 +1976,9 @@
             </select>
             <select id="cpUnitSelect" class="input" style="padding:7px 9px; font-size:0.84rem;"></select>
           </div>
-          <button id="saveExamCategoryBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ تصنيف الترم والوحدة</button>
-        </div>
-
-        <div class="cp-box" style="grid-column: 1 / -1;">
-          <label>⏰ جدولة الفتح والإغلاق التلقائي (اختياري):</label>
-          <div class="sched-grid">
-            <div>
-              <div style="font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">يفتح من:</div>
-              <input type="datetime-local" id="schedStartInput" class="input" style="padding:7px 9px; font-size:0.82rem;" />
-            </div>
-            <div>
-              <div style="font-size:0.76rem; font-weight:800; color:#475569; margin-bottom:3px;">يُغلق عند:</div>
-              <input type="datetime-local" id="schedEndInput" class="input" style="padding:7px 9px; font-size:0.82rem;" />
-            </div>
-          </div>
           <div class="cp-inline" style="margin-top:4px;">
-            <button id="saveScheduleBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ الجدولة</button>
-            <button id="clearScheduleBtn" type="button" class="btn btn-outline btn-sm">✕ إلغاء الجدولة</button>
+            <button id="saveExamCategoryBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ الترم والوحدة</button>
+            <button id="cpOpenOrganizerBtn" type="button" class="btn btn-violet btn-sm">🗂️ نقل / نسخ لصف أو مكان آخر</button>
           </div>
         </div>
       </div>
@@ -1915,6 +2065,25 @@
           <button type="button" class="cp-chip-btn gh-preset" data-h="168">أسبوع</button>
         </div>
         <div id="greetingStatusInfo" class="greeting-status-pill hidden"></div>
+
+        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+          <label for="greetingScopeSelect" style="display:block; font-size:0.82rem; font-weight:900; color:#0f766e; margin-bottom:5px;">🎯 أين تظهر هذه الرسالة المتحركة؟</label>
+          <select id="greetingScopeSelect" class="input" style="padding:7px 10px; font-size:0.84rem;">
+            <option value="all">🌍 جميع الصفوف والامتحانات</option>
+            <option value="grades">🎓 صفوف محددة فقط (مثلاً 2 إعدادي دون 3 إعدادي)</option>
+            <option value="exam">📋 امتحان واحد محدد فقط</option>
+          </select>
+          <div id="greetingGradesPicker" class="grade-chk-grid hidden"></div>
+          <div id="greetingExamPicker" class="hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px;">
+            <select id="greetTargetGradeSel" class="nav-select"></select>
+            <select id="greetTargetExamSel" class="nav-select"></select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+          <label for="globalCertFooterInput" style="display:block; font-size:0.82rem; font-weight:900; color:#0f766e; margin-bottom:4px;">💬 العبارة التشجيعية الافتراضية أسفل جميع شهادات التقدير:</label>
+          <input type="text" id="globalCertFooterInput" class="input" placeholder="مثال: مع أطيب التمنيات بالتفوق الدائم — فخور بكم يا أبطال الفيروز 🌟" />
+        </div>
       </div>
 
             <div class="preview-box" style="margin-bottom:12px;">
@@ -2010,7 +2179,8 @@
       </div>
       <div id="spModalBody"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-        <a id="spWhatsappBtn" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="flex:1;">📲 إرسال التقرير الشامل واتساب</a>
+        <button id="spProgressCardBtn" type="button" class="btn btn-amber" style="flex:1;">📈 بطاقة تطور الطالب (صورة برسم بياني)</button>
+        <a id="spWhatsappBtn" target="_blank" rel="noopener noreferrer" class="btn btn-success" style="flex:1;">📲 إرسال نص واتساب</a>
         <button id="spCopyBtn" type="button" class="btn btn-primary">📋 نسخ</button>
       </div>
     </div>
@@ -2033,19 +2203,51 @@
       </div>
       <div id="gmList" class="gm-list"></div>
 
-      <div id="gmRosterEditor" class="roster-editor-box hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-          <strong id="gmRosterTitle" style="color:#0f766e; font-size:0.88rem;">📋 قائمة طلاب المجموعة</strong>
-          <button id="gmCloseRosterBtn" type="button" class="btn btn-outline btn-sm">إخفاء</button>
+      <!-- استيراد جماعي للصف كامل من ملف Excel (بعمود المجموعة أو لمجموعة محددة) -->
+      <div class="excel-import-box">
+        <div style="font-weight:900; font-size:0.83rem; color:#0f766e;">📊 استيراد قوائم طلاب الصف بالكود من ملف Excel / CSV (بدون أخطاء):</div>
+        <div style="font-size:0.74rem; color:#475569; font-weight:700;">يدعم الأعمدة: (الكود | اسم الطالب | رقم الموبايل | المجموعة). إذا وُجد عمود «المجموعة» يتم توزيع الطلاب تلقائياً على مجموعاتهم!</div>
+        <div class="excel-btn-row">
+          <input type="file" id="gmBulkExcelInput" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button id="gmBulkImportExcelBtn" type="button" class="btn btn-primary btn-sm">📥 استيراد Excel للصف</button>
+          <button id="gmDownloadTemplateBtn" type="button" class="btn btn-outline btn-sm">📄 تحميل نموذج Excel جاهز</button>
+          <button id="gmExportGradeExcelBtn" type="button" class="btn btn-success btn-sm">📤 تصدير أكواد الصف (Excel)</button>
         </div>
-        <p style="font-size:0.79rem; color:#475569; margin-bottom:6px;">اكتب كل طالب في سطر بصيغة <strong>الكود - الاسم الثلاثي</strong> (مثال: <code>101 - أحمد محمد علي</code>):</p>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.76rem; font-weight:800; color:#334155; cursor:pointer;">
+          <input type="checkbox" id="gmAutoGenCodeChk" style="width:15px;height:15px;accent-color:#0f766e;" checked />
+          <span>توليد أكواد تسلسلية تلقائياً إذا كان ملف الإكسيل لا يحتوي على عمود الكود</span>
+        </label>
+      </div>
+
+      <div id="gmRosterEditor" class="roster-editor-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+          <strong id="gmRosterTitle" style="color:#0f766e; font-size:0.88rem;">📋 قائمة طلاب المجموعة</strong>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <input type="file" id="gmGroupExcelInput" accept=".xlsx,.xls,.csv" class="hidden" />
+            <button id="gmGroupImportExcelBtn" type="button" class="btn btn-primary btn-sm">📥 استيراد Excel للمجموعة</button>
+            <button id="gmGroupExportExcelBtn" type="button" class="btn btn-success btn-sm">📤 تصدير Excel</button>
+            <button id="gmCloseRosterBtn" type="button" class="btn btn-outline btn-sm">إخفاء</button>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:#475569; margin-bottom:6px;">كل سطر بصيغة <strong>الكود - الاسم الثلاثي - الموبايل (اختياري)</strong> (مثال: <code>101 - أحمد محمد علي - 01012345678</code>):</p>
         <textarea id="gmRosterTextarea" placeholder="101 - أحمد محمد علي&#10;102 - سارة محمود حسن"></textarea>
         <button id="gmApplyRosterBtn" type="button" class="btn btn-primary btn-sm">✓ تطبيق القائمة</button>
       </div>
 
+      <!-- اكتشاف ودمج المجموعات الغريبة مثل "المجموعة الأولى" أو "الاولاد" -->
+      <div id="gmStrayGroupsBox" class="hidden" style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:12px; padding:10px; margin:10px 0;">
+        <div style="font-weight:900; font-size:0.83rem; color:#991b1b; margin-bottom:6px;">🧹 مجموعات غير رسمية ظهرت في درجات سابقة (ادمجها بضغطة واحدة):</div>
+        <div id="gmStrayGroupsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <label class="chk-row" style="background:#f0fdf4; border-color:#86efac; color:#166534;">
+        <input type="checkbox" id="gmPreventDupCodeChk" checked />
+        <span>🛡️ <strong>منع تكرار الكود بين طالبين مختلفين (موصى به):</strong> يترك الدخول مفتوحاً كما هو، وإذا كتب طالب كوداً مستخدماً لزميله تظهر له رسالة لتغييره بدلاً من فتح درجة زميله</span>
+      </label>
+
       <label class="chk-row" style="background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">
         <input type="checkbox" id="gmRequireCodeChk" />
-        <span>🔐 <strong>الدخول بالكود المسجّل فقط:</strong> يتحقق من الكود ويسحب الاسم والمجموعة تلقائياً ويمنع غير المسجلين</span>
+        <span>🔐 <strong>وضع الكود المسجّل فقط (مستقبلاً بعد توزيع الأكواد):</strong> يمنع أي طالب غير مسجل في قائمة Excel أعلاه</span>
       </label>
       <label class="chk-row">
         <input type="checkbox" id="gmAllowManualChk" />
@@ -2172,6 +2374,16 @@
 
       <div id="dbStorageMeter" class="db-meter-box"></div>
 
+      <div class="db-clean-card" style="background:#eff6ff; border-color:#93c5fd;">
+        <div style="font-weight:900; font-size:0.88rem; color:#1e3a8a;">0) 🛡️ نسخة احتياطية كاملة بضغطة واحدة (JSON Backup):</div>
+        <div style="font-size:0.78rem; color:#1e40af; font-weight:700;">احفظ نسخة كاملة من الإعدادات والمجموعات وقوائم الطلاب والامتحانات وجميع الدرجات على موبايلك قبل أي تصفير أو تنظيف.</div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
+          <button id="dbDownloadBackupBtn" type="button" class="btn btn-primary btn-sm">💾 تحميل نسخة احتياطية كاملة (JSON)</button>
+          <input type="file" id="dbRestoreGroupsInput" accept=".json" class="hidden" />
+          <button id="dbRestoreGroupsBtn" type="button" class="btn btn-outline btn-sm">↩️ استعادة المجموعات وقوائم الطلاب من نسخة</button>
+        </div>
+      </div>
+
       <div class="db-clean-card">
         <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">1) مسح تسليمات الاختبار المحدد حالياً فقط:</div>
         <div id="dbCurExamInfo" style="font-size:0.8rem; color:#475569; font-weight:700;"></div>
@@ -2272,6 +2484,10 @@
         <button type="button" class="card-theme-pill" data-ct="emerald">🌿 زمردي</button>
         <button type="button" class="card-theme-pill" data-ct="violet">💜 بنفسجي</button>
         <button type="button" class="card-theme-pill" data-ct="sunset">🌅 برتقالي دافئ</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:6px 0; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:11px; padding:7px 9px;">
+        <input type="text" id="scCustomFooterInput" class="input" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.8rem;" placeholder="💬 عبارة تشجيعية أو ملاحظة المعلم أسفل الشهادة (اختياري)..." />
+        <button id="scApplyFooterBtn" type="button" class="btn btn-primary btn-sm">✓ تحديث</button>
       </div>
       <div id="scPreviewStage" class="img-preview-stage">
         <div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة...</div>
@@ -2426,6 +2642,39 @@
         </div>
       </div>
 
+      <div class="cp-box" style="margin-top:10px; background:#f8fafc;">
+        <label style="color:#0f766e;">🎛️ التحكم في واجهة البداية للطالب (عدد الأسئلة والوقت وصندوق التعليمات وزر البدء):</label>
+        <div class="cp-two-col">
+          <div>
+            <label class="chk-row" style="margin:0 0 5px; background:#fff; border-color:#cbd5e1; color:#0f172a;">
+              <input type="checkbox" id="uiShowMetaCountChk" checked />
+              <span>إظهار شارة عدد الأسئلة</span>
+            </label>
+            <input type="text" id="uiCustomMetaCountInput" class="input ui-editable" style="font-size:0.8rem; padding:6px 9px;" placeholder="نص مخصص (مثلاً: 30 سؤال أفكار عليا)" />
+          </div>
+          <div>
+            <label class="chk-row" style="margin:0 0 5px; background:#fff; border-color:#cbd5e1; color:#0f172a;">
+              <input type="checkbox" id="uiShowMetaTimeChk" checked />
+              <span>إظهار شارة الوقت المحدد</span>
+            </label>
+            <input type="text" id="uiCustomMetaTimeInput" class="input ui-editable" style="font-size:0.8rem; padding:6px 9px;" placeholder="نص مخصص (مثلاً: 40 دقيقة متصلة)" />
+          </div>
+        </div>
+        <div class="cp-two-col" style="margin-top:4px;">
+          <label class="chk-row" style="margin:0; background:#fff; border-color:#cbd5e1; color:#0f172a;">
+            <input type="checkbox" id="uiShowMetaGradeChk" checked />
+            <span>إظهار صندوق تخصيص الصف والوحدة</span>
+          </label>
+          <label class="chk-row" style="margin:0; background:#fff; border-color:#cbd5e1; color:#0f172a;">
+            <input type="checkbox" id="uiShowRulesBoxChk" checked />
+            <span>إظهار صندوق التعليمات قبل البدء</span>
+          </label>
+        </div>
+        <div style="margin-top:4px;">
+          <input type="text" id="uiStartBtnTextInput" class="input" style="font-size:0.82rem; padding:6px 10px;" placeholder="نص زر بدء الامتحان (اختياري، مثلاً: 🚀 ابدأ التحدي الآن)" />
+        </div>
+      </div>
+
       <div class="ui-live-preview">
         <div style="font-size:0.75rem; font-weight:900; color:#92400e; margin-bottom:5px;">👁️ معاينة مباشرة لما سيراه الطالب:</div>
         <div id="uiLivePreviewBox"></div>
@@ -2476,6 +2725,97 @@
         <button id="tcShareBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة الصورة (واتس)</button>
         <button id="tcDownloadBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل الصورة PNG</button>
         <button id="tcCopyTextBtn" type="button" class="btn btn-outline">📋 نسخ نص للواتس</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 19: FULL MANUAL EXAM ORGANIZER (MOVE / COPY / DELETE)            -->
+  <!-- ===================================================================== -->
+  <div id="examOrganizerModal" class="modal-backdrop hidden" style="z-index:1650;">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">🗂️ إدارة ونقل ونسخ الامتحانات داخل القاعدة</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">تحكم كامل في نقل الامتحان أو نسخه لأي صف/ترم/وحدة بدون تحميل تلقائي إجباري</div>
+        </div>
+        <button id="closeExamOrganizerBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:8px;">
+        <input type="text" id="orgSearchInput" class="input" placeholder="🔎 بحث بالاسم أو المسار..." style="padding:7px 10px; font-size:0.83rem;" />
+        <select id="orgFilterGrade" class="nav-select"></select>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:7px;">
+        <span id="orgSelectedBadge" class="badge b-react">المحدد: 0</span>
+        <div style="display:flex; gap:5px;">
+          <button id="orgSelAllBtn" type="button" class="btn btn-soft btn-sm">☑️ تحديد الظاهر</button>
+          <button id="orgSelNoneBtn" type="button" class="btn btn-soft btn-sm">☐ إلغاء</button>
+        </div>
+      </div>
+
+      <div id="orgExamsList" class="db-exam-checklist" style="max-height:230px; margin-bottom:10px;"></div>
+
+      <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:10px;">
+        <label style="color:#0f766e;">🎯 الوجهة المطلوبة (للنقل أو النسخ):</label>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+          <select id="orgDestGrade" class="nav-select"></select>
+          <select id="orgDestTerm" class="nav-select">
+            <option value="term1">📅 الترم الأول</option>
+            <option value="term2">📅 الترم الثاني</option>
+          </select>
+          <select id="orgDestUnit" class="nav-select"></select>
+        </div>
+        <label class="chk-row" style="margin:6px 0 4px;">
+          <input type="checkbox" id="orgMoveSubsChk" checked />
+          <span>عند النقل: نقل درجات الطلاب المرتبطة بالامتحان معه إلى الصف الجديد</span>
+        </label>
+        <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:4px;">
+          <button id="orgMoveBtn" type="button" class="btn btn-primary btn-sm" disabled>📦 نقل المحدد للوجهة</button>
+          <button id="orgCopyBtn" type="button" class="btn btn-violet btn-sm" disabled>📑 نسخ المحدد للوجهة</button>
+          <button id="orgDeleteBtn" type="button" class="btn btn-danger btn-sm" disabled>🗑️ حذف المحدد</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+        <span style="font-size:0.75rem; color:#64748b; font-weight:700;">اختياري: تصنيف تلقائي للامتحانات غير المصنفة فقط</span>
+        <button id="orgOptionalAutoClassifyBtn" type="button" class="btn btn-soft btn-sm">🤖 تصنيف غير المصنّف فقط</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 20: WEEKLY STUDENT PROGRESS REPORT IMAGE (CHART PNG FOR PARENTS) -->
+  <!-- ===================================================================== -->
+  <div id="studentProgressCardModal" class="modal-backdrop hidden" style="z-index:1660;">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="spcModalTitle" style="color:#0f766e;">📈 بطاقة تطور مستوى الطالب (لولي الأمر)</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">صورة واحدة عالية الجودة برسم بياني لتطور الطالب عبر آخر امتحاناته</div>
+        </div>
+        <button id="closeSpcModalBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div class="card-theme-bar" id="spcThemeBar">
+        <span style="font-size:0.75rem;font-weight:900;color:#475569;align-self:center;">🎨 تصميم البطاقة:</span>
+        <button type="button" class="card-theme-pill active" data-ct="turquoise">💎 فيروزي</button>
+        <button type="button" class="card-theme-pill" data-ct="royal">👑 ملكي ذهبي</button>
+        <button type="button" class="card-theme-pill" data-ct="emerald">🌿 زمردي</button>
+        <button type="button" class="card-theme-pill" data-ct="violet">💜 بنفسجي</button>
+        <button type="button" class="card-theme-pill" data-ct="sunset">🌅 برتقالي دافئ</button>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:6px 0; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:11px; padding:7px 9px;">
+        <input type="text" id="spcNoteInput" class="input" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.8rem;" placeholder="💬 ملاحظة أو رسالة تشجيعية لولي الأمر أسفل البطاقة (اختياري)..." />
+        <button id="spcRefreshBtn" type="button" class="btn btn-primary btn-sm">✓ تحديث</button>
+      </div>
+      <div id="spcPreviewStage" class="img-preview-stage">
+        <div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة التطور...</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button id="spcShareBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة الصورة (واتس)</button>
+        <button id="spcDownloadBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل الصورة PNG</button>
       </div>
     </div>
   </div>
@@ -2575,9 +2915,12 @@
     let groupsByGrade = JSON.parse(JSON.stringify(CFG.defaultGroups || {}));
     let rostersByGrade = {};
     let allowManualGroup = false;
+    let preventDuplicateCodeGlobal = true;
+    let activePortfolioForCard = null;
     let brandingConfig = {
       teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
       showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
+      greetingScope: "all", greetingTargetGrades: [], greetingTargetExamId: "", certFooterNote: "",
       brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "",
       teacherSignature: "", showOfficialStamp: true
     };
@@ -2651,6 +2994,23 @@
       const next = (Number(localStorage.getItem(key)) || 0) + n;
       try { localStorage.setItem(key, String(next)); } catch (e) {}
     }
+    function getTodayLocalOpens() {
+      return Number(localStorage.getItem("fayroz_fb_opens_" + getTodayKey())) || 0;
+    }
+    function incrementTodayOpenOnce() {
+      const k = "fayroz_fb_opens_" + getTodayKey();
+      const next = (Number(localStorage.getItem(k)) || 0) + 1;
+      try { localStorage.setItem(k, String(next)); } catch (e) {}
+    }
+    function getMidnightResetCountdownText() {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diffMs = Math.max(0, midnight.getTime() - now.getTime());
+      const h = Math.floor(diffMs / 3600000);
+      const m = Math.floor((diffMs % 3600000) / 60000);
+      return `${h}س ${m}د`;
+    }
+    incrementTodayOpenOnce();
 
     // حالة دليل روابط الامتحانات (تبويب الصف + تبويب الترم + تبويب الوحدة)
     let dirActiveGradeId = "";
@@ -3177,6 +3537,7 @@
           if (d.rosters && typeof d.rosters === "object") rostersByGrade = d.rosters;
           allowManualGroup = d.allowManualGroup === true;
           requireRegisteredCode = d.requireRegisteredCode === true;
+          preventDuplicateCodeGlobal = (d.preventDuplicateCode !== false);
           renderAll();
         }
       }, () => {});
@@ -3573,6 +3934,28 @@
       if (acWMsg) acWMsg.value = ex.antiCheatWarningMsg || "";
       if (acLMsg) acLMsg.value = ex.antiCheatLockMsg || "";
 
+      const dupChk = document.getElementById("cpPreventDupCodeChk");
+      if (dupChk) dupChk.checked = (ex.preventDuplicateCode !== false);
+
+      const sqChk = document.getElementById("cpShuffleQuestionsChk");
+      if (sqChk) sqChk.checked = (ex.shuffleQuestions === true);
+      const soChk = document.getElementById("cpShuffleOptionsChk");
+      if (soChk) soChk.checked = (ex.shuffleOptions === true);
+
+      const gMode = document.getElementById("cpExamGreetMode");
+      const gWrap = document.getElementById("cpExamGreetCustomWrap");
+      const gTxt = document.getElementById("cpExamGreetText");
+      if (gMode) {
+        gMode.value = ex.examGreetingMode || "inherit";
+        if (gWrap) gWrap.classList.toggle("hidden", gMode.value !== "custom");
+      }
+      if (gTxt) gTxt.value = ex.examGreetingText || "";
+
+      const scEl = document.getElementById("cpShortCertTitle");
+      if (scEl) scEl.value = ex.shortCertTitle || "";
+      const cfEl = document.getElementById("cpCertFooterNote");
+      if (cfEl) cfEl.value = ex.certFooterNote || "";
+
       const cpTermEl = document.getElementById("cpTermSelect");
       if (cpTermEl) {
         cpTermEl.value = cat.termId;
@@ -3673,53 +4056,223 @@
       );
     });
 
-    // زر ضبط وتصنيف كل الامتحانات القديمة سحابياً بضغطة واحدة
-    document.getElementById("fixOldExamsBtn").addEventListener("click", async () => {
-      closeAllDropdowns();
-      if (!db) return;
-      const allExamsToFix = [];
-      STAGES.forEach((st) => {
-        st.grades.forEach((g) => {
-          getExamsForGrade(g.id).forEach((ex) => {
-            allExamsToFix.push({ grade: g, stage: st, ex });
-          });
+    // مدير نقل ونسخ وتصنيف الامتحانات اليدوي (تحكم كامل بدون تحميل تلقائي إجباري)
+    const examOrganizerModal = document.getElementById("examOrganizerModal");
+    let orgSelectedIds = new Set();
+
+    function populateOrgDestUnits() {
+      const gid = document.getElementById("orgDestGrade").value;
+      const tid = document.getElementById("orgDestTerm").value;
+      const uSel = document.getElementById("orgDestUnit");
+      const list = (getTrackSchema(gid)[tid] || []);
+      uSel.innerHTML = list.map(u => `<option value="${u.id}">${escapeHtml(u.label)}</option>`).join("");
+    }
+
+    function syncOrgButtons() {
+      const cnt = orgSelectedIds.size;
+      document.getElementById("orgSelectedBadge").textContent = `المحدد: ${cnt}`;
+      document.getElementById("orgMoveBtn").disabled = cnt === 0;
+      document.getElementById("orgCopyBtn").disabled = cnt === 0;
+      document.getElementById("orgDeleteBtn").disabled = cnt === 0;
+    }
+
+    function getAllCatalogExamsFlat() {
+      const map = {};
+      STAGES.forEach((st) => st.grades.forEach((g) => {
+        getExamsForGrade(g.id).forEach((ex) => { map[ex.examId] = ex; });
+      }));
+      return Object.values(map);
+    }
+
+    function renderOrgExamsList() {
+      const q = normalizeArabic(document.getElementById("orgSearchInput").value);
+      const gf = document.getElementById("orgFilterGrade").value;
+      const list = getAllCatalogExamsFlat().filter((ex) => {
+        if (gf !== "all" && ex.gradeId !== gf) return false;
+        if (q && !normalizeArabic(`${ex.examTitle || ""} ${ex.filePath || ""} ${ex.examId || ""}`).includes(q)) return false;
+        return true;
+      });
+      const wrap = document.getElementById("orgExamsList");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:12px;">لا توجد امتحانات مطابقة.</div>`;
+        syncOrgButtons();
+        return;
+      }
+      wrap.innerHTML = list.map((ex) => {
+        const cat = classifyExamTermAndUnit(ex, ex.gradeId);
+        const gName = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || ex.gradeId;
+        const chk = orgSelectedIds.has(ex.examId);
+        return `
+          <label class="db-exam-chk-row">
+            <div class="db-exam-chk-left">
+              <input type="checkbox" class="row-chk org-ex-chk" value="${escapeHtml(ex.examId)}" ${chk ? "checked" : ""} />
+              <div style="min-width:0;">
+                <div class="db-exam-chk-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
+                <div class="sub-txt">${escapeHtml(gName)} • ${escapeHtml(cat.termName)} • ${escapeHtml(cat.unitId)} • ${escapeHtml(ex.filePath || ex.fileName || "")}</div>
+              </div>
+            </div>
+          </label>`;
+      }).join("");
+      wrap.querySelectorAll(".org-ex-chk").forEach((c) => {
+        c.addEventListener("change", () => {
+          if (c.checked) orgSelectedIds.add(c.value); else orgSelectedIds.delete(c.value);
+          syncOrgButtons();
         });
       });
-      if (!allExamsToFix.length) { showToast("لا توجد امتحانات مسجلة لضبطها.", "info"); return; }
+      syncOrgButtons();
+    }
 
+    function openExamOrganizerModal(preselectExamId) {
+      closeAllDropdowns();
+      orgSelectedIds.clear();
+      if (preselectExamId) orgSelectedIds.add(preselectExamId);
+      const fg = document.getElementById("orgFilterGrade");
+      const dg = document.getElementById("orgDestGrade");
+      fg.innerHTML = `<option value="all">كل الصفوف</option>`;
+      dg.innerHTML = "";
+      STAGES.forEach((st) => st.grades.forEach((g) => {
+        const o1 = document.createElement("option"); o1.value = g.id; o1.textContent = g.shortName || g.name; fg.appendChild(o1);
+        const o2 = document.createElement("option"); o2.value = g.id; o2.textContent = g.name; dg.appendChild(o2);
+      }));
+      fg.value = activeGradeId || "all";
+      dg.value = activeGradeId || "prep2";
+      document.getElementById("orgSearchInput").value = "";
+      populateOrgDestUnits();
+      renderOrgExamsList();
+      examOrganizerModal.classList.remove("hidden");
+    }
+
+    document.getElementById("fixOldExamsBtn").addEventListener("click", () => openExamOrganizerModal(""));
+    document.getElementById("closeExamOrganizerBtn").addEventListener("click", () => examOrganizerModal.classList.add("hidden"));
+    document.getElementById("orgSearchInput").addEventListener("input", renderOrgExamsList);
+    document.getElementById("orgFilterGrade").addEventListener("change", renderOrgExamsList);
+    document.getElementById("orgDestGrade").addEventListener("change", populateOrgDestUnits);
+    document.getElementById("orgDestTerm").addEventListener("change", populateOrgDestUnits);
+    document.getElementById("orgSelAllBtn").addEventListener("click", () => {
+      document.querySelectorAll("#orgExamsList .org-ex-chk").forEach(c => { c.checked = true; orgSelectedIds.add(c.value); });
+      syncOrgButtons();
+    });
+    document.getElementById("orgSelNoneBtn").addEventListener("click", () => { orgSelectedIds.clear(); renderOrgExamsList(); });
+
+    document.getElementById("orgMoveBtn").addEventListener("click", async () => {
+      if (!db || !orgSelectedIds.size) return;
+      const destGid = document.getElementById("orgDestGrade").value;
+      const destTid = document.getElementById("orgDestTerm").value;
+      const destUid = document.getElementById("orgDestUnit").value;
+      const moveSubs = document.getElementById("orgMoveSubsChk").checked;
+      const gObj = GRADES_MAP[destGid] || {};
+      const uObj = (getTrackSchema(destGid)[destTid] || []).find(u => u.id === destUid);
+      const tName = destTid === "term2" ? "الترم الثاني" : "الترم الأول";
+      const ids = [...orgSelectedIds];
       const ok = await showConfirm({
-        title: "ضبط وتصنيف الامتحانات القديمة",
-        message: `سيتم فحص وتصنيف (${allExamsToFix.length}) امتحان سحابياً وتوزيعها على (الترم الأول/الثاني) وتبويبات الوحدات والشامل تلقائياً بدون مسح أي درجات. هل تريد المتابعة؟`,
-        confirmText: "🔧 ابدأ الضبط الآن",
-        icon: "🔧"
+        title: "نقل الامتحانات المحددة",
+        message: `سيتم نقل (${ids.length}) امتحان إلى: ${gObj.name || destGid} — ${tName} — ${destUid}. هل تريد المتابعة؟`,
+        confirmText: "📦 نقل الآن", icon: "📦"
       });
       if (!ok) return;
-
       try {
-        for (let i = 0; i < allExamsToFix.length; i += 400) {
+        for (let i = 0; i < ids.length; i += 400) {
           const batch = db.batch();
-          allExamsToFix.slice(i, i + 400).forEach(({ grade, stage, ex }) => {
-            const cat = classifyExamTermAndUnit(ex, grade.id);
-            const ref = db.collection(COLS.catalog).doc(ex.examId);
-            batch.set(ref, {
-              examId: ex.examId,
-              gradeId: grade.id,
-              gradeName: ex.gradeName || grade.name,
-              stageId: ex.stageId || stage.id,
-              termId: cat.termId,
-              termName: cat.termName,
-              unitId: cat.unitId,
-              unitName: cat.label,
-              filePath: ex.filePath || ex.fileName || (ex.examId === "prep3_u2_hots_2027" ? "fayroz_exam.html" : ""),
+          ids.slice(i, i + 400).forEach((eid) => {
+            batch.set(db.collection(COLS.catalog).doc(eid), {
+              examId: eid, gradeId: destGid, gradeName: gObj.name || destGid, stageId: gObj.stageId || "",
+              termId: destTid, termName: tName, unitId: destUid, unitName: uObj ? uObj.label : destUid,
               updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
           });
           await batch.commit();
         }
-        showToast(`✅ تم ضبط وتصنيف (${allExamsToFix.length}) امتحان بنجاح على كل التبويبات!`, "success", 4200);
-      } catch (err) {
-        showToast("⚠️ تعذر ضبط الامتحانات: " + err.message, "error");
-      }
+        if (moveSubs) {
+          const subs = allSubmissions.filter(s => ids.includes(s.examId));
+          for (let i = 0; i < subs.length; i += 400) {
+            const sb = db.batch();
+            subs.slice(i, i + 400).forEach((s) => {
+              sb.set(db.collection(s._col || COLS.submissions).doc(s._docId), {
+                gradeId: destGid, gradeName: gObj.name || destGid, stageId: gObj.stageId || "",
+                termId: destTid, unitId: destUid
+              }, { merge: true });
+            });
+            await sb.commit();
+          }
+        }
+        orgSelectedIds.clear();
+        showToast(`✅ تم نقل (${ids.length}) امتحان إلى ${gObj.shortName || destGid} (${destUid}) بنجاح!`, "success");
+        renderOrgExamsList();
+      } catch (err) { showToast("⚠️ تعذر النقل: " + err.message, "error"); }
+    });
+
+    document.getElementById("orgCopyBtn").addEventListener("click", async () => {
+      if (!db || !orgSelectedIds.size) return;
+      const destGid = document.getElementById("orgDestGrade").value;
+      const destTid = document.getElementById("orgDestTerm").value;
+      const destUid = document.getElementById("orgDestUnit").value;
+      const gObj = GRADES_MAP[destGid] || {};
+      const uObj = (getTrackSchema(destGid)[destTid] || []).find(u => u.id === destUid);
+      const tName = destTid === "term2" ? "الترم الثاني" : "الترم الأول";
+      const ids = [...orgSelectedIds];
+      try {
+        for (let i = 0; i < ids.length; i += 400) {
+          const batch = db.batch();
+          ids.slice(i, i + 400).forEach((eid, idx) => {
+            const orig = catalogById[eid] || getAllCatalogExamsFlat().find(x => x.examId === eid) || {};
+            const newId = `${eid}_copy_${destGid}_${destUid}_${Date.now() + idx}`;
+            const copyData = {
+              ...orig, examId: newId,
+              examTitle: `${orig.examTitle || eid} (نسخة)`,
+              gradeId: destGid, gradeName: gObj.name || destGid, stageId: gObj.stageId || "",
+              termId: destTid, termName: tName, unitId: destUid, unitName: uObj ? uObj.label : destUid,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            batch.set(db.collection(COLS.catalog).doc(newId), copyData);
+          });
+          await batch.commit();
+        }
+        orgSelectedIds.clear();
+        showToast(`📑 تم إنشاء (${ids.length}) نسخة في ${gObj.shortName || destGid} (${destUid}) بنجاح!`, "success");
+        renderOrgExamsList();
+      } catch (err) { showToast("⚠️ تعذر النسخ: " + err.message, "error"); }
+    });
+
+    document.getElementById("orgDeleteBtn").addEventListener("click", async () => {
+      if (!db || !orgSelectedIds.size) return;
+      const ids = [...orgSelectedIds];
+      const ok = await showConfirm({
+        title: "حذف الامتحانات المحددة من القاعدة",
+        message: `سيتم حذف (${ids.length}) امتحان من سجل اللوحة نهائياً. هل أنت متأكد؟`,
+        confirmText: "🗑️ حذف نهائي", danger: true
+      });
+      if (!ok) return;
+      try {
+        for (let i = 0; i < ids.length; i += 400) {
+          const batch = db.batch();
+          ids.slice(i, i + 400).forEach((eid) => batch.delete(db.collection(COLS.catalog).doc(eid)));
+          await batch.commit();
+        }
+        orgSelectedIds.clear();
+        showToast(`🗑️ تم حذف (${ids.length}) امتحان من القاعدة!`, "success");
+        renderOrgExamsList();
+      } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
+    });
+
+    document.getElementById("orgOptionalAutoClassifyBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const uncat = getAllCatalogExamsFlat().filter(ex => !ex.termId || !ex.unitId);
+      if (!uncat.length) { showToast("✅ جميع الامتحانات مصنّفة بالفعل!", "info"); return; }
+      try {
+        for (let i = 0; i < uncat.length; i += 400) {
+          const batch = db.batch();
+          uncat.slice(i, i + 400).forEach((ex) => {
+            const cat = classifyExamTermAndUnit(ex, ex.gradeId);
+            batch.set(db.collection(COLS.catalog).doc(ex.examId), {
+              termId: cat.termId, termName: cat.termName, unitId: cat.unitId, unitName: cat.label,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          });
+          await batch.commit();
+        }
+        showToast(`🤖 تم تصنيف (${uncat.length}) امتحان غير مصنّف بنجاح!`, "success");
+        renderOrgExamsList();
+      } catch (err) { showToast("⚠️ تعذر التصنيف: " + err.message, "error"); }
     });
 
     // ================= FINALIZE EXPIRED ATTEMPT HELPER =================
@@ -4295,8 +4848,60 @@
       if (stChk) stChk.checked = draftBranding.showOfficialStamp !== false;
       document.getElementById("greetingHoursInput").value = Math.max(1, Number(draftBranding.greetingDurationHours) || 24);
       setGreetingDurationModeUI(draftBranding.greetingPermanent !== false);
+      const gsEl = document.getElementById("greetingScopeSelect");
+      if (gsEl) gsEl.value = draftBranding.greetingScope || "all";
+      const cfEl = document.getElementById("globalCertFooterInput");
+      if (cfEl) cfEl.value = draftBranding.certFooterNote || "";
+      renderGreetingScopeUI();
       updateGreetingStatusInfo();
     }
+
+    function renderGreetingScopeUI() {
+      const gsEl = document.getElementById("greetingScopeSelect");
+      if (!gsEl) return;
+      const scope = gsEl.value || "all";
+      const gWrap = document.getElementById("greetingGradesPicker");
+      const eWrap = document.getElementById("greetingExamPicker");
+      gWrap.classList.toggle("hidden", scope !== "grades");
+      eWrap.classList.toggle("hidden", scope !== "exam");
+
+      if (scope === "grades") {
+        const chosen = Array.isArray(draftBranding.greetingTargetGrades) ? draftBranding.greetingTargetGrades : [];
+        gWrap.innerHTML = "";
+        STAGES.forEach((st) => st.grades.forEach((g) => {
+          const lbl = document.createElement("label");
+          lbl.className = "grade-chk-pill";
+          lbl.innerHTML = `<input type="checkbox" value="${g.id}" ${chosen.includes(g.id) ? "checked" : ""} /><span>${escapeHtml(g.shortName || g.name)}</span>`;
+          gWrap.appendChild(lbl);
+        }));
+      }
+      if (scope === "exam") {
+        const tgSel = document.getElementById("greetTargetGradeSel");
+        const teSel = document.getElementById("greetTargetExamSel");
+        tgSel.innerHTML = "";
+        STAGES.forEach((st) => st.grades.forEach((g) => {
+          const o = document.createElement("option"); o.value = g.id; o.textContent = g.shortName || g.name;
+          tgSel.appendChild(o);
+        }));
+        const curExObj = catalogById[draftBranding.greetingTargetExamId];
+        tgSel.value = (curExObj && curExObj.gradeId) || activeGradeId;
+        const fillExams = () => {
+          const list = getExamsForGrade(tgSel.value);
+          teSel.innerHTML = list.length
+            ? list.map(ex => `<option value="${escapeHtml(ex.examId)}">${escapeHtml(ex.examTitle || ex.examId)}</option>`).join("")
+            : `<option value="">لا توجد امتحانات</option>`;
+          if (draftBranding.greetingTargetExamId && list.some(e => e.examId === draftBranding.greetingTargetExamId)) {
+            teSel.value = draftBranding.greetingTargetExamId;
+          }
+        };
+        tgSel.onchange = fillExams;
+        fillExams();
+      }
+    }
+    document.getElementById("greetingScopeSelect").addEventListener("change", (e) => {
+      draftBranding.greetingScope = e.target.value;
+      renderGreetingScopeUI();
+    });
 
     document.getElementById("greetPermBtn").addEventListener("click", () => { setGreetingDurationModeUI(true); updateGreetingStatusInfo(); });
     document.getElementById("greetTimedBtn").addEventListener("click", () => { setGreetingDurationModeUI(false); updateGreetingStatusInfo(); });
@@ -4353,6 +4958,10 @@
           draftBranding.greetingPermanent = false;
           draftBranding.greetingExpiresAtMs = draftBranding.showGreeting ? (Date.now() + hrs * 3600 * 1000) : 0;
         }
+        draftBranding.greetingScope = document.getElementById("greetingScopeSelect").value || "all";
+        draftBranding.greetingTargetGrades = [...document.querySelectorAll("#greetingGradesPicker input:checked")].map(i => i.value);
+        draftBranding.greetingTargetExamId = (document.getElementById("greetTargetExamSel") && document.getElementById("greetTargetExamSel").value) || "";
+        draftBranding.certFooterNote = (document.getElementById("globalCertFooterInput") && document.getElementById("globalCertFooterInput").value.trim()) || "";
         await db.collection(COLS.settings).doc("branding_v1").set({ ...draftBranding, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         brandingConfig = JSON.parse(JSON.stringify(draftBranding));
         applyDashboardHeaderAvatar();
@@ -4585,6 +5194,7 @@
 
     const studentModal = document.getElementById("studentModal");
     function openStudentPortfolioModal(p) {
+      activePortfolioForCard = p;
       document.getElementById("spModalTitle").textContent = `👤 ${p.studentName}`;
       const examsHtml = p.exams.map((ex, idx) => {
         const atts = ex.attemptsHistory.length
@@ -4742,6 +5352,52 @@
         });
         list.appendChild(row);
       });
+      renderGmStrayGroups(gid, arr);
+    }
+
+    function renderGmStrayGroups(gid, officialArr) {
+      const strayBox = document.getElementById("gmStrayGroupsBox");
+      const strayList = document.getElementById("gmStrayGroupsList");
+      if (!strayBox || !strayList) return;
+      const gradeSubs = allSubmissions.filter(s => s.gradeId === gid);
+      const strayMap = {};
+      gradeSubs.forEach((s) => {
+        const g = (s.studentGroup || "").trim();
+        if (g && !officialArr.includes(g)) (strayMap[g] = strayMap[g] || []).push(s);
+      });
+      const strayKeys = Object.keys(strayMap);
+      if (!strayKeys.length || !officialArr.length) {
+        strayBox.classList.add("hidden");
+        return;
+      }
+      strayBox.classList.remove("hidden");
+      strayList.innerHTML = "";
+      strayKeys.forEach((badGrp) => {
+        const rows = strayMap[badGrp];
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; background:#fff; padding:7px 9px; border-radius:9px; border:1px solid #fecaca;";
+        row.innerHTML = `
+          <span style="font-size:0.81rem; font-weight:800; color:#b91c1c;">⚠️ «${escapeHtml(badGrp)}» (${rows.length} سجل)</span>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <select class="input merge-target-sel" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+              ${officialArr.map(okG => `<option value="${escapeHtml(okG)}">دمج إلى: ${escapeHtml(okG)}</option>`).join("")}
+            </select>
+            <button type="button" class="btn btn-sm btn-primary merge-now-btn">🔄 دمج الآن</button>
+          </div>`;
+        row.querySelector(".merge-now-btn").addEventListener("click", async () => {
+          const targetGrp = row.querySelector(".merge-target-sel").value;
+          try {
+            for (let i = 0; i < rows.length; i += 400) {
+              const batch = db.batch();
+              rows.slice(i, i + 400).forEach((r) => batch.set(db.collection(r._col || COLS.submissions).doc(r._docId), { studentGroup: targetGrp }, { merge: true }));
+              await batch.commit();
+            }
+            showToast(`✅ تم دمج (${rows.length}) سجل من «${badGrp}» إلى «${targetGrp}»!`, "success");
+            setTimeout(() => renderGmList(), 450);
+          } catch (err) { showToast("⚠️ تعذر الدمج: " + err.message, "error"); }
+        });
+        strayList.appendChild(row);
+      });
     }
 
     document.getElementById("openGroupMgrBtn").addEventListener("click", () => {
@@ -4756,6 +5412,7 @@
         gmGradeSelect.appendChild(og);
       });
       gmGradeSelect.value = activeGradeId;
+      document.getElementById("gmPreventDupCodeChk").checked = preventDuplicateCodeGlobal;
       document.getElementById("gmRequireCodeChk").checked = requireRegisteredCode;
       document.getElementById("gmAllowManualChk").checked = allowManualGroup;
       renderGmList();
@@ -4791,16 +5448,19 @@
       }
       const btn = document.getElementById("gmSaveBtn"); btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
       try {
+        const preventDupVal = document.getElementById("gmPreventDupCodeChk").checked;
         await db.collection(COLS.settings).doc("groups_v1").set({
           byGrade: draftGroupsByGrade, rosters: draftRostersByGrade,
           allowManualGroup: document.getElementById("gmAllowManualChk").checked,
           requireRegisteredCode: document.getElementById("gmRequireCodeChk").checked,
+          preventDuplicateCode: preventDupVal,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         groupsByGrade = JSON.parse(JSON.stringify(draftGroupsByGrade));
         rostersByGrade = JSON.parse(JSON.stringify(draftRostersByGrade));
         allowManualGroup = document.getElementById("gmAllowManualChk").checked;
         requireRegisteredCode = document.getElementById("gmRequireCodeChk").checked;
+        preventDuplicateCodeGlobal = preventDupVal;
         renderAll();
         showToast("✅ تم حفظ المجموعات وقوائم الطلاب في السحابة!", "success");
         groupMgrModal.classList.add("hidden");
@@ -5623,15 +6283,25 @@
       document.getElementById("dbStatStudents").textContent = st.uniqueStudents;
       document.getElementById("dbStatRecords").textContent = `${st.totalSubs} (${st.totalCatalog} اختبار)`;
       document.getElementById("dbStatSize").textContent = `${st.sizeStr} / 1 GB`;
-      document.getElementById("dbStatReads").textContent = `${st.todayReads.toLocaleString("en-US")} / 50k`;
+      document.getElementById("dbStatReads").textContent = `${st.todayReads.toLocaleString("en-US")} / 50,000`;
+
+      const todayOpens = getTodayLocalOpens();
+      const dailyPct = Math.max(1, Math.min(100, st.readsPct));
+      const dailyLvl = st.readsPct >= 80 ? " danger" : (st.readsPct >= 50 ? " warn" : "");
+      const dFill = document.getElementById("dbDailyBarFill");
+      if (dFill) { dFill.className = "db-bar-fill" + dailyLvl; dFill.style.width = `${dailyPct.toFixed(1)}%`; }
+      const dLbl = document.getElementById("dbDailyBarLabel");
+      if (dLbl) dLbl.textContent = `⚡ الفتح اليومي: ${todayOpens} مرة • القراءات: ${st.todayReads.toLocaleString("en-US")} / 50,000 (~${st.readsPerOpen}/فتحة) • يتصفر تلقائياً بعد ${getMidnightResetCountdownText()}`;
+      const dPct = document.getElementById("dbDailyBarPct");
+      if (dPct) dPct.textContent = `${st.readsPct < 1 ? st.readsPct.toFixed(1) : Math.round(st.readsPct)}%`;
 
       const barFill = document.getElementById("dbHomeBarFill");
       barFill.className = "db-bar-fill" + (st.level === "warn" ? " warn" : (st.level === "danger" ? " danger" : ""));
-      barFill.style.width = `${st.barPct.toFixed(1)}%`;
+      barFill.style.width = `${Math.max(1, st.storagePct).toFixed(1)}%`;
 
       document.getElementById("dbHomeBarLabel").textContent =
-        `تكلفة الفتحة الواحدة: ~${st.readsPerOpen} قراءة • السعة المستخدمة: ${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}% من 1 GB`;
-      document.getElementById("dbHomeBarPct").textContent = `${Math.round(st.barPct)}%`;
+        `💾 سعة التخزين السحابي: ${st.sizeStr} (${st.storagePct < 0.1 ? "<0.1" : st.storagePct.toFixed(1)}% من 1 GB مجاني)`;
+      document.getElementById("dbHomeBarPct").textContent = `${st.storagePct < 1 ? st.storagePct.toFixed(1) : Math.round(st.storagePct)}%`;
 
       const projId = (CFG.firebaseConfig && CFG.firebaseConfig.projectId) || "";
       const consoleLink = document.getElementById("dbConsoleUsageLink");
@@ -6141,8 +6811,11 @@
       ctx.fillStyle = "#475569"; ctx.font = "700 22px Cairo, Tahoma, Arial";
       const gName = r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || "";
       ctx.fillText(`🎓 ${gName}  •  👥 ${r.studentGroup || ""}`, W - 78, 308);
-      ctx.fillStyle = th.border; ctx.font = "800 21px Cairo, Tahoma, Arial";
-      ctx.fillText(`📋 ${String(r.examTitle || "").slice(0, 58)}`, W - 78, 346);
+      const exObj = catalogById[r.examId] || {};
+      const fullCertTitle = (exObj.shortCertTitle && exObj.shortCertTitle.trim()) || String(r.examTitle || "");
+      ctx.fillStyle = th.border; ctx.font = "800 19px Cairo, Tahoma, Arial";
+      const titleLines = wrapCanvasText(ctx, `📋 ${fullCertTitle}`, W - 395).slice(0, 2);
+      titleLines.forEach((ln, li) => ctx.fillText(ln, W - 78, 338 + li * 24));
 
       ctx.fillStyle = pct >= 80 ? "#dcfce7" : (pct >= 60 ? "#dbeafe" : "#fee2e2");
       ctx.strokeStyle = pct >= 80 ? "#16a34a" : (pct >= 60 ? "#2563eb" : "#dc2626");
@@ -6201,6 +6874,15 @@
       }
 
       await drawTeacherStampAndSignature(ctx, 130, H - 142, th);
+      const customNoteEl = document.getElementById("scCustomFooterInput");
+      const footerNote = (customNoteEl && customNoteEl.value.trim()) || exObj.certFooterNote || brandingConfig.certFooterNote || "";
+      if (footerNote) {
+        ctx.fillStyle = "#fffbeb"; ctx.strokeStyle = "#fcd34d"; ctx.lineWidth = 2;
+        ctx.fillRect(245, H - 156, W - 300, 66); ctx.strokeRect(245, H - 156, W - 300, 66);
+        ctx.textAlign = "right"; ctx.fillStyle = "#92400e"; ctx.font = "800 19px Cairo, Tahoma, Arial";
+        const nLines = wrapCanvasText(ctx, `💬 ${footerNote}`, W - 335).slice(0, 2);
+        nLines.forEach((ln, li) => ctx.fillText(ln, W - 70, H - 127 + li * 24));
+      }
       ctx.fillStyle = th.foot; ctx.fillRect(30, H - 72, W - 60, 42);
       ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "700 19px Cairo, Tahoma, Arial";
       ctx.fillText(`${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()}) • ${r.dateStr || ""}`, W / 2, H - 44);
@@ -6219,6 +6901,9 @@
 
     function openStudentCardModal(r) {
       currentScRow = r;
+      const exObj = catalogById[r.examId] || {};
+      const inp = document.getElementById("scCustomFooterInput");
+      if (inp) inp.value = exObj.certFooterNote || brandingConfig.certFooterNote || "";
       studentCardModal.classList.remove("hidden");
       document.getElementById("scModalTitle").textContent = `🖼️ بطاقة نتيجة: ${r.studentName || ""}`;
       renderCurrentStudentCard();
@@ -6503,9 +7188,10 @@
         : Math.max(1, parseInt(selVal, 10) || 2);
       const warnMsg = document.getElementById("cpAntiCheatWarnMsg").value.trim();
       const lockMsg = document.getElementById("cpAntiCheatLockMsg").value.trim();
+      const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg },
-        enabled ? `🛡️ تم حفظ نظام مكافحة الغش (القفل عند الخروج رقم ${maxW})` : "🔓 تم إيقاف القفل التلقائي للغش في هذا الامتحان"
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup },
+        enabled ? `🛡️ تم حفظ الحماية (القفل عند الخروج رقم ${maxW}${preventDup ? " + منع تكرار الكود" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
 
@@ -6660,6 +7346,13 @@
             "تجنّب الخروج من شاشة الاختبار أثناء الحل [red](يتم رصد الغش وإغلاق الامتحان تلقائياً عند التكرار)[/red].",
             "احتفظ بنفس [b]الكود أو رقم الموبايل[/b] في كل الامتحانات ليتجمع ملفك الشامل تلقائياً."
           ].join("\n");
+      document.getElementById("uiShowMetaCountChk").checked = (ui.showMetaCount !== false);
+      document.getElementById("uiCustomMetaCountInput").value = ui.customMetaCountText || "";
+      document.getElementById("uiShowMetaTimeChk").checked = (ui.showMetaTime !== false);
+      document.getElementById("uiCustomMetaTimeInput").value = ui.customMetaTimeText || "";
+      document.getElementById("uiShowMetaGradeChk").checked = (ui.showMetaGradeBox !== false);
+      document.getElementById("uiShowRulesBoxChk").checked = (ui.showRulesBox !== false);
+      document.getElementById("uiStartBtnTextInput").value = ui.startBtnText || "";
       refreshUiLivePreview();
     }
 
@@ -6711,7 +7404,14 @@
         heroSubtitle: document.getElementById("uiHeroInput").value.trim(),
         startInstruction: document.getElementById("uiIntroInput").value.trim(),
         rulesTitle: document.getElementById("uiRulesTitleInput").value.trim(),
-        rulesItems: document.getElementById("uiRulesListInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+        rulesItems: document.getElementById("uiRulesListInput").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean),
+        showMetaCount: document.getElementById("uiShowMetaCountChk").checked,
+        customMetaCountText: document.getElementById("uiCustomMetaCountInput").value.trim(),
+        showMetaTime: document.getElementById("uiShowMetaTimeChk").checked,
+        customMetaTimeText: document.getElementById("uiCustomMetaTimeInput").value.trim(),
+        showMetaGradeBox: document.getElementById("uiShowMetaGradeChk").checked,
+        showRulesBox: document.getElementById("uiShowRulesBoxChk").checked,
+        startBtnText: document.getElementById("uiStartBtnTextInput").value.trim()
       };
     }
 
@@ -7030,6 +7730,597 @@
     document.getElementById("tcCopyTextBtn").addEventListener("click", () => {
       if (!lastTcText) return;
       navigator.clipboard.writeText(lastTcText).then(() => showToast("📋 تم نسخ مقارنة الأوائل للواتساب!", "success"));
+    });
+
+
+    // =========================================================================
+    // V4 MODULES: TABS + SHUFFLE + EXCEL ROSTER IMPORT + JSON BACKUP + PROGRESS CHART
+    // =========================================================================
+
+    // 1) تبويبات نافذة تحكم الاختبار + حفظ الرسالة والشهادة والعشوائية
+    document.querySelectorAll("#cpTabsBar .cp-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-cptab");
+        document.querySelectorAll("#cpTabsBar .cp-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("#examControlModal .cp-tab-panel").forEach(p => {
+          p.classList.toggle("hidden", p.id !== "cpTab_" + target);
+        });
+      });
+    });
+
+    document.getElementById("saveShuffleSettingsBtn").addEventListener("click", () => {
+      const sq = document.getElementById("cpShuffleQuestionsChk").checked;
+      const so = document.getElementById("cpShuffleOptionsChk").checked;
+      updateSelectedExamCatalog(
+        { shuffleQuestions: sq, shuffleOptions: so },
+        (sq || so) ? "🔀 تم تفعيل الخلط العشوائي لهذا الاختبار بنجاح!" : "↩️ تم إيقاف الخلط العشوائي (الترتيب الأصلي)"
+      );
+    });
+
+    document.getElementById("cpExamGreetMode").addEventListener("change", (e) => {
+      document.getElementById("cpExamGreetCustomWrap").classList.toggle("hidden", e.target.value !== "custom");
+    });
+
+    document.getElementById("saveExamGreetingBtn").addEventListener("click", () => {
+      const mode = document.getElementById("cpExamGreetMode").value || "inherit";
+      const txt = document.getElementById("cpExamGreetText").value.trim();
+      const hrs = parseInt(document.getElementById("cpExamGreetHours").value, 10) || 0;
+      const expMs = (mode === "custom" && hrs > 0) ? (Date.now() + hrs * 3600 * 1000) : 0;
+      if (mode === "custom" && !txt) { showToast("⚠️ اكتب نص الرسالة الخاصة أولاً.", "warn"); return; }
+      updateSelectedExamCatalog(
+        { examGreetingMode: mode, examGreetingText: txt, examGreetingExpiresAtMs: expMs },
+        mode === "hide" ? "🙈 تم إخفاء الشريط المتحرك في هذا الامتحان" : (mode === "custom" ? "📢 تم حفظ الرسالة الخاصة لهذا الامتحان فقط!" : "🔄 سيتبع هذا الامتحان إعداد الرسالة العامة")
+      );
+    });
+
+    document.getElementById("saveCertMetaBtn").addEventListener("click", () => {
+      const shortT = document.getElementById("cpShortCertTitle").value.trim();
+      const footN = document.getElementById("cpCertFooterNote").value.trim();
+      updateSelectedExamCatalog(
+        { shortCertTitle: shortT, certFooterNote: footN },
+        "🏅 تم حفظ الاسم المختصر وعبارة الشهادة لهذا الامتحان!"
+      );
+    });
+
+    document.getElementById("cpOpenOrganizerBtn").addEventListener("click", () => {
+      examControlModal.classList.add("hidden");
+      openExamOrganizerModal(activeExamId);
+    });
+
+    document.getElementById("scApplyFooterBtn").addEventListener("click", renderCurrentStudentCard);
+
+    const resetTodayBtn = document.getElementById("dbResetTodayCounterBtn");
+    if (resetTodayBtn) {
+      resetTodayBtn.addEventListener("click", () => {
+        try {
+          localStorage.setItem("fayroz_fb_reads_" + getTodayKey(), "0");
+          localStorage.setItem("fayroz_fb_opens_" + getTodayKey(), "1");
+        } catch (e) {}
+        renderDbHomeWidget();
+        showToast("🔄 تم تصفير عدّاد القراءات والفتح اليومي (ويتصفر تلقائياً كل يوم 12 ص)", "info");
+      });
+    }
+
+    // 2) استيراد وتصدير قوائم الطلاب من وإلى ملف Excel (.xlsx / .xls / .csv)
+    function parseCsvFallbackText(txt) {
+      return String(txt || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()).map((line) => {
+        const sep = line.includes("\t") ? "\t" : (line.includes(";") ? ";" : ",");
+        return line.split(sep).map(c => c.replace(/^"|"$/g, "").trim());
+      });
+    }
+
+    function readExcelOrCsvFileToRows(file) {
+      return new Promise((resolve, reject) => {
+        const isCsv = /\.csv$/i.test(file.name);
+        if (typeof XLSX !== "undefined") {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+              const firstSheet = wb.Sheets[wb.SheetNames[0]];
+              const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+              resolve(rows);
+            } catch (e) { reject(e); }
+          };
+          reader.onerror = reject;
+          reader.readAsArrayBuffer(file);
+        } else if (isCsv) {
+          const reader = new FileReader();
+          reader.onload = (ev) => resolve(parseCsvFallbackText(ev.target.result));
+          reader.onerror = reject;
+          reader.readAsText(file, "UTF-8");
+        } else {
+          reject(new Error("مكتبة قراءة Excel غير محمّلة حالياً (تأكد من الاتصال بالإنترنت أو احفظ الملف بصيغة CSV)."));
+        }
+      });
+    }
+
+    function convertSheetRowsToStudents(rawRows, autoGenCodes, startSeq) {
+      const cleaned = (rawRows || [])
+        .map(r => (Array.isArray(r) ? r.map(c => String(c ?? "").trim()) : []))
+        .filter(r => r.some(c => c.length > 0));
+      if (!cleaned.length) return [];
+
+      // اكتشاف صف العناوين تلقائياً (عربي أو إنجليزي)
+      let codeCol = -1, nameCol = -1, phoneCol = -1, groupCol = -1;
+      let startRow = 0;
+      const h0 = cleaned[0].map(c => normalizeArabic(c));
+      const hasHeader = h0.some(c => /كود|code|id|الاسم|اسم|name|موبايل|هاتف|تليفون|رقم|phone|مجموعه|group/.test(c));
+
+      if (hasHeader) {
+        startRow = 1;
+        h0.forEach((c, idx) => {
+          if (codeCol === -1 && /^(الكود|كود|كود الطالب|code|student code|id)$/.test(c)) codeCol = idx;
+          else if (nameCol === -1 && /(اسم|الاسم|الطالب|name)/.test(c)) nameCol = idx;
+          else if (phoneCol === -1 && /(موبايل|هاتف|تليفون|رقم|phone|mobile|whatsapp|واتس)/.test(c)) phoneCol = idx;
+          else if (groupCol === -1 && /(مجموعه|المجموعه|group|فصل)/.test(c)) groupCol = idx;
+        });
+      }
+
+      // إذا لم نجد عناوين واضحة نعتمد الترتيب الذكي للأعمدة
+      if (nameCol === -1) {
+        if (cleaned[startRow] && cleaned[startRow].length >= 2) {
+          const c0Digits = normalizeDigitsOnly(cleaned[startRow][0]);
+          const c1Digits = normalizeDigitsOnly(cleaned[startRow][1]);
+          if (c0Digits.length >= 2 && c0Digits.length >= cleaned[startRow][0].length - 2) {
+            codeCol = 0; nameCol = 1;
+            if (cleaned[startRow].length >= 3) phoneCol = 2;
+            if (cleaned[startRow].length >= 4) groupCol = 3;
+          } else if (c1Digits.length >= 2 && c1Digits.length >= cleaned[startRow][1].length - 2) {
+            nameCol = 0; codeCol = 1;
+            if (cleaned[startRow].length >= 3) phoneCol = 2;
+            if (cleaned[startRow].length >= 4) groupCol = 3;
+          } else {
+            nameCol = 0;
+            if (cleaned[startRow].length >= 2) phoneCol = 1;
+            if (cleaned[startRow].length >= 3) groupCol = 2;
+          }
+        } else {
+          nameCol = 0;
+        }
+      }
+
+      let seq = Math.max(101, Number(startSeq) || 101);
+      const out = [];
+      const seenCodes = new Set();
+
+      for (let i = startRow; i < cleaned.length; i++) {
+        const r = cleaned[i];
+        const name = (nameCol >= 0 ? (r[nameCol] || "") : "").trim();
+        let code = (codeCol >= 0 ? (r[codeCol] || "") : "").trim();
+        const phone = (phoneCol >= 0 ? (r[phoneCol] || "") : "").trim();
+        const grp = (groupCol >= 0 ? (r[groupCol] || "") : "").trim();
+
+        if (!name || name.length < 2) continue;
+        // تطبيع الأرقام العربية في الكود والموبايل
+        if (code) code = code.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).trim();
+        const cleanPhone = phone ? phone.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).trim() : "";
+
+        if (!code && autoGenCodes) {
+          while (seenCodes.has(String(seq))) seq++;
+          code = String(seq++);
+        }
+        if (code) seenCodes.add(code);
+
+        const formattedLine = [code, name, (cleanPhone && cleanPhone !== code) ? cleanPhone : ""].filter(Boolean).join(" - ");
+        out.push({ code, name, phone: cleanPhone, group: grp, line: formattedLine });
+      }
+      return out;
+    }
+
+    function exportStudentsToExcelFile(rowsData, filename) {
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.aoa_to_sheet(rowsData);
+        ws["!cols"] = [{ wch: 14 }, { wch: 30 }, { wch: 18 }, { wch: 16 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "قائمة الطلاب");
+        XLSX.writeFile(wb, filename);
+      } else {
+        const csv = rowsData.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename.replace(/\.xlsx$/i, ".csv");
+        a.click();
+      }
+    }
+
+    // تحميل نموذج Excel جاهز
+    document.getElementById("gmDownloadTemplateBtn").addEventListener("click", () => {
+      const sample = [
+        ["الكود", "اسم الطالب", "رقم الموبايل", "المجموعة"],
+        ["101", "أحمد محمد علي", "01012345678", "أولاد"],
+        ["102", "يوسف محمود حسن", "01098765432", "أولاد"],
+        ["201", "سارة إبراهيم خالد", "01122334455", "بنات"],
+        ["202", "مريم طارق سعيد", "01233445566", "بنات"]
+      ];
+      exportStudentsToExcelFile(sample, "نموذج_استيراد_طلاب_الفيروز.xlsx");
+      showToast("📄 تم تحميل نموذج Excel جاهز! عبّئ الأسماء والأكواد ثم ارفعه هنا.", "success", 4200);
+    });
+
+    // استيراد Excel لمجموعة واحدة مفتوحة
+    document.getElementById("gmGroupImportExcelBtn").addEventListener("click", () => {
+      document.getElementById("gmGroupExcelInput").value = "";
+      document.getElementById("gmGroupExcelInput").click();
+    });
+    document.getElementById("gmGroupExcelInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !editingRosterGroup) return;
+      try {
+        const rawRows = await readExcelOrCsvFileToRows(file);
+        const existingLines = gmRosterTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const autoGen = document.getElementById("gmAutoGenCodeChk").checked;
+        const students = convertSheetRowsToStudents(rawRows, autoGen, 101 + existingLines.length);
+        if (!students.length) { showToast("⚠️ لم يتم العثور على أسماء طلاب صالحة داخل الملف.", "warn"); return; }
+        const merged = [...new Set([...existingLines, ...students.map(s => s.line)])];
+        gmRosterTextarea.value = merged.join("\n");
+        showToast(`✅ تم استيراد (${students.length}) طالب إلى «${editingRosterGroup}»! اضغط «تطبيق القائمة» ثم «حفظ في السحابة».`, "success", 4500);
+      } catch (err) {
+        showToast("⚠️ تعذر قراءة الملف: " + err.message, "error", 4500);
+      }
+    });
+
+    // تصدير قائمة المجموعة الحالية إلى Excel (لتوزيع الأكواد على الطلاب)
+    document.getElementById("gmGroupExportExcelBtn").addEventListener("click", () => {
+      if (!editingRosterGroup) return;
+      const gid = gmGradeSelect.value;
+      const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid;
+      const lines = gmRosterTextarea.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) { showToast("القائمة فارغة حالياً.", "warn"); return; }
+      const aoa = [["الكود", "اسم الطالب", "رقم الموبايل", "المجموعة"]];
+      lines.forEach((ln) => {
+        const parts = ln.split(/\s*[-–—|,\t:]\s*/).map(p => p.trim()).filter(Boolean);
+        const p = parseRosterEntry(ln);
+        const phonePart = parts.length >= 3 ? parts[parts.length - 1] : "";
+        aoa.push([p.code || "", p.name || ln, phonePart, editingRosterGroup]);
+      });
+      exportStudentsToExcelFile(aoa, `أكواد_${gName}_${editingRosterGroup}.xlsx`);
+      showToast("📤 تم تصدير ملف Excel بالأكواد جاهز للطباعة والتوزيع!", "success");
+    });
+
+    // استيراد Excel للصف بالكامل (يوزّع تلقائياً على المجموعات أو المجموعة الأولى)
+    document.getElementById("gmBulkImportExcelBtn").addEventListener("click", () => {
+      document.getElementById("gmBulkExcelInput").value = "";
+      document.getElementById("gmBulkExcelInput").click();
+    });
+    document.getElementById("gmBulkExcelInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const gid = gmGradeSelect.value;
+      try {
+        const rawRows = await readExcelOrCsvFileToRows(file);
+        const autoGen = document.getElementById("gmAutoGenCodeChk").checked;
+        const students = convertSheetRowsToStudents(rawRows, autoGen, 101);
+        if (!students.length) { showToast("⚠️ لم يتم العثور على طلاب صالحين في الملف.", "warn"); return; }
+
+        const officialGrps = (draftGroupsByGrade[gid] = draftGroupsByGrade[gid] || ["أولاد", "بنات"]);
+        const rostersForG = (draftRostersByGrade[gid] = draftRostersByGrade[gid] || {});
+
+        let importedCnt = 0;
+        students.forEach((st) => {
+          let targetGrp = officialGrps[0] || "أولاد";
+          if (st.group) {
+            const matched = officialGrps.find(g => g === st.group || normalizeArabic(g) === normalizeArabic(st.group));
+            if (matched) targetGrp = matched;
+            else {
+              officialGrps.push(st.group);
+              targetGrp = st.group;
+            }
+          }
+          rostersForG[targetGrp] = rostersForG[targetGrp] || [];
+          if (!rostersForG[targetGrp].includes(st.line)) {
+            rostersForG[targetGrp].push(st.line);
+            importedCnt++;
+          }
+        });
+        renderGmList();
+        showToast(`✅ تم استيراد وتوزيع (${importedCnt}) طالب بنجاح! اضغط «💾 حفظ في السحابة» للاعتماد.`, "success", 4800);
+      } catch (err) {
+        showToast("⚠️ تعذر استيراد الملف: " + err.message, "error", 4500);
+      }
+    });
+
+    // تصدير أكواد الصف بالكامل في ملف Excel واحد
+    document.getElementById("gmExportGradeExcelBtn").addEventListener("click", () => {
+      const gid = gmGradeSelect.value;
+      const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid;
+      const grps = draftGroupsByGrade[gid] || [];
+      const rostersForG = draftRostersByGrade[gid] || {};
+      const aoa = [["الكود", "اسم الطالب", "رقم الموبايل", "المجموعة"]];
+      grps.forEach((g) => {
+        (rostersForG[g] || []).forEach((ln) => {
+          const parts = ln.split(/\s*[-–—|,\t:]\s*/).map(p => p.trim()).filter(Boolean);
+          const p = parseRosterEntry(ln);
+          const phonePart = parts.length >= 3 ? parts[parts.length - 1] : "";
+          aoa.push([p.code || "", p.name || ln, phonePart, g]);
+        });
+      });
+      if (aoa.length <= 1) { showToast("لا توجد قوائم طلاب محفوظة لهذا الصف بعد.", "warn"); return; }
+      exportStudentsToExcelFile(aoa, `أكواد_طلاب_${gName}_${new Date().toISOString().slice(0,10)}.xlsx`);
+      showToast(`📤 تم تصدير (${aoa.length - 1}) طالب بملف Excel جاهز للتوزيع!`, "success");
+    });
+
+    // 3) نسخة احتياطية كاملة بضغطة واحدة (JSON Backup) + استعادة المجموعات
+    document.getElementById("dbDownloadBackupBtn").addEventListener("click", () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        brand: getBrandName(),
+        teacher: getTeacherName(),
+        settings: {
+          branding_v1: brandingConfig,
+          groups_v1: {
+            byGrade: groupsByGrade,
+            rosters: rostersByGrade,
+            allowManualGroup,
+            requireRegisteredCode,
+            preventDuplicateCode: preventDuplicateCodeGlobal
+          }
+        },
+        catalog: catalogById,
+        submissions: allSubmissions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `fayroz_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast(`💾 تم تحميل نسخة احتياطية كاملة (${allSubmissions.length} سجل + ${Object.keys(catalogById).length} امتحان)!`, "success", 4200);
+    });
+
+    document.getElementById("dbRestoreGroupsBtn").addEventListener("click", () => {
+      document.getElementById("dbRestoreGroupsInput").value = "";
+      document.getElementById("dbRestoreGroupsInput").click();
+    });
+    document.getElementById("dbRestoreGroupsInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !db) return;
+      try {
+        const txt = await file.text();
+        const data = JSON.parse(txt);
+        const gData = data && data.settings && data.settings.groups_v1;
+        if (!gData || !gData.byGrade) { showToast("⚠️ ملف النسخة الاحتياطية لا يحتوي على بيانات المجموعات.", "warn"); return; }
+        const ok = await showConfirm({
+          title: "استعادة المجموعات وقوائم الطلاب",
+          message: "هل تريد استعادة المجموعات وقوائم الطلاب المسجلة من هذا الملف الاحتياطي إلى السحابة؟",
+          confirmText: "↩️ استعادة الآن", icon: "↩️"
+        });
+        if (!ok) return;
+        await db.collection(COLS.settings).doc("groups_v1").set({
+          ...gData, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast("✅ تمت استعادة المجموعات وقوائم الطلاب بنجاح!", "success");
+      } catch (err) {
+        showToast("⚠️ تعذرت قراءة ملف النسخة الاحتياطية: " + err.message, "error");
+      }
+    });
+
+    // 4) بطاقة تطور مستوى الطالب الأسبوعية (صورة HD برسم بياني لولي الأمر)
+    const studentProgressCardModal = document.getElementById("studentProgressCardModal");
+    let activeSpcTheme = "turquoise";
+    let lastSpcUrl = "";
+    let lastSpcFile = "student_progress.png";
+
+    async function generateStudentProgressCardPng(p) {
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+      const th = CARD_THEMES[activeSpcTheme] || CARD_THEMES.turquoise;
+      const doneExams = (p.exams || [])
+        .filter(ex => ex.latestPct !== null)
+        .slice()
+        .sort((a, b) => a.lastTs - b.lastTs)
+        .slice(-6); // آخر 6 امتحانات بترتيب زمني تصاعدي
+
+      const W = 1080;
+      const SCALE = 2; // 2160px Ultra-HD Retina PNG
+      const tableH = Math.max(1, doneExams.length) * 52 + 52;
+      const H = Math.max(1060, 690 + tableH + 175);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W * SCALE; canvas.height = H * SCALE;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(SCALE, SCALE);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.direction = "rtl";
+
+      // الخلفية والإطار
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, th.bg1); bg.addColorStop(0.5, th.bg2); bg.addColorStop(1, th.bg3);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = th.border; ctx.lineWidth = 12; ctx.strokeRect(18, 18, W - 36, H - 36);
+
+      // الهيدر
+      const hdrGrad = ctx.createLinearGradient(30, 30, W - 30, 190);
+      hdrGrad.addColorStop(0, th.hdr1); hdrGrad.addColorStop(0.6, th.hdr2); hdrGrad.addColorStop(1, th.hdr3);
+      ctx.fillStyle = hdrGrad; ctx.fillRect(30, 30, W - 60, 160);
+
+      const avatarImg = await loadImgSafe(brandingConfig.teacherAvatar);
+      if (avatarImg) {
+        ctx.save(); ctx.beginPath(); ctx.arc(W - 112, 110, 50, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+        ctx.drawImage(avatarImg, W - 162, 60, 100, 100); ctx.restore();
+        ctx.strokeStyle = th.accent; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(W - 112, 110, 50, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 36px Cairo, Tahoma, Arial";
+      ctx.fillText(getBrandName(), W / 2 - 18, 90);
+      ctx.fillStyle = th.accent; ctx.font = "800 22px Cairo, Tahoma, Arial";
+      ctx.fillText("تقرير متابعة وتطور مستوى الطالب — موجّه لولي الأمر", W / 2 - 18, 130);
+      ctx.fillStyle = th.sub; ctx.font = "700 19px Cairo, Tahoma, Arial";
+      ctx.fillText(`إشراف: ${getTeacherName()}   |   📞 ${getTeacherPhone()}`, W / 2 - 18, 166);
+
+      // كارت بيانات الطالب + مؤشر الاتجاه
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
+      ctx.fillRect(52, 212, W - 104, 128); ctx.strokeRect(52, 212, W - 104, 128);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#0f172a"; ctx.font = "900 33px Cairo, Tahoma, Arial";
+      ctx.fillText(`👤 ${p.studentName || "—"}`, W - 78, 260);
+      ctx.fillStyle = "#475569"; ctx.font = "700 21px Cairo, Tahoma, Arial";
+      ctx.fillText(`🎓 ${p.gradeName || ""}  •  👥 ${p.groupsList.join(" / ")}`, W - 78, 296);
+      ctx.fillStyle = th.border; ctx.font = "800 19px Cairo, Tahoma, Arial";
+      ctx.fillText(`📋 عدد الامتحانات: ${p.examsCount}   •   المتوسط العام: ${p.avgPct !== null ? p.avgPct + "%" : "—"}`, W - 78, 326);
+
+      // شارة اتجاه المستوى
+      let trendTxt = "🌟 بداية موفقة";
+      let trendBg = "#eff6ff", trendBd = "#93c5fd", trendFg = "#1d4ed8";
+      if (doneExams.length >= 2) {
+        const diff = doneExams[doneExams.length - 1].latestPct - doneExams[0].latestPct;
+        if (diff >= 5) { trendTxt = `📈 صعود (+${diff}%)`; trendBg = "#dcfce7"; trendBd = "#16a34a"; trendFg = "#15803d"; }
+        else if (diff <= -5) { trendTxt = `📉 تراجع (${diff}%)`; trendBg = "#fee2e2"; trendBd = "#dc2626"; trendFg = "#b91c1c"; }
+        else { trendTxt = "⚖️ مستوى ثابت"; trendBg = "#fef3c7"; trendBd = "#d97706"; trendFg = "#b45309"; }
+      }
+      ctx.fillStyle = trendBg; ctx.strokeStyle = trendBd; ctx.lineWidth = 2.5;
+      ctx.fillRect(72, 232, 230, 88); ctx.strokeRect(72, 232, 230, 88);
+      ctx.textAlign = "center";
+      ctx.fillStyle = trendFg; ctx.font = "900 28px Cairo, Tahoma, Arial";
+      ctx.fillText(p.avgPct !== null ? `${p.avgPct}%` : "—", 187, 272);
+      ctx.font = "800 19px Cairo, Tahoma, Arial";
+      ctx.fillText(trendTxt, 187, 305);
+
+      // صندوق الرسم البياني لتطور الدرجات
+      const chX = 52, chY = 360, chW = W - 104, chH = 295;
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
+      ctx.fillRect(chX, chY, chW, chH); ctx.strokeRect(chX, chY, chW, chH);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = th.border; ctx.font = "900 22px Cairo, Tahoma, Arial";
+      ctx.fillText(`📊 المنحنى البياني لتطور الدرجات (آخر ${doneExams.length} امتحانات):`, W - 74, chY + 34);
+
+      const plotL = chX + 68, plotR = chX + chW - 42, plotT = chY + 56, plotB = chY + chH - 46;
+      const plotW = plotR - plotL, plotH = plotB - plotT;
+
+      // خطوط الشبكة الأفقية (0% - 25% - 50% - 75% - 100%)
+      [0, 25, 50, 75, 100].forEach((val) => {
+        const gy = plotB - (val / 100) * plotH;
+        ctx.save();
+        ctx.strokeStyle = val === 0 ? "#94a3b8" : "#e2e8f0";
+        ctx.lineWidth = val === 0 ? 1.8 : 1;
+        if (val > 0) ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(plotL, gy); ctx.lineTo(plotR, gy); ctx.stroke();
+        ctx.restore();
+        ctx.textAlign = "right"; ctx.fillStyle = "#64748b"; ctx.font = "700 15px Cairo, Tahoma, Arial";
+        ctx.fillText(`${val}%`, plotL - 10, gy + 5);
+      });
+
+      if (doneExams.length > 0) {
+        const pts = doneExams.map((ex, i) => {
+          const px = doneExams.length === 1 ? (plotL + plotW / 2) : (plotL + (i / (doneExams.length - 1)) * plotW);
+          const py = plotB - (Math.max(0, Math.min(100, Number(ex.latestPct) || 0)) / 100) * plotH;
+          return { x: px, y: py, pct: Number(ex.latestPct) || 0, label: `اختبار ${i + 1}` };
+        });
+
+        // تعبئة متدرجة تحت المنحنى
+        if (pts.length >= 2) {
+          const areaGrad = ctx.createLinearGradient(0, plotT, 0, plotB);
+          areaGrad.addColorStop(0, "rgba(15, 118, 110, 0.25)");
+          areaGrad.addColorStop(1, "rgba(15, 118, 110, 0.02)");
+          ctx.fillStyle = areaGrad;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, plotB);
+          pts.forEach(pt => ctx.lineTo(pt.x, pt.y));
+          ctx.lineTo(pts[pts.length - 1].x, plotB);
+          ctx.closePath();
+          ctx.fill();
+
+          // خط المنحنى
+          ctx.strokeStyle = th.border; ctx.lineWidth = 4.5; ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          pts.forEach(pt => ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+        }
+
+        // النقاط والقيم
+        pts.forEach((pt) => {
+          ctx.fillStyle = "#ffffff"; ctx.strokeStyle = th.border; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0f172a"; ctx.font = "900 18px Cairo, Tahoma, Arial";
+          ctx.fillText(`${pt.pct}%`, pt.x, Math.max(plotT + 14, pt.y - 16));
+          ctx.fillStyle = "#475569"; ctx.font = "800 15px Cairo, Tahoma, Arial";
+          ctx.fillText(pt.label, pt.x, plotB + 26);
+        });
+      }
+
+      // جدول الامتحانات
+      let ty = chY + chH + 22;
+      ctx.fillStyle = th.tblHdr; ctx.fillRect(52, ty, W - 104, 46);
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 20px Cairo, Tahoma, Arial";
+      ctx.textAlign = "center"; ctx.fillText("#", W - 82, ty + 30);
+      ctx.textAlign = "right"; ctx.fillText("اسم الامتحان", W - 122, ty + 30);
+      ctx.textAlign = "center"; ctx.fillText("الدرجة", 330, ty + 30);
+      ctx.fillText("النسبة", 190, ty + 30);
+      ty += 46;
+
+      doneExams.forEach((ex, i) => {
+        const exObj = catalogById[ex.examId] || {};
+        const shortTitle = (exObj.shortCertTitle && exObj.shortCertTitle.trim()) || ex.examTitle || ex.examId;
+        ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#f1f5f9";
+        ctx.fillRect(52, ty, W - 104, 50);
+        ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.strokeRect(52, ty, W - 104, 50);
+
+        ctx.textAlign = "center"; ctx.fillStyle = "#475569"; ctx.font = "900 19px Cairo, Tahoma, Arial";
+        ctx.fillText(String(i + 1), W - 82, ty + 32);
+        ctx.textAlign = "right"; ctx.fillStyle = "#0f172a"; ctx.font = "800 19px Cairo, Tahoma, Arial";
+        ctx.fillText(String(shortTitle).slice(0, 44), W - 122, ty + 32);
+        ctx.textAlign = "center"; ctx.fillStyle = th.border; ctx.font = "900 20px Cairo, Tahoma, Arial";
+        ctx.fillText(`${ex.latestScore}/${ex.latestTotal}`, 330, ty + 32);
+        ctx.fillStyle = ex.latestPct >= 80 ? "#15803d" : (ex.latestPct >= 60 ? "#1d4ed8" : "#dc2626");
+        ctx.fillText(`${ex.latestPct}%`, 190, ty + 32);
+        ty += 50;
+      });
+
+      // ملاحظة المعلم + الختم/التوقيع + التذييل
+      const noteTxt = (document.getElementById("spcNoteInput") && document.getElementById("spcNoteInput").value.trim()) || brandingConfig.certFooterNote || "";
+      if (noteTxt) {
+        ctx.fillStyle = "#fffbeb"; ctx.strokeStyle = "#fcd34d"; ctx.lineWidth = 2;
+        ctx.fillRect(245, H - 156, W - 300, 66); ctx.strokeRect(245, H - 156, W - 300, 66);
+        ctx.textAlign = "right"; ctx.fillStyle = "#92400e"; ctx.font = "800 19px Cairo, Tahoma, Arial";
+        const nLines = wrapCanvasText(ctx, `💬 ${noteTxt}`, W - 335).slice(0, 2);
+        nLines.forEach((ln, li) => ctx.fillText(ln, W - 70, H - 127 + li * 24));
+      }
+
+      await drawTeacherStampAndSignature(ctx, 130, H - 134, th);
+      ctx.fillStyle = th.foot; ctx.fillRect(30, H - 70, W - 60, 40);
+      ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "700 18px Cairo, Tahoma, Arial";
+      ctx.fillText(`${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()}) • ${new Date().toLocaleDateString("ar-EG")}`, W / 2, H - 43);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    async function renderCurrentSpcCard() {
+      if (!activePortfolioForCard) return;
+      const stage = document.getElementById("spcPreviewStage");
+      stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة التطور بجودة HD...</div>`;
+      lastSpcFile = `تطور_${(activePortfolioForCard.studentName || "طالب").replace(/\s+/g, "_")}.png`;
+      lastSpcUrl = await generateStudentProgressCardPng(activePortfolioForCard);
+      stage.innerHTML = `<img src="${lastSpcUrl}" alt="بطاقة تطور الطالب" />`;
+    }
+
+    document.getElementById("spProgressCardBtn").addEventListener("click", () => {
+      if (!activePortfolioForCard) return;
+      const doneCnt = (activePortfolioForCard.exams || []).filter(e => e.latestPct !== null).length;
+      if (!doneCnt) { showToast("⚠️ لا توجد امتحانات مكتملة لهذا الطالب لرسم بطاقة التطور.", "warn"); return; }
+      document.getElementById("spcModalTitle").textContent = `📈 بطاقة تطور: ${activePortfolioForCard.studentName}`;
+      document.getElementById("spcNoteInput").value = brandingConfig.certFooterNote || "";
+      studentProgressCardModal.classList.remove("hidden");
+      renderCurrentSpcCard();
+    });
+    document.getElementById("closeSpcModalBtn").addEventListener("click", () => studentProgressCardModal.classList.add("hidden"));
+    document.getElementById("spcRefreshBtn").addEventListener("click", renderCurrentSpcCard);
+    document.querySelectorAll("#spcThemeBar .card-theme-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeSpcTheme = b.getAttribute("data-ct") || "turquoise";
+        document.querySelectorAll("#spcThemeBar .card-theme-pill").forEach(x => x.classList.toggle("active", x === b));
+        renderCurrentSpcCard();
+      });
+    });
+    document.getElementById("spcShareBtn").addEventListener("click", () => { if (lastSpcUrl) shareOrDownloadCanvasPng(lastSpcUrl, lastSpcFile); });
+    document.getElementById("spcDownloadBtn").addEventListener("click", () => {
+      if (!lastSpcUrl) return;
+      const a = document.createElement("a"); a.download = lastSpcFile; a.href = lastSpcUrl; a.click();
+      showToast("💾 تم تحميل بطاقة تطور الطالب بجودة HD!", "success");
     });
 
   </script>
