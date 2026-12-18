@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جاري فتح الاختبار — الفيروز في العلوم والكيمياء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="exam-config.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: linear-gradient(155deg, #0f766e 0%, #0d9488 45%, #115e59 100%);
+      color: #0f172a;
+    }
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      border: 2px solid #99f6e4;
+    }
+    .badge {
+      display: inline-block;
+      background: #f0fdfa;
+      color: #0f766e;
+      border: 1.5px solid #99f6e4;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+    .spinner {
+      width: 52px;
+      height: 52px;
+      border: 5px solid #ccfbf1;
+      border-top-color: #0f766e;
+      border-radius: 50%;
+      margin: 8px auto 14px;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 1.15rem; font-weight: 900; color: #0f172a; margin-bottom: 6px; line-height: 1.5; }
+    p { font-size: 0.88rem; font-weight: 700; color: #475569; line-height: 1.65; margin-bottom: 14px; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      border: none;
+      cursor: pointer;
+    }
+    .btn.wa { background: linear-gradient(135deg, #15803d, #16a34a); margin-top: 8px; }
+    .hidden { display: none !important; }
+    .err-ico { font-size: 2.4rem; margin-bottom: 8px; }
+    .foot { margin-top: 14px; font-size: 0.77rem; font-weight: 800; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="brandBadge" class="badge">الفيروز في العلوم والكيمياء</div>
+    <div id="loadingBox">
+      <div class="spinner"></div>
+      <h1 id="statusTitle">جاري فتح الاختبار...</h1>
+      <p id="statusSub">لحظة واحدة ويتم تحويلك تلقائياً إلى صفحة الاختبار.</p>
+      <a id="manualOpenBtn" href="#" class="btn hidden">🚀 اضغط هنا لفتح الاختبار الآن</a>
+    </div>
+    <div id="errorBox" class="hidden">
+      <div class="err-ico">🔗</div>
+      <h1 style="color:#b91c1c;">الرابط المختصر غير صالح أو تم حذفه</h1>
+      <p id="errorDesc">تأكد من الرابط المختصر أو تواصل مع الأستاذ للحصول على رابط الاختبار الصحيح.</p>
+      <a id="waTeacherBtn" href="#" target="_blank" class="btn wa">📲 تواصل مع الأستاذ عبر واتساب</a>
+    </div>
+    <div id="teacherFoot" class="foot">الأستاذ يحيى علي الزيادي • 01004999884</div>
+  </div>
+
+  <script>
+    (function () {
+      var cfg = window.FAYROZ_EXAM_CONFIG || {};
+      var cols = cfg.collections || { settings: "fayroz_exam_settings", catalog: "fayroz_exams_catalog" };
+      var brandName = cfg.brandName || "الفيروز في العلوم والكيمياء";
+      var teacherName = cfg.teacherName || "الأستاذ يحيى علي الزيادي";
+      var teacherPhone = cfg.teacherPhoneDisplay || "01004999884";
+      var waNum = (cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+
+      document.getElementById("brandBadge").textContent = brandName;
+      document.getElementById("teacherFoot").textContent = teacherName + " • " + teacherPhone;
+      document.getElementById("waTeacherBtn").href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent("السلام عليكم يا أستاذ، الرابط المختصر للاختبار لا يعمل عندي.");
+
+      function showErr(msg) {
+        document.getElementById("loadingBox").classList.add("hidden");
+        document.getElementById("errorBox").classList.remove("hidden");
+        if (msg) document.getElementById("errorDesc").textContent = msg;
+      }
+
+      function normalizeShortCode(raw) {
+        var ar = "٠١٢٣٤٥٦٧٨٩";
+        return String(raw || "").trim()
+          .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+          .replace(/[^a-zA-Z0-9_\-]/g, "")
+          .toLowerCase();
+      }
+
+      var sp = new URLSearchParams(window.location.search);
+      var rawCode = sp.get("c") || sp.get("code") || (window.location.hash ? window.location.hash.slice(1) : "");
+      var code = normalizeShortCode(rawCode);
+
+      if (!code) {
+        showErr("لم يتم العثور على كود الاختبار داخل الرابط.");
+        return;
+      }
+
+      if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
+        showErr("تعذر تحميل إعدادات النظام. تأكد من وجود ملف exam-config.js بجانب e.html.");
+        return;
+      }
+
+      if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
+      var db = firebase.firestore();
+
+      function resolveFinalUrl(d) {
+        var baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+        var dest = "";
+        if (d.relativePath && String(d.relativePath).trim()) {
+          var rel = String(d.relativePath).trim().replace(/^\/+/, "");
+          dest = /^https?:\/\//i.test(rel) ? rel : (baseDir + rel);
+        } else if (d.targetUrl && /^https?:\/\//i.test(d.targetUrl)) {
+          dest = d.targetUrl;
+        }
+        if (!dest) return "";
+        // تمرير أي معاملات إضافية مثل reset=fayroz أو teacher_try
+        try {
+          var destUrl = new URL(dest, window.location.href);
+          sp.forEach(function (val, key) {
+            if (key !== "c" && key !== "code" && !destUrl.searchParams.has(key)) {
+              destUrl.searchParams.set(key, val);
+            }
+          });
+          return destUrl.toString();
+        } catch (e) {
+          return dest;
+        }
+      }
+
+      db.collection(cols.settings).doc("short_link_" + code).get().then(function (doc) {
+        if (!doc.exists) {
+          showErr("الكود المختصر (" + code + ") غير مسجّل أو تم تغييره.");
+          return;
+        }
+        var d = doc.data() || {};
+        var finalUrl = resolveFinalUrl(d);
+        if (!finalUrl) {
+          showErr("رابط الاختبار المرتبط بهذا الكود غير مكتمل.");
+          return;
+        }
+        if (d.examTitle) {
+          document.getElementById("statusTitle").textContent = d.examTitle;
+          document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "جاري الدخول للاختبار الآن...";
+        }
+        var btn = document.getElementById("manualOpenBtn");
+        btn.href = finalUrl;
+        setTimeout(function () { btn.classList.remove("hidden"); }, 1400);
+        window.location.replace(finalUrl);
+      }).catch(function () {
+        showErr("تعذر الاتصال بقاعدة البيانات. تأكد من اتصالك بالإنترنت وحاول مجدداً.");
+      });
+    })();
+  </script>
+</body>
+</html>

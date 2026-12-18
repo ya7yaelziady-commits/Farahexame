@@ -10,6 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <script src="exam-config.js"></script>
   <style>
     :root {
@@ -2105,6 +2106,8 @@
               <a id="quickPreviewExamBtn" href="#" target="_blank" class="btn btn-sm btn-profile-sm hidden" title="معاينة سريعة بدون تسجيل في القاعدة">👑 معاينة</a>
               <a id="quickStudentSimBtn" href="#" target="_blank" class="btn btn-sm btn-sim-sm hidden" title="دخول كطالب حقيقي بكود تجريبي جديد في كل مرة (يسجّل الدرجة والغش والشهادة فعلياً)">🧪 تجربة كطالب</a>
               <button id="quickCopyLinkBtn" type="button" class="btn btn-soft btn-sm">📋 نسخ الرابط</button>
+              <button id="quickShortLinkBtn" type="button" class="btn btn-primary btn-sm" title="إنشاء ونسخ رابط مختصر (e.html?c=...)">🔗 مختصر</button>
+              <button id="quickQrBtn" type="button" class="btn btn-amber btn-sm" title="بطاقة QR Code والرابط المختصر للطباعة والواتس">📱 QR</button>
             </div>
           </div>
 
@@ -2307,6 +2310,7 @@
         <a id="openExamLink" href="#" target="_blank" class="btn btn-violet btn-sm hidden">👑 معاينة بدون حفظ</a>
         <a id="openStudentSimLink" href="#" target="_blank" class="btn btn-sim-sm btn-sm hidden">🧪 تجربة كطالب حقيقي</a>
         <button id="copyExamLinkBtn" type="button" class="btn btn-primary btn-sm hidden">📋 نسخ الرابط</button>
+        <button id="cpShortQrBtn" type="button" class="btn btn-amber btn-sm hidden">🔗 رابط مختصر و QR</button>
         <button id="openAnswerKeyBtn" type="button" class="btn btn-soft btn-sm">📄 نموذج الإجابة</button>
         <button id="openRadarBtn" type="button" class="btn btn-amber btn-sm">🎯 رادار الأصعب</button>
         <button id="openQuestionEditorBtn" type="button" class="btn btn-primary btn-sm">✏️ تعديل الأسئلة</button>
@@ -2992,8 +2996,11 @@
         <div style="font-size:0.78rem; color:#1e40af; font-weight:700;">احفظ نسخة كاملة من الإعدادات والمجموعات وقوائم الطلاب والامتحانات وجميع الدرجات على موبايلك قبل أي تصفير أو تنظيف.</div>
         <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
           <button id="dbDownloadBackupBtn" type="button" class="btn btn-primary btn-sm">💾 تحميل نسخة احتياطية كاملة (JSON)</button>
+          <button id="dbExportYearExcelBtn" type="button" class="btn btn-success btn-sm">📊 تصدير أرشيف Excel سنوي (ورقة لكل صف)</button>
           <input type="file" id="dbRestoreGroupsInput" accept=".json" class="hidden" />
-          <button id="dbRestoreGroupsBtn" type="button" class="btn btn-outline btn-sm">↩️ استعادة المجموعات وقوائم الطلاب من نسخة</button>
+          <button id="dbRestoreGroupsBtn" type="button" class="btn btn-outline btn-sm">↩️ استعادة المجموعات والطلاب</button>
+          <input type="file" id="dbRestoreSubsInput" accept=".json" class="hidden" />
+          <button id="dbRestoreSubsBtn" type="button" class="btn btn-outline btn-sm">↩️ استعادة الدرجات من نسخة</button>
         </div>
       </div>
 
@@ -3028,6 +3035,17 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="dbCleanGradeSelect" class="input" style="flex:1; min-width:190px; padding:7px 10px;"></select>
           <button id="dbDeleteGradeBtn" type="button" class="btn btn-sm btn-danger">🗑️ حذف تسليمات الصف</button>
+        </div>
+      </div>
+
+
+      <div class="db-clean-card danger-box" style="background:linear-gradient(135deg,#fff1f2,#fef2f2); border:2px solid #f87171;">
+        <div style="font-weight:900; font-size:0.9rem; color:#991b1b;">🎓 إغلاق العام الدراسي — تصفير درجات كل الصفوف معاً (مع بقاء الامتحانات 100%):</div>
+        <div id="dbAllYearSubsInfo" style="font-size:0.78rem; color:#7f1d1d; font-weight:700; line-height:1.6;">
+          يمسح جميع درجات الطلاب في كل الصفوف + طلبات الإخوة وأكواد OTP المنتهية لتفريغ قاعدة البيانات للدفعة الجديدة، <strong>مع الإبقاء التام على جميع الامتحانات وروابطها المختصرة والمجموعات والشهادات وإعداداتك</strong>.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
+          <button id="dbDeleteAllYearSubsBtn" type="button" class="btn btn-sm btn-danger">🧹 تصفير درجات العام بالكامل (مع بقاء الامتحانات)</button>
         </div>
       </div>
 
@@ -3792,16 +3810,26 @@
             </div>
           </div>
 
-          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <span style="font-size:0.75rem; font-weight:800; color:#475569;">🧪 اسم تجريبي للمعاينة:</span>
-            <input type="text" id="csSampleNameInput" class="input" style="flex:1; min-width:150px; padding:5px 9px; font-size:0.8rem;" value="أحمد محمد علي الزيادي" />
-            <button id="csResetPosBtn" type="button" class="btn btn-soft btn-sm">↩️ مواضع افتراضية</button>
+          <div style="background:#fff; border:1.5px dashed #0d9488; border-radius:11px; padding:8px 9px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px;">
+              <strong style="font-size:0.79rem; color:#0f766e;">🏅 وضع الشهادة الحرة / المعاينة (اكتب الاسم والدرجة يدوياً لطلاب الحصص والورقي):</strong>
+              <button id="csResetPosBtn" type="button" class="btn btn-soft btn-sm">↩️ مواضع افتراضية</button>
+            </div>
+            <div class="cp-two-col">
+              <input type="text" id="csSampleNameInput" class="input" style="padding:5px 9px; font-size:0.8rem;" value="أحمد محمد علي الزيادي" placeholder="👤 اسم الطالب..." />
+              <input type="text" id="csSampleScoreInput" class="input" style="padding:5px 9px; font-size:0.8rem;" value="الدرجة: 29 / 30 (97%)" placeholder="🎯 الدرجة أو التقدير..." />
+            </div>
+            <div class="cp-two-col">
+              <input type="text" id="csSampleExamInput" class="input" style="padding:5px 9px; font-size:0.8rem;" value="الشامل الخامس — الصف الثاني الإعدادي" placeholder="📋 اسم الامتحان أو سبب التكريم..." />
+              <input type="text" id="csSampleNoteInput" class="input" style="padding:5px 9px; font-size:0.8rem;" value="" placeholder="💬 عبارة تشجيعية (اتركها فارغة للعبارة الافتراضية)..." />
+            </div>
           </div>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button id="csSaveLayoutBtn" type="button" class="btn btn-success" style="flex:1;">💾 حفظ أماكن وتصميم هذه الشهادة في السحابة</button>
-          <button id="csDownloadSampleBtn" type="button" class="btn btn-primary">👁️ تصدير معاينة HD</button>
+          <button id="csSaveLayoutBtn" type="button" class="btn btn-success" style="flex:1;">💾 حفظ أماكن وتصميم الشهادة</button>
+          <button id="csDownloadSampleBtn" type="button" class="btn btn-primary">💾 تحميل الشهادة HD</button>
+          <button id="csShareSampleBtn" type="button" class="btn btn-amber">📤 مشاركة واتساب</button>
         </div>
       </div>
     </div>
@@ -3848,18 +3876,22 @@
         <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4;">
           <label style="color:#0f766e;">🔑 إعداد وتوليد كود السماح لمرة واحدة:</label>
 
-          <!-- فلاتر علوية للصف ونوع الامتحان -->
-          <div class="cp-two-col">
+          <!-- فلاتر علوية للصف والوحدة ونوع الامتحان -->
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
             <div>
-              <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">🎓 فلتر الصف الدراسي:</div>
+              <div style="font-size:0.72rem; font-weight:800; color:#475569; margin-bottom:3px;">🎓 الصف الدراسي:</div>
               <select id="sibOtpGradeFilter" class="nav-select"></select>
             </div>
             <div>
-              <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">📂 فلتر نوع الامتحان:</div>
+              <div style="font-size:0.72rem; font-weight:800; color:#475569; margin-bottom:3px;">📚 الوحدة / التبويب:</div>
+              <select id="sibOtpUnitFilter" class="nav-select"><option value="all">كل الوحدات</option></select>
+            </div>
+            <div>
+              <div style="font-size:0.72rem; font-weight:800; color:#475569; margin-bottom:3px;">📂 النوع:</div>
               <select id="sibOtpTypeFilter" class="nav-select">
-                <option value="all">الكل (وحدات + شاملة)</option>
-                <option value="comprehensive">⭐ الامتحانات الشاملة فقط (SH1 / SH2)</option>
-                <option value="units">📘 امتحانات الوحدات فقط (U1..U8)</option>
+                <option value="all">الكل</option>
+                <option value="comprehensive">⭐ شاملة فقط</option>
+                <option value="units">📘 وحدات/دروس</option>
               </select>
             </div>
           </div>
@@ -3868,7 +3900,8 @@
           <div>
             <div style="font-size:0.74rem; font-weight:800; color:#475569; margin-bottom:3px;">🎯 نطاق تطبيق الكود:</div>
             <select id="sibOtpScopeSel" class="nav-select">
-              <option value="single" selected>🎯 امتحان واحد محدد فقط (تختاره من الأسفل)</option>
+              <option value="single" selected>🎯 درس / امتحان واحد محدد فقط (تختاره من الأسفل)</option>
+              <option value="unit">📚 كل امتحانات الوحدة المختارة (لمرة واحدة)</option>
               <option value="comprehensive">⭐ كل الامتحانات الشاملة (للصف المختار / أو كل الصفوف)</option>
               <option value="grade">🎓 كل امتحانات الصف المختار (لمرة واحدة)</option>
               <option value="any">🌍 أي امتحان عام (لمرة واحدة)</option>
@@ -3926,6 +3959,45 @@
         </div>
 
         <div id="sibOtpList" style="display:flex; flex-direction:column; gap:7px; max-height:36vh; overflow-y:auto;"></div>      </div>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 28: SHORT LINK & BRANDED QR CODE CARD (V11)                      -->
+  <!-- ===================================================================== -->
+  <div id="shortLinkQrModal" class="modal-backdrop hidden" style="z-index:1720;">
+    <div class="modal modal-sm" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">🔗 الرابط المختصر وبطاقة QR Code</h3>
+          <div id="slQrExamTitle" style="font-size:0.77rem; color:#64748b; font-weight:800;"></div>
+        </div>
+        <button id="closeShortLinkQrBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:10px;">
+        <label style="color:#0f766e;">🔗 الرابط المختصر الدائم (يعمل عبر ملف e.html تلقائياً):</label>
+        <input type="text" id="slShortUrlInput" class="input" dir="ltr" readonly style="text-align:center; font-weight:900; color:#0f766e; background:#fff;" />
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button id="slCopyShortBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">📋 نسخ الرابط المختصر</button>
+          <button id="slCopyWaShortBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">📲 نسخ رسالة واتس جاهزة</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; margin-top:4px; padding-top:7px; border-top:1px dashed #99f6e4;">
+          <span style="font-size:0.75rem; font-weight:800; color:#334155; white-space:nowrap;">✏️ تخصيص الكود:</span>
+          <input type="text" id="slCustomCodeInput" class="input" dir="ltr" style="flex:1; text-align:center; padding:5px 8px; font-size:0.84rem;" placeholder="مثال: 101 أو p2u5" />
+          <button id="slSaveCustomCodeBtn" type="button" class="btn btn-amber btn-sm">💾 حفظ الكود</button>
+        </div>
+      </div>
+
+      <div id="slQrPreviewStage" class="img-preview-stage" style="margin:8px 0;">
+        <div style="color:#fff; padding:20px; font-weight:800;">⏳ جاري رسم بطاقة الـ QR...</div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="slDownloadQrBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل بطاقة QR للطباعة</button>
+        <button id="slShareQrBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة QR على واتساب</button>
+      </div>
     </div>
   </div>
 
@@ -4022,6 +4094,8 @@
     let customCertTemplatesMap = {};
     let siblingRequestsList = [];
     let siblingOtpsList = [];
+    let shortLinksByExamId = {};
+    let shortLinksByCode = {};
     let knownPendingSibReqIds = new Set();
     let sibReqsInitialDone = false;
     let newSubmissions = [];
@@ -4844,6 +4918,18 @@
         if (typeof renderSiblingOtpList === "function") renderSiblingOtpList();
       }, () => {});
 
+      // مزامنة الروابط المختصرة (short_link)
+      db.collection(COLS.settings).where("type", "==", "short_link").onSnapshot((snap) => {
+        addTodayLocalReads(snap.size);
+        shortLinksByExamId = {};
+        shortLinksByCode = {};
+        snap.forEach((d) => {
+          const data = { id: d.id, ...d.data() };
+          if (data.code) shortLinksByCode[String(data.code).toLowerCase()] = data;
+          if (data.examId) shortLinksByExamId[data.examId] = data;
+        });
+      }, () => {});
+
       // مزامنة قوالب الشهادات المرفوعة المنفصلة (cert_tpl_*)
       db.collection(COLS.settings).where("type", "==", "custom_cert_template").onSnapshot((snap) => {
         addTodayLocalReads(snap.size);
@@ -5215,6 +5301,7 @@
         openLink.classList.remove("hidden");
         if (simLink) { simLink.href = buildStudentSimHref(href); simLink.classList.remove("hidden"); }
         copyBtn.classList.remove("hidden");
+        const slBtn = document.getElementById("cpShortQrBtn"); if (slBtn) slBtn.classList.remove("hidden");
         quickPrev.href = buildTeacherPreviewHref(href);
         quickPrev.classList.remove("hidden");
         if (quickSim) { quickSim.href = buildStudentSimHref(href); quickSim.classList.remove("hidden"); }
@@ -5222,6 +5309,7 @@
         openLink.classList.add("hidden");
         if (simLink) simLink.classList.add("hidden");
         copyBtn.classList.add("hidden");
+        const slBtn = document.getElementById("cpShortQrBtn"); if (slBtn) slBtn.classList.add("hidden");
         quickPrev.classList.add("hidden");
         if (quickSim) quickSim.classList.add("hidden");
       }
@@ -7060,7 +7148,7 @@
               📁 ${escapeHtml(ex.filePath || ex.fileName || "—")}
             </div>
             <div style="display:flex; gap:6px; flex-shrink:0;">
-              ${href ? `<a href="${escapeHtml(previewHref)}" target="_blank" class="btn btn-sm btn-profile-sm" title="معاينة سريعة بدون حفظ">👑 معاينة</a><a href="${escapeHtml(buildStudentSimHref(href))}" target="_blank" class="btn btn-sm btn-sim-sm" title="دخول كطالب حقيقي بكود تجريبي جديد">🧪 كطالب</a><button type="button" class="btn btn-sm btn-primary copy-dir" data-url="${escapeHtml(href)}">📋 نسخ</button>` : ""}
+              ${href ? `<a href="${escapeHtml(previewHref)}" target="_blank" class="btn btn-sm btn-profile-sm" title="معاينة سريعة بدون حفظ">👑 معاينة</a><a href="${escapeHtml(buildStudentSimHref(href))}" target="_blank" class="btn btn-sm btn-sim-sm" title="دخول كطالب حقيقي بكود تجريبي جديد">🧪 كطالب</a><button type="button" class="btn btn-sm btn-primary copy-dir" data-url="${escapeHtml(href)}">📋 نسخ</button><button type="button" class="btn btn-sm btn-amber short-qr-dir" data-eid="${escapeHtml(ex.examId)}">🔗 مختصر / QR</button>` : ""}
             </div>
           </div>
         </div>
@@ -7073,6 +7161,13 @@
           navigator.clipboard.writeText(b.getAttribute("data-url"))
             .then(() => showToast("📋 تم نسخ الرابط بنجاح!", "success"))
             .catch(() => showToast("تعذر النسخ التلقائي", "error"));
+        });
+      });
+      container.querySelectorAll(".short-qr-dir").forEach((b) => {
+        b.addEventListener("click", () => {
+          const eid = b.getAttribute("data-eid");
+          const ex = catalogById[eid] || getAllCatalogExamsFlat().find(x => x.examId === eid);
+          if (ex && typeof openShortLinkQrModal === "function") openShortLinkQrModal(ex);
         });
       });
     }
@@ -10881,22 +10976,32 @@
         ctx.fillText(text, cx, cy);
       }
 
+      const isManualFree = !!(rowOrSample && rowOrSample._isSample);
       const sampleInp = document.getElementById("csSampleNameInput");
+      const sampleScoreInp = document.getElementById("csSampleScoreInput");
+      const sampleExamInp = document.getElementById("csSampleExamInput");
+      const sampleNoteInp = document.getElementById("csSampleNoteInput");
       const stuName = (rowOrSample && rowOrSample.studentName) || (sampleInp && sampleInp.value.trim()) || "أحمد محمد علي الزيادي";
       const score = (rowOrSample && typeof rowOrSample.score === "number") ? rowOrSample.score : 29;
       const total = (rowOrSample && Number(rowOrSample.total)) || 30;
       const pct = (rowOrSample && typeof rowOrSample.percentage === "number") ? rowOrSample.percentage : Math.round((score / total) * 100);
+      const scoreDisplayText = isManualFree
+        ? ((sampleScoreInp && sampleScoreInp.value.trim()) || `الدرجة: ${score} / ${total} (${pct}%)`)
+        : `الدرجة: ${score} / ${total} (${pct}%)`;
       const exObj = (rowOrSample && rowOrSample.examId && catalogById[rowOrSample.examId]) ? catalogById[rowOrSample.examId] : {};
-      const exTitle = (exObj.shortCertTitle && exObj.shortCertTitle.trim()) ||
-        (rowOrSample && rowOrSample.examTitle) || "الاختبار الشامل — الصف الثاني الإعدادي";
+      const exTitle = isManualFree
+        ? ((sampleExamInp && sampleExamInp.value.trim()) || "الاختبار الشامل — الصف الثاني الإعدادي")
+        : ((exObj.shortCertTitle && exObj.shortCertTitle.trim()) || (rowOrSample && rowOrSample.examTitle) || "الاختبار الشامل — الصف الثاني الإعدادي");
 
       const customInp = document.getElementById("scCustomFooterInput");
-      const activeFooter = (rowOrSample && !rowOrSample._isSample && customInp && customInp.value.trim())
-        ? customInp.value.trim()
-        : (exObj.certFooterNote || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟");
+      const activeFooter = isManualFree
+        ? ((sampleNoteInp && sampleNoteInp.value.trim()) || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟")
+        : ((rowOrSample && customInp && customInp.value.trim())
+            ? customInp.value.trim()
+            : (exObj.certFooterNote || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟"));
 
       if (lay.showName !== false) drawAtPct(stuName, lay.nameX, lay.nameY, lay.nameSize, lay.nameColor, "900");
-      if (lay.showScore !== false) drawAtPct(`الدرجة: ${score} / ${total} (${pct}%)`, lay.scoreX, lay.scoreY, lay.scoreSize, lay.scoreColor, "900");
+      if (lay.showScore !== false) drawAtPct(scoreDisplayText, lay.scoreX, lay.scoreY, lay.scoreSize, lay.scoreColor, "900");
       if (lay.showExam !== false) drawAtPct(exTitle, lay.examX, lay.examY, lay.examSize, lay.examColor, "800");
 
       if (lay.showNote !== false || lay.showDate !== false) {
@@ -10934,7 +11039,10 @@
       const lay = csEditingLayout;
 
       const sampleName = (document.getElementById("csSampleNameInput") && document.getElementById("csSampleNameInput").value.trim()) || "أحمد محمد علي الزيادي";
-      const noteTxt = (brandingConfig.certFooterNote && brandingConfig.certFooterNote.trim()) || "فخور بك يا بطل 🌟";
+      const sampleScore = (document.getElementById("csSampleScoreInput") && document.getElementById("csSampleScoreInput").value.trim()) || "الدرجة: 29 / 30 (97%)";
+      const sampleExam = (document.getElementById("csSampleExamInput") && document.getElementById("csSampleExamInput").value.trim()) || "الشامل الخامس — الصف الثاني الإعدادي";
+      const manualNote = (document.getElementById("csSampleNoteInput") && document.getElementById("csSampleNoteInput").value.trim()) || "";
+      const noteTxt = manualNote || (brandingConfig.certFooterNote && brandingConfig.certFooterNote.trim()) || "فخور بك يا بطل 🌟";
       const dateStr = new Date().toLocaleDateString("ar-EG");
 
       const elName = document.getElementById("csDrag_name");
@@ -10946,6 +11054,7 @@
       elName.classList.toggle("is-hidden-el", lay.showName === false);
 
       const elScore = document.getElementById("csDrag_score");
+      elScore.textContent = sampleScore;
       elScore.style.left = lay.scoreX + "%";
       elScore.style.top = lay.scoreY + "%";
       elScore.style.fontSize = Math.max(9, Math.round(lay.scoreSize * ratio)) + "px";
@@ -10953,6 +11062,7 @@
       elScore.classList.toggle("is-hidden-el", lay.showScore === false);
 
       const elExam = document.getElementById("csDrag_exam");
+      elExam.textContent = sampleExam;
       elExam.style.left = lay.examX + "%";
       elExam.style.top = lay.examY + "%";
       elExam.style.fontSize = Math.max(8, Math.round(lay.examSize * ratio)) + "px";
@@ -11228,7 +11338,9 @@
       csEditingLayout.showDate = e.target.checked;
       applyLayoutToTouchStage();
     });
-    document.getElementById("csSampleNameInput").addEventListener("input", applyLayoutToTouchStage);
+    ["csSampleNameInput", "csSampleScoreInput", "csSampleExamInput", "csSampleNoteInput"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.addEventListener("input", applyLayoutToTouchStage);
+    });
     document.getElementById("csResetPosBtn").addEventListener("click", () => {
       csEditingLayout = { ...DEFAULT_CERT_LAYOUT };
       applyLayoutToTouchStage();
@@ -11473,7 +11585,17 @@
       if (!tpl) return;
       const url = await renderCustomTemplateCertPng({ _isSample: true }, tpl, csEditingLayout);
       if (!url) return;
-      await shareOrDownloadCanvasPng(url, `معاينة_${(tpl.name || "شهادة").replace(/\s+/g, "_")}.png`);
+      const sNm = (document.getElementById("csSampleNameInput").value.trim() || "شهادة").replace(/\s+/g, "_");
+      const a = document.createElement("a"); a.download = `شهادة_${sNm}.png`; a.href = url; a.click();
+      showToast("💾 تم تحميل الشهادة بجودة HD!", "success");
+    });
+    document.getElementById("csShareSampleBtn").addEventListener("click", async () => {
+      const tpl = getAllAvailableCertTemplates().find(t => t.id === csSelectedTplId);
+      if (!tpl) return;
+      const url = await renderCustomTemplateCertPng({ _isSample: true }, tpl, csEditingLayout);
+      if (!url) return;
+      const sNm = (document.getElementById("csSampleNameInput").value.trim() || "شهادة").replace(/\s+/g, "_");
+      await shareOrDownloadCanvasPng(url, `شهادة_${sNm}.png`);
     });
 
     // اختصارات فتح الاستوديو وإغلاقه وربطه بنافذة بطاقة الطالب
@@ -11656,8 +11778,28 @@
       return m > 0 ? `متبقي ${h}س ${m}د` : `متبقي ${h}س`;
     }
 
+    function populateSibOtpUnitFilter() {
+      const gFilter = document.getElementById("sibOtpGradeFilter").value || "all";
+      const uSel = document.getElementById("sibOtpUnitFilter");
+      if (!uSel) return;
+      const prev = uSel.value;
+      const isSec = gFilter !== "all" && isSecondaryGrade(gFilter);
+      const units = isSec
+        ? [
+            { id: "U1", l: "U1 (وحدة 1)" }, { id: "U2", l: "U2 (وحدة 2)" }, { id: "SH1", l: "SH1 (شامل 1)" },
+            { id: "U3", l: "U3 (وحدة 3)" }, { id: "U4", l: "U4 (وحدة 4)" }, { id: "SH2", l: "SH2 (شامل 2)" }
+          ]
+        : [
+            { id: "U1", l: "U1 (وحدة 1)" }, { id: "U2", l: "U2 (وحدة 2)" }, { id: "U3", l: "U3 (وحدة 3)" }, { id: "U4", l: "U4 (وحدة 4)" }, { id: "SH1", l: "SH1 (شامل 1)" },
+            { id: "U5", l: "U5 (وحدة 5)" }, { id: "U6", l: "U6 (وحدة 6)" }, { id: "U7", l: "U7 (وحدة 7)" }, { id: "U8", l: "U8 (وحدة 8)" }, { id: "SH2", l: "SH2 (شامل 2)" }
+          ];
+      uSel.innerHTML = `<option value="all">كل الوحدات</option>` + units.map(u => `<option value="${u.id}">${u.l}</option>`).join("");
+      if (prev && [...uSel.options].some(o => o.value === prev)) uSel.value = prev;
+    }
+
     function populateSibOtpExamDropdown() {
       const gFilter = document.getElementById("sibOtpGradeFilter").value || "all";
+      const uFilter = (document.getElementById("sibOtpUnitFilter") && document.getElementById("sibOtpUnitFilter").value) || "all";
       const tFilter = document.getElementById("sibOtpTypeFilter").value || "all";
       const scope = document.getElementById("sibOtpScopeSel").value || "single";
       const exWrap = document.getElementById("sibOtpExamWrap");
@@ -11667,6 +11809,12 @@
 
       let list = getAllCatalogExamsFlat();
       if (gFilter !== "all") list = list.filter(ex => ex.gradeId === gFilter);
+      if (uFilter !== "all") {
+        list = list.filter(ex => {
+          const cat = classifyExamTermAndUnit(ex, ex.gradeId);
+          return cat && cat.unitId === uFilter;
+        });
+      }
       if (tFilter === "comprehensive") list = list.filter(isExamComprehensiveDash);
       else if (tFilter === "units") list = list.filter(ex => !isExamComprehensiveDash(ex));
 
@@ -11751,6 +11899,8 @@
         gSel.appendChild(og);
       });
       gSel.value = activeGradeId || "all";
+      populateSibOtpUnitFilter();
+      if (activeUnit && [...document.getElementById("sibOtpUnitFilter").options].some(o => o.value === activeUnit)) document.getElementById("sibOtpUnitFilter").value = activeUnit;
       document.getElementById("sibOtpTypeFilter").value = "all";
       document.getElementById("sibOtpScopeSel").value = activeExamId ? "single" : "comprehensive";
       document.getElementById("sibOtpDurPresetSel").value = "120";
@@ -11770,7 +11920,8 @@
       siblingAuthModal.classList.remove("hidden");
     }
 
-    document.getElementById("sibOtpGradeFilter").addEventListener("change", populateSibOtpExamDropdown);
+    document.getElementById("sibOtpGradeFilter").addEventListener("change", () => { populateSibOtpUnitFilter(); populateSibOtpExamDropdown(); });
+    document.getElementById("sibOtpUnitFilter").addEventListener("change", populateSibOtpExamDropdown);
     document.getElementById("sibOtpTypeFilter").addEventListener("change", populateSibOtpExamDropdown);
     document.getElementById("sibOtpScopeSel").addEventListener("change", (e) => {
       if (e.target.value === "comprehensive") {
@@ -11821,6 +11972,15 @@
         targetGradeId = exObj.gradeId || gFilter;
         const exGShort = (GRADES_MAP[targetGradeId] && GRADES_MAP[targetGradeId].shortName) || "";
         scopeLabel = `${exGShort ? `[${exGShort}] ` : ""}${exTitle}`;
+      } else if (scopeType === "unit") {
+        const uFilter = (document.getElementById("sibOtpUnitFilter") && document.getElementById("sibOtpUnitFilter").value) || "all";
+        if (uFilter === "all") {
+          showToast("⚠️ اختر وحدة محددة من «📚 الوحدة / التبويب» أولاً.", "warn");
+          return;
+        }
+        exId = `unit_${gFilter}_${uFilter}`;
+        exTitle = `وحدة ${uFilter} (${gNameShort})`;
+        scopeLabel = `📚 وحدة ${uFilter} — ${gNameShort}`;
       } else if (scopeType === "comprehensive") {
         exId = "comprehensive";
         exTitle = `كل الامتحانات الشاملة (${gNameShort})`;
@@ -11848,8 +12008,13 @@
       }
       const durationLabel = formatOtpDurationLabel(durationMinutes);
 
-      const code = String(1000 + Math.floor(Math.random() * 9000));
+      const activeUsedCodes = new Set(siblingOtpsList.filter(o => o.used !== true).map(o => String(o.code || "")));
+      let code = String(1000 + Math.floor(Math.random() * 9000));
+      for (let tries = 0; tries < 25 && activeUsedCodes.has(code); tries++) {
+        code = String(1000 + Math.floor(Math.random() * 9000));
+      }
       const docId = "sibling_otp_" + code;
+      const unitIdChosen = (document.getElementById("sibOtpUnitFilter") && document.getElementById("sibOtpUnitFilter").value) || "all";
       try {
         await db.collection(COLS.settings).doc(docId).set({
           type: "sibling_otp",
@@ -11857,6 +12022,7 @@
           code,
           scopeType,
           gradeId: targetGradeId,
+          unitId: scopeType === "unit" ? unitIdChosen : "",
           examId,
           examTitle: exTitle,
           scopeLabel,
@@ -11914,6 +12080,409 @@
         showToast(`🧹 تم مسح (${oldOtps.length}) كود مستخدم/منتهي من Firestore!`, "success");
       } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
     });
+
+    // =========================================================================
+    // V11 MODULE: AUTO SHORT LINKS (e.html?c=...) + QR CODE + END-OF-YEAR ARCHIVE
+    // =========================================================================
+    const shortLinkQrModal = document.getElementById("shortLinkQrModal");
+    let activeShortQrExam = null;
+    let activeShortQrUrl = "";
+    let activeShortQrPngUrl = "";
+
+    function normalizeShortCodeDash(raw) {
+      const ar = "٠١٢٣٤٥٦٧٨٩";
+      return String(raw || "").trim()
+        .replace(/[٠-٩]/g, d => String(ar.indexOf(d)))
+        .replace(/[^a-zA-Z0-9_\-]/g, "")
+        .toLowerCase();
+    }
+
+    function buildShortLinkFullUrl(code) {
+      const baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+      return `${baseDir}e.html?c=${encodeURIComponent(code)}`;
+    }
+
+    function buildExamRelativePathForShortLink(ex) {
+      if (!ex) return "";
+      let rel = (ex.filePath || ex.fileName || "").trim().replace(/^\/+/, "");
+      if (!rel && ex.examUrl) {
+        const baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+        rel = ex.examUrl.startsWith(baseDir) ? ex.examUrl.slice(baseDir.length) : ex.examUrl;
+      }
+      if (rel && ex.isVirtualCopy && ex.examId && !rel.includes("eid=")) {
+        rel += (rel.includes("?") ? "&" : "?") + "eid=" + encodeURIComponent(ex.examId);
+      }
+      return rel;
+    }
+
+    function pickNextFreeShortCode() {
+      const used = new Set(Object.keys(shortLinksByCode));
+      Object.values(catalogById).forEach(e => {
+        if (e && e.shortCode) used.add(String(e.shortCode).toLowerCase());
+      });
+      for (let n = 101; n <= 9999; n++) {
+        if (!used.has(String(n))) return String(n);
+      }
+      return "ex" + Date.now().toString(36).slice(-4);
+    }
+
+    async function ensureShortLinkForExam(ex, customCodeOptional) {
+      if (!db || !ex || !ex.examId) return null;
+      const existing = shortLinksByExamId[ex.examId];
+      const existingCode = (existing && existing.code) || (ex.shortCode && String(ex.shortCode).trim());
+      let code = customCodeOptional ? normalizeShortCodeDash(customCodeOptional) : (existingCode ? normalizeShortCodeDash(existingCode) : pickNextFreeShortCode());
+      if (!code || code.length < 2) throw new Error("الكود المختصر يجب أن يكون حرفين أو رقمين على الأقل (أرقام وحروف إنجليزية فقط).");
+
+      // منع تضارب الكود مع امتحان آخر
+      const conflict = shortLinksByCode[code];
+      if (conflict && conflict.examId && conflict.examId !== ex.examId) {
+        throw new Error(`الكود (${code}) مستخدم بالفعل لامتحان آخر: ${conflict.examTitle || conflict.examId}`);
+      }
+
+      const targetUrl = resolveExamHref(ex);
+      const relativePath = buildExamRelativePathForShortLink(ex);
+      if (!targetUrl && !relativePath) throw new Error("لا يوجد مسار ملف مسجّل لهذا الامتحان بعد.");
+
+      const gName = ex.gradeName || (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].name) || "";
+      const payload = {
+        type: "short_link",
+        code,
+        examId: ex.examId,
+        examTitle: ex.examTitle || ex.examId,
+        gradeId: ex.gradeId || "",
+        gradeName: gName,
+        relativePath,
+        targetUrl,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        createdAtMs: (existing && existing.createdAtMs) || Date.now()
+      };
+
+      const batch = db.batch();
+      // لو غيّر المعلم الكود القديم، نحذف المستند القديم لتنظيف القاعدة
+      if (customCodeOptional && existingCode && normalizeShortCodeDash(existingCode) !== code) {
+        batch.delete(db.collection(COLS.settings).doc("short_link_" + normalizeShortCodeDash(existingCode)));
+      }
+      batch.set(db.collection(COLS.settings).doc("short_link_" + code), payload, { merge: true });
+      batch.set(db.collection(COLS.catalog).doc(ex.examId), { shortCode: code }, { merge: true });
+      await batch.commit();
+
+      shortLinksByCode[code] = payload;
+      shortLinksByExamId[ex.examId] = payload;
+      return { code, shortUrl: buildShortLinkFullUrl(code), payload };
+    }
+
+    async function renderBrandedQrCardPng(ex, shortUrl, code) {
+      if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
+      const W = 900, H = 1080;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+
+      // خلفية بيضاء أنيقة جاهزة للطباعة والواتس
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      // إطار خارجي فيروزي
+      ctx.strokeStyle = "#0f766e";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      // الهيدر العلوي
+      const grad = ctx.createLinearGradient(0, 20, W, 190);
+      grad.addColorStop(0, "#0f766e");
+      grad.addColorStop(1, "#0d9488");
+      ctx.fillStyle = grad;
+      ctx.fillRect(25, 25, W - 50, 155);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 36px Cairo, Tahoma, Arial";
+      ctx.fillText(getBrandName(), W / 2, 92);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "800 24px Cairo, Tahoma, Arial";
+      ctx.fillText(`${getTeacherName()} • ${getTeacherPhone()}`, W / 2, 145);
+
+      // عنوان الامتحان والصف
+      const gName = ex.gradeName || (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].name) || "";
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "900 26px Cairo, Tahoma, Arial";
+      if (gName) ctx.fillText(gName, W / 2, 232);
+
+      const exTitle = ex.examTitle || ex.examId || "الاختبار";
+      ctx.fillStyle = "#0f172a";
+      let tPx = 30;
+      ctx.font = `900 ${tPx}px Cairo, Tahoma, Arial`;
+      while (ctx.measureText(exTitle).width > W - 120 && tPx > 18) {
+        tPx -= 2;
+        ctx.font = `900 ${tPx}px Cairo, Tahoma, Arial`;
+      }
+      ctx.fillText(exTitle, W / 2, 282);
+
+      // رسم مصفوفة QR محلياً بدقة عالية بدون الحاجة لموقع خارجي
+      const qrSize = 460;
+      const qrX = Math.round((W - qrSize) / 2);
+      const qrY = 325;
+      ctx.fillStyle = "#f0fdfa";
+      ctx.fillRect(qrX - 22, qrY - 22, qrSize + 44, qrSize + 44);
+      ctx.strokeStyle = "#99f6e4";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(qrX - 22, qrY - 22, qrSize + 44, qrSize + 44);
+
+      if (typeof qrcode === "function") {
+        const qr = qrcode(0, "M");
+        qr.addData(shortUrl);
+        qr.make();
+        const count = qr.getModuleCount();
+        const cell = qrSize / count;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(qrX, qrY, qrSize, qrSize);
+        ctx.fillStyle = "#0f172a";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(Math.floor(qrX + c * cell), Math.floor(qrY + r * cell), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+      } else {
+        // احتياطي لو تعذر تحميل مكتبة qrcode
+        const qrImg = await loadImgSafe(`https://api.qrserver.com/v1/create-qr-code/?size=460x460&data=${encodeURIComponent(shortUrl)}`);
+        if (qrImg) ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+      }
+
+      // عبارة إرشادية + الرابط المختصر أسفل الـ QR
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "900 26px Cairo, Tahoma, Arial";
+      ctx.fillText("📷 امسح الكود بكاميرا الموبايل لفتح الاختبار فوراً", W / 2, 855);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(70, 892, W - 140, 62);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(70, 892, W - 140, 62);
+
+      ctx.direction = "ltr";
+      ctx.fillStyle = "#1e293b";
+      let uPx = 22;
+      ctx.font = `900 ${uPx}px Tahoma, Arial`;
+      while (ctx.measureText(shortUrl).width > W - 170 && uPx > 13) {
+        uPx -= 1;
+        ctx.font = `900 ${uPx}px Tahoma, Arial`;
+      }
+      ctx.fillText(shortUrl, W / 2, 932);
+      ctx.direction = "rtl";
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "800 20px Cairo, Tahoma, Arial";
+      ctx.fillText(`كود الاختبار المختصر: ${code}`, W / 2, 1005);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    async function openShortLinkQrModal(ex) {
+      if (!ex) { showToast("⚠️ اختر اختباراً أولاً.", "warn"); return; }
+      closeAllDropdowns();
+      activeShortQrExam = ex;
+      document.getElementById("slQrExamTitle").textContent = ex.examTitle || ex.examId;
+      document.getElementById("slShortUrlInput").value = "⏳ جاري تجهيز الرابط المختصر...";
+      document.getElementById("slQrPreviewStage").innerHTML = `<div style="color:#fff; padding:20px; font-weight:800;">⏳ جاري توليد الرابط المختصر ورسم بطاقة QR...</div>`;
+      shortLinkQrModal.classList.remove("hidden");
+
+      try {
+        const res = await ensureShortLinkForExam(ex);
+        if (!res) return;
+        activeShortQrUrl = res.shortUrl;
+        document.getElementById("slShortUrlInput").value = res.shortUrl;
+        document.getElementById("slCustomCodeInput").value = res.code;
+        activeShortQrPngUrl = await renderBrandedQrCardPng(ex, res.shortUrl, res.code);
+        document.getElementById("slQrPreviewStage").innerHTML = `<img src="${activeShortQrPngUrl}" alt="بطاقة QR للاختبار" />`;
+      } catch (err) {
+        document.getElementById("slShortUrlInput").value = "";
+        document.getElementById("slQrPreviewStage").innerHTML = `<div style="color:#fca5a5; padding:18px; font-weight:800;">⚠️ ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById("quickShortLinkBtn").addEventListener("click", async () => {
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      if (!ex) return;
+      try {
+        const res = await ensureShortLinkForExam(ex);
+        if (!res) return;
+        await navigator.clipboard.writeText(res.shortUrl);
+        showToast(`🔗 تم نسخ الرابط المختصر فوراً: e.html?c=${res.code}`, "success", 3800);
+      } catch (err) { showToast("⚠️ " + err.message, "error"); }
+    });
+
+    document.getElementById("quickQrBtn").addEventListener("click", () => {
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      if (ex) openShortLinkQrModal(ex);
+    });
+    document.getElementById("cpShortQrBtn").addEventListener("click", () => {
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      if (ex) { examControlModal.classList.add("hidden"); openShortLinkQrModal(ex); }
+    });
+    document.getElementById("closeShortLinkQrBtn").addEventListener("click", () => shortLinkQrModal.classList.add("hidden"));
+
+    document.getElementById("slCopyShortBtn").addEventListener("click", () => {
+      if (!activeShortQrUrl) return;
+      navigator.clipboard.writeText(activeShortQrUrl).then(() => showToast("📋 تم نسخ الرابط المختصر!", "success"));
+    });
+    document.getElementById("slCopyWaShortBtn").addEventListener("click", () => {
+      if (!activeShortQrUrl || !activeShortQrExam) return;
+      const gName = activeShortQrExam.gradeName || (GRADES_MAP[activeShortQrExam.gradeId] && GRADES_MAP[activeShortQrExam.gradeId].name) || "";
+      const msg = [
+        `📘 *${activeShortQrExam.examTitle || "الاختبار"}*`,
+        gName ? `🎓 *الصف:* ${gName}` : "",
+        `🔗 *رابط الدخول المختصر:*`,
+        activeShortQrUrl,
+        `— ${getBrandName()} | ${getTeacherName()} (${getTeacherPhone()})`
+      ].filter(Boolean).join("\n");
+      navigator.clipboard.writeText(msg).then(() => showToast("📲 تم نسخ رسالة واتساب بالرابط المختصر!", "success"));
+    });
+
+    document.getElementById("slSaveCustomCodeBtn").addEventListener("click", async () => {
+      if (!activeShortQrExam) return;
+      const customCode = normalizeShortCodeDash(document.getElementById("slCustomCodeInput").value);
+      if (customCode.length < 2) { showToast("⚠️ اكتب كوداً من حرفين أو رقمين على الأقل (إنجليزي أو أرقام).", "warn"); return; }
+      try {
+        const res = await ensureShortLinkForExam(activeShortQrExam, customCode);
+        activeShortQrUrl = res.shortUrl;
+        document.getElementById("slShortUrlInput").value = res.shortUrl;
+        document.getElementById("slCustomCodeInput").value = res.code;
+        activeShortQrPngUrl = await renderBrandedQrCardPng(activeShortQrExam, res.shortUrl, res.code);
+        document.getElementById("slQrPreviewStage").innerHTML = `<img src="${activeShortQrPngUrl}" alt="بطاقة QR للاختبار" />`;
+        showToast(`✅ تم تحديث الكود المختصر إلى (${res.code}) بنجاح!`, "success");
+      } catch (err) { showToast("⚠️ " + err.message, "error"); }
+    });
+
+    document.getElementById("slDownloadQrBtn").addEventListener("click", () => {
+      if (!activeShortQrPngUrl) return;
+      const code = document.getElementById("slCustomCodeInput").value || "qr";
+      const a = document.createElement("a");
+      a.download = `QR_${code}.png`;
+      a.href = activeShortQrPngUrl;
+      a.click();
+      showToast("💾 تم تحميل بطاقة QR جاهزة للطباعة!", "success");
+    });
+    document.getElementById("slShareQrBtn").addEventListener("click", async () => {
+      if (!activeShortQrPngUrl) return;
+      const code = document.getElementById("slCustomCodeInput").value || "qr";
+      await shareOrDownloadCanvasPng(activeShortQrPngUrl, `QR_${code}.png`);
+    });
+
+    // ---------- تصدير أرشيف Excel سنوي كامل (ورقة مستقلة لكل صف + ملخص) ----------
+    document.getElementById("dbExportYearExcelBtn").addEventListener("click", () => {
+      if (!allSubmissions.length) { showToast("لا توجد درجات طلاب لتصديرها حالياً.", "warn"); return; }
+      if (typeof XLSX === "undefined") { showToast("⚠️ مكتبة Excel غير محمّلة حالياً (تأكد من الإنترنت).", "error"); return; }
+      const wb = XLSX.utils.book_new();
+
+      // 1) ورقة الملخص العام
+      const summaryAoa = [["الصف الدراسي", "عدد الامتحانات", "إجمالي التسليمات", "أنهوا الاختبار", "متوسط النسبة %"]];
+      STAGES.forEach((st) => st.grades.forEach((g) => {
+        const rows = allSubmissions.filter(s => s.gradeId === g.id);
+        const done = rows.filter(r => r.status === "completed");
+        const avg = done.length ? `${Math.round(done.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / done.length)}%` : "—";
+        const exCnt = getExamsForGrade(g.id).length;
+        if (rows.length || exCnt) summaryAoa.push([g.name, exCnt, rows.length, done.length, avg]);
+      }));
+      const wsSum = XLSX.utils.aoa_to_sheet(summaryAoa);
+      wsSum["!views"] = [{ rightToLeft: true }];
+      wsSum["!cols"] = [{ wch: 24 }, { wch: 15 }, { wch: 16 }, { wch: 15 }, { wch: 15 }];
+      XLSX.utils.book_append_sheet(wb, wsSum, "ملخص العام");
+
+      // 2) ورقة منفصلة لكل صف يحتوي تسليمات
+      STAGES.forEach((st) => st.grades.forEach((g) => {
+        const rows = allSubmissions.filter(s => s.gradeId === g.id);
+        if (!rows.length) return;
+        const aoa = [["#", "الاختبار", "المجموعة", "اسم الطالب", "الكود / الموبايل", "الحالة", "الدرجة", "من", "النسبة %", "محاولات الغش", "التاريخ"]];
+        rows.forEach((r, i) => {
+          const ci = getStudentCheatInfo(r);
+          const chTxt = ci.isLocked ? "أُغلق للغش" : (ci.totalCheats > 0 ? `حاول الغش (${ci.totalCheats}×)` : "سليم");
+          aoa.push([i + 1, r.examTitle || r.examId || "", r.studentGroup || "", r.studentName || "", String(r.studentPhone || r.studentKey || ""), r.status === "completed" ? "أنهى" : "غير مكتمل", r.score ?? "", r.total || 30, r.percentage != null ? `${r.percentage}%` : "", chTxt, r.dateStr || ""]);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws["!views"] = [{ rightToLeft: true }];
+        ws["!cols"] = [{ wch: 5 }, { wch: 30 }, { wch: 12 }, { wch: 25 }, { wch: 16 }, { wch: 12 }, { wch: 8 }, { wch: 6 }, { wch: 10 }, { wch: 16 }, { wch: 20 }];
+        const tabName = (g.shortName || g.name).replace(/[\[\]\*\?\/\\:]/g, "").slice(0, 30);
+        XLSX.utils.book_append_sheet(wb, ws, tabName);
+      }));
+
+      XLSX.writeFile(wb, `ارشيف_العام_الكامل_الفيروز_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast(`📊 تم تصدير أرشيف العام الكامل (${allSubmissions.length} سجل في أوراق منفصلة لكل صف)!`, "success", 4500);
+    });
+
+    // ---------- تصفير درجات العام بالكامل (كل الصفوف) مع بقاء الامتحانات 100% ----------
+    document.getElementById("dbDeleteAllYearSubsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const totalSubs = allSubmissions.length;
+      const oldSibReqs = siblingRequestsList.length;
+      const oldOtps = siblingOtpsList.length;
+      if (!totalSubs && !oldSibReqs && !oldOtps) {
+        showToast("✅ قاعدة البيانات فارغة بالفعل من درجات الطلاب!", "info");
+        return;
+      }
+      const ok = await showConfirm({
+        title: "🎓 إغلاق العام وتصفير درجات كل الصفوف",
+        message: `سيتم حذف (${totalSubs}) سجل طالب عبر جميع الصفوف + (${oldSibReqs + oldOtps}) طلب إخوة وكود OTP نهائياً من Firestore.\n\n✅ ستبقى جميع الامتحانات وروابطها المختصرة والمجموعات وقوائم الشهادات سليمة تماماً للعام الجديد!\n\n⚠️ تأكد أنك حملت «أرشيف Excel السنوي» أو «النسخة الاحتياطية JSON» قبل المتابعة.`,
+        confirmText: `🧹 نعم، صفّر (${totalSubs}) سجل الآن`,
+        danger: true
+      });
+      if (!ok) return;
+
+      const btn = document.getElementById("dbDeleteAllYearSubsBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري تصفير درجات العام من Firestore...";
+      try {
+        let deleted = 0;
+        if (totalSubs) deleted = await batchDeleteRowsFromFirestore(allSubmissions.slice());
+        const settingTrash = [...siblingRequestsList.map(x => x.id), ...siblingOtpsList.map(x => x.id)].filter(Boolean);
+        for (let i = 0; i < settingTrash.length; i += 400) {
+          const b = db.batch();
+          settingTrash.slice(i, i + 400).forEach(id => b.delete(db.collection(COLS.settings).doc(id)));
+          await b.commit();
+        }
+        showToast(`✅ تم تصفير درجات العام بالكامل (${deleted} سجل طالب + ${settingTrash.length} طلب/كود) مع بقاء جميع الامتحانات جاهزة للعام الجديد!`, "success", 5500);
+        setTimeout(renderDbCleanupModal, 600);
+      } catch (err) {
+        showToast("⚠️ تعذر التصفير: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "🧹 تصفير درجات العام بالكامل (مع بقاء الامتحانات)";
+      }
+    });
+
+    // ---------- استعادة درجات الطلاب من ملف نسخة احتياطية JSON ----------
+    document.getElementById("dbRestoreSubsBtn").addEventListener("click", () => {
+      document.getElementById("dbRestoreSubsInput").value = "";
+      document.getElementById("dbRestoreSubsInput").click();
+    });
+    document.getElementById("dbRestoreSubsInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !db) return;
+      try {
+        const data = JSON.parse(await f.text());
+        const subs = Array.isArray(data && data.submissions) ? data.submissions : [];
+        if (!subs.length) { showToast("⚠️ ملف النسخة الاحتياطية لا يحتوي على درجات طلاب.", "warn"); return; }
+        const ok = await showConfirm({
+          title: "استعادة درجات الطلاب من النسخة الاحتياطية",
+          message: `سيتم استعادة (${subs.length}) سجل طالب إلى السحابة. هل تريد المتابعة؟`,
+          confirmText: `↩️ استعادة (${subs.length}) سجل`, icon: "↩️"
+        });
+        if (!ok) return;
+        for (let i = 0; i < subs.length; i += 350) {
+          const batch = db.batch();
+          subs.slice(i, i + 350).forEach((s) => {
+            const copy = { ...s };
+            const col = copy._col || COLS.submissions;
+            const docId = copy._docId || `${copy.examId}__${copy.studentKey}`;
+            delete copy._col; delete copy._docId;
+            if (docId) batch.set(db.collection(col).doc(docId), copy, { merge: true });
+          });
+          await batch.commit();
+        }
+        showToast(`✅ تم استعادة (${subs.length}) سجل طالب إلى السحابة بنجاح!`, "success", 4500);
+      } catch (err) { showToast("⚠️ تعذر قراءة ملف النسخة: " + err.message, "error"); }
+    });
+
   </script>
 </body>
 </html>

@@ -1039,6 +1039,16 @@ window.FAYROZ_EXAM_CONFIG = {
               btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
               return;
             }
+          } else if (scopeType === "unit") {
+            var curUid = String((runtimeState.catalogDoc && runtimeState.catalogDoc.unitId) || examMeta.unitId || "").trim().toUpperCase();
+            var reqUid = String(d.unitId || "").trim().toUpperCase();
+            if ((d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) || (reqUid && curUid && reqUid !== curUid)) {
+              playWarningBeep();
+              errEl.textContent = "❌ هذا الكود مخصّص لوحدة دراسية أخرى (" + (reqUid || "") + ") وليس لهذه الوحدة.";
+              errEl.style.display = "block";
+              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+              return;
+            }
           }
 
           var finalName = (d.lockedStudentName && String(d.lockedStudentName).trim()) || sName;
@@ -2703,7 +2713,15 @@ window.FAYROZ_EXAM_CONFIG = {
             if (typeof d.antiCheatWarningMsg === "string") antiCheat.warningMsg = d.antiCheatWarningMsg;
             if (typeof d.antiCheatLockMsg === "string") antiCheat.lockMsg = d.antiCheatLockMsg;
             if (typeof d.preventDuplicateCode === "boolean") runtimeState.preventDuplicateCode = d.preventDuplicateCode;
-            if (typeof d.deviceLockEnabled === "boolean") runtimeState.deviceLockEnabled = d.deviceLockEnabled;
+            if (typeof d.deviceLockEnabled === "boolean") {
+              runtimeState.deviceLockEnabled = d.deviceLockEnabled;
+              if (d.deviceLockEnabled === false) {
+                var oldLockBar = document.getElementById("fzDeviceLockBanner");
+                if (oldLockBar && !oldLockBar.classList.contains("approved") && oldLockBar.parentNode) oldLockBar.parentNode.removeChild(oldLockBar);
+                var oldExitBar = document.getElementById("fzSafeExitBar");
+                if (oldExitBar && oldExitBar.parentNode) oldExitBar.parentNode.removeChild(oldExitBar);
+              }
+            }
             if (d.examAccessPin && String(d.examAccessPin).trim()) enforceExamAccessPin(String(d.examAccessPin).trim());
             if (d.shortCertTitle && String(d.shortCertTitle).trim()) runtimeState.shortCertTitle = String(d.shortCertTitle).trim();
             if (d.certFooterNote && String(d.certFooterNote).trim()) runtimeState.certFooterNote = String(d.certFooterNote).trim();
