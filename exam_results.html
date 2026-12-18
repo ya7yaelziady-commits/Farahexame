@@ -1916,6 +1916,123 @@
       direction: ltr;
     }
 
+    .dd-cat-hdr {
+      font-size: 0.69rem;
+      font-weight: 900;
+      color: #0f766e;
+      background: #f0fdfa;
+      padding: 4px 10px;
+      border-radius: 7px;
+      margin: 4px 3px 3px;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dd-cat-hdr:first-child { margin-top: 1px; }
+    .br-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+    }
+    .br-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .br-tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.1);
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 7px;
+      margin: 8px 0 10px;
+    }
+    .custom-color-box {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .color-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 480px) { .color-pick-grid { grid-template-columns: 1fr; } }
+    .color-pick-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #334155;
+    }
+    .color-pick-item input[type="color"] {
+      width: 34px;
+      height: 28px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 1px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .gt-live-bar {
+      height: 36px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .gt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .gt-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px #cbd5e1;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body>
@@ -1942,15 +2059,22 @@
 
       <div id="headerMenuWrap" class="menu-wrap hidden">
         <button id="mainMenuBtn" class="menu-btn" type="button">☰ القائمة</button>
-        <div id="mainMenuDropdown" class="dropdown-panel hidden">
+        <div id="mainMenuDropdown" class="dropdown-panel hidden" style="min-width:265px;">
+          <div class="dd-cat-hdr">👥 الطلاب والإخوة</div>
           <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
-          <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 صورتك وثيم المناسبات</span></button>
+          <button type="button" class="dd-item" id="openSiblingAuthMenuBtn"><span>👨‍👩‍👧‍👦 طلبات الإخوة وأكواد السماح (OTP)</span><span id="sibMenuBadge" class="badge b-soft">0</span></button>
+
+          <div class="dd-cat-hdr">🎨 الألوان والرسائل والشهادات</div>
+          <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 الألوان وتلوين الصفوف والرسائل</span></button>
           <button type="button" class="dd-item" id="openCertStudioMenuBtn"><span>📜 مكتبة الشهادات المخصصة (تاتش)</span></button>
-          <button type="button" class="dd-item" id="openSiblingAuthMenuBtn"><span>👨‍👩‍👧‍👦 طلبات الإخوة وأكواد السماح</span><span id="sibMenuBadge" class="badge b-soft">0</span></button>
-          <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل روابط الامتحانات</span></button>
-          <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🗂️ نقل ونسخ وتصنيف الامتحانات</span></button>
-          <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 تنظيف قاعدة البيانات والسعة</span></button>
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
+
+          <div class="dd-cat-hdr">🔗 الامتحانات وقاعدة البيانات</div>
+          <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل الروابط المختصرة والـ QR</span></button>
+          <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🗂️ نقل ونسخ وتصنيف الامتحانات</span></button>
+          <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 الأرشيف السنوي وتنظيف القاعدة</span></button>
+
+          <div class="dd-cat-hdr">🔒 الأمان والتنبيهات</div>
           <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
           <button type="button" class="dd-item" id="toggleAutoLockBtn"><span>🔒 قفل تلقائي (30د خمول)</span><span id="autoLockStatePill" class="badge b-soft">مقفول</span></button>
           <button type="button" class="dd-item" id="openPassModalBtn"><span>🔑 تغيير كلمة المرور</span></button>
@@ -2119,22 +2243,24 @@
               <button id="toggleSelectModeBtn" type="button" class="btn btn-outline">☑️ تحديد</button>
               <div class="menu-wrap">
                 <button id="actionsMenuBtn" type="button" class="btn btn-outline">⚡ إجراءات ▾</button>
-                <div id="actionsDropdown" class="dropdown-panel hidden">
+                <div id="actionsDropdown" class="dropdown-panel hidden" style="min-width:260px;">
+                  <div class="dd-cat-hdr">📋 المتابعة والتنشيط</div>
                   <button type="button" class="dd-item" id="openAbsentBtn"><span>🔍 كشف الغائبين (أوتوماتيك)</span></button>
                   <button type="button" class="dd-item" id="bulkReactivateBtn"><span>🔄 تنشيط الكل (+1 محاولة)</span></button>
                   <button type="button" class="dd-item" id="finalizeAllExpiredBtn"><span>⏱️ تثبيت كل المنتهي وقتهم</span></button>
-                  <div class="dd-sep"></div>
-                  <button type="button" class="dd-item" id="ddAnswerKeyBtn"><span>📄 نموذج الإجابة السري</span></button>
-                  <button type="button" class="dd-item" id="ddRadarBtn"><span>🎯 رادار أصعب الأسئلة</span></button>
-                  <div class="dd-sep"></div>
+
+                  <div class="dd-cat-hdr">📊 التقارير والواتساب وExcel</div>
+                  <button type="button" class="dd-item" id="openGroupReportBtn"><span>📊 تقرير المجموعة (صورة للواتس)</span></button>
+                  <button type="button" class="dd-item" id="openTopCompareBtn"><span>🏆 مقارنة الأوائل بين المجموعات</span></button>
+                  <button type="button" class="dd-item" id="openWaQueueBtn"><span>📲 طابور واتساب (غائبون وضعاف)</span></button>
+                  <button type="button" class="dd-item" id="copySummaryBtn"><span>🏆 نسخ لوحة الشرف نصياً</span></button>
                   <button type="button" class="dd-item" id="exportCurrentCsvBtn"><span>📥 تصدير شيت Excel</span></button>
                   <button type="button" class="dd-item" id="exportAllGroupsBtn"><span>📑 شيت منفصل لكل مجموعة</span></button>
-                  <button type="button" class="dd-item" id="openGroupReportBtn"><span>📊 تقرير المجموعة (صورة للواتس)</span></button>
-                  <button type="button" class="dd-item" id="openTopCompareBtn"><span>🏆 مقارنة الأوائل بين المجموعات (صورة)</span></button>
-                  <button type="button" class="dd-item" id="openWaQueueBtn"><span>📲 طابور واتساب (الغائبين والضعاف &lt;60%)</span></button>
-                  <button type="button" class="dd-item" id="copySummaryBtn"><span>🏆 نسخ لوحة الشرف</span></button>
-                  <div class="dd-sep"></div>
-                  <button type="button" class="dd-item" id="copyResetLinkBtn"><span>🔓 نسخ رابط فك التعلق (تبديل طالب)</span></button>
+
+                  <div class="dd-cat-hdr">🧠 أدوات الاختبار</div>
+                  <button type="button" class="dd-item" id="ddAnswerKeyBtn"><span>📄 نموذج الإجابة السري</span></button>
+                  <button type="button" class="dd-item" id="ddRadarBtn"><span>🎯 رادار أصعب الأسئلة</span></button>
+                  <button type="button" class="dd-item" id="copyResetLinkBtn"><span>🔓 نسخ رابط فك التعلق</span></button>
                 </div>
               </div>
             </div>
@@ -2458,6 +2584,31 @@
           </div>
           <button id="saveCertMetaBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ إعدادات الشهادة</button>
         </div>
+
+        <div class="cp-box" style="background:#f5f3ff; border-color:#ddd6fe;">
+          <label style="color:#5b21b6;">🎨 لون وثيم خاص بصفحة هذا الامتحان الداخلية (اختياري):</label>
+          <select id="cpExamThemeSelect" class="input" style="padding:7px 10px; font-size:0.84rem;">
+            <option value="inherit">🔄 اتباع لون الصف / اللون العام (الافتراضي)</option>
+            <option value="turquoise">💎 الفيروزي الرسمي</option>
+            <option value="royal_blue">🔵 الأزرق الملكي</option>
+            <option value="emerald">🌿 الأخضر الزمردي</option>
+            <option value="violet">💜 البنفسجي الأنيق</option>
+            <option value="rose">🌹 الوردي القرمزي</option>
+            <option value="amber">🌅 البرتقالي الدافئ</option>
+            <option value="sky">🌊 السماوي الهادئ</option>
+            <option value="slate_navy">🖤 الكحلي الاحترافي</option>
+            <option value="ramadan">🌙 رمضان الذهبي</option>
+            <option value="eid">🎉 ثيم العيد</option>
+            <option value="exam_night">🌟 ليلة الامتحان</option>
+            <option value="custom">🎨 اختيار ألوان حرة مخصصة...</option>
+          </select>
+          <div id="cpExamCustomColorWrap" class="color-pick-grid hidden">
+            <label class="color-pick-item"><span>أساسي:</span><input type="color" id="cpExamColorPrimary" value="#0f766e" /></label>
+            <label class="color-pick-item"><span>تدرج:</span><input type="color" id="cpExamColorAccent" value="#0d9488" /></label>
+            <label class="color-pick-item"><span>خلفية:</span><input type="color" id="cpExamColorBg" value="#e6f7f5" /></label>
+          </div>
+          <button id="saveExamThemeBtn" type="button" class="btn btn-violet btn-sm" style="align-self:flex-start;">💾 حفظ لون هذا الامتحان</button>
+        </div>
       </div>
 
       <!-- تبويب 3: الحماية والجدولة -->
@@ -2561,161 +2712,255 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: BRANDING & OCCASIONS                                          -->
+  <!-- MODAL 1: BRANDING, CUSTOM COLORS, PER-GRADE THEMES & ANNOUNCEMENTS (V12) -->
   <!-- ===================================================================== -->
   <div id="brandingModal" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
-        <h3 style="color:#0f766e;">🎨 صورتك الشخصية وثيمات المناسبات</h3>
+        <div>
+          <h3 style="color:#0f766e;">🎨 استوديو الألوان والرسائل والهوية</h3>
+          <div style="font-size:0.75rem; color:#64748b; font-weight:700;">لوّن صفحات الامتحانات (عام أو لون مميز لكل صف) وتحكّم في رسائل الصفوف والهوية بسهولة</div>
+        </div>
         <button id="closeBrandingBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
 
-      <div class="preview-box">
-        <div style="font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:8px;">1) صورتك الشخصية (تظهر في لوحة التحكم والامتحانات وشهادة الطالب):</div>
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <img id="avatarPreviewImg" class="avatar-preview hidden" alt="معاينة الصورة" />
-          <div id="avatarPlaceholder" class="avatar-preview" style="display:flex; align-items:center; justify-content:center; font-size:1.5rem;">👨‍🏫</div>
-          <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:180px;">
-            <input type="file" id="avatarFileInput" accept="image/*" class="input" style="padding:6px;" />
-            <div style="display:flex; gap:8px; align-items:center;">
-              <button id="removeAvatarBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة</button>
-              <span style="font-size:0.75rem; color:#64748b; font-weight:700;">تُضغط وتُحفظ تلقائياً</span>
-            </div>
+      <!-- 3 تبويبات منظّمة ومريحة بدون سكرول طويل -->
+      <div class="br-tabs" id="brTabsBar">
+        <button type="button" class="br-tab-btn active" data-brtab="colors">🎨 الألوان والصفوف</button>
+        <button type="button" class="br-tab-btn" data-brtab="messages">📢 الرسائل والإعلانات</button>
+        <button type="button" class="br-tab-btn" data-brtab="identity">👤 الصورة والتوقيع</button>
+      </div>
+
+      <!-- ==================== تبويب 1: الألوان والثيمات وتلوين كل صف ==================== -->
+      <div id="brTab_colors" class="br-tab-panel">
+        <div style="font-weight:900; color:#0f766e; font-size:0.86rem; margin-bottom:4px;">1) اللون والثيم الافتراضي العام لجميع الامتحانات:</div>
+        <div id="themeGrid" class="theme-grid">
+          <div class="theme-option active" data-theme="turquoise">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#0f766e,#0d9488);"></div>
+            💎 الفيروزي
           </div>
-        </div>
-      </div>
-
-      <div style="font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:6px;">2) ثيم وألوان الامتحانات:</div>
-      <div id="themeGrid" class="theme-grid">
-        <div class="theme-option active" data-theme="turquoise">
-          <div class="theme-swatch" style="background:linear-gradient(135deg,#0f766e,#0d9488);"></div>
-          💎 الفيروزي
-        </div>
-        <div class="theme-option" data-theme="ramadan">
-          <div class="theme-swatch" style="background:linear-gradient(135deg,#1e1b4b,#b45309);"></div>
-          🌙 رمضان الذهبي
-        </div>
-        <div class="theme-option" data-theme="eid">
-          <div class="theme-swatch" style="background:linear-gradient(135deg,#7c3aed,#db2777);"></div>
-          🎉 ثيم العيد
-        </div>
-        <div class="theme-option" data-theme="exam_night">
-          <div class="theme-swatch" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);"></div>
-          🌟 ليلة الامتحان
-        </div>
-      </div>
-
-      <div class="preview-box">
-        <div style="font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:6px;">3) صورة تهنئة للمناسبات (رمضان / العيد — اختياري):</div>
-        <input type="file" id="bannerFileInput" accept="image/*" class="input" style="padding:6px;" />
-        <img id="bannerPreviewImg" class="banner-preview hidden" alt="معاينة البانر" />
-        <div style="margin-top:6px;">
-          <button id="removeBannerBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة صورة المناسبة</button>
-        </div>
-      </div>
-
-      <div class="preview-box" style="margin-bottom:12px;">
-        <label for="greetingTextInput" style="display:block; font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:5px;">4) شريط الرسالة المتحركة أعلى الامتحان (يتحرك من الشمال لليمين):</label>
-        <input type="text" id="greetingTextInput" class="input" placeholder="مثال: كل عام وأنتم بخير 🌙 بالتوفيق يا أبطال الفيروز في العلوم والكيمياء!" />
-        <label class="chk-row">
-          <input type="checkbox" id="showGreetingChk" />
-          <span>تفعيل إظهار الرسالة المتحركة / صورة المناسبة للطلاب</span>
-        </label>
-
-        <div style="font-size:0.82rem; font-weight:800; color:#334155; margin:8px 0 6px;">⏳ مدة بقاء الرسالة قبل الاختفاء تلقائياً:</div>
-        <div class="mini-seg" style="margin-bottom:8px;">
-          <button type="button" id="greetPermBtn" class="active">♾️ إبقاء الرسالة دائماً</button>
-          <button type="button" id="greetTimedBtn">⏳ تحديد مدة بالساعات</button>
-        </div>
-
-        <div id="greetHoursWrap" class="cp-inline hidden">
-          <span style="font-size:0.8rem; font-weight:800;">تختفي بعد:</span>
-          <input type="number" id="greetingHoursInput" class="input cp-num" min="1" max="720" value="24" />
-          <span style="font-size:0.8rem; font-weight:800;">ساعة</span>
-          <button type="button" class="cp-chip-btn gh-preset" data-h="6">6 س</button>
-          <button type="button" class="cp-chip-btn gh-preset" data-h="12">12 س</button>
-          <button type="button" class="cp-chip-btn gh-preset" data-h="24">24 س (يوم)</button>
-          <button type="button" class="cp-chip-btn gh-preset" data-h="48">48 س (يومان)</button>
-          <button type="button" class="cp-chip-btn gh-preset" data-h="72">72 س</button>
-          <button type="button" class="cp-chip-btn gh-preset" data-h="168">أسبوع</button>
-        </div>
-        <div id="greetingStatusInfo" class="greeting-status-pill hidden"></div>
-
-        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-          <label for="greetingScopeSelect" style="display:block; font-size:0.82rem; font-weight:900; color:#0f766e; margin-bottom:5px;">🎯 أين تظهر هذه الرسالة المتحركة؟</label>
-          <select id="greetingScopeSelect" class="input" style="padding:7px 10px; font-size:0.84rem;">
-            <option value="all">🌍 جميع الصفوف والامتحانات</option>
-            <option value="grades">🎓 صفوف محددة فقط (مثلاً 2 إعدادي دون 3 إعدادي)</option>
-            <option value="exam">📋 امتحان واحد محدد فقط</option>
-          </select>
-          <div id="greetingGradesPicker" class="grade-chk-grid hidden"></div>
-          <div id="greetingExamPicker" class="hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px;">
-            <select id="greetTargetGradeSel" class="nav-select"></select>
-            <select id="greetTargetExamSel" class="nav-select"></select>
+          <div class="theme-option" data-theme="royal_blue">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);"></div>
+            🔵 أزرق ملكي
+          </div>
+          <div class="theme-option" data-theme="emerald">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#15803d,#16a34a);"></div>
+            🌿 زمردي
+          </div>
+          <div class="theme-option" data-theme="violet">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#6d28d9,#7c3aed);"></div>
+            💜 بنفسجي
+          </div>
+          <div class="theme-option" data-theme="rose">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#be123c,#e11d48);"></div>
+            🌹 وردي قرمزي
+          </div>
+          <div class="theme-option" data-theme="amber">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#b45309,#d97706);"></div>
+            🌅 برتقالي دافئ
+          </div>
+          <div class="theme-option" data-theme="sky">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#0369a1,#0284c7);"></div>
+            🌊 سماوي هادئ
+          </div>
+          <div class="theme-option" data-theme="slate_navy">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#1e293b,#334155);"></div>
+            🖤 كحلي احترافي
+          </div>
+          <div class="theme-option" data-theme="ramadan">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#1e1b4b,#b45309);"></div>
+            🌙 رمضان الذهبي
+          </div>
+          <div class="theme-option" data-theme="eid">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#7c3aed,#db2777);"></div>
+            🎉 ثيم العيد
+          </div>
+          <div class="theme-option" data-theme="exam_night">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);"></div>
+            🌟 ليلة الامتحان
+          </div>
+          <div class="theme-option" data-theme="custom">
+            <div class="theme-swatch" id="customThemeSwatch" style="background:linear-gradient(135deg,#0f766e,#0284c7);"></div>
+            🎨 لون مخصص حر
           </div>
         </div>
 
-        <!-- إعلانات الصفوف الخاصة (تعمل في نفس الوقت مع الإعلان العام!) -->
-        <div class="gg-box">
-          <div style="font-weight:900; font-size:0.83rem; color:#92400e;">🎓 إعلان مخصص لصف معيّن (يعمل مع الإعلان العام في نفس الوقت!):</div>
-          <div style="font-size:0.74rem; color:#78350f; font-weight:700;">مثال: يبقى الإعلان العام ظاهراً لأولى وثالثة إعدادي، بينما يظهر لتانية إعدادي إعلانها الخاص (استبدال أو دمج مع العام).</div>
+        <!-- لوحة اختيار الألوان الحرة (تظهر عند اختيار "لون مخصص حر") -->
+        <div id="globalCustomColorBox" class="custom-color-box hidden">
+          <div style="font-size:0.81rem; font-weight:900; color:#0f766e;">🎨 اختر ألوان صفحة الامتحان الداخلية بنفسك:</div>
+          <div class="color-pick-grid">
+            <label class="color-pick-item"><span>الهيدر والأزرار:</span><input type="color" id="brCustomPrimary" value="#0f766e" /></label>
+            <label class="color-pick-item"><span>اللون الثانوي:</span><input type="color" id="brCustomAccent" value="#0284c7" /></label>
+            <label class="color-pick-item"><span>خلفية الصفحة:</span><input type="color" id="brCustomBg" value="#e6f7f5" /></label>
+          </div>
+          <div id="globalCustomLiveBar" class="gt-live-bar" style="background:linear-gradient(135deg,#0f766e,#0284c7);">معاينة الهيدر والأزرار داخل صفحة الامتحان ✨</div>
+        </div>
+
+        <!-- تلوين كل صف بلون مميز مستقل (حفظ فوري في السحابة!) -->
+        <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:10px;">
+          <label style="color:#0f766e;">🎓 2) تلوين كل صف بلون مميز (مثلاً 1 إعدادي سماوي، 2 إعدادي فيروزي، 3 إعدادي بنفسجي):</label>
+          <div style="font-size:0.74rem; color:#475569; font-weight:700;">يُطبّق تلقائياً على جميع امتحانات هذا الصف (الهيدر + خلفية الصفحة + الأزرار + شريط التقدم + شريط الإعلان).</div>
+          <div class="cp-two-col">
+            <select id="gtGradeSelect" class="nav-select"></select>
+            <select id="gtThemeSelect" class="nav-select">
+              <option value="turquoise">💎 الفيروزي</option>
+              <option value="royal_blue">🔵 أزرق ملكي</option>
+              <option value="emerald">🌿 زمردي</option>
+              <option value="violet">💜 بنفسجي</option>
+              <option value="rose">🌹 وردي قرمزي</option>
+              <option value="amber">🌅 برتقالي دافئ</option>
+              <option value="sky">🌊 سماوي هادئ</option>
+              <option value="slate_navy">🖤 كحلي احترافي</option>
+              <option value="ramadan">🌙 رمضان الذهبي</option>
+              <option value="eid">🎉 ثيم العيد</option>
+              <option value="exam_night">🌟 ليلة الامتحان</option>
+              <option value="custom">🎨 لون مخصص حر لهذا الصف...</option>
+            </select>
+          </div>
+          <div id="gtCustomColorsWrap" class="color-pick-grid hidden">
+            <label class="color-pick-item"><span>أساسي:</span><input type="color" id="gtColorPrimary" value="#6d28d9" /></label>
+            <label class="color-pick-item"><span>تدرج:</span><input type="color" id="gtColorAccent" value="#7c3aed" /></label>
+            <label class="color-pick-item"><span>خلفية:</span><input type="color" id="gtColorBg" value="#f5f3ff" /></label>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center;">
+            <button id="gtSaveGradeThemeBtn" type="button" class="btn btn-primary btn-sm">🎨 حفظ وتطبيق لون الصف فوراً</button>
+            <button id="gtClearAllBtn" type="button" class="btn btn-soft btn-sm">↩️ توحيد كل الصفوف على العام</button>
+          </div>
+          <div id="gtActiveList" style="display:flex; flex-direction:column; gap:5px; margin-top:3px;"></div>
+        </div>
+      </div>
+
+      <!-- ==================== تبويب 2: الرسائل والإعلانات (عام + لكل صف) ==================== -->
+      <div id="brTab_messages" class="br-tab-panel hidden">
+        <!-- 1) إعلان خاص لكل صف (حفظ فوري في Firestore!) -->
+        <div class="gg-box" style="margin-top:0; margin-bottom:12px;">
+          <div style="font-weight:900; font-size:0.86rem; color:#92400e;">🎓 1) رسالة / إعلان خاص لصف معيّن (يظهر فوراً على كل امتحانات الصف):</div>
+          <div style="font-size:0.75rem; color:#78350f; font-weight:700;">يعمل بشكل مستقل 100% حتى لو الإعلان العام مغلق — ويُحفظ فوراً في السحابة بمجرد الضغط على الزر!</div>
           <div class="cp-two-col">
             <select id="ggGradeSelect" class="nav-select"></select>
             <select id="ggModeSelect" class="nav-select">
-              <option value="replace">✨ استبدال الإعلان العام لهذا الصف</option>
+              <option value="replace">✨ رسالة خاصة لهذا الصف (تستبدل العام)</option>
               <option value="merge">✨+🌍 دمج مع الإعلان العام بفاصل ✦</option>
-              <option value="hide">🙈 إخفاء الإعلان تماماً لهذا الصف</option>
+              <option value="hide">🙈 إخفاء الشريط تماماً لهذا الصف</option>
             </select>
           </div>
-          <input type="text" id="ggTextInput" class="input" style="font-size:0.83rem; padding:7px 10px;" placeholder="اكتب الإعلان الخاص بهذا الصف (مثال: امتحان 2 إعدادي القادم على الوحدة السادسة يوم الأحد)..." />
+          <input type="text" id="ggTextInput" class="input" style="font-size:0.84rem; padding:8px 10px;" placeholder="اكتب الرسالة الخاصة بهذا الصف (مثال: امتحان 2 إعدادي القادم يوم الأحد الساعة 7 مساءً)..." />
           <div class="cp-inline" style="justify-content:space-between;">
             <select id="ggHoursSelect" class="input" style="width:auto; padding:5px 9px; font-size:0.79rem;">
-              <option value="0">♾️ دائم</option>
+              <option value="0">♾️ دائم حتى تحذفه</option>
               <option value="12">⏳ 12 ساعة</option>
               <option value="24">⏳ 24 ساعة (يوم)</option>
               <option value="48">⏳ 48 ساعة</option>
               <option value="168">⏳ أسبوع</option>
             </select>
-            <button id="ggSaveOneBtn" type="button" class="btn btn-amber btn-sm">➕ إضافة / تحديث إعلان الصف</button>
+            <button id="ggSaveOneBtn" type="button" class="btn btn-amber btn-sm">💾 حفظ ونشر إعلان الصف فوراً</button>
           </div>
           <div id="ggActiveList" style="display:flex; flex-direction:column; gap:5px;"></div>
         </div>
 
-        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-          <label for="globalCertFooterInput" style="display:block; font-size:0.82rem; font-weight:900; color:#0f766e; margin-bottom:4px;">💬 العبارة التشجيعية الافتراضية أسفل جميع شهادات التقدير:</label>
-          <input type="text" id="globalCertFooterInput" class="input" placeholder="مثال: مع أطيب التمنيات بالتفوق الدائم — فخور بكم يا أبطال الفيروز 🌟" />
+        <!-- 2) الإعلان العام لكل الصفوف أو صفوف محددة -->
+        <div class="preview-box" style="margin-bottom:10px;">
+          <label for="greetingTextInput" style="display:block; font-weight:900; color:#0f766e; font-size:0.86rem; margin-bottom:5px;">🌍 2) شريط الإعلان العام أعلى الامتحان:</label>
+          <input type="text" id="greetingTextInput" class="input" placeholder="مثال: كل عام وأنتم بخير 🌙 بالتوفيق يا أبطال الفيروز في العلوم والكيمياء!" />
+          <label class="chk-row">
+            <input type="checkbox" id="showGreetingChk" />
+            <span>تفعيل إظهار الإعلان العام / صورة المناسبة للطلاب</span>
+          </label>
+
+          <div style="font-size:0.8rem; font-weight:800; color:#334155; margin:8px 0 6px;">⏳ مدة بقاء الإعلان العام:</div>
+          <div class="mini-seg" style="margin-bottom:8px;">
+            <button type="button" id="greetPermBtn" class="active">♾️ دائم</button>
+            <button type="button" id="greetTimedBtn">⏳ تحديد مدة بالساعات</button>
+          </div>
+
+          <div id="greetHoursWrap" class="cp-inline hidden">
+            <span style="font-size:0.8rem; font-weight:800;">تختفي بعد:</span>
+            <input type="number" id="greetingHoursInput" class="input cp-num" min="1" max="720" value="24" />
+            <span style="font-size:0.8rem; font-weight:800;">ساعة</span>
+            <button type="button" class="cp-chip-btn gh-preset" data-h="6">6 س</button>
+            <button type="button" class="cp-chip-btn gh-preset" data-h="12">12 س</button>
+            <button type="button" class="cp-chip-btn gh-preset" data-h="24">24 س</button>
+            <button type="button" class="cp-chip-btn gh-preset" data-h="48">48 س</button>
+            <button type="button" class="cp-chip-btn gh-preset" data-h="72">72 س</button>
+            <button type="button" class="cp-chip-btn gh-preset" data-h="168">أسبوع</button>
+          </div>
+          <div id="greetingStatusInfo" class="greeting-status-pill hidden"></div>
+
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <label for="greetingScopeSelect" style="display:block; font-size:0.81rem; font-weight:900; color:#0f766e; margin-bottom:5px;">🎯 نطاق ظهور الإعلان العام:</label>
+            <select id="greetingScopeSelect" class="input" style="padding:7px 10px; font-size:0.84rem;">
+              <option value="all">🌍 جميع الصفوف والامتحانات</option>
+              <option value="grades">🎓 صفوف محددة فقط</option>
+              <option value="exam">📋 امتحان واحد محدد فقط</option>
+            </select>
+            <div id="greetingGradesPicker" class="grade-chk-grid hidden"></div>
+            <div id="greetingExamPicker" class="hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px;">
+              <select id="greetTargetGradeSel" class="nav-select"></select>
+              <select id="greetTargetExamSel" class="nav-select"></select>
+            </div>
+          </div>
         </div>
       </div>
 
-            <div class="preview-box" style="margin-bottom:12px;">
-        <div style="font-weight:900; color:#0f766e; font-size:0.88rem; margin-bottom:6px;">5) توقيعك الشخصي أو ختم «الفيروز» على الشهادات والتقارير (اختياري):</div>
-        <input type="file" id="signatureFileInput" accept="image/*" class="input" style="padding:6px;" />
-        <img id="signaturePreviewImg" class="banner-preview hidden" style="max-height:90px; object-fit:contain; background:#fff; padding:6px;" alt="معاينة التوقيع" />
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">
-          <button id="removeSignatureBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة التوقيع</button>
-          <span style="font-size:0.74rem; color:#64748b; font-weight:700;">يُفضّل صورة PNG بخلفية شفافة أو بيضاء</span>
+      <!-- ==================== تبويب 3: الصورة الشخصية والتوقيع والمناسبات والشهادات ==================== -->
+      <div id="brTab_identity" class="br-tab-panel hidden">
+        <div class="preview-box" style="margin-top:0;">
+          <div style="font-weight:900; color:#0f766e; font-size:0.86rem; margin-bottom:8px;">1) صورتك الشخصية (في لوحة التحكم والامتحانات والشهادات):</div>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <img id="avatarPreviewImg" class="avatar-preview hidden" alt="معاينة الصورة" />
+            <div id="avatarPlaceholder" class="avatar-preview" style="display:flex; align-items:center; justify-content:center; font-size:1.5rem;">👨‍🏫</div>
+            <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:180px;">
+              <input type="file" id="avatarFileInput" accept="image/*" class="input" style="padding:6px;" />
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button id="removeAvatarBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة</button>
+                <span style="font-size:0.74rem; color:#64748b; font-weight:700;">تُضغط وتُحفظ تلقائياً</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <label class="chk-row" style="margin-top:8px;">
-          <input type="checkbox" id="showOfficialStampChk" checked />
-          <span>إظهار ختم «الفيروز» الرسمي تلقائياً أسفل الشهادات والتقارير المصوّرة</span>
-        </label>
+
+        <div class="preview-box">
+          <div style="font-weight:900; color:#0f766e; font-size:0.86rem; margin-bottom:6px;">2) صورة تهنئة للمناسبات (رمضان / العيد — اختياري):</div>
+          <input type="file" id="bannerFileInput" accept="image/*" class="input" style="padding:6px;" />
+          <img id="bannerPreviewImg" class="banner-preview hidden" alt="معاينة البانر" />
+          <div style="margin-top:6px;">
+            <button id="removeBannerBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة صورة المناسبة</button>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <div style="font-weight:900; color:#0f766e; font-size:0.86rem; margin-bottom:6px;">3) توقيعك الشخصي وختم «الفيروز» والعبارة التشجيعية الافتراضية:</div>
+          <input type="file" id="signatureFileInput" accept="image/*" class="input" style="padding:6px;" />
+          <img id="signaturePreviewImg" class="banner-preview hidden" style="max-height:90px; object-fit:contain; background:#fff; padding:6px;" alt="معاينة التوقيع" />
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px;">
+            <button id="removeSignatureBtn" type="button" class="btn btn-sm btn-danger-sm">🗑️ إزالة التوقيع</button>
+            <span style="font-size:0.74rem; color:#64748b; font-weight:700;">يُفضّل صورة PNG بخلفية شفافة</span>
+          </div>
+          <label class="chk-row" style="margin-top:8px;">
+            <input type="checkbox" id="showOfficialStampChk" checked />
+            <span>إظهار ختم «الفيروز» الرسمي تلقائياً أسفل الشهادات والتقارير المصوّرة</span>
+          </label>
+          <div style="margin-top:8px;">
+            <label for="globalCertFooterInput" style="display:block; font-size:0.8rem; font-weight:900; color:#0f766e; margin-bottom:4px;">💬 العبارة التشجيعية الافتراضية أسفل جميع الشهادات:</label>
+            <input type="text" id="globalCertFooterInput" class="input" placeholder="مثال: مع أطيب التمنيات بالتفوق الدائم — فخور بكم يا أبطال الفيروز 🌟" />
+          </div>
+        </div>
+
+        <div id="customCertStudioSection" class="cert-studio-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <div style="font-weight:900; color:#0f766e; font-size:0.88rem;">4) 📜 مكتبة الشهادات المخصصة (تحريك بالتاتش + شهادة حرة):</div>
+            <span id="customCertActiveBadge" class="badge b-soft">0 شهادة</span>
+          </div>
+          <div id="brandingCertSummaryTxt" style="font-size:0.76rem; color:#475569; font-weight:700;">
+            ارفع شهاداتك الخاصة واضبط مكان الاسم والدرجة بالتاتش مع الإبقاء على الشهادات القديمة كما هي.
+          </div>
+          <div>
+            <button id="openCertStudioFromBrandingBtn" type="button" class="btn btn-primary btn-sm">📜 فتح استوديو الشهادات المخصصة</button>
+          </div>
+        </div>
       </div>
 
-
-      <div id="customCertStudioSection" class="cert-studio-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <div style="font-weight:900; color:#0f766e; font-size:0.9rem;">6) 📜 مكتبة الشهادات المخصصة (ارفع أكثر من شهادة وحرّك الاسم بالتاتش):</div>
-          <span id="customCertActiveBadge" class="badge b-soft">0 شهادة</span>
-        </div>
-        <div id="brandingCertSummaryTxt" style="font-size:0.76rem; color:#475569; font-weight:700;">
-          ارفع شهاداتك الخاصة، واضبط مكان الاسم والدرجة بالتاتش مع حفظ تلقائي، ومسح حقيقي من Firestore، مع الإبقاء التام على الشهادات القديمة كما هي.
-        </div>
-        <div>
-          <button id="openCertStudioFromBrandingBtn" type="button" class="btn btn-primary btn-sm">📜 فتح استوديو الشهادات المخصصة (رفع وتحريك بالتاتش)</button>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end;">
+      <div style="display:flex; justify-content:flex-end; margin-top:8px; padding-top:8px; border-top:1.5px solid #e2e8f0;">
         <button id="saveBrandingBtn" type="button" class="btn btn-success">💾 حفظ وتطبيق على كل الامتحانات</button>
       </div>
     </div>
@@ -4109,7 +4354,7 @@
     let brandingConfig = {
       teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
       showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
-      greetingScope: "all", greetingTargetGrades: [], greetingTargetExamId: "", gradeGreetings: {}, teacherExamDefaults: null, certFooterNote: "",
+      greetingScope: "all", greetingTargetGrades: [], greetingTargetExamId: "", gradeGreetings: {}, customColors: { primary: "#0f766e", accent: "#0284c7", bg: "#e6f7f5" }, gradeThemes: {}, teacherExamDefaults: null, certFooterNote: "",
       brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "",
       teacherSignature: "", showOfficialStamp: true,
       customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
@@ -5376,6 +5621,16 @@
       if (scEl) scEl.value = ex.shortCertTitle || "";
       const cfEl = document.getElementById("cpCertFooterNote");
       if (cfEl) cfEl.value = ex.certFooterNote || "";
+      const thSel = document.getElementById("cpExamThemeSelect");
+      const thWrap = document.getElementById("cpExamCustomColorWrap");
+      if (thSel) {
+        thSel.value = ex.examTheme || "inherit";
+        if (thWrap) thWrap.classList.toggle("hidden", thSel.value !== "custom");
+        const cc = ex.examCustomColors || {};
+        if (cc.primary) document.getElementById("cpExamColorPrimary").value = cc.primary;
+        if (cc.accent) document.getElementById("cpExamColorAccent").value = cc.accent;
+        if (cc.bg) document.getElementById("cpExamColorBg").value = cc.bg;
+      }
 
       const cpTermEl = document.getElementById("cpTermSelect");
       if (cpTermEl) {
@@ -6308,6 +6563,8 @@
       if (cfEl) cfEl.value = draftBranding.certFooterNote || "";
       renderGreetingScopeUI();
       renderGradeGreetingsUI();
+      if (typeof renderGradeThemesUI === "function") renderGradeThemesUI();
+      if (typeof syncGlobalCustomColorBox === "function") syncGlobalCustomColorBox();
       syncBrandingCertSummary();
       updateGreetingStatusInfo();
     }
@@ -6418,6 +6675,7 @@
         draftBranding.greetingTargetGrades = [...document.querySelectorAll("#greetingGradesPicker input:checked")].map(i => i.value);
         draftBranding.greetingTargetExamId = (document.getElementById("greetTargetExamSel") && document.getElementById("greetTargetExamSel").value) || "";
         draftBranding.certFooterNote = (document.getElementById("globalCertFooterInput") && document.getElementById("globalCertFooterInput").value.trim()) || "";
+        draftBranding.customColors = { primary: document.getElementById("brCustomPrimary").value || "#0f766e", accent: document.getElementById("brCustomAccent").value || "#0284c7", bg: document.getElementById("brCustomBg").value || "#e6f7f5" };
         await db.collection(COLS.settings).doc("branding_v1").set({ ...draftBranding, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         brandingConfig = JSON.parse(JSON.stringify(draftBranding));
         applyDashboardHeaderAvatar();
@@ -10307,10 +10565,19 @@
           </div>
           <button type="button" class="btn btn-sm btn-danger-sm gg-del-btn">🗑️</button>
         `;
-        row.querySelector(".gg-del-btn").addEventListener("click", () => {
+        row.querySelector(".gg-del-btn").addEventListener("click", async () => {
           delete draftBranding.gradeGreetings[gid];
           renderGradeGreetingsUI();
-          showToast(`🗑️ تم حذف إعلان ${gName} — اضغط «حفظ وتطبيق» بالأسفل للاعتماد`, "info");
+          if (db) {
+            try {
+              await db.collection(COLS.settings).doc("branding_v1").set({
+                gradeGreetings: draftBranding.gradeGreetings,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+              brandingConfig.gradeGreetings = JSON.parse(JSON.stringify(draftBranding.gradeGreetings));
+              showToast(`🗑️ تم حذف إعلان ${gName} من السحابة فوراً!`, "info");
+            } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
+          }
         });
         listEl.appendChild(row);
       });
@@ -10323,7 +10590,8 @@
       document.getElementById("ggTextInput").value = (existing && existing.text) || "";
     });
 
-    document.getElementById("ggSaveOneBtn").addEventListener("click", () => {
+    document.getElementById("ggSaveOneBtn").addEventListener("click", async () => {
+      if (!db) return;
       const gid = document.getElementById("ggGradeSelect").value;
       const mode = document.getElementById("ggModeSelect").value || "replace";
       const txt = document.getElementById("ggTextInput").value.trim();
@@ -10335,10 +10603,23 @@
         text: mode === "hide" ? "" : txt,
         expiresAtMs: hrs > 0 ? (Date.now() + hrs * 3600 * 1000) : 0
       };
-      document.getElementById("ggTextInput").value = "";
-      renderGradeGreetingsUI();
-      const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid;
-      showToast(`✅ تم تجهيز إعلان «${gName}» — اضغط «💾 حفظ وتطبيق» بالأسفل لنشره فوراً!`, "success", 3800);
+      const btn = document.getElementById("ggSaveOneBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري النشر...";
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          gradeGreetings: draftBranding.gradeGreetings,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.gradeGreetings = JSON.parse(JSON.stringify(draftBranding.gradeGreetings));
+        document.getElementById("ggTextInput").value = "";
+        renderGradeGreetingsUI();
+        const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid;
+        showToast(`✅ تم حفظ ونشر إعلان «${gName}» فوراً على جميع امتحانات الصف!`, "success", 4000);
+      } catch (err) {
+        showToast("⚠️ تعذر الحفظ: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "💾 حفظ ونشر إعلان الصف فوراً";
+      }
     });
 
     // ---------- 2) رمز دخول الحصة (Session Entry PIN) ----------
@@ -10382,6 +10663,8 @@
       scheduleEnd: "",
       examGreetingMode: "inherit",
       examGreetingText: "",
+      examTheme: "inherit",
+      examCustomColors: null,
       examGreetingExpiresAtMs: 0,
       shortCertTitle: "",
       certFooterNote: "",
@@ -10546,6 +10829,8 @@
         Object.assign(patch, {
           examGreetingMode: srcEx.examGreetingMode || "inherit",
           examGreetingText: srcEx.examGreetingText || "",
+          examTheme: srcEx.examTheme || "inherit",
+          examCustomColors: srcEx.examCustomColors || null,
           examGreetingExpiresAtMs: Number(srcEx.examGreetingExpiresAtMs) || 0,
           certFooterNote: srcEx.certFooterNote || "",
           uiOverrides: srcEx.uiOverrides || null
@@ -12481,6 +12766,211 @@
         }
         showToast(`✅ تم استعادة (${subs.length}) سجل طالب إلى السحابة بنجاح!`, "success", 4500);
       } catch (err) { showToast("⚠️ تعذر قراءة ملف النسخة: " + err.message, "error"); }
+    });
+
+
+    // =========================================================================
+    // V12 MODULE: 3-TAB BRANDING STUDIO + CUSTOM & PER-GRADE COLORS + SMOOTH UX
+    // =========================================================================
+    const DASH_THEME_META = {
+      turquoise:  { name: "💎 الفيروزي",       c1: "#0f766e", c2: "#0d9488" },
+      royal_blue: { name: "🔵 أزرق ملكي",      c1: "#1d4ed8", c2: "#2563eb" },
+      emerald:    { name: "🌿 زمردي",          c1: "#15803d", c2: "#16a34a" },
+      violet:     { name: "💜 بنفسجي",         c1: "#6d28d9", c2: "#7c3aed" },
+      rose:       { name: "🌹 وردي قرمزي",     c1: "#be123c", c2: "#e11d48" },
+      amber:      { name: "🌅 برتقالي دافئ",   c1: "#b45309", c2: "#d97706" },
+      sky:        { name: "🌊 سماوي هادئ",     c1: "#0369a1", c2: "#0284c7" },
+      slate_navy: { name: "🖤 كحلي احترافي",   c1: "#1e293b", c2: "#334155" },
+      ramadan:    { name: "🌙 رمضان الذهبي",   c1: "#1e1b4b", c2: "#b45309" },
+      eid:        { name: "🎉 ثيم العيد",      c1: "#7c3aed", c2: "#db2777" },
+      exam_night: { name: "🌟 ليلة الامتحان",  c1: "#0f172a", c2: "#1d4ed8" },
+      custom:     { name: "🎨 لون مخصص حر",    c1: "#0f766e", c2: "#0284c7" }
+    };
+
+    // تبويبات نافذة المظهر والألوان والرسائل
+    document.querySelectorAll("#brTabsBar .br-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-brtab");
+        document.querySelectorAll("#brTabsBar .br-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("#brandingModal .br-tab-panel").forEach(p => {
+          p.classList.toggle("hidden", p.id !== "brTab_" + target);
+        });
+      });
+    });
+
+    function syncGlobalCustomColorBox() {
+      const isCustom = (draftBranding.theme === "custom");
+      const box = document.getElementById("globalCustomColorBox");
+      if (box) box.classList.toggle("hidden", !isCustom);
+      const cc = draftBranding.customColors || { primary: "#0f766e", accent: "#0284c7", bg: "#e6f7f5" };
+      const pEl = document.getElementById("brCustomPrimary");
+      const aEl = document.getElementById("brCustomAccent");
+      const bEl = document.getElementById("brCustomBg");
+      if (pEl) pEl.value = cc.primary || "#0f766e";
+      if (aEl) aEl.value = cc.accent || "#0284c7";
+      if (bEl) bEl.value = cc.bg || "#e6f7f5";
+      const sw = document.getElementById("customThemeSwatch");
+      const lb = document.getElementById("globalCustomLiveBar");
+      const grad = `linear-gradient(135deg, ${cc.primary || "#0f766e"}, ${cc.accent || "#0284c7"})`;
+      if (sw) sw.style.background = grad;
+      if (lb) lb.style.background = grad;
+    }
+
+    ["brCustomPrimary", "brCustomAccent", "brCustomBg"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", () => {
+        draftBranding.customColors = {
+          primary: document.getElementById("brCustomPrimary").value,
+          accent: document.getElementById("brCustomAccent").value,
+          bg: document.getElementById("brCustomBg").value
+        };
+        syncGlobalCustomColorBox();
+      });
+    });
+
+    function renderGradeThemesUI() {
+      const gSel = document.getElementById("gtGradeSelect");
+      const listEl = document.getElementById("gtActiveList");
+      if (!gSel || !listEl) return;
+
+      if (!gSel.options.length) {
+        STAGES.forEach((st) => {
+          const og = document.createElement("optgroup");
+          og.label = st.name;
+          st.grades.forEach((g) => {
+            const o = document.createElement("option");
+            o.value = g.id; o.textContent = g.name;
+            og.appendChild(o);
+          });
+          gSel.appendChild(og);
+        });
+        gSel.value = activeGradeId || "prep2";
+      }
+
+      const map = (draftBranding.gradeThemes && typeof draftBranding.gradeThemes === "object")
+        ? draftBranding.gradeThemes : {};
+      const entries = Object.entries(map).filter(([, v]) => !!v);
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div style="font-size:0.74rem; color:#475569; text-align:center; padding:4px;">كل الصفوف تستخدم اللون العام المختار أعلاه حالياً — يمكنك تخصيص لون مستقل لأي صف.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      entries.forEach(([gid, spec]) => {
+        const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid;
+        const isObj = typeof spec === "object" && spec !== null;
+        const tKey = isObj ? (spec.theme || "custom") : String(spec);
+        const meta = DASH_THEME_META[tKey] || DASH_THEME_META.custom;
+        const c1 = (tKey === "custom" && isObj && spec.primary) ? spec.primary : meta.c1;
+        const c2 = (tKey === "custom" && isObj && spec.accent) ? spec.accent : meta.c2;
+
+        const row = document.createElement("div");
+        row.className = "gt-row";
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <span class="gt-dot" style="background:linear-gradient(135deg,${escapeHtml(c1)},${escapeHtml(c2)});"></span>
+            <span class="badge b-react">${escapeHtml(gName)}</span>
+            <span style="color:#0f172a;">${escapeHtml(meta.name)}</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger-sm gt-del-btn" title="إرجاع هذا الصف للون العام">✕</button>
+        `;
+        row.querySelector(".gt-del-btn").addEventListener("click", async () => {
+          delete draftBranding.gradeThemes[gid];
+          renderGradeThemesUI();
+          if (db) {
+            try {
+              await db.collection(COLS.settings).doc("branding_v1").set({
+                gradeThemes: draftBranding.gradeThemes,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+              brandingConfig.gradeThemes = JSON.parse(JSON.stringify(draftBranding.gradeThemes));
+              showToast(`↩️ تم إرجاع «${gName}» للون العام!`, "info");
+            } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
+          }
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById("gtThemeSelect").addEventListener("change", (e) => {
+      document.getElementById("gtCustomColorsWrap").classList.toggle("hidden", e.target.value !== "custom");
+    });
+
+    document.getElementById("gtSaveGradeThemeBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const gid = document.getElementById("gtGradeSelect").value;
+      const tKey = document.getElementById("gtThemeSelect").value || "turquoise";
+      draftBranding.gradeThemes = draftBranding.gradeThemes || {};
+      if (tKey === "custom") {
+        draftBranding.gradeThemes[gid] = {
+          theme: "custom",
+          primary: document.getElementById("gtColorPrimary").value || "#6d28d9",
+          accent: document.getElementById("gtColorAccent").value || "#7c3aed",
+          bg: document.getElementById("gtColorBg").value || "#f5f3ff"
+        };
+      } else {
+        draftBranding.gradeThemes[gid] = tKey;
+      }
+      const btn = document.getElementById("gtSaveGradeThemeBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          gradeThemes: draftBranding.gradeThemes,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.gradeThemes = JSON.parse(JSON.stringify(draftBranding.gradeThemes));
+        renderGradeThemesUI();
+        const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid;
+        showToast(`🎨 تم تطبيق اللون الجديد على كل امتحانات «${gName}» فوراً!`, "success");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+      finally { btn.disabled = false; btn.textContent = "🎨 حفظ وتطبيق لون الصف فوراً"; }
+    });
+
+    document.getElementById("gtClearAllBtn").addEventListener("click", async () => {
+      if (!db) return;
+      draftBranding.gradeThemes = {};
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          gradeThemes: {},
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.gradeThemes = {};
+        renderGradeThemesUI();
+        showToast("↩️ تم توحيد جميع الصفوف على اللون العام بنجاح!", "info");
+      } catch (err) { showToast("⚠️ تعذر التحديث: " + err.message, "error"); }
+    });
+
+    // لون خاص بالامتحان الواحد داخل نافذة تحكم الاختبار
+    document.getElementById("cpExamThemeSelect").addEventListener("change", (e) => {
+      document.getElementById("cpExamCustomColorWrap").classList.toggle("hidden", e.target.value !== "custom");
+    });
+    document.getElementById("saveExamThemeBtn").addEventListener("click", () => {
+      const tVal = document.getElementById("cpExamThemeSelect").value || "inherit";
+      const customObj = tVal === "custom" ? {
+        primary: document.getElementById("cpExamColorPrimary").value || "#0f766e",
+        accent: document.getElementById("cpExamColorAccent").value || "#0d9488",
+        bg: document.getElementById("cpExamColorBg").value || "#e6f7f5"
+      } : null;
+      const meta = DASH_THEME_META[tVal];
+      updateSelectedExamCatalog(
+        { examTheme: tVal, examCustomColors: customObj },
+        tVal === "inherit" ? "🔄 سيتبع هذا الامتحان لون الصف / اللون العام" : `🎨 تم تطبيق لون (${meta ? meta.name : tVal}) على هذا الامتحان!`
+      );
+    });
+
+    // سلاسة إغلاق النوافذ بالضغط خارج النافذة أو زر Escape (ما عدا نوافذ التأكيد الحساسة)
+    document.querySelectorAll(".modal-backdrop:not(.top-confirm)").forEach((bd) => {
+      bd.addEventListener("click", (ev) => {
+        if (ev.target === bd) bd.classList.add("hidden");
+      });
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        closeAllDropdowns();
+        const openModals = [...document.querySelectorAll(".modal-backdrop:not(.top-confirm):not(.hidden)")];
+        if (openModals.length) openModals[openModals.length - 1].classList.add("hidden");
+      }
     });
 
   </script>

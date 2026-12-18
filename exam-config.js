@@ -201,8 +201,23 @@ window.FAYROZ_EXAM_CONFIG = {
       try { examMeta.examId = urlEid; } catch (e) {}
     }
 
-    var examId = urlEid || examMeta.examId || "";
-    var gradeId = examMeta.gradeId || "";
+    var examId = String(urlEid || examMeta.examId || "").trim();
+    function detectGradeIdSmart(rawGid) {
+      var g = String(rawGid || "").trim().toLowerCase();
+      if (/^(prim[456]|prep[123]|sec[123])$/.test(g)) return g;
+      var hay = (String(window.location.pathname || "") + " " + String(examId || "") + " " + String(examMeta.gradeName || "") + " " + String(document.title || "")).toLowerCase();
+      if (/prim4|grade4|الرابع\s*الابتدائي|4\s*ابتدائي/.test(hay)) return "prim4";
+      if (/prim5|grade5|الخامس\s*الابتدائي|5\s*ابتدائي/.test(hay)) return "prim5";
+      if (/prim6|grade6|السادس\s*الابتدائي|6\s*ابتدائي/.test(hay)) return "prim6";
+      if (/prep1|ال[أا]ول\s*ال[إا]عدادي|1\s*[إا]عدادي/.test(hay)) return "prep1";
+      if (/prep2|الثاني\s*ال[إا]عدادي|التاني\s*ال[إا]عدادي|2\s*[إا]عدادي/.test(hay)) return "prep2";
+      if (/prep3|الثالث\s*ال[إا]عدادي|التالت\s*ال[إا]عدادي|3\s*[إا]عدادي/.test(hay)) return "prep3";
+      if (/sec1|ال[أا]ول\s*الثانوي|1\s*ثانوي/.test(hay)) return "sec1";
+      if (/sec2|الثاني\s*الثانوي|2\s*ثانوي/.test(hay)) return "sec2";
+      if (/sec3|الثالث\s*الثانوي|3\s*ثانوي/.test(hay)) return "sec3";
+      return g;
+    }
+    var gradeId = detectGradeIdSmart(examMeta.gradeId);
 
     var runtimeState = {
       brandingDoc: null,
@@ -264,11 +279,14 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-cheat-card.warn-card .fz-cheat-btn { background:linear-gradient(135deg,#d97706,#b45309); }",
       ".fz-code-error-ring { border-color:#dc2626 !important; box-shadow:0 0 0 4px rgba(220,38,38,0.2) !important; background:#fef2f2 !important; }",
       ".fz-cheat-toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:99998; background:linear-gradient(135deg,#991b1b,#dc2626); color:#fff; padding:11px 16px; border-radius:14px; font-weight:900; font-size:0.86rem; box-shadow:0 12px 28px rgba(220,38,38,0.4); border:2px solid #fecaca; max-width:92vw; text-align:center; animation:fzPop 0.2s ease-out; }",
-      ".fz-custom-ticker { display:flex; align-items:center; gap:10px; background:#fefce8; border:2px solid #fde047; border-radius:16px; padding:8px 12px; margin:12px 0; overflow:hidden; box-shadow:0 4px 12px rgba(202,138,4,0.12); }",
-      ".fz-custom-ticker-badge { background:linear-gradient(135deg,#d97706,#b45309); color:#fff; font-weight:900; font-size:0.82rem; padding:4px 12px; border-radius:999px; white-space:nowrap; flex-shrink:0; }",
-      ".fz-custom-ticker-track { flex:1; overflow:hidden; white-space:nowrap; }",
-      ".fz-custom-ticker-text { display:inline-block; padding-right:100%; font-weight:900; font-size:0.92rem; color:#78350f; animation:fzMarquee 18s linear infinite; }",
-      "@keyframes fzMarquee { 0%{transform:translateX(-100%);} 100%{transform:translateX(100%);} }",
+      ".fz-custom-ticker { display:flex !important; align-items:center; gap:10px; background:linear-gradient(135deg,#fffbeb,#fefce8); border:2px solid #f59e0b; border-radius:16px; padding:9px 13px; margin:10px auto 12px; max-width:960px; overflow:hidden; box-shadow:0 6px 18px rgba(217,119,6,0.16); position:relative; z-index:40; }",
+      ".fz-custom-ticker.hidden { display:none !important; }",
+      ".fz-custom-ticker-badge { background:linear-gradient(135deg,#d97706,#b45309); color:#fff; font-weight:900; font-size:0.8rem; padding:4px 12px; border-radius:999px; white-space:nowrap; flex-shrink:0; }",
+      ".fz-custom-ticker-track { flex:1; overflow:hidden; white-space:nowrap; direction:rtl; text-align:right; }",
+      ".fz-custom-ticker-text { display:inline-block; font-weight:900; font-size:0.92rem; color:#78350f; line-height:1.5; }",
+      ".fz-custom-ticker-text.is-scroll { padding-left:40px; animation:fzMarqueeRtl 18s linear infinite; }",
+      ".fz-custom-ticker:hover .fz-custom-ticker-text.is-scroll { animation-play-state:paused; }",
+      "@keyframes fzMarqueeRtl { 0%{transform:translateX(-25%);} 100%{transform:translateX(105%);} }",
       ".fz-sim-bar { position:sticky; top:6px; z-index:99990; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; background:linear-gradient(135deg,#312e81,#4338ca); color:#fff; border:2px solid #a5b4fc; border-radius:14px; padding:8px 12px; margin:8px auto 10px; max-width:920px; box-shadow:0 10px 24px rgba(49,46,129,0.28); font-size:0.8rem; font-weight:800; }",
       ".fz-sim-btns { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }",
       ".fz-sim-btn { border:1px solid rgba(255,255,255,0.4); background:rgba(255,255,255,0.16); color:#fff; border-radius:9px; padding:4px 9px; font-family:inherit; font-size:0.76rem; font-weight:900; cursor:pointer; }",
@@ -1248,35 +1266,32 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     // =========================================================================
-    // 4) تخصيص الشريط المتحرك (حسب الصف أو الامتحان أو إخفاؤه)
+    // 4) نظام الشريط المتحرك (الإعلانات) الموحّد (V12 — مضمون الظهور 100%)
+    //    يعرض الإعلان العام + إعلان الصف الخاص + إعلان الامتحان المحدد
+    //    بشريط مستقل مضمون الظهور لا يتأثر بإخفاء العناصر الداخلية في ملف الامتحان
     // =========================================================================
-    function findExistingAnnouncementBar() {
+    function hideBuiltInAnnouncementBars() {
       var selectors = [
         "#greetingBar", "#greetingBanner", "#announcementBar", "#marqueeBar",
         "#tickerBar", "#newsTicker", ".greeting-bar", ".marquee-bar",
         ".announcement-bar", ".ticker-bar", ".ticker-wrap"
       ];
       for (var i = 0; i < selectors.length; i++) {
-        var el = document.querySelector(selectors[i]);
-        if (el) return el;
-      }
-      var candidates = document.querySelectorAll("div, section");
-      for (var j = 0; j < candidates.length; j++) {
-        var c = candidates[j];
-        if (c.id === "fzCustomTickerBar") continue;
-        var txt = (c.textContent || "").trim();
-        if (txt.length > 0 && txt.length < 300 && txt.indexOf("إعلان") !== -1 &&
-            (c.querySelector("marquee") || c.querySelector('[class*="marquee"], [class*="ticker"], [id*="greet"], [id*="ticker"]') || /marquee|ticker|announce|greet/i.test(c.className + " " + c.id))) {
-          return c;
+        var els = document.querySelectorAll(selectors[i]);
+        for (var k = 0; k < els.length; k++) {
+          if (els[k] && els[k].id !== "fzCustomTickerBar") {
+            els[k].style.setProperty("display", "none", "important");
+          }
         }
       }
-      return null;
     }
 
     function applyScopedAnnouncement() {
       var b = runtimeState.brandingDoc || {};
       var c = runtimeState.catalogDoc || {};
       var now = Date.now();
+      var gIdNorm = detectGradeIdSmart(gradeId || (c && c.gradeId));
+      if (gIdNorm && !gradeId) gradeId = gIdNorm;
 
       // المستوى 1: الإعلان العام (وفق النطاق: كل الصفوف / صفوف محددة / امتحان محدد)
       var globalText = "";
@@ -1287,17 +1302,18 @@ window.FAYROZ_EXAM_CONFIG = {
         if (scope === "all") {
           globalText = String(b.greetingText).trim();
         } else if (scope === "grades") {
-          var targets = Array.isArray(b.greetingTargetGrades) ? b.greetingTargetGrades : [];
-          if (gradeId && targets.indexOf(gradeId) !== -1) globalText = String(b.greetingText).trim();
+          var targets = Array.isArray(b.greetingTargetGrades) ? b.greetingTargetGrades.map(function (x) { return String(x || "").toLowerCase(); }) : [];
+          if (gIdNorm && targets.indexOf(gIdNorm) !== -1) globalText = String(b.greetingText).trim();
         } else if (scope === "exam") {
           if (examId && b.greetingTargetExamId === examId) globalText = String(b.greetingText).trim();
         }
       }
 
-      // المستوى 2: إعلان الصف الخاص (يعمل بجانب العام — استبدال أو دمج بفاصل ✦ أو إخفاء)
+      // المستوى 2: إعلان الصف الخاص (يعمل بشكل مستقل حتى لو العام مقفول!)
       var baseText = globalText;
       var gradeMap = (b.gradeGreetings && typeof b.gradeGreetings === "object") ? b.gradeGreetings : {};
-      var gg = (gradeId && gradeMap[gradeId]) ? gradeMap[gradeId] : null;
+      var gg = (gIdNorm && gradeMap[gIdNorm]) ? gradeMap[gIdNorm] : null;
+      var badgeLabel = "📢 إعلان";
       if (gg && typeof gg === "object") {
         var ggExp = Number(gg.expiresAtMs) || 0;
         var ggExpired = (ggExp > 0 && now > ggExp);
@@ -1308,13 +1324,15 @@ window.FAYROZ_EXAM_CONFIG = {
             baseText = "";
           } else if (ggMode === "replace" && ggTxt) {
             baseText = ggTxt;
+            badgeLabel = "🎓 تنبيه الصف";
           } else if (ggMode === "merge" && ggTxt) {
             baseText = globalText ? (ggTxt + "   ✦   " + globalText) : ggTxt;
+            badgeLabel = "🎓 تنبيه الصف";
           }
         }
       }
 
-      // المستوى 3: إعلان الامتحان المحدد (أعلى أولوية: اتباع / خاص / دمج / إخفاء)
+      // المستوى 3: إعلان الامتحان المحدد (أعلى أولوية — يعمل حتى لو العام مقفول!)
       var finalText = baseText;
       var exMode = c.examGreetingMode || "inherit";
       if (exMode === "hide") {
@@ -1325,48 +1343,148 @@ window.FAYROZ_EXAM_CONFIG = {
         var cTxt = (!cExpired && c.examGreetingText) ? String(c.examGreetingText).trim() : "";
         if (exMode === "custom") {
           finalText = cTxt;
+          if (cTxt) badgeLabel = "📋 تنبيه الامتحان";
         } else if (exMode === "merge" && cTxt) {
           finalText = baseText ? (cTxt + "   ✦   " + baseText) : cTxt;
+          badgeLabel = "📋 تنبيه الامتحان";
         }
       }
 
       var shouldShow = !!(finalText && finalText.length > 0);
-      var existingBar = findExistingAnnouncementBar();
       var customBar = document.getElementById("fzCustomTickerBar");
 
+      // نخفي الشريط القديم المدمج داخل ملف الامتحان منعاً للتكرار أو تعارض الـ hidden
+      hideBuiltInAnnouncementBars();
+
       if (!shouldShow) {
-        if (existingBar) {
-          existingBar.classList.add("hidden");
-          existingBar.style.display = "none";
-        }
-        if (customBar) customBar.style.display = "none";
+        if (customBar) customBar.classList.add("hidden");
         return;
       }
 
-      if (existingBar) {
-        existingBar.classList.remove("hidden");
-        existingBar.style.display = "";
-        var textTarget = existingBar.querySelector("#greetingText, #marqueeText, .marquee-text, .ticker-text, marquee, span:last-child");
-        if (textTarget && textTarget.textContent !== finalText) {
-          textTarget.textContent = finalText;
+      if (!customBar) {
+        customBar = document.createElement("div");
+        customBar.id = "fzCustomTickerBar";
+        customBar.className = "fz-custom-ticker";
+        customBar.innerHTML =
+          '<span class="fz-custom-ticker-badge" id="fzCustomTickerBadge">📢 إعلان</span>' +
+          '<div class="fz-custom-ticker-track"><span class="fz-custom-ticker-text" id="fzCustomTickerText"></span></div>';
+        var hero = document.querySelector("header, .hero, .header-card, .topbar");
+        if (hero && hero.parentNode) {
+          hero.parentNode.insertBefore(customBar, hero.nextSibling);
+        } else {
+          var cont = document.querySelector(".container, main") || document.body;
+          cont.insertBefore(customBar, cont.firstChild);
         }
-        if (customBar) customBar.style.display = "none";
-      } else {
-        if (!customBar) {
-          customBar = document.createElement("div");
-          customBar.id = "fzCustomTickerBar";
-          customBar.className = "fz-custom-ticker";
-          customBar.innerHTML =
-            '<span class="fz-custom-ticker-badge">📢 إعلان</span>' +
-            '<div class="fz-custom-ticker-track"><span class="fz-custom-ticker-text" id="fzCustomTickerText"></span></div>';
-          var hero = document.querySelector("header, .hero, .header-card");
-          if (hero && hero.parentNode) hero.parentNode.insertBefore(customBar, hero.nextSibling);
-          else document.body.insertBefore(customBar, document.body.firstChild);
-        }
-        customBar.style.display = "flex";
-        var tSpan = document.getElementById("fzCustomTickerText");
-        if (tSpan) tSpan.textContent = finalText;
       }
+      customBar.classList.remove("hidden");
+      customBar.style.removeProperty("display");
+      var bEl = document.getElementById("fzCustomTickerBadge");
+      if (bEl) bEl.textContent = badgeLabel;
+      var tSpan = document.getElementById("fzCustomTickerText");
+      if (tSpan) {
+        tSpan.innerHTML = renderColoredMarkup(finalText);
+        // تفعيل الحركة التلقائية بسلاسة إذا كان النص طويلاً أو أكثر من 35 حرفاً
+        tSpan.classList.toggle("is-scroll", finalText.length > 32);
+      }
+    }
+
+    // =========================================================================
+    // 4.5) محرك ألوان وثيمات الصفحة الداخلية للامتحان (عام + لون لكل صف + لون للامتحان)
+    // =========================================================================
+    var FAYROZ_THEME_PALETTES = {
+      turquoise:  { primary: "#0f766e", accent: "#0d9488", dark: "#115e59", light: "#ccfbf1", bg: "#e6f7f5" },
+      royal_blue: { primary: "#1d4ed8", accent: "#2563eb", dark: "#1e3a8a", light: "#dbeafe", bg: "#eff6ff" },
+      emerald:    { primary: "#15803d", accent: "#16a34a", dark: "#14532d", light: "#dcfce7", bg: "#ecfdf5" },
+      violet:     { primary: "#6d28d9", accent: "#7c3aed", dark: "#4c1d95", light: "#ede9fe", bg: "#f5f3ff" },
+      rose:       { primary: "#be123c", accent: "#e11d48", dark: "#881337", light: "#ffe4e6", bg: "#fff1f2" },
+      amber:      { primary: "#b45309", accent: "#d97706", dark: "#78350f", light: "#fef3c7", bg: "#fffbeb" },
+      sky:        { primary: "#0369a1", accent: "#0284c7", dark: "#0c4a6e", light: "#e0f2fe", bg: "#f0f9ff" },
+      slate_navy: { primary: "#1e293b", accent: "#334155", dark: "#0f172a", light: "#e2e8f0", bg: "#f1f5f9" },
+      ramadan:    { primary: "#1e1b4b", accent: "#b45309", dark: "#172554", light: "#fef3c7", bg: "#fffbeb" },
+      eid:        { primary: "#7c3aed", accent: "#db2777", dark: "#5b21b6", light: "#fae8ff", bg: "#fdf4ff" },
+      exam_night: { primary: "#0f172a", accent: "#1d4ed8", dark: "#020617", light: "#dbeafe", bg: "#eef2ff" }
+    };
+
+    function hexToSoftTint(hex, fallback) {
+      try {
+        var h = String(hex || "").replace("#", "").trim();
+        if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+        if (h.length !== 6) return fallback || "#f1f5f9";
+        var r = parseInt(h.slice(0, 2), 16);
+        var g = parseInt(h.slice(2, 4), 16);
+        var b = parseInt(h.slice(4, 6), 16);
+        // مزج 90% أبيض + 10% من اللون لعمل خلفية مريحة جداً للعين
+        var rr = Math.round(r * 0.14 + 255 * 0.86);
+        var gg = Math.round(g * 0.14 + 255 * 0.86);
+        var bb = Math.round(b * 0.14 + 255 * 0.86);
+        return "rgb(" + rr + "," + gg + "," + bb + ")";
+      } catch (e) { return fallback || "#f1f5f9"; }
+    }
+
+    function resolveActiveColorPalette() {
+      var b = runtimeState.brandingDoc || {};
+      var c = runtimeState.catalogDoc || {};
+      var gIdNorm = detectGradeIdSmart(gradeId || (c && c.gradeId));
+
+      function buildFromSpec(themeKey, customObj) {
+        if (themeKey === "custom" && customObj && customObj.primary) {
+          var p = customObj.primary;
+          var ac = customObj.accent || p;
+          var bg = customObj.bg || hexToSoftTint(p, "#f1f5f9");
+          return { primary: p, accent: ac, dark: p, light: hexToSoftTint(p, "#e2e8f0"), bg: bg };
+        }
+        if (themeKey && FAYROZ_THEME_PALETTES[themeKey]) return FAYROZ_THEME_PALETTES[themeKey];
+        return null;
+      }
+
+      // 1) أولوية 1: لون خاص بهذا الامتحان
+      if (c.examTheme && c.examTheme !== "inherit") {
+        var palEx = buildFromSpec(c.examTheme, c.examCustomColors);
+        if (palEx) return palEx;
+      }
+
+      // 2) أولوية 2: لون خاص بهذا الصف الدراسي
+      if (gIdNorm && b.gradeThemes && typeof b.gradeThemes === "object" && b.gradeThemes[gIdNorm]) {
+        var gt = b.gradeThemes[gIdNorm];
+        var palGr = typeof gt === "string"
+          ? buildFromSpec(gt, null)
+          : buildFromSpec(gt.theme || "custom", gt);
+        if (palGr) return palGr;
+      }
+
+      // 3) أولوية 3: الثيم أو اللون العام المختار من لوحة التحكم
+      var palGlobal = buildFromSpec(b.theme, b.customColors);
+      return palGlobal || null;
+    }
+
+    function applyExamColorTheme() {
+      var pal = resolveActiveColorPalette();
+      var tag = document.getElementById("fzDynamicThemeStyle");
+      if (!pal) {
+        if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+        return;
+      }
+      if (!tag) {
+        tag = document.createElement("style");
+        tag.id = "fzDynamicThemeStyle";
+        document.head.appendChild(tag);
+      }
+      var p = pal.primary, ac = pal.accent, dk = pal.dark || p, lt = pal.light || "#e2e8f0", bg = pal.bg || "#f1f5f9";
+      tag.textContent = [
+        ":root { --primary:" + p + " !important; --primary-dark:" + dk + " !important; --primary-light:" + lt + " !important; --accent:" + ac + " !important; }",
+        "body:not(.fz-dark) { background: linear-gradient(180deg, " + bg + " 0%, #f1f5f9 340px, #f1f5f9 100%) !important; }",
+        "header, .hero, .header-card, .topbar { background: linear-gradient(135deg, " + p + " 0%, " + ac + " 58%, " + dk + " 100%) !important; }",
+        "#startBtn, .btn-primary, .next-btn, .submit-btn, .start-btn, button.btn-main { background: linear-gradient(135deg, " + p + ", " + ac + ") !important; border-color:" + p + " !important; }",
+        ".progress-fill, #progressFill, #progressBar, .bar-fill { background: linear-gradient(90deg, " + p + ", " + ac + ") !important; }",
+        ".q-badge, .q-num, .question-badge, .lesson-tag { background:" + lt + " !important; color:" + dk + " !important; border-color:" + p + " !important; }",
+        "body:not(.fz-dark) .option.selected, body:not(.fz-dark) .opt.selected, body:not(.fz-dark) .option-btn.selected, body:not(.fz-dark) .opt-card.selected, body:not(.fz-dark) label.opt-label.selected { border-color:" + p + " !important; background:" + lt + " !important; color:" + dk + " !important; }",
+        "body:not(.fz-dark) .fz-comfort-bar { background:" + bg + " !important; border-color:" + p + " !important; color:" + dk + " !important; }",
+        "body:not(.fz-dark) .fz-cbtn { border-color:" + p + " !important; color:" + dk + " !important; }",
+        "body:not(.fz-dark) .fz-cbtn.active { background:" + p + " !important; color:#fff !important; }",
+        ".fz-custom-ticker { border-color:" + p + " !important; background:linear-gradient(135deg," + bg + ",#ffffff) !important; }",
+        ".fz-custom-ticker-badge { background:linear-gradient(135deg," + p + "," + ac + ") !important; }",
+        ".fz-custom-ticker-text { color:" + dk + " !important; }"
+      ].join("\n");
     }
 
     // بوابة رمز دخول الحصة (PIN) الاختيارية قبل بدء الامتحان
@@ -2667,17 +2785,41 @@ window.FAYROZ_EXAM_CONFIG = {
           if (d.globalUiOverrides) {
             setTimeout(function () { applyUiOverrides(d.globalUiOverrides); }, 350);
           }
+          applyExamColorTheme();
           applyScopedAnnouncement();
-          setTimeout(applyScopedAnnouncement, 600);
+          setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 500);
           setTimeout(renderCustomCertificateForStudentOnResult, 700);
-          setTimeout(applyScopedAnnouncement, 1300);
+          setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 1500);
+          setTimeout(applyScopedAnnouncement, 2800);
         }).catch(function () {});
 
         // ب) إعدادات هذا الامتحان الخاصة (بما في ذلك النسخ الافتراضية عبر ?eid=...)
         if (examId) {
           fdb.collection(cols.catalog).doc(examId).get().then(function (doc) {
             if (!doc.exists) {
-              loadOfficialGroupsForGrade(gradeId);
+              // محاولة احتياطية: مطابقة الامتحان باسم الملف في حال اختلف examId
+              var curFile = String(window.location.pathname || "").split("/").pop() || "";
+              if (curFile && curFile.indexOf(".html") !== -1) {
+                fdb.collection(cols.catalog).where("fileName", "==", curFile).limit(5).get().then(function (snap) {
+                  var matchedDoc = null;
+                  var pathLow = String(window.location.pathname || "").toLowerCase();
+                  snap.forEach(function (sd) {
+                    var sdata = sd.data() || {};
+                    var fp = String(sdata.filePath || "").toLowerCase();
+                    if (!matchedDoc || (fp && pathLow.indexOf(fp) !== -1)) matchedDoc = sdata;
+                  });
+                  if (matchedDoc) {
+                    runtimeState.catalogDoc = matchedDoc;
+                    if (matchedDoc.examId) examId = matchedDoc.examId;
+                    if (matchedDoc.gradeId) gradeId = detectGradeIdSmart(matchedDoc.gradeId);
+                    applyExamColorTheme();
+                    applyScopedAnnouncement();
+                  }
+                  loadOfficialGroupsForGrade(gradeId);
+                }).catch(function () { loadOfficialGroupsForGrade(gradeId); });
+              } else {
+                loadOfficialGroupsForGrade(gradeId);
+              }
               return;
             }
             var d = doc.data() || {};
@@ -2731,10 +2873,12 @@ window.FAYROZ_EXAM_CONFIG = {
               setTimeout(function () { applyUiOverrides(d.uiOverrides); }, 500);
               setTimeout(function () { applyUiOverrides(d.uiOverrides); }, 1100);
             }
+            if (d.gradeId) gradeId = detectGradeIdSmart(d.gradeId);
+            applyExamColorTheme();
             applyScopedAnnouncement();
-            setTimeout(applyScopedAnnouncement, 650);
-            setTimeout(applyScopedAnnouncement, 1400);
-            setTimeout(applyScopedAnnouncement, 2300);
+            setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 650);
+            setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 1600);
+            setTimeout(applyScopedAnnouncement, 3000);
           }).catch(function () {
             loadOfficialGroupsForGrade(gradeId);
           });
