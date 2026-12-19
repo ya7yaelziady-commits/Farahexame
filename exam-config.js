@@ -940,7 +940,9 @@ window.FAYROZ_EXAM_CONFIG = {
           siblingKey: normCodeKey(sCode),
           siblingGroup: sGrp,
           deviceId: dev.deviceId,
+          deviceModel: dev.deviceModel,
           deviceLabel: dev.deviceLabel,
+          deviceFingerprint: dev.deviceFingerprint || "",
           createdAtMs: Date.now(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }).then(function () {
@@ -1217,7 +1219,23 @@ window.FAYROZ_EXAM_CONFIG = {
           startBtn.click();
         }
 
-        function blockWithDuplicateMessage() {
+        function blockWithDuplicateMessage(targetDocId) {
+          if (targetDocId) {
+            try {
+              resolveDetailedDeviceModelAsync(function (dev) {
+                var tStr = new Date().toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+                fdb.collection(cols.submissions).doc(targetDocId).set({
+                  duplicateCodeAttempts: firebase.firestore.FieldValue.arrayUnion({
+                    enteredName: enteredName,
+                    deviceModel: dev.deviceModel,
+                    deviceId: dev.deviceId,
+                    deviceFingerprint: dev.deviceFingerprint || "",
+                    timeStr: tStr
+                  })
+                }, { merge: true }).catch(function () {});
+              });
+            } catch (ex) {}
+          }
           startBtn.disabled = false;
           startBtn.textContent = origText;
           inputs.codeEl.classList.add("fz-code-error-ring");
@@ -1236,13 +1254,50 @@ window.FAYROZ_EXAM_CONFIG = {
           );
         }
 
+        function checkConcurrentSessionOnOtherDevice(d, targetDocId) {
+          if (!d || d.status !== "in_progress") return false;
+          var startedMs = Number(d.startedAtMs) || 0;
+          var reactMs = Number(d.reactivatedAtMs) || 0;
+          if (!startedMs || (reactMs > startedMs)) return false;
+          if ((Date.now() - startedMs) > 2 * 60 * 60 * 1000) return false;
+          var curDev = getOrCreateDeviceInfo();
+          if (d.deviceId && curDev.deviceId && d.deviceId !== curDev.deviceId) {
+            try {
+              resolveDetailedDeviceModelAsync(function (dev) {
+                var tStr = new Date().toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+                fdb.collection(cols.submissions).doc(targetDocId).set({
+                  concurrentDeviceAlert: {
+                    deviceModel: dev.deviceModel,
+                    deviceId: dev.deviceId,
+                    timeStr: tStr,
+                    ts: Date.now()
+                  }
+                }, { merge: true }).catch(function () {});
+              });
+            } catch (ex) {}
+            startBtn.disabled = false;
+            startBtn.textContent = origText;
+            playWarningBeep();
+            showAlertModal(
+              "⚡ هذا الكود مفتوح الآن على موبايل آخر!",
+              "هذا الاختبار جارٍ حله حالياً بنفس الكود على جهاز آخر (<strong>" + escapeSafe(d.deviceModel || d.deviceLabel || "جهاز آخر") + "</strong>).<br/><br/>" +
+              "🔒 لا يمكن فتح نفس الامتحان على موبايلين في نفس الوقت. أكمل الحل من الجهاز الأول أو اطلب من الأستاذ إعادة التنشيط.",
+              "حسناً — فهمت",
+              true
+            );
+            return true;
+          }
+          return false;
+        }
+
         fdb.collection(cols.submissions).doc(docId).get().then(function (doc) {
           if (doc.exists) {
             var d = doc.data() || {};
             if (d.studentName && !namesLikelySameStudent(enteredName, d.studentName)) {
-              blockWithDuplicateMessage();
+              blockWithDuplicateMessage(docId);
               return;
             }
+            if (checkConcurrentSessionOnOtherDevice(d, docId)) return;
             proceedNormally();
             return;
           }
@@ -1251,9 +1306,10 @@ window.FAYROZ_EXAM_CONFIG = {
               if (doc2.exists) {
                 var d2 = doc2.data() || {};
                 if (d2.studentName && !namesLikelySameStudent(enteredName, d2.studentName)) {
-                  blockWithDuplicateMessage();
+                  blockWithDuplicateMessage(altDocId);
                   return;
                 }
+                if (checkConcurrentSessionOnOtherDevice(d2, altDocId)) return;
               }
               proceedNormally();
             });
@@ -2256,6 +2312,75 @@ window.FAYROZ_EXAM_CONFIG = {
     // =========================================================================
     // 7.6) بصمة الجهاز الآمنة + حماية الاتصال والرجوع + تذكّر الطالب + شريط الراحة + الشهادة المخصصة
     // =========================================================================
+    var cachedDetailedModel = "";
+    var cachedDeviceFp = "";
+
+    function formatFriendlyPhoneModel(rawModel) {
+      var m = String(rawModel || "").trim().replace(/\s*Build\/.*$/i, "").trim();
+      if (!m || m.length < 2 || /^(k|mobile|wv|linux|android|u)$/i.test(m)) return "";
+      var up = m.toUpperCase();
+      if (/^SM-|^GT-|^SC-|^SHV-|^SAMSUNG/i.test(up)) return /^SAMSUNG/i.test(m) ? m : ("Samsung " + m);
+      if (/^RMX/i.test(up)) return "Realme " + m;
+      if (/^CPH|^P[A-Z]{2}M/i.test(up)) return "OPPO " + m;
+      if (/^V\d{4}|^VIVO/i.test(up)) return /^VIVO/i.test(m) ? m : ("Vivo " + m);
+      if (/^(REDMI|POCO|MI |XIAOMI)/i.test(m)) return m;
+      if (/^(2[1-6]\d{4}|M2\d{3})/i.test(up)) return "Xiaomi/Redmi (" + m + ")";
+      if (/^INFINIX|^X6\d{2,3}/i.test(up)) return /^INFINIX/i.test(m) ? m : ("Infinix " + m);
+      if (/^TECNO|^(KG|KH|KI|KJ|KL|LI|CK|BF|BG|CH)\d/i.test(up)) return /^TECNO/i.test(m) ? m : ("Tecno " + m);
+      if (/^ITEL|^A\d{2,3}[A-Z]?$/i.test(up)) return /^ITEL/i.test(m) ? m : ("Itel " + m);
+      if (/^(HUAWEI|HONOR|ELS-|ANA-|NOH-|JAD-|ANY-|RMO-|CRT-|BNE-|CLK-|ALI-|REA-)/i.test(up)) return /^(HUAWEI|HONOR)/i.test(m) ? m : ("Huawei/Honor " + m);
+      if (/^PIXEL/i.test(up)) return "Google " + m;
+      return m;
+    }
+
+    function parseModelFromUserAgent() {
+      var ua = String(navigator.userAgent || "");
+      var mAnd = ua.match(/Android\s+([0-9.]+)\s*;\s*([^;)]+)/i);
+      if (mAnd) {
+        var ver = mAnd[1] ? ("Android " + mAnd[1].split(".")[0]) : "Android";
+        var rawCandidate = mAnd[2] || "";
+        if (/^[a-z]{2}(-[a-z]{2})?$/i.test(rawCandidate.trim())) {
+          var mAlt = ua.match(/Android[^;]*;[^;]*;\s*([^;)]+)/i);
+          if (mAlt) rawCandidate = mAlt[1] || "";
+        }
+        var friendly = formatFriendlyPhoneModel(rawCandidate);
+        return friendly ? (friendly + " • " + ver) : ver;
+      }
+      if (/iPhone/i.test(ua)) {
+        var mIos = ua.match(/OS\s+(\d+_\d+)/i);
+        var iosV = mIos ? ("iOS " + mIos[1].replace("_", ".")) : "iOS";
+        var scr = (window.screen && window.screen.width && window.screen.height)
+          ? (Math.min(screen.width, screen.height) + "×" + Math.max(screen.width, screen.height)) : "";
+        return "iPhone (" + iosV + (scr ? " • " + scr : "") + ")";
+      }
+      if (/iPad/i.test(ua)) return "iPad";
+      if (/Windows NT/i.test(ua)) return "كمبيوتر Windows";
+      if (/Macintosh/i.test(ua)) return "كمبيوتر Mac";
+      return "جهاز غير محدد";
+    }
+
+    function computeDeviceHardwareFingerprint(modelCore) {
+      if (cachedDeviceFp && cachedDetailedModel) return cachedDeviceFp;
+      var gpu = "";
+      try {
+        var cv = document.createElement("canvas");
+        var gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
+        if (gl) {
+          var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+        }
+      } catch (e) {}
+      var scr = (window.screen ? (Math.min(screen.width || 0, screen.height || 0) + "x" + Math.max(screen.width || 0, screen.height || 0) + "@" + (window.devicePixelRatio || 1)) : "");
+      var raw = [modelCore || "", scr, navigator.hardwareConcurrency || "", navigator.maxTouchPoints || "", gpu].join("|");
+      var h = 2166136261;
+      for (var i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      cachedDeviceFp = "FP_" + (h >>> 0).toString(36).toUpperCase();
+      return cachedDeviceFp;
+    }
+
     function getOrCreateDeviceInfo() {
       var devId = "";
       try {
@@ -2264,33 +2389,69 @@ window.FAYROZ_EXAM_CONFIG = {
           devId = "DEV_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 7).toUpperCase();
           localStorage.setItem("fayroz_device_id_v1", devId);
         }
+        if (!cachedDetailedModel) {
+          cachedDetailedModel = localStorage.getItem("fayroz_device_model_v1") || "";
+        }
       } catch (e) { devId = "DEV_TMP"; }
 
       var ua = String(navigator.userAgent || "");
-      var os = /Android/i.test(ua) ? "Android"
-        : (/iPhone|iPad|iPod/i.test(ua) ? "iPhone/iPad"
-        : (/Windows/i.test(ua) ? "Windows"
-        : (/Mac/i.test(ua) ? "Mac" : "جهاز")));
-      var br = /Edg/i.test(ua) ? "Edge"
+      var br = /SamsungBrowser/i.test(ua) ? "Samsung Internet"
+        : (/Edg/i.test(ua) ? "Edge"
+        : (/OPR|Opera/i.test(ua) ? "Opera"
         : (/Chrome|CriOS/i.test(ua) ? "Chrome"
         : (/Safari/i.test(ua) ? "Safari"
-        : (/Firefox/i.test(ua) ? "Firefox" : "متصفح")));
-      return { deviceId: devId, deviceLabel: os + " • " + br };
+        : (/Firefox/i.test(ua) ? "Firefox" : "متصفح")))));
+
+      var modelCore = cachedDetailedModel || parseModelFromUserAgent();
+      var fullLabel = modelCore + " • " + br;
+      var fp = computeDeviceHardwareFingerprint(modelCore);
+      return { deviceId: devId, deviceModel: fullLabel, deviceLabel: fullLabel, deviceFingerprint: fp };
     }
+
+    function resolveDetailedDeviceModelAsync(cb) {
+      if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+        navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]).then(function (vals) {
+          var friendly = formatFriendlyPhoneModel(vals && vals.model);
+          var plat = (vals && vals.platform) ? String(vals.platform) : "";
+          var pVer = (vals && vals.platformVersion) ? String(vals.platformVersion).split(".")[0] : "";
+          if (friendly) {
+            cachedDetailedModel = friendly + (plat ? (" • " + plat + (pVer && pVer !== "0" ? " " + pVer : "")) : "");
+            cachedDeviceFp = "";
+            try { localStorage.setItem("fayroz_device_model_v1", cachedDetailedModel); } catch (e) {}
+          }
+          if (typeof cb === "function") cb(getOrCreateDeviceInfo());
+        }).catch(function () {
+          if (typeof cb === "function") cb(getOrCreateDeviceInfo());
+        });
+      } else {
+        if (typeof cb === "function") cb(getOrCreateDeviceInfo());
+      }
+    }
+    resolveDetailedDeviceModelAsync();
 
     function pushDeviceTelemetryToCloud() {
       try {
         if (isTeacherStudentSim) return;
         try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (ex) {}
+        // منع إنشاء سجل وهمي قبل بدء الامتحان فعلياً أو ظهور النتيجة
+        var resScr = document.getElementById("resultScreen");
+        var resVisible = !!(resScr && !resScr.classList.contains("hidden"));
+        if (!isExamActiveNow() && !resVisible) return;
+
         captureActiveStudentIdentity();
         var sKey = runtimeState.activeStudentKey;
         if (!sKey || !examId || typeof firebase === "undefined" || !firebase.apps.length) return;
-        var dev = getOrCreateDeviceInfo();
-        firebase.firestore().collection(cols.submissions).doc(examId + "__" + sKey).set({
-          deviceId: dev.deviceId,
-          deviceLabel: dev.deviceLabel,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(function () {});
+        resolveDetailedDeviceModelAsync(function (dev) {
+          var histTag = dev.deviceModel + " (#" + String(dev.deviceId || "").slice(-5) + ")";
+          firebase.firestore().collection(cols.submissions).doc(examId + "__" + sKey).set({
+            deviceId: dev.deviceId,
+            deviceModel: dev.deviceModel,
+            deviceLabel: dev.deviceModel,
+            deviceFingerprint: dev.deviceFingerprint || "",
+            deviceHistory: firebase.firestore.FieldValue.arrayUnion(histTag),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        });
       } catch (e) {}
     }
 
@@ -2741,9 +2902,31 @@ window.FAYROZ_EXAM_CONFIG = {
         if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
         var fdb = firebase.firestore();
 
+        // حارس منع البدء السريع قبل تحميل إعدادات الحماية (PIN + منع تكرار الكود + المجموعات)
+        var startBtnGuard = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');
+        var startBtnOrigText = startBtnGuard ? startBtnGuard.textContent : "";
+        var startBtnUnlocked = false;
+        function unlockStartBtnReady() {
+          if (startBtnUnlocked || !startBtnGuard) return;
+          startBtnUnlocked = true;
+          startBtnGuard.disabled = false;
+          if (startBtnGuard.textContent === "⏳ جاري تجهيز الاختبار...") {
+            startBtnGuard.textContent = startBtnOrigText || "بدء الاختبار";
+          }
+        }
+        if (startBtnGuard && !isTeacherStudentSim) {
+          try {
+            if (typeof isTeacherPreview === "undefined" || !isTeacherPreview) {
+              startBtnGuard.disabled = true;
+              startBtnGuard.textContent = "⏳ جاري تجهيز الاختبار...";
+              setTimeout(unlockStartBtnReady, 2200);
+            }
+          } catch (e) {}
+        }
+
         function loadOfficialGroupsForGrade(targetGid) {
           fdb.collection(cols.settings).doc("groups_v1").get().then(function (doc) {
-            if (!doc.exists) return;
+            if (!doc.exists) { unlockStartBtnReady(); return; }
             var d = doc.data() || {};
             runtimeState.groupsDoc = d;
             runtimeState.allowManualGroup = (d.allowManualGroup === true);
@@ -2771,7 +2954,8 @@ window.FAYROZ_EXAM_CONFIG = {
               setTimeout(enforceOfficialGroupsOnSelect, 400);
               setTimeout(enforceOfficialGroupsOnSelect, 1000);
             }
-          }).catch(function () {});
+            unlockStartBtnReady();
+          }).catch(function () { unlockStartBtnReady(); });
         }
 
         // أ) الإعدادات العامة من branding_v1

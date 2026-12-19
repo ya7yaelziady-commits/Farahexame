@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js"></script>
+  <script src="exam-config.js?v=6"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -258,6 +258,34 @@
     .login-card { max-width: 400px; margin: 44px auto; text-align: center; padding: 26px 20px; }
     .login-card h2 { color: var(--primary); font-weight: 900; margin-bottom: 6px; }
     .login-card p { color: var(--muted); font-size: 0.88rem; font-weight: 600; margin-bottom: 16px; }
+    .pass-field-wrap { position: relative; margin-bottom: 10px; }
+    .pass-field-wrap .input { padding-left: 44px; padding-right: 44px; text-align: center; margin-bottom: 0 !important; }
+    .pass-field-wrap .input:-webkit-autofill { animation-name: fzAutoFillDetect; animation-duration: 0.01s; }
+    @keyframes fzAutoFillDetect { from {} to {} }
+    .pass-eye-btn {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px; border: none; border-radius: 9px;
+      background: #f1f5f9; color: #334155; font-size: 1.05rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: 0.15s;
+    }
+    .pass-eye-btn:hover { background: #ccfbf1; color: #0f766e; }
+    .remember-login-row {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 0.82rem; font-weight: 800; color: #334155; margin-bottom: 12px; cursor: pointer;
+    }
+    .remember-login-row input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+    .device-model-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+      padding: 2px 7px; border-radius: 7px; font-size: 0.71rem; font-weight: 800;
+      margin-top: 3px; max-width: 100%;
+    }
+    .dup-intruder-pill {
+      display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5;
+      padding: 2px 8px; border-radius: 7px; font-size: 0.71rem; font-weight: 900;
+      margin-top: 3px;
+    }
 
     .input {
       width: 100%;
@@ -2088,9 +2116,19 @@
     <section id="loginView" class="card login-card">
       <h2>🔒 دخول المعلم</h2>
       <p>أدخل كلمة المرور لفتح لوحة متابعة الامتحانات والمجموعات.</p>
-      <input type="password" id="passInput" class="input" placeholder="كلمة المرور" style="margin-bottom:12px; text-align:center;" />
-      <div id="passError" style="color:#dc2626; font-weight:700; font-size:0.86rem; margin-bottom:10px; display:none;">كلمة المرور غير صحيحة!</div>
-      <button id="loginBtn" type="button" class="btn btn-primary" style="width:100%;">دخول</button>
+      <form id="teacherLoginForm" autocomplete="on" action="javascript:void(0);">
+        <input type="text" id="teacherUserAutofill" name="username" autocomplete="username" value="FayrozTeacher" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;" />
+        <div class="pass-field-wrap">
+          <input type="password" id="passInput" name="password" class="input" autocomplete="current-password" enterkeyhint="go" placeholder="كلمة المرور" />
+          <button type="button" id="togglePassEyeBtn" class="pass-eye-btn" title="إظهار / إخفاء كلمة المرور" aria-label="إظهار أو إخفاء كلمة المرور">👁️</button>
+        </div>
+        <label class="remember-login-row">
+          <input type="checkbox" id="rememberAutoLoginChk" checked />
+          <span>تذكرني والدخول التلقائي على هذا الجهاز</span>
+        </label>
+        <div id="passError" style="color:#dc2626; font-weight:700; font-size:0.86rem; margin-bottom:10px; display:none;">كلمة المرور غير صحيحة!</div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
+      </form>
     </section>
 
     <!-- ================= DASHBOARD VIEW ================= -->
@@ -2276,6 +2314,7 @@
               <option value="cheated">🚨 محاولات الغش فقط</option>
               <option value="fast_suspect">⚡ حل سريع مشبوه فقط</option>
               <option value="shared_device">📱 جهاز مشترك (أكثر من طالب)</option>
+              <option value="dup_intruder">🔐 محاولات دخول بكود زميل / تعدد أجهزة</option>
               <option value="teacher_test">🧪 تجارب المعلم فقط</option>
               <option value="real_only">🎓 الطلاب الحقيقيون فقط (إخفاء التجارب)</option>
             </select>
@@ -3177,9 +3216,18 @@
         <button id="closePassModalBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
-        <input type="password" id="oldPassInput" class="input" placeholder="كلمة المرور الحالية" />
-        <input type="password" id="newPassInput" class="input" placeholder="كلمة المرور الجديدة (4+ أحرف/أرقام)" />
-        <input type="password" id="confirmPassInput" class="input" placeholder="تأكيد كلمة المرور الجديدة" />
+        <div class="pass-field-wrap" style="margin-bottom:0;">
+          <input type="password" id="oldPassInput" class="input" placeholder="كلمة المرور الحالية" />
+          <button type="button" class="pass-eye-btn modal-eye-btn" data-eye-target="oldPassInput" title="إظهار / إخفاء">👁️</button>
+        </div>
+        <div class="pass-field-wrap" style="margin-bottom:0;">
+          <input type="password" id="newPassInput" class="input" placeholder="كلمة المرور الجديدة (4+ أحرف/أرقام)" />
+          <button type="button" class="pass-eye-btn modal-eye-btn" data-eye-target="newPassInput" title="إظهار / إخفاء">👁️</button>
+        </div>
+        <div class="pass-field-wrap" style="margin-bottom:0;">
+          <input type="password" id="confirmPassInput" class="input" placeholder="تأكيد كلمة المرور الجديدة" />
+          <button type="button" class="pass-eye-btn modal-eye-btn" data-eye-target="confirmPassInput" title="إظهار / إخفاء">👁️</button>
+        </div>
       </div>
       <div id="passChangeErr" style="color:#dc2626; font-weight:700; font-size:0.84rem; margin-bottom:10px; display:none;"></div>
       <button id="saveNewPassBtn" type="button" class="btn btn-success" style="width:100%;">💾 حفظ كلمة المرور الجديدة</button>
@@ -4273,6 +4321,8 @@
     let initialLoadDone = false;
     let knownCompletedIds = new Set();
     let knownCheatCounts = {};
+    let knownDupCodeCounts = {};
+    let knownConcurrentTs = {};
 
     // ================= هيكل الترمات والتبويبات (ابتدائي/إعدادي vs ثانوي) =================
     const TERM_DEFS = [
@@ -4687,6 +4737,7 @@
       renderKPIsAndTable();
     });
 
+    let fbPersistenceRequested = false;
     function initFirebase() {
       const fc = CFG.firebaseConfig || {};
       if (!fc.apiKey || !fc.projectId || typeof firebase === "undefined") {
@@ -4695,6 +4746,10 @@
       }
       if (!firebase.apps.length) firebase.initializeApp(fc);
       db = firebase.firestore();
+      if (!fbPersistenceRequested) {
+        fbPersistenceRequested = true;
+        try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
+      }
       return true;
     }
 
@@ -5051,6 +5106,8 @@
           if (r.status === "completed") knownCompletedIds.add(`${r._docId}_${r.finishedAtMs || 0}`);
           const ci = getStudentCheatInfo(r);
           knownCheatCounts[r._docId] = ci.totalCheats;
+          knownDupCodeCounts[r._docId] = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts.length : 0;
+          knownConcurrentTs[r._docId] = Number(r.concurrentDeviceAlert && r.concurrentDeviceAlert.ts) || 0;
         });
         initialLoadDone = true;
       } else {
@@ -5065,6 +5122,29 @@
             showToast(`🚨 تنبيه غش فوري: «${r.studentName || "طالب"}» — ${typeTxt}${qTxt}`, "error", 6500);
           } else if (knownCheatCounts[r._docId] === undefined) {
             knownCheatCounts[r._docId] = ci.totalCheats;
+          }
+
+          // تنبيه فوري عند محاولة دخول طالب آخر بكود هذا الطالب
+          const dupArrNow = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts : [];
+          const prevDup = Number(knownDupCodeCounts[r._docId]) || 0;
+          if (dupArrNow.length > prevDup) {
+            knownDupCodeCounts[r._docId] = dupArrNow.length;
+            const lastD = dupArrNow[dupArrNow.length - 1] || {};
+            playCheatAlertSound();
+            showToast(`🔐 محاولة دخول بكود «${r.studentName || "طالب"}» من موبايل (${lastD.deviceModel || "جهاز آخر"}) باسم «${lastD.enteredName || "—"}»`, "error", 7000);
+          } else if (knownDupCodeCounts[r._docId] === undefined) {
+            knownDupCodeCounts[r._docId] = dupArrNow.length;
+          }
+
+          // تنبيه فوري عند محاولة فتح نفس الكود من موبايل ثانٍ أثناء الحل
+          const concTsNow = Number(r.concurrentDeviceAlert && r.concurrentDeviceAlert.ts) || 0;
+          const prevConcTs = Number(knownConcurrentTs[r._docId]) || 0;
+          if (concTsNow > prevConcTs) {
+            knownConcurrentTs[r._docId] = concTsNow;
+            playCheatAlertSound();
+            showToast(`⚡ محاولة فتح متزامن لكود «${r.studentName || "طالب"}» من موبايل ثانٍ (${r.concurrentDeviceAlert.deviceModel || "جهاز آخر"})`, "error", 7000);
+          } else if (knownConcurrentTs[r._docId] === undefined) {
+            knownConcurrentTs[r._docId] = concTsNow;
           }
 
           if (r.status === "completed") {
@@ -6044,6 +6124,12 @@
         if (status === "cheated" && ciF.totalCheats === 0 && !ciF.isLocked) return false;
         if (status === "fast_suspect" && !ciF.isFastSuspect) return false;
         if (status === "shared_device" && !getSharedDevicePeers(r).length) return false;
+        if (status === "dup_intruder") {
+          const hasDup = Array.isArray(r.duplicateCodeAttempts) && r.duplicateCodeAttempts.length > 0;
+          const hasMultiDev = Array.isArray(r.deviceHistory) && r.deviceHistory.length > 1;
+          const hasConc = !!(r.concurrentDeviceAlert && r.concurrentDeviceAlert.deviceModel);
+          if (!hasDup && !hasMultiDev && !hasConc) return false;
+        }
         if (status === "teacher_test" && !isTeacherTestRow(r)) return false;
         if (status === "real_only" && isTeacherTestRow(r)) return false;
         if (tier !== "all") {
@@ -6051,7 +6137,7 @@
           if (getTierInfo(Number(r.percentage) || 0).key !== tier) return false;
         }
         if (q) {
-          const hay = normalizeArabic(`${r.studentName || ""} ${r.studentPhone || ""} ${r.studentKey || ""} ${r.studentGroup || ""}`);
+          const hay = normalizeArabic(`${r.studentName || ""} ${r.studentPhone || ""} ${r.studentKey || ""} ${r.studentGroup || ""} ${r.deviceModel || ""} ${r.deviceLabel || ""}`);
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -6238,9 +6324,27 @@
           ? `<span class="shared-dev-badge" title="نفس الجهاز استُخدم أيضاً بواسطة: ${escapeHtml(sharedPeers.join("، "))}">📱 جهاز مشترك (${sharedPeers.length + 1})</span>`
           : "";
         const cheatTag = [testBadge, sharedDevBadge, cheatInfo.redBadgeHtml, cheatInfo.fastBadgeHtml].filter(Boolean).join(" ");
-        const teacherNoteHtml = (r.teacherNote && String(r.teacherNote).trim())
+        const devModelStr = String(r.deviceModel || r.deviceLabel || "").trim();
+        const devHistArr = Array.isArray(r.deviceHistory) ? r.deviceHistory.filter(Boolean) : [];
+        const dupAttArr = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts.filter(Boolean) : [];
+        const concAlert = (r.concurrentDeviceAlert && typeof r.concurrentDeviceAlert === "object") ? r.concurrentDeviceAlert : null;
+        const deviceModelHtml = devModelStr
+          ? `<div class="device-model-pill" title="معرّف الجهاز: ${escapeHtml(r.deviceId || "—")}${r.deviceFingerprint ? ` • بصمة: ${escapeHtml(r.deviceFingerprint)}` : ""}">📱 ${escapeHtml(devModelStr)}</div>`
+          : "";
+        const multiDeviceHtml = devHistArr.length > 1
+          ? `<div class="dup-intruder-pill" title="${escapeHtml(devHistArr.join(" | "))}">🔄 فتح من ${devHistArr.length} أجهزة: ${escapeHtml(devHistArr.slice(-2).join(" ← "))}</div>`
+          : "";
+        const concAlertHtml = (concAlert && concAlert.deviceModel)
+          ? `<div class="dup-intruder-pill">⚡ محاولة فتح متزامن من جهاز ثانٍ: ${escapeHtml(concAlert.deviceModel)}${concAlert.timeStr ? ` (${escapeHtml(concAlert.timeStr)})` : ""}</div>`
+          : "";
+        const lastDup = dupAttArr.length ? dupAttArr[dupAttArr.length - 1] : null;
+        const dupIntruderHtml = lastDup
+          ? `<div class="dup-intruder-pill">🚨 حاول غيره الدخول بكوده (${dupAttArr.length}×): ${escapeHtml(lastDup.deviceModel || lastDup.deviceLabel || "موبايل آخر")} — باسم «${escapeHtml(lastDup.enteredName || "—")}»</div>`
+          : "";
+        const rawTeacherNoteHtml = (r.teacherNote && String(r.teacherNote).trim())
           ? `<div class="teacher-note-pill">📝 ${escapeHtml(r.teacherNote)}</div>`
           : "";
+        const teacherNoteHtml = `${deviceModelHtml}${multiDeviceHtml}${concAlertHtml}${dupIntruderHtml}${rawTeacherNoteHtml}`;
 
         let scoreHtml = `<span style="color:#94a3b8;">—</span>`;
         if (isDone || hist.length > 0) {
@@ -6918,8 +7022,19 @@
           ? ex.attemptsHistory.map((h, i) => `<div class="sp-attempt-row ${i === ex.attemptsHistory.length - 1 ? "latest" : ""}"><span>م#${h.attemptNumber || (i + 1)}</span><strong style="color:#0f766e;">${h.score}/${h.total} (${h.percentage}%)</strong><span style="color:#64748b;">${escapeHtml(h.dateStr || "")}</span></div>`).join("")
           : `<div class="sp-attempt-row">${ex.expired ? "⏱️ انتهى الوقت بدون تسليم" : "⏳ جاري الحل"}</div>`;
         const exCi = getStudentCheatInfo(ex.rawRow);
-        return `<div class="sp-exam-card" ${exCi.totalCheats > 0 ? 'style="border-color:#f87171; background:#fff5f5;"' : ""}><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${exCi.redBadgeHtml}${exCi.fastBadgeHtml}<button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${atts}</div>`;
+        const rr = ex.rawRow || {};
+        const exDev = String(rr.deviceModel || rr.deviceLabel || "").trim();
+        const exDups = Array.isArray(rr.duplicateCodeAttempts) ? rr.duplicateCodeAttempts : [];
+        const exMetaDevHtml = [
+          exDev ? `<span class="device-model-pill">📱 ${escapeHtml(exDev)}</span>` : "",
+          exDups.length ? `<span class="dup-intruder-pill">🔐 محاولات دخول بكوده (${exDups.length}×)</span>` : ""
+        ].filter(Boolean).join(" ");
+        return `<div class="sp-exam-card" ${exCi.totalCheats > 0 ? 'style="border-color:#f87171; background:#fff5f5;"' : ""}><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${exCi.redBadgeHtml}${exCi.fastBadgeHtml}<button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${exMetaDevHtml ? `<div style="margin-bottom:5px;display:flex;flex-wrap:wrap;gap:5px;">${exMetaDevHtml}</div>` : ""}${atts}</div>`;
       }).join("");
+      const allDevs = [...new Set(p.exams.map(e => String((e.rawRow && (e.rawRow.deviceModel || e.rawRow.deviceLabel)) || "").trim()).filter(Boolean))];
+      const devSummaryBoxHtml = allDevs.length
+        ? `<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:11px;padding:8px 11px;margin-bottom:10px;font-size:0.8rem;font-weight:800;color:#334155;">📱 <strong>الأجهزة المسجّلة للطالب (${allDevs.length}):</strong> ${allDevs.map(d => `<span class="device-model-pill" style="margin-right:4px;">${escapeHtml(d)}</span>`).join(" ")}</div>`
+        : "";
       document.getElementById("spModalBody").innerHTML = `
         <div class="sp-header-grid">
           <div class="sp-stat"><div class="k">الصف والمجموعة</div><div class="v" style="font-size:0.86rem;">${escapeHtml(p.gradeName)}<br/>${escapeHtml(p.groupsList.join(" / "))}</div></div>
@@ -6927,6 +7042,7 @@
           <div class="sp-stat"><div class="k">الامتحانات / المحاولات</div><div class="v">${p.examsCount} / ${p.totalAttempts}</div></div>
           <div class="sp-stat"><div class="k">المتوسط العام</div><div class="v">${p.avgPct !== null ? p.avgPct + "%" : "—"}</div></div>
         </div>
+        ${devSummaryBoxHtml}
         ${examsHtml}
       `;
       const lines = [`📊 *التقرير الشامل — ${getBrandName()}*`, `👤 *الطالب:* ${p.studentName}`, `🎓 *الصف:* ${p.gradeName} (${p.groupsList.join(" / ")})`, `📈 *المتوسط العام:* ${p.avgPct !== null ? p.avgPct + "%" : "—"}`, "——————————————"];
@@ -6983,17 +7099,20 @@
     }
 
     function downloadCsvForRows(rows, filename) {
-      const aoa = [["#", "الصف", "الاختبار", "المجموعة", "الطالب", "الكود / الموبايل", "الحالة", "المحاولات", "الدرجة", "من", "النسبة %", "محاولات الغش", "تفاصيل الغش / السرعة", "كل المحاولات", "الوقت", "التاريخ"]];
+      const aoa = [["#", "الصف", "الاختبار", "المجموعة", "الطالب", "الكود / الموبايل", "نوع الموبايل", "الحالة", "المحاولات", "الدرجة", "من", "النسبة %", "محاولات الغش", "تفاصيل الغش / الأجهزة", "كل المحاولات", "الوقت", "التاريخ"]];
       rows.forEach((r, i) => {
         const hist = getAttemptsHistory(r);
         const hStr = hist.map((h, k) => `م${h.attemptNumber || (k + 1)}: ${h.score}/${h.total}`).join(" | ");
         const stTxt = r.status === "completed" ? "أنهى" : (isRowExpired(r) ? "انتهى الوقت" : "جاري الحل");
         const ci = getStudentCheatInfo(r);
         const cheatLabel = ci.isLocked ? "أُغلق للغش" : (ci.totalCheats > 0 ? `حاول الغش (${ci.totalCheats}×)` : "سليم");
-        const cheatDetails = [ci.summaryText, ci.isFastSuspect ? `حل سريع مشبوه (${ci.avgSecPerQ.toFixed(1)}ث/س)` : ""].filter(Boolean).join(" | ");
-        aoa.push([i + 1, r.gradeName || "", r.examTitle || "", r.studentGroup || "", r.studentName || "", String(r.studentPhone || r.studentKey || ""), stTxt, `${getAttemptsUsed(r)}/${getEffectiveMaxForRow(r)}`, hist.length ? r.score : (r.partialScore ?? ""), r.total || 30, hist.length ? `${r.percentage}%` : "", cheatLabel, cheatDetails, hStr, r.timeSpent || "", r.dateStr || ""]);
+        const dupArr = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts : [];
+        const dupTxt = dupArr.length ? `محاولات دخول بكوده (${dupArr.length}×): ${dupArr.map(d => `${d.enteredName || ""} [${d.deviceModel || ""}]`).join(" / ")}` : "";
+        const devTxt = String(r.deviceModel || r.deviceLabel || "");
+        const cheatDetails = [ci.summaryText, ci.isFastSuspect ? `حل سريع مشبوه (${ci.avgSecPerQ.toFixed(1)}ث/س)` : "", dupTxt].filter(Boolean).join(" | ");
+        aoa.push([i + 1, r.gradeName || "", r.examTitle || "", r.studentGroup || "", r.studentName || "", String(r.studentPhone || r.studentKey || ""), devTxt, stTxt, `${getAttemptsUsed(r)}/${getEffectiveMaxForRow(r)}`, hist.length ? r.score : (r.partialScore ?? ""), r.total || 30, hist.length ? `${r.percentage}%` : "", cheatLabel, cheatDetails, hStr, r.timeSpent || "", r.dateStr || ""]);
       });
-      exportGenericExcelSheet(aoa, "درجات الطلاب", filename.replace(/\.csv$/i, ".xlsx"), [5, 18, 30, 12, 26, 16, 12, 10, 8, 6, 10, 16, 26, 20, 16, 20]);
+      exportGenericExcelSheet(aoa, "درجات الطلاب", filename.replace(/\.csv$/i, ".xlsx"), [5, 18, 30, 12, 26, 16, 26, 12, 10, 8, 6, 10, 16, 30, 20, 16, 20]);
     }
 
     document.getElementById("exportCurrentCsvBtn").addEventListener("click", () => {
@@ -7456,11 +7575,26 @@
     const passModal = document.getElementById("passModal");
     document.getElementById("openPassModalBtn").addEventListener("click", () => {
       closeAllDropdowns();
-      ["oldPassInput", "newPassInput", "confirmPassInput"].forEach(id => { document.getElementById(id).value = ""; });
+      ["oldPassInput", "newPassInput", "confirmPassInput"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ""; el.type = "password"; }
+      });
+      document.querySelectorAll("#passModal .modal-eye-btn").forEach(b => { b.textContent = "👁️"; });
       document.getElementById("passChangeErr").style.display = "none";
       passModal.classList.remove("hidden");
     });
     document.getElementById("closePassModalBtn").addEventListener("click", () => passModal.classList.add("hidden"));
+    document.querySelectorAll("#passModal .modal-eye-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-eye-target");
+        const inp = targetId ? document.getElementById(targetId) : null;
+        if (!inp) return;
+        const hiddenNow = inp.type === "password";
+        inp.type = hiddenNow ? "text" : "password";
+        btn.textContent = hiddenNow ? "🙈" : "👁️";
+        inp.focus();
+      });
+    });
     document.getElementById("saveNewPassBtn").addEventListener("click", async () => {
       const oldP = document.getElementById("oldPassInput").value.trim();
       const newP = document.getElementById("newPassInput").value.trim();
@@ -7474,6 +7608,11 @@
       try {
         await db.collection(COLS.settings).doc("security_v1").set({ teacherPassword: newP, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         activeTeacherPassword = newP;
+        try {
+          if (localStorage.getItem("fayroz_auto_login_enabled_v1") === "1") {
+            localStorage.setItem("fayroz_auto_login_cred_v1", btoa(unescape(encodeURIComponent(newP))));
+          }
+        } catch (e) {}
         showToast("🔑 تم تغيير كلمة المرور بنجاح!", "success");
         passModal.classList.add("hidden");
       } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
@@ -7808,7 +7947,8 @@
       const scoreVal = typeof r.score === "number" ? r.score : (Number(r.score) || 0);
 
       document.getElementById("spPaperTitle").textContent = `📝 كراسة إجابة: ${r.studentName || "—"}`;
-      document.getElementById("spPaperSub").textContent = `${r.examTitle || ""} • ${r.studentGroup || ""} • ${r.dateStr || ""}${r.deviceLabel ? ` • 📱 ${r.deviceLabel}` : ""}`;
+      const paperDev = r.deviceModel || r.deviceLabel || "";
+      document.getElementById("spPaperSub").textContent = `${r.examTitle || ""} • ${r.studentGroup || ""} • ${r.dateStr || ""}${paperDev ? ` • 📱 ${paperDev}` : ""}`;
 
       const hasPerQStats = (mode === "full" || mode === "reconstructed");
       const displayOk = hasPerQStats ? okCount : `${scoreVal}`;
@@ -7856,6 +7996,31 @@
               <div style="display:flex; gap:5px; flex-wrap:wrap;">${paperCi.redBadgeHtml}${paperCi.fastBadgeHtml}</div>
             </div>
             ${logRowsHtml}
+          </div>
+        `;
+      }
+
+      // سجل الأجهزة ومحاولات اختراق الكود بالكامل داخل كراسة الطالب
+      const pDevModel = String(r.deviceModel || r.deviceLabel || "").trim();
+      const pDevHist = Array.isArray(r.deviceHistory) ? r.deviceHistory.filter(Boolean) : [];
+      const pDupList = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts.filter(Boolean) : [];
+      const pConc = (r.concurrentDeviceAlert && r.concurrentDeviceAlert.deviceModel) ? r.concurrentDeviceAlert : null;
+      const pSharedPeers = getSharedDevicePeers(r);
+      if (pDevModel || pDevHist.length || pDupList.length || pConc || pSharedPeers.length) {
+        const hasRisk = pDupList.length > 0 || !!pConc || pDevHist.length > 1 || pSharedPeers.length > 0;
+        let secLines = "";
+        if (pDevModel) secLines += `<div style="font-size:0.8rem;font-weight:800;color:#0f172a;margin-bottom:4px;">📱 <strong>موبايل الطالب:</strong> ${escapeHtml(pDevModel)}${r.deviceId ? ` <span style="color:#64748b;" dir="ltr">(${escapeHtml(r.deviceId)})</span>` : ""}</div>`;
+        if (pSharedPeers.length) secLines += `<div style="font-size:0.79rem;font-weight:800;color:#9a3412;margin-bottom:4px;">👥 <strong>طلاب آخرون دخلوا من نفس الجهاز في هذا الامتحان:</strong> ${escapeHtml(pSharedPeers.join("، "))}</div>`;
+        if (pDevHist.length > 1) secLines += `<div style="font-size:0.79rem;font-weight:800;color:#991b1b;margin-bottom:4px;">🔄 <strong>كل الأجهزة التي فتحت هذا الكود (${pDevHist.length}):</strong> ${escapeHtml(pDevHist.join("  ←  "))}</div>`;
+        if (pConc) secLines += `<div style="font-size:0.79rem;font-weight:900;color:#b91c1c;margin-bottom:4px;">⚡ <strong>محاولة فتح متزامن من موبايل ثانٍ أثناء الحل:</strong> ${escapeHtml(pConc.deviceModel)}${pConc.timeStr ? ` (${escapeHtml(pConc.timeStr)})` : ""}</div>`;
+        if (pDupList.length) {
+          secLines += `<div style="font-size:0.79rem;font-weight:900;color:#991b1b;margin:4px 0 3px;">🔐 سجل محاولات الدخول بكود هذا الطالب (${pDupList.length}):</div>` +
+            `<div class="cheat-log-list">${pDupList.map((d, k) => `<div class="cheat-log-entry"><span>${k + 1}) باسم «${escapeHtml(d.enteredName || "—")}» — 📱 ${escapeHtml(d.deviceModel || d.deviceLabel || "موبايل آخر")}</span><span style="color:#64748b;" dir="ltr">${escapeHtml(d.timeStr || "")}</span></div>`).join("")}</div>`;
+        }
+        headerExtraHtml += `
+          <div class="paper-breakdown-box" style="${hasRisk ? "background:#fff5f5;border-color:#fca5a5;" : "background:#f8fafc;border-color:#cbd5e1;"}">
+            <div style="font-weight:900;font-size:0.84rem;color:${hasRisk ? "#991b1b" : "#0f766e"};margin-bottom:5px;">📱 بيانات الجهاز وسجل أمان الكود:</div>
+            ${secLines}
           </div>
         `;
       }
@@ -8392,8 +8557,15 @@
 
     setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) { renderDbHomeWidget(); renderKPIsAndTable(); } }, 60000);
 
+    const AUTO_LOGIN_FLAG_KEY = "fayroz_auto_login_enabled_v1";
+    const AUTO_LOGIN_CRED_KEY = "fayroz_auto_login_cred_v1";
+    const IDLE_LOCK_ONCE_KEY = "fayroz_idle_locked_once";
+    function encodeLoginCred(s) { try { return btoa(unescape(encodeURIComponent(String(s || "")))); } catch (e) { return ""; } }
+    function decodeLoginCred(s) { try { return decodeURIComponent(escape(atob(String(s || "")))); } catch (e) { return ""; } }
+
     function unlockDashboard() {
       sessionStorage.setItem("fayroz_exam_admin_v7", "1");
+      sessionStorage.removeItem(IDLE_LOCK_ONCE_KEY);
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("dashboardView").classList.remove("hidden");
       startRealtimeListeners();
@@ -8403,12 +8575,16 @@
       closeAllDropdowns();
       const ok = await showConfirm({
         title: "تسجيل الخروج",
-        message: "هل تريد تسجيل الخروج من لوحة التحكم الآن؟",
+        message: "هل تريد تسجيل الخروج وإيقاف الفتح التلقائي على هذا الجهاز الآن؟",
         confirmText: "🚪 خروج",
         danger: true
       });
       if (!ok) return;
       sessionStorage.removeItem("fayroz_exam_admin_v7");
+      try {
+        localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "0");
+        localStorage.removeItem(AUTO_LOGIN_CRED_KEY);
+      } catch (e) {}
       window.location.reload();
     });
 
@@ -8423,19 +8599,114 @@
       return activeTeacherPassword;
     }
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const val = document.getElementById("passInput").value.trim();
+    let loginInProgress = false;
+    async function performTeacherLogin(isAutoAttempt) {
+      if (loginInProgress) return;
+      const passEl = document.getElementById("passInput");
+      const errEl = document.getElementById("passError");
+      const remChk = document.getElementById("rememberAutoLoginChk");
       const btn = document.getElementById("loginBtn");
-      btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
+      const val = (passEl ? passEl.value : "").trim();
+      if (!val) {
+        if (!isAutoAttempt && errEl) { errEl.textContent = "من فضلك أدخل كلمة المرور أولاً."; errEl.style.display = "block"; }
+        return;
+      }
+      loginInProgress = true;
+      btn.disabled = true; btn.textContent = isAutoAttempt ? "⏳ جاري الفتح التلقائي..." : "⏳ جاري التحقق...";
       try {
         const expected = await fetchCloudPasswordBeforeLogin();
-        if (val === expected) { document.getElementById("passError").style.display = "none"; unlockDashboard(); }
-        else { document.getElementById("passError").style.display = "block"; }
-      } finally { btn.disabled = false; btn.textContent = "دخول"; }
-    });
+        if (val === expected) {
+          if (errEl) errEl.style.display = "none";
+          try {
+            if (remChk && remChk.checked) {
+              localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "1");
+              localStorage.setItem(AUTO_LOGIN_CRED_KEY, encodeLoginCred(val));
+            } else {
+              localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "0");
+              localStorage.removeItem(AUTO_LOGIN_CRED_KEY);
+            }
+          } catch (e) {}
+          unlockDashboard();
+        } else {
+          if (isAutoAttempt) {
+            try { localStorage.removeItem(AUTO_LOGIN_CRED_KEY); } catch (e) {}
+          }
+          if (errEl) { errEl.textContent = "كلمة المرور غير صحيحة!"; errEl.style.display = "block"; }
+        }
+      } finally {
+        loginInProgress = false;
+        btn.disabled = false;
+        btn.textContent = "دخول";
+      }
+    }
 
-    document.getElementById("passInput").addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("loginBtn").click(); });
-    if (sessionStorage.getItem("fayroz_exam_admin_v7") === "1") unlockDashboard();
+    // زر العين لإظهار / إخفاء كلمة المرور + الدخول التلقائي وحفظ المتصفح
+    (function wireTeacherLoginUI() {
+      const form = document.getElementById("teacherLoginForm");
+      const passInp = document.getElementById("passInput");
+      const eyeBtn = document.getElementById("togglePassEyeBtn");
+      const remChk = document.getElementById("rememberAutoLoginChk");
+      if (eyeBtn && passInp) {
+        eyeBtn.addEventListener("click", () => {
+          const isHidden = passInp.type === "password";
+          passInp.type = isHidden ? "text" : "password";
+          eyeBtn.textContent = isHidden ? "🙈" : "👁️";
+          eyeBtn.title = isHidden ? "إخفاء كلمة المرور" : "إظهار كلمة المرور";
+          passInp.focus();
+        });
+      }
+      if (remChk) {
+        try {
+          if (localStorage.getItem(AUTO_LOGIN_FLAG_KEY) === "0") remChk.checked = false;
+        } catch (e) {}
+      }
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          performTeacherLogin(false);
+        });
+      }
+      let autoAttempted = false;
+      let userTypedPass = false;
+      function tryAutoLoginNow(fromBrowserAutofill) {
+        if (autoAttempted) return;
+        if (userTypedPass && !fromBrowserAutofill) return;
+        if (!document.getElementById("dashboardView").classList.contains("hidden")) { autoAttempted = true; return; }
+        if (sessionStorage.getItem(IDLE_LOCK_ONCE_KEY) === "1") return;
+        const curVal = (passInp && passInp.value || "").trim();
+        if (fromBrowserAutofill && curVal.length >= 4 && remChk && remChk.checked) {
+          autoAttempted = true;
+          performTeacherLogin(true);
+          return;
+        }
+        try {
+          const autoOn = localStorage.getItem(AUTO_LOGIN_FLAG_KEY) === "1";
+          const saved = decodeLoginCred(localStorage.getItem(AUTO_LOGIN_CRED_KEY) || "");
+          if (autoOn && saved.length >= 4 && passInp && !userTypedPass) {
+            passInp.value = saved;
+            autoAttempted = true;
+            performTeacherLogin(true);
+          }
+        } catch (e) {}
+      }
+      if (passInp) {
+        passInp.addEventListener("keydown", () => { userTypedPass = true; });
+        passInp.addEventListener("input", () => { userTypedPass = true; });
+        passInp.addEventListener("animationstart", (ev) => {
+          if (ev.animationName === "fzAutoFillDetect") {
+            userTypedPass = false;
+            setTimeout(() => tryAutoLoginNow(true), 120);
+          }
+        });
+      }
+      if (sessionStorage.getItem("fayroz_exam_admin_v7") === "1") {
+        unlockDashboard();
+      } else {
+        setTimeout(tryAutoLoginNow, 150);
+        setTimeout(tryAutoLoginNow, 650);
+        setTimeout(tryAutoLoginNow, 1300);
+      }
+    })();
 
     // =========================================================================
     // V3 FEATURES: HD 2x RETINA PNGs + 5 THEMES + SELECTIVE NAMES + CUSTOM ANTI-CHEAT + UI FILTER
@@ -11114,16 +11385,20 @@
     // V7 MODULES: CUSTOM CERTIFICATE STUDIO + SHARED DEVICE DETECTOR + AUTO-LOCK
     // =========================================================================
 
-    // ---------- 1) كاشف الجهاز المشترك (Shared Device Detector) ----------
+    // ---------- 1) كاشف الجهاز المشترك (بصمة الجهاز + كشف المتصفح الخفي) ----------
     function getSharedDevicePeers(r) {
-      if (!r || !r.deviceId || !r.examId || isTeacherTestRow(r)) return [];
+      if (!r || (!r.deviceId && !r.deviceFingerprint) || !r.examId || isTeacherTestRow(r)) return [];
       const myKey = normalizeCodeKey(r.studentKey || r.studentPhone || r._docId);
       const peers = [];
       allSubmissions.forEach((other) => {
         if (!other || other._docId === r._docId || other.examId !== r.examId || isTeacherTestRow(other)) return;
-        if (other.deviceId && other.deviceId === r.deviceId) {
+        const sameId = !!(r.deviceId && other.deviceId && other.deviceId === r.deviceId);
+        const sameFp = !!(r.deviceFingerprint && other.deviceFingerprint && other.deviceFingerprint === r.deviceFingerprint && r.deviceModel && other.deviceModel && r.deviceModel === other.deviceModel);
+        if (sameId || sameFp) {
           const oKey = normalizeCodeKey(other.studentKey || other.studentPhone || other._docId);
-          if (oKey !== myKey) peers.push(other.studentName || oKey);
+          if (oKey !== myKey) {
+            peers.push((other.studentName || oKey) + (!sameId && sameFp ? " (احتمال متصفح خفي)" : ""));
+          }
         }
       });
       return [...new Set(peers)];
@@ -11154,6 +11429,7 @@
       if (document.getElementById("dashboardView").classList.contains("hidden")) return;
       if (Date.now() - lastAdminActivityTs > 30 * 60 * 1000) {
         sessionStorage.removeItem("fayroz_exam_admin_v7");
+        sessionStorage.setItem(IDLE_LOCK_ONCE_KEY, "1");
         window.location.reload();
       }
     }, 60000);
@@ -11961,7 +12237,7 @@
           <div class="sub-txt" style="color:#334155;">
             🔒 الطالب السابق على نفس الجهاز: <strong>${escapeHtml(r.firstStudentName || "—")}</strong>
             • 📋 ${escapeHtml(r.examTitle || r.examId || "")}
-            ${r.deviceLabel ? ` • 📱 ${escapeHtml(r.deviceLabel)}` : ""}
+            ${(r.deviceModel || r.deviceLabel) ? ` • 📱 ${escapeHtml(r.deviceModel || r.deviceLabel)}` : ""}
             ${timeTxt ? ` • 🕒 ${escapeHtml(timeTxt)}` : ""}
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
