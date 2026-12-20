@@ -2096,6 +2096,162 @@
       flex-direction: column;
       gap: 7px;
     }
+    /* ================= V13 QUICK EXAMS HUB (ACTIVE / ENDED / LIVE NOW / SEARCH) ================= */
+    .quick-exams-hub {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 620px) { .quick-exams-hub { grid-template-columns: repeat(2, 1fr); } }
+    .qh-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      transition: 0.16s;
+    }
+    .qh-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09); }
+    .qh-btn.qh-active { border-color: #86efac; background: linear-gradient(135deg, #f0fdf4, #ffffff); color: #166534; }
+    .qh-btn.qh-ended  { border-color: #fecaca; background: linear-gradient(135deg, #fff5f5, #ffffff); color: #991b1b; }
+    .qh-btn.qh-live   { border-color: #fcd34d; background: linear-gradient(135deg, #fffbeb, #ffffff); color: #92400e; }
+    .qh-btn.qh-search { border-color: #99f6e4; background: linear-gradient(135deg, #f0fdfa, #ffffff); color: #0f766e; }
+    .qh-cnt {
+      min-width: 24px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .qh-active .qh-cnt { background: #16a34a; color: #fff; }
+    .qh-ended  .qh-cnt { background: #dc2626; color: #fff; }
+    .qh-live   .qh-cnt { background: #d97706; color: #fff; }
+    .qh-live.has-live { animation: qhPulseAmber 1.8s infinite; border-color: #f59e0b; }
+    @keyframes qhPulseAmber {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.32); }
+      50%      { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .qh-modal-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 560px) { .qh-modal-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .qh-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.14s;
+    }
+    .qh-tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 7px rgba(15, 23, 42, 0.1); }
+    .qh-grade-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .qh-grade-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .qh-grade-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .qh-grade-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .qh-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+    .qh-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: 0.14s;
+    }
+    .qh-card:hover { border-color: #0d9488; background: #f8fafc; }
+    .qh-card.is-pinned { border-color: #f59e0b; background: #fffdf5; }
+    .qh-card.is-live-card { border-color: #16a34a; background: #f0fdf4; }
+    .qh-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .qh-card-title {
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: #0f172a;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .qh-card-title:hover { color: #0f766e; text-decoration: underline; }
+    .qh-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #475569;
+    }
+    .qh-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .es-cheat-clear-box {
+      background: linear-gradient(135deg, #fef2f2, #fff1f2);
+      border: 1.5px solid #fca5a5;
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -2258,6 +2414,26 @@
       <!-- VIEW 1: CLEAN EXAMS & GROUPS VIEW                               -->
       <!-- =============================================================== -->
       <div id="examsModeView">
+        <!-- شريط الوصول السريع: الامتحانات القائمة الآن + المنتهية + بيحلّوا الآن + بحث سريع -->
+        <section class="quick-exams-hub" aria-label="الوصول السريع للامتحانات">
+          <button type="button" id="qhActiveBtn" class="qh-btn qh-active" title="عرض الامتحانات المفتوحة والقائمة حالياً لفتح سجل طلابها فوراً">
+            <span>🟢 القائمة الآن</span>
+            <span id="qhActiveCnt" class="qh-cnt">0</span>
+          </button>
+          <button type="button" id="qhEndedBtn" class="qh-btn qh-ended" title="عرض الامتحانات المنتهية مع الفلترة حسب الصف">
+            <span>🔴 المنتهية</span>
+            <span id="qhEndedCnt" class="qh-cnt">0</span>
+          </button>
+          <button type="button" id="qhLiveNowBtn" class="qh-btn qh-live" title="مراقبة مباشرة لكل الطلاب الذين يحلّون الامتحان الآن في كل الصفوف">
+            <span>⏳ بيحلّوا الآن</span>
+            <span id="qhLiveNowCnt" class="qh-cnt">0</span>
+          </button>
+          <button type="button" id="qhSearchExamBtn" class="qh-btn qh-search" title="بحث فوري باسم أي امتحان في كل الصفوف والوحدات">
+            <span>🔎 بحث امتحان</span>
+            <span class="badge b-soft" style="font-size:0.68rem;">الكل</span>
+          </button>
+        </section>
+
         <section class="card nav-card">
           <!-- 1) شريط المراحل الثلاثة في صف واحد متناسق -->
           <div id="stageTabs" class="stage-seg"></div>
@@ -4004,6 +4180,11 @@
           <label for="esTeacherNoteInput" style="display:block; font-size:0.8rem; font-weight:800; margin-bottom:3px;">📝 ملاحظة خاصة للمعلم (تظهر لك فقط في اللوحة):</label>
           <input type="text" id="esTeacherNoteInput" class="input" placeholder="مثال: تواصلت مع ولي الأمر / ممتاز في الشفوي..." />
         </div>
+        <div id="esCheatClearBox" class="es-cheat-clear-box hidden">
+          <div id="esCheatClearInfo" style="font-size:0.79rem; font-weight:900; color:#b91c1c;">🚨 مسجّل على هذا الطالب محاولة غش</div>
+          <div style="font-size:0.73rem; font-weight:700; color:#7f1d1d;">لو تأكدت أن الطالب خرج بالخطأ أو بسبب مكالمة، يمكنك إزالة علامة الغش نهائياً عنه حتى لا تظهر لولي الأمر.</div>
+          <button id="esClearCheatBtn" type="button" class="btn btn-danger btn-sm" style="align-self:flex-start;">🧹 إزالة علامة الغش عن الطالب</button>
+        </div>
       </div>
       <button id="saveEditStudentBtn" type="button" class="btn btn-success" style="width:100%;">💾 حفظ التعديلات</button>
     </div>
@@ -4371,6 +4552,42 @@
         <button id="slDownloadQrBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل بطاقة QR للطباعة</button>
         <button id="slShareQrBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة QR على واتساب</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 29: QUICK EXAMS HUB (ACTIVE / ENDED / LIVE NOW / SEARCH) (V13)   -->
+  <!-- ===================================================================== -->
+  <div id="quickExamsHubModal" class="modal-backdrop hidden" style="z-index:1730;">
+    <div class="modal" style="max-width:790px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="qhModalTitle" style="color:#0f766e;">🟢 مركز الوصول السريع للامتحانات</h3>
+          <div id="qhModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">اضغط على أي امتحان لفتح سجل أسماء الطلبة ودرجاتهم مباشرةً بدون البحث في القوائم</div>
+        </div>
+        <button id="closeQuickExamsHubBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div class="qh-modal-tabs" id="qhModalTabsBar">
+        <button type="button" class="qh-tab-btn active" data-qhtab="active"><span>🟢 القائمة الآن</span><span id="qhTabCntActive" class="badge b-done">0</span></button>
+        <button type="button" class="qh-tab-btn" data-qhtab="ended"><span>🔴 المنتهية</span><span id="qhTabCntEnded" class="badge b-closed">0</span></button>
+        <button type="button" class="qh-tab-btn" data-qhtab="livenow"><span>⏳ بيحلّوا الآن</span><span id="qhTabCntLive" class="badge b-prog">0</span></button>
+        <button type="button" class="qh-tab-btn" data-qhtab="search"><span>🔎 بحث الكل</span><span id="qhTabCntAll" class="badge b-soft">0</span></button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-bottom:8px;">
+        <input type="text" id="qhSearchInput" class="input" style="flex:1; min-width:190px; padding:7px 11px; font-size:0.84rem;" placeholder="🔎 ابحث باسم الامتحان أو الصف أو اسم الطالب..." />
+        <label id="qhActiveOnlyBusyWrap" style="display:inline-flex; align-items:center; gap:5px; font-size:0.77rem; font-weight:800; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:6px 9px; cursor:pointer; white-space:nowrap;">
+          <input type="checkbox" id="qhActiveOnlyBusyChk" style="width:15px; height:15px; accent-color:#0f766e;" />
+          <span>🔥 المثبّتة / النشطة اليوم فقط</span>
+        </label>
+      </div>
+
+      <!-- فلتر الصفوف (سنة كام؟) -->
+      <div id="qhGradePillsWrap" class="qh-grade-pills"></div>
+
+      <!-- قائمة الامتحانات أو الطلاب المباشرة -->
+      <div id="qhListBody" class="qh-list"></div>
     </div>
   </div>
 
@@ -8681,9 +8898,20 @@
       if (activeMode === "portfolio") renderPortfolioView();
       if (!linksDirModal.classList.contains("hidden")) renderLinksDirectoryModal();
       if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
+      if (typeof renderQuickExamsHubBadges === "function") renderQuickExamsHubBadges();
+      const qhMod = document.getElementById("quickExamsHubModal");
+      if (qhMod && !qhMod.classList.contains("hidden") && typeof renderQuickExamsHubModal === "function") renderQuickExamsHubModal();
     }
 
-    setInterval(() => { if (!document.getElementById("dashboardView").classList.contains("hidden")) { renderDbHomeWidget(); renderKPIsAndTable(); } }, 60000);
+    setInterval(() => {
+      if (!document.getElementById("dashboardView").classList.contains("hidden")) {
+        renderDbHomeWidget();
+        renderKPIsAndTable();
+        if (typeof renderQuickExamsHubBadges === "function") renderQuickExamsHubBadges();
+        const qhMod = document.getElementById("quickExamsHubModal");
+        if (qhMod && !qhMod.classList.contains("hidden") && typeof renderQuickExamsHubModal === "function") renderQuickExamsHubModal();
+      }
+    }, 60000);
 
     const AUTO_LOGIN_FLAG_KEY = "fayroz_auto_login_enabled_v1";
     const AUTO_LOGIN_CRED_KEY = "fayroz_auto_login_cred_v1";
@@ -11298,8 +11526,58 @@
       scInp.value = (typeof r.score === "number") ? String(r.score) : "";
       document.getElementById("esTotalHint").textContent = `/ ${total}`;
       document.getElementById("esTeacherNoteInput").value = r.teacherNote || "";
+      const ciEdit = getStudentCheatInfo(r);
+      const cheatBox = document.getElementById("esCheatClearBox");
+      const cheatInfoEl = document.getElementById("esCheatClearInfo");
+      if (cheatBox) {
+        const hasCh = (ciEdit.totalCheats > 0 || ciEdit.isLocked);
+        cheatBox.classList.toggle("hidden", !hasCh);
+        if (hasCh && cheatInfoEl) {
+          cheatInfoEl.textContent = ciEdit.isLocked
+            ? `🚫 مسجّل على الطالب: أُغلق للغش (${ciEdit.summaryText || ciEdit.totalCheats + "×"})`
+            : `🚨 مسجّل على الطالب: حاول الغش (${ciEdit.summaryText || ciEdit.totalCheats + "×"})`;
+        }
+      }
       editStudentModal.classList.remove("hidden");
     }
+
+    document.getElementById("esClearCheatBtn").addEventListener("click", async () => {
+      if (!db || !editStudentTarget) return;
+      const r = editStudentTarget;
+      const ok = await showConfirm({
+        title: "إزالة علامة الغش عن الطالب",
+        message: `هل تريد مسح جميع تنبيهات وسجل الغش عن الطالب «${r.studentName || ""}» نهائياً؟ ستختفي الشارة الحمراء من الجدول ومن بطاقة النتيجة المرسلة لولي الأمر.`,
+        confirmText: "🧹 نعم، أزل علامة الغش",
+        danger: true
+      });
+      if (!ok) return;
+      try {
+        const clearPatch = {
+          cheatAttempts: 0,
+          tabSwitches: 0,
+          copyAttempts: 0,
+          blurAttempts: 0,
+          totalAwaySeconds: 0,
+          cheatLocked: false,
+          cheatLog: [],
+          lastCheatType: "",
+          lastCheatQNum: 0,
+          lastCheatAtMs: 0,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (/محاولة الغش|تجاوز حد الخروج|إغلاق تلقائي لمحاولة/.test(String(r.reason || ""))) {
+          clearPatch.reason = "إتمام الاختبار";
+        }
+        await db.collection(r._col || COLS.submissions).doc(r._docId).set(clearPatch, { merge: true });
+        knownCheatCounts[r._docId] = 0;
+        Object.assign(r, clearPatch);
+        const cheatBox = document.getElementById("esCheatClearBox");
+        if (cheatBox) cheatBox.classList.add("hidden");
+        showToast(`✅ تمت إزالة علامة الغش عن «${r.studentName || ""}» بنجاح!`, "success");
+      } catch (err) {
+        showToast("⚠️ تعذر إزالة علامة الغش: " + err.message, "error");
+      }
+    });
 
     document.getElementById("esBonusHalfBtn").addEventListener("click", () => {
       const inp = document.getElementById("esScoreInput");
@@ -13513,6 +13791,397 @@
         tVal === "inherit" ? "🔄 سيتبع هذا الامتحان لون الصف / اللون العام" : `🎨 تم تطبيق لون (${meta ? meta.name : tVal}) على هذا الامتحان!`
       );
     });
+
+    // =========================================================================
+    // V13: مركز الوصول السريع للامتحانات (القائمة الآن + المنتهية + بيحلّوا الآن + بحث سريع)
+    // =========================================================================
+    const quickExamsHubModal = document.getElementById("quickExamsHubModal");
+    let qhCurrentTab = "active";
+    let qhSelectedGrade = "all";
+
+    function isExamEndedNow(ex) {
+      if (!ex) return false;
+      if (ex.isClosed === true) return true;
+      if (ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd)) && Date.now() > Date.parse(ex.scheduleEnd)) return true;
+      return false;
+    }
+
+    function isExamScheduledFuture(ex) {
+      if (!ex || ex.isClosed === true) return false;
+      return !!(ex.scheduleStart && !isNaN(Date.parse(ex.scheduleStart)) && Date.now() < Date.parse(ex.scheduleStart));
+    }
+
+    function buildQuickExamStatsList() {
+      const now = Date.now();
+      const dayAgo = now - 24 * 60 * 60 * 1000;
+      const allExams = getAllCatalogExamsFlat();
+      const subsByExam = {};
+      allSubmissions.forEach((r) => {
+        if (!r || !r.examId) return;
+        if (!subsByExam[r.examId]) subsByExam[r.examId] = [];
+        subsByExam[r.examId].push(r);
+      });
+
+      return allExams.map((ex) => {
+        const rows = subsByExam[ex.examId] || [];
+        const liveRows = rows.filter(r => r.status === "in_progress" && !isRowExpired(r));
+        const doneRows = rows.filter(r => r.status === "completed");
+        const recentRows = rows.filter(r => {
+          const ts = Number(r.finishedAtMs || r.startedAtMs || 0);
+          return ts >= dayAgo;
+        });
+        const cheatCnt = rows.filter(r => {
+          const ci = getStudentCheatInfo(r);
+          return ci.totalCheats > 0 || ci.isLocked;
+        }).length;
+        const avgPct = doneRows.length
+          ? Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length)
+          : null;
+        const latestActivityMs = Math.max(
+          ...rows.map(r => Number(r.finishedAtMs || r.startedAtMs || 0)),
+          ((ex.updatedAt && ex.updatedAt.seconds) ? ex.updatedAt.seconds * 1000 : 0),
+          0
+        );
+        const ended = isExamEndedNow(ex);
+        const schedFuture = isExamScheduledFuture(ex);
+        const cat = classifyExamTermAndUnit(ex, ex.gradeId);
+        const gObj = GRADES_MAP[ex.gradeId] || {};
+        return {
+          ex,
+          examId: ex.examId,
+          gradeId: ex.gradeId || "",
+          gradeShort: gObj.shortName || gObj.name || ex.gradeName || ex.gradeId || "—",
+          unitId: cat.unitId,
+          termName: cat.termName,
+          ended,
+          schedFuture,
+          isOpenNow: !ended && !schedFuture,
+          pinned: ex.pinnedActive === true,
+          totalCount: rows.length,
+          liveCount: liveRows.length,
+          doneCount: doneRows.length,
+          recentCount: recentRows.length,
+          cheatCnt,
+          avgPct,
+          latestActivityMs
+        };
+      });
+    }
+
+    function getLiveSolvingRowsAcrossAllGrades() {
+      return allSubmissions
+        .filter(r => r && r.status === "in_progress" && !isRowExpired(r))
+        .sort((a, b) => (Number(b.startedAtMs) || 0) - (Number(a.startedAtMs) || 0));
+    }
+
+    function renderQuickExamsHubBadges() {
+      const items = buildQuickExamStatsList();
+      const activeCnt = items.filter(it => it.isOpenNow).length;
+      const endedCnt = items.filter(it => it.ended).length;
+      const liveStudents = getLiveSolvingRowsAcrossAllGrades();
+      const liveCnt = liveStudents.length;
+
+      const elA = document.getElementById("qhActiveCnt"); if (elA) elA.textContent = activeCnt;
+      const elE = document.getElementById("qhEndedCnt");  if (elE) elE.textContent = endedCnt;
+      const elL = document.getElementById("qhLiveNowCnt"); if (elL) elL.textContent = liveCnt;
+      const btnL = document.getElementById("qhLiveNowBtn");
+      if (btnL) btnL.classList.toggle("has-live", liveCnt > 0);
+
+      const tA = document.getElementById("qhTabCntActive"); if (tA) tA.textContent = activeCnt;
+      const tE = document.getElementById("qhTabCntEnded");  if (tE) tE.textContent = endedCnt;
+      const tL = document.getElementById("qhTabCntLive");   if (tL) tL.textContent = liveCnt;
+      const tAll = document.getElementById("qhTabCntAll");  if (tAll) tAll.textContent = items.length;
+    }
+
+    function jumpDirectlyToExam(examId, gradeIdFallback) {
+      const allExams = getAllCatalogExamsFlat();
+      const ex = catalogById[examId] || allExams.find(e => e.examId === examId);
+      const targetGid = (ex && ex.gradeId) || gradeIdFallback || activeGradeId;
+      const gObj = GRADES_MAP[targetGid];
+      if (gObj && gObj.stageId) activeStageId = gObj.stageId;
+      if (targetGid && GRADES_MAP[targetGid]) activeGradeId = targetGid;
+      activeGroup = "all";
+      const cat = classifyExamTermAndUnit(ex, activeGradeId);
+      activeTerm = cat.termId;
+      userPickedTerm = true;
+      activeUnit = cat.unitId;
+      userPickedUnit = true;
+      activeExamId = examId;
+      resultsCurrentPage = 1;
+      examStripGridMode = false;
+
+      if (activeMode !== "exams") switchMode("exams");
+      renderAll();
+
+      if (quickExamsHubModal) quickExamsHubModal.classList.add("hidden");
+      setTimeout(() => {
+        const anchor = document.getElementById("contextStrip");
+        if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+      showToast(`📋 تم فتح سجل: ${(ex && ex.examTitle) || examId}`, "success", 2500);
+    }
+
+    async function toggleExamPinQuick(ex) {
+      if (!db || !ex || !ex.examId) return;
+      const nextPin = !(ex.pinnedActive === true);
+      try {
+        await db.collection(COLS.catalog).doc(ex.examId).set({
+          examId: ex.examId,
+          gradeId: ex.gradeId || activeGradeId,
+          pinnedActive: nextPin,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(nextPin ? `📌 تم تثبيت «${ex.examTitle || ex.examId}» في أعلى القائمة الآن!` : `📌 تم إلغاء التثبيت`, "success");
+      } catch (err) { showToast("⚠️ تعذر التحديث: " + err.message, "error"); }
+    }
+
+    async function toggleExamClosedQuick(ex, makeClosed) {
+      if (!db || !ex || !ex.examId) return;
+      const ok = await showConfirm({
+        title: makeClosed ? "إنهاء وإغلاق الامتحان" : "إعادة فتح الامتحان للطلاب",
+        message: makeClosed
+          ? `هل تريد إغلاق امتحان «${ex.examTitle || ex.examId}» الآن ونقله لقائمة المنتهية؟`
+          : `هل تريد إعادة فتح امتحان «${ex.examTitle || ex.examId}» للطلاب الآن؟`,
+        confirmText: makeClosed ? "🔒 نعم، أغلقه الآن" : "🔓 نعم، افتحه الآن",
+        danger: makeClosed,
+        icon: makeClosed ? "🔒" : "🔓"
+      });
+      if (!ok) return;
+      try {
+        const patch = {
+          examId: ex.examId,
+          gradeId: ex.gradeId || activeGradeId,
+          isClosed: makeClosed,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (!makeClosed && ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd)) && Date.now() > Date.parse(ex.scheduleEnd)) {
+          patch.scheduleEnd = "";
+        }
+        await db.collection(COLS.catalog).doc(ex.examId).set(patch, { merge: true });
+        showToast(makeClosed ? `🔒 تم إنهاء الامتحان ونقله إلى «المنتهية»` : `🔓 تم إعادة فتح الامتحان ونقله إلى «القائمة الآن»`, "success");
+      } catch (err) { showToast("⚠️ تعذر التحديث: " + err.message, "error"); }
+    }
+
+    function renderQuickExamsHubModal() {
+      renderQuickExamsHubBadges();
+
+      document.querySelectorAll("#qhModalTabsBar .qh-tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-qhtab") === qhCurrentTab);
+      });
+
+      const titlesMap = {
+        active:  { t: "🟢 الامتحانات القائمة الآن", s: "مرتّبة تلقائياً: المثبّتة ← اللي فيها طلاب بيحلّوا الآن ← النشطة اليوم. اضغط على أي امتحان لفتح سجل الطلبة فوراً." },
+        ended:   { t: "🔴 الامتحانات المنتهية والمغلقة", s: "اختر الصف من الأزرار بالأسفل لعرض الامتحانات المنتهية فيه وفتح سجلها أو إعادة فتحها بضغطة." },
+        livenow: { t: "⏳ الطلاب الذين يحلّون الامتحان الآن (مباشر)", s: "متابعة حية لكل الطلاب الفاتحين للامتحان حالياً عبر جميع الصفوف الدراسية في شاشة واحدة." },
+        search:  { t: "🔎 بحث سريع في جميع الامتحانات", s: "اكتب أي كلمة من اسم الامتحان أو اختر الصف للوصول السريع لأي امتحان (قائم أو منتهٍ)." }
+      };
+      const meta = titlesMap[qhCurrentTab] || titlesMap.active;
+      document.getElementById("qhModalTitle").textContent = meta.t;
+      document.getElementById("qhModalSub").textContent = meta.s;
+
+      const busyWrap = document.getElementById("qhActiveOnlyBusyWrap");
+      if (busyWrap) busyWrap.classList.toggle("hidden", qhCurrentTab !== "active");
+
+      const q = normalizeArabic(document.getElementById("qhSearchInput").value);
+      const onlyBusy = document.getElementById("qhActiveOnlyBusyChk") && document.getElementById("qhActiveOnlyBusyChk").checked;
+      const pillsWrap = document.getElementById("qhGradePillsWrap");
+      const listBody = document.getElementById("qhListBody");
+
+      // -------- تبويب 3: الطلاب الذين يحلّون الآن مباشر --------
+      if (qhCurrentTab === "livenow") {
+        const liveAll = getLiveSolvingRowsAcrossAllGrades();
+        const gradeCounts = {};
+        liveAll.forEach((r) => { gradeCounts[r.gradeId] = (gradeCounts[r.gradeId] || 0) + 1; });
+
+        pillsWrap.innerHTML = `<button type="button" class="qh-grade-pill ${qhSelectedGrade === "all" ? "active" : ""}" data-gid="all">الكل (${liveAll.length})</button>`;
+        STAGES.forEach((st) => st.grades.forEach((g) => {
+          const c = gradeCounts[g.id] || 0;
+          if (c > 0 || qhSelectedGrade === g.id) {
+            pillsWrap.innerHTML += `<button type="button" class="qh-grade-pill ${qhSelectedGrade === g.id ? "active" : ""}" data-gid="${g.id}">${escapeHtml(g.shortName)} (${c})</button>`;
+          }
+        }));
+        pillsWrap.querySelectorAll(".qh-grade-pill").forEach((btn) => {
+          btn.addEventListener("click", () => { qhSelectedGrade = btn.getAttribute("data-gid"); renderQuickExamsHubModal(); });
+        });
+
+        const filteredLive = liveAll.filter((r) => {
+          if (qhSelectedGrade !== "all" && r.gradeId !== qhSelectedGrade) return false;
+          if (q && !normalizeArabic(`${r.studentName || ""} ${r.studentGroup || ""} ${r.examTitle || ""} ${r.gradeName || ""}`).includes(q)) return false;
+          return true;
+        });
+
+        if (!filteredLive.length) {
+          listBody.innerHTML = `<div class="empty-state" style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:14px;">⏳ لا يوجد طلاب يحلّون الامتحان في هذه اللحظة${qhSelectedGrade !== "all" ? " في هذا الصف" : ""}.</div>`;
+          return;
+        }
+
+        listBody.innerHTML = "";
+        filteredLive.forEach((r) => {
+          const gShort = (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].shortName) || r.gradeName || r.gradeId || "";
+          const exTitle = r.examTitle || (catalogById[r.examId] && catalogById[r.examId].examTitle) || r.examId || "";
+          const total = Number(r.total) || 30;
+          const ansCnt = Number(r.answeredCount) || 0;
+          const minsAgo = r.startedAtMs ? Math.max(0, Math.round((Date.now() - Number(r.startedAtMs)) / 60000)) : 0;
+          const ci = getStudentCheatInfo(r);
+          const card = document.createElement("div");
+          card.className = "qh-card is-live-card";
+          card.innerHTML = `
+            <div class="qh-card-top">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+                <span class="badge b-react">${escapeHtml(gShort)}</span>
+                <span class="badge b-prog">⏳ وصل للسؤال ${ansCnt}/${total}</span>
+                ${ci.redBadgeHtml}
+              </div>
+              <span class="sub-txt">بدأ منذ ${minsAgo} دقيقة</span>
+            </div>
+            <div class="qh-card-title">${escapeHtml(r.studentName || "طالب")} <span class="sub-txt">(${escapeHtml(r.studentGroup || "—")})</span></div>
+            <div class="qh-card-meta"><span>📋 ${escapeHtml(exTitle)}</span></div>
+            <div class="qh-card-actions">
+              <button type="button" class="btn btn-primary btn-sm qh-open-ex-btn">📋 فتح سجل امتحانه</button>
+              <button type="button" class="btn btn-reactivate-sm btn-sm qh-react-live-btn">🔄 تنشيط / فك قفل</button>
+            </div>
+          `;
+          card.querySelector(".qh-card-title").addEventListener("click", () => jumpDirectlyToExam(r.examId, r.gradeId));
+          card.querySelector(".qh-open-ex-btn").addEventListener("click", () => jumpDirectlyToExam(r.examId, r.gradeId));
+          card.querySelector(".qh-react-live-btn").addEventListener("click", () => {
+            quickExamsHubModal.classList.add("hidden");
+            openReactivateModal(r);
+          });
+          listBody.appendChild(card);
+        });
+        return;
+      }
+
+      // -------- تبويبات الامتحانات: القائمة الآن / المنتهية / بحث الكل --------
+      const allItems = buildQuickExamStatsList();
+      let baseItems = allItems;
+      if (qhCurrentTab === "active") {
+        baseItems = allItems.filter(it => it.isOpenNow);
+      } else if (qhCurrentTab === "ended") {
+        baseItems = allItems.filter(it => it.ended);
+      }
+
+      // بناء أزرار فلتر الصفوف (سنة كام؟)
+      const gradeCounts = {};
+      baseItems.forEach((it) => { gradeCounts[it.gradeId] = (gradeCounts[it.gradeId] || 0) + 1; });
+
+      pillsWrap.innerHTML = `<button type="button" class="qh-grade-pill ${qhSelectedGrade === "all" ? "active" : ""}" data-gid="all">🌍 الكل (${baseItems.length})</button>`;
+      STAGES.forEach((st) => st.grades.forEach((g) => {
+        const c = gradeCounts[g.id] || 0;
+        if (qhCurrentTab === "ended" || c > 0 || qhSelectedGrade === g.id) {
+          pillsWrap.innerHTML += `<button type="button" class="qh-grade-pill ${qhSelectedGrade === g.id ? "active" : ""}" data-gid="${g.id}">${escapeHtml(g.shortName)} (${c})</button>`;
+        }
+      }));
+      pillsWrap.querySelectorAll(".qh-grade-pill").forEach((btn) => {
+        btn.addEventListener("click", () => { qhSelectedGrade = btn.getAttribute("data-gid"); renderQuickExamsHubModal(); });
+      });
+
+      let filtered = baseItems.filter((it) => {
+        if (qhSelectedGrade !== "all" && it.gradeId !== qhSelectedGrade) return false;
+        if (qhCurrentTab === "active" && onlyBusy && !it.pinned && it.liveCount === 0 && it.recentCount === 0) return false;
+        if (q) {
+          const hay = normalizeArabic(`${it.ex.examTitle || ""} ${it.examId || ""} ${it.gradeShort} ${it.unitId} ${it.termName} ${it.ex.filePath || ""}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // ترتيب ذكي جداً: المثبّتة أولاً ← عليها طلاب يحلون الآن ← عليها تسليمات اليوم ← الأحدث نشاطاً
+      filtered.sort((a, b) => {
+        if (qhCurrentTab === "active") {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          if ((a.liveCount > 0) !== (b.liveCount > 0)) return a.liveCount > 0 ? -1 : 1;
+          if (a.liveCount !== b.liveCount) return b.liveCount - a.liveCount;
+          if ((a.recentCount > 0) !== (b.recentCount > 0)) return a.recentCount > 0 ? -1 : 1;
+        }
+        return b.latestActivityMs - a.latestActivityMs;
+      });
+
+      if (!filtered.length) {
+        const emptyMsg = qhCurrentTab === "ended"
+          ? "لا توجد امتحانات منتهية في هذا الصف حالياً."
+          : (qhCurrentTab === "active" && onlyBusy
+              ? "لا توجد امتحانات مثبّتة أو نشطة اليوم — أزل علامة «المثبّتة / النشطة اليوم فقط» لعرض كل الامتحانات المفتوحة."
+              : "لا توجد امتحانات مطابقة للبحث.");
+        listBody.innerHTML = `<div class="empty-state" style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:14px;">${escapeHtml(emptyMsg)}</div>`;
+        return;
+      }
+
+      listBody.innerHTML = "";
+      filtered.forEach((it) => {
+        const st = getExamLiveStatus(it.ex);
+        const href = resolveExamHref(it.ex);
+        const card = document.createElement("div");
+        card.className = "qh-card" + (it.liveCount > 0 ? " is-live-card" : (it.pinned ? " is-pinned" : ""));
+        card.innerHTML = `
+          <div class="qh-card-top">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+              <span class="badge b-react">${escapeHtml(it.gradeShort)}</span>
+              <span class="badge b-soft">${escapeHtml(it.unitId)}</span>
+              <span class="badge ${st.cls}">${st.label}</span>
+              ${it.pinned ? `<span class="badge b-prog">📌 مثبّت</span>` : ""}
+              ${it.liveCount > 0 ? `<span class="badge b-done">⏳ ${it.liveCount} بيحل الآن</span>` : ""}
+              ${it.cheatCnt > 0 ? `<span class="cheat-red-box">🚨 غش (${it.cheatCnt})</span>` : ""}
+            </div>
+            <span class="sub-txt">${escapeHtml(getExamTimerBadgeText(it.ex))}</span>
+          </div>
+          <div class="qh-card-title">${escapeHtml(it.ex.examTitle || it.examId)}</div>
+          <div class="qh-card-meta">
+            <span>👥 دخلوا: <strong>${it.totalCount}</strong></span>
+            <span>✅ أنهوا: <strong>${it.doneCount}</strong></span>
+            ${it.avgPct !== null ? `<span>📊 المتوسط: <strong>${it.avgPct}%</strong></span>` : ""}
+            ${it.recentCount > 0 ? `<span style="color:#15803d;">🔥 نشط اليوم (${it.recentCount})</span>` : ""}
+          </div>
+          <div class="qh-card-actions">
+            <button type="button" class="btn btn-primary btn-sm qh-open-btn">📋 فتح السجل والأسماء</button>
+            ${!it.ended ? `<button type="button" class="btn btn-soft btn-sm qh-pin-btn">${it.pinned ? "📌 إلغاء التثبيت" : "📌 تثبيت فوق"}</button>` : ""}
+            ${!it.ended
+              ? `<button type="button" class="btn btn-danger-sm btn-sm qh-toggle-close-btn">🔒 إنهاء وإغلاق</button>`
+              : `<button type="button" class="btn btn-wa-sm btn-sm qh-toggle-close-btn">🔓 إعادة فتح</button>`}
+            ${href ? `<button type="button" class="btn btn-outline btn-sm qh-copy-link-btn">📋 الرابط</button>` : ""}
+          </div>
+        `;
+        card.querySelector(".qh-card-title").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
+        card.querySelector(".qh-open-btn").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
+        const pinBtn = card.querySelector(".qh-pin-btn");
+        if (pinBtn) pinBtn.addEventListener("click", () => toggleExamPinQuick(it.ex));
+        const clsBtn = card.querySelector(".qh-toggle-close-btn");
+        if (clsBtn) clsBtn.addEventListener("click", () => toggleExamClosedQuick(it.ex, !it.ended));
+        const cpBtn = card.querySelector(".qh-copy-link-btn");
+        if (cpBtn) cpBtn.addEventListener("click", () => {
+          navigator.clipboard.writeText(href).then(() => showToast("📋 تم نسخ رابط الاختبار!", "success")).catch(() => showToast("تعذر النسخ", "error"));
+        });
+        listBody.appendChild(card);
+      });
+    }
+
+    function openQuickExamsHub(tabName) {
+      closeAllDropdowns();
+      qhCurrentTab = tabName || "active";
+      qhSelectedGrade = "all";
+      document.getElementById("qhSearchInput").value = "";
+      renderQuickExamsHubModal();
+      quickExamsHubModal.classList.remove("hidden");
+      if (qhCurrentTab === "search") {
+        setTimeout(() => { try { document.getElementById("qhSearchInput").focus(); } catch (e) {} }, 100);
+      }
+    }
+
+    document.getElementById("qhActiveBtn").addEventListener("click", () => openQuickExamsHub("active"));
+    document.getElementById("qhEndedBtn").addEventListener("click", () => openQuickExamsHub("ended"));
+    document.getElementById("qhLiveNowBtn").addEventListener("click", () => openQuickExamsHub("livenow"));
+    document.getElementById("qhSearchExamBtn").addEventListener("click", () => openQuickExamsHub("search"));
+    document.getElementById("closeQuickExamsHubBtn").addEventListener("click", () => quickExamsHubModal.classList.add("hidden"));
+
+    document.querySelectorAll("#qhModalTabsBar .qh-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        qhCurrentTab = btn.getAttribute("data-qhtab") || "active";
+        qhSelectedGrade = "all";
+        renderQuickExamsHubModal();
+      });
+    });
+    document.getElementById("qhSearchInput").addEventListener("input", renderQuickExamsHubModal);
+    document.getElementById("qhActiveOnlyBusyChk").addEventListener("change", renderQuickExamsHubModal);
 
     // سلاسة إغلاق النوافذ بالضغط خارج النافذة أو زر Escape (ما عدا نوافذ التأكيد الحساسة)
     document.querySelectorAll(".modal-backdrop:not(.top-confirm)").forEach((bd) => {
