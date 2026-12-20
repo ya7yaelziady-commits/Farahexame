@@ -2359,6 +2359,103 @@
     .qh-sched-pill.timed  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .qh-sched-pill.open   { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
     .qh-sched-pill.closed { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    /* ================= V15 VERTICAL ATTEMPTS + FULL EXAM PILL + ATTEMPTS MANAGER ================= */
+    .att-chip.best {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #854d0e;
+      font-weight: 900;
+    }
+    .att-chip.last.best {
+      background: linear-gradient(135deg, #dcfce7, #fef9c3);
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .att-chips.att-vertical {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 5px;
+      align-items: stretch;
+    }
+    .att-chips.att-vertical .att-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 2px 6px;
+      font-size: 0.69rem;
+      line-height: 1.35;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .sc-score-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .stu-exam-pill.full-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      margin-top: 0;
+      padding: 4px 9px;
+      border-radius: 9px;
+    }
+    .stu-exam-pill.full-row .stu-exam-pill-txt {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.42;
+      flex: 1;
+      text-align: right;
+    }
+    .b-rem-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+    .qh-att-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .qh-att-pill:hover {
+      background: #dbeafe;
+      border-color: #2563eb;
+      transform: translateY(-1px);
+    }
+    @media (max-width: 740px) {
+      .stu-card .sc-top { align-items: flex-start; gap: 8px; }
+      .stu-card .sc-name-row { min-width: 0; flex: 1; align-items: flex-start; }
+      .stu-card .sc-name-info { min-width: 0; flex: 1; }
+      .stu-card .sc-name { word-break: break-word; line-height: 1.38; font-size: 0.95rem; }
+      .stu-card .sc-score-box {
+        flex-shrink: 0;
+        min-width: 98px;
+        max-width: 118px;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 11px;
+        padding: 5px 6px;
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2605,7 +2702,7 @@
                 <div id="actionsDropdown" class="dropdown-panel hidden" style="min-width:260px;">
                   <div class="dd-cat-hdr">📋 المتابعة والتنشيط</div>
                   <button type="button" class="dd-item" id="openAbsentBtn"><span>🔍 كشف الغائبين (أوتوماتيك)</span></button>
-                  <button type="button" class="dd-item" id="bulkReactivateBtn"><span>🔄 تنشيط الكل (+1 محاولة)</span></button>
+                  <button type="button" class="dd-item" id="bulkReactivateBtn"><span>🔄 زيادة المحاولات (للكل / للمجموعة)</span></button>
                   <button type="button" class="dd-item" id="finalizeAllExpiredBtn"><span>⏱️ تثبيت كل المنتهي وقتهم</span></button>
 
                   <div class="dd-cat-hdr">📊 التقارير والواتساب وExcel</div>
@@ -4700,6 +4797,65 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 30: SMART EXAM ATTEMPTS & BULK/GROUP REACTIVATION MANAGER (V15)  -->
+  <!-- ===================================================================== -->
+  <div id="examAttemptsModal" class="modal-backdrop hidden" style="z-index:1750;">
+    <div class="modal modal-sm" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#1d4ed8;">🔢 إدارة محاولات الدخول للامتحان</h3>
+          <div id="eaExamSub" style="font-size:0.76rem; color:#64748b; font-weight:800;"></div>
+        </div>
+        <button id="closeExamAttemptsBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <!-- القسم 1: تعديل العدد الكلي الافتراضي للمحاولات على مستوى الامتحان -->
+      <div class="cp-box" style="background:#eff6ff; border-color:#93c5fd; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <label style="color:#1e3a8a;">1) العدد المسموح للدخول في هذا الامتحان (للجميع):</label>
+          <span id="eaCurDefaultBadge" class="badge b-react">الحالي: 1</span>
+        </div>
+        <div class="cp-presets-row">
+          <input type="number" id="eaDefaultMaxInput" class="input cp-num" min="1" max="20" value="1" />
+          <button type="button" class="cp-chip-btn ea-def-preset" data-v="1">1 محاولة</button>
+          <button type="button" class="cp-chip-btn ea-def-preset" data-v="2">2 محاولتان</button>
+          <button type="button" class="cp-chip-btn ea-def-preset" data-v="3">3 محاولات</button>
+          <button type="button" class="cp-chip-btn ea-def-preset" data-v="5">5 محاولات</button>
+        </div>
+        <div style="font-size:0.73rem; color:#1e40af; font-weight:700;">يُطبّق فوراً على كل طالب جديد يدخل الامتحان، كما يرفع الحد التلقائي لأي طالب سابق محاولاته أقل من هذا العدد.</div>
+        <button id="eaSaveDefaultMaxBtn" type="button" class="btn btn-primary btn-sm" style="align-self:flex-start;">💾 حفظ عدد محاولات الامتحان</button>
+      </div>
+
+      <!-- القسم 2: منح محاولات إضافية للطلبة الذين دخلوا بالفعل (الكل أو مجموعة محددة) -->
+      <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:8px;">
+        <label style="color:#0f766e;">2) زيادة محاولات للطلبة الذين دخلوا بالفعل (أو لمجموعة محددة):</label>
+        <select id="eaGroupScopeSel" class="nav-select"></select>
+        <div id="eaTargetCountHint" style="font-size:0.75rem; font-weight:800; color:#475569;"></div>
+
+        <label class="chk-row" style="margin:2px 0; background:#fff; border-color:#99f6e4; color:#0f766e;">
+          <input type="checkbox" id="eaUnlockStuckChk" checked />
+          <span>🔓 فك القفل عن المحاولات المعلّقة / المنتهي وقتها أيضاً</span>
+        </label>
+
+        <div class="cp-presets-row">
+          <button id="eaBulkPlus1Btn" type="button" class="btn btn-success btn-sm">🔄 +1 محاولة للكل</button>
+          <button id="eaBulkPlus2Btn" type="button" class="btn btn-violet btn-sm">🔄 +2 محاولتين</button>
+        </div>
+
+        <div class="cp-inline" style="padding-top:6px; border-top:1px dashed #99f6e4;">
+          <span style="font-size:0.78rem; font-weight:800; color:#334155;">زيادة عدد مخصص:</span>
+          <input type="number" id="eaBulkCustomAddInput" class="input cp-num" min="1" max="15" value="1" />
+          <button id="eaBulkCustomAddBtn" type="button" class="btn btn-primary btn-sm">⚡ تطبيق الزيادة</button>
+        </div>
+      </div>
+
+      <div style="font-size:0.74rem; color:#64748b; font-weight:700; text-align:center;">
+        💡 لزيادة المحاولات لطالب واحد فقط دون غيره، اضغط زر <strong>«🔄 تنشيط»</strong> على كارت الطالب مباشرةً.
+      </div>
+    </div>
+  </div>
+
   <script>
     const CFG = window.FAYROZ_EXAM_CONFIG || {};
     const COLS = CFG.collections || {
@@ -6770,16 +6926,37 @@
           : "";
         const teacherNoteHtml = `${deviceModelHtml}${multiDeviceHtml}${concAlertHtml}${dupIntruderHtml}${rawTeacherNoteHtml}`;
 
-        let scoreHtml = `<span style="color:#94a3b8;">—</span>`;
+        let scoreHtmlDesktop = `<span style="color:#94a3b8;">—</span>`;
+        let scoreHtmlMobile = `<span style="color:#94a3b8;">—</span>`;
         if (isDone || hist.length > 0) {
           const latest = hist.length > 0 ? hist[hist.length - 1] : { score: r.score, total, percentage: pct };
-          const chips = hist.length > 1
-            ? `<div class="att-chips">${hist.map((h, i) => `<span class="att-chip ${i === hist.length - 1 ? "last" : ""}">م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}</span>`).join("")}</div>`
+          const maxRatio = hist.length > 1
+            ? Math.max(...hist.map(h => (Number(h.total) > 0 ? (Number(h.score) / Number(h.total)) : (Number(h.percentage) || 0))))
+            : -1;
+          const chipsInner = hist.length > 1
+            ? hist.map((h, i) => {
+                const ratio = Number(h.total) > 0 ? (Number(h.score) / Number(h.total)) : (Number(h.percentage) || 0);
+                const isBest = maxRatio > 0 && ratio === maxRatio;
+                const cls = `att-chip${i === hist.length - 1 ? " last" : ""}${isBest ? " best" : ""}`;
+                return `<span class="${cls}" title="${isBest ? "أعلى درجة حققها الطالب" : ""}">${isBest ? "★ " : ""}م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}</span>`;
+              }).join("")
             : "";
-          scoreHtml = `<div><strong style="color:#0f766e; font-size:0.96rem;">${latest.score}/${latest.total}</strong> <span class="badge ${tier.cls}">${latest.percentage}%</span></div>${chips}`;
+          const chipsDesktop = chipsInner ? `<div class="att-chips">${chipsInner}</div>` : "";
+          const chipsMobile = chipsInner ? `<div class="att-chips att-vertical">${chipsInner}</div>` : "";
+          const mainScoreRow = `<div class="sc-score-main"><strong style="color:#0f766e; font-size:0.95rem;">${latest.score}/${latest.total}</strong> <span class="badge ${tier.cls}">${latest.percentage}%</span></div>`;
+          scoreHtmlDesktop = `${mainScoreRow}${chipsDesktop}`;
+          scoreHtmlMobile = `${mainScoreRow}${chipsMobile}`;
         } else if (expired && partial !== null) {
-          scoreHtml = `<div><strong style="color:#b91c1c; font-size:0.88rem;">جزئي: ${partial}/${total}</strong></div>`;
+          const partHtml = `<div><strong style="color:#b91c1c; font-size:0.86rem;">جزئي: ${partial}/${total}</strong></div>`;
+          scoreHtmlDesktop = partHtml;
+          scoreHtmlMobile = partHtml;
         }
+
+        const effectiveTaken = isInProg ? (used + 1) : used;
+        const remAttempts = !expired ? Math.max(0, maxA - effectiveTaken) : 0;
+        const attBadgeCls = (remAttempts > 0 || isReactivated) ? "b-rem-blue" : "b-done";
+        const attBadgeMobileTxt = remAttempts > 0 ? `محاولات ${used}/${maxA} • متبقي ${remAttempts}` : `محاولات ${used}/${maxA}`;
+        const attBadgeDesktopTxt = remAttempts > 0 ? `${used}/${maxA} (متبقي ${remAttempts})` : `${used}/${maxA}`;
 
         const rowKey = getRowUniqueKey(r);
         const isSelected = selectionMode && selectedDocKeys.has(rowKey);
@@ -6789,6 +6966,9 @@
         const rowExUnit = classifyExamTermAndUnit(rowExObj || r, r.gradeId || activeGradeId).unitId || "";
         const rowExamBadgeHtml = rowExTitle
           ? `<div class="stu-exam-pill" title="${escapeHtml(rowExTitle)}"><span>📋</span><span class="stu-exam-pill-txt">${escapeHtml(rowExTitle)}</span>${rowExUnit ? `<span class="stu-exam-unit">${escapeHtml(rowExUnit)}</span>` : ""}</div>`
+          : "";
+        const rowExamBadgeMobileHtml = rowExTitle
+          ? `<div class="stu-exam-pill full-row" title="${escapeHtml(rowExTitle)}"><span style="flex-shrink:0;">📋</span><span class="stu-exam-pill-txt">${escapeHtml(rowExTitle)}</span>${rowExUnit ? `<span class="stu-exam-unit">${escapeHtml(rowExUnit)}</span>` : ""}</div>`
           : "";
 
         // ---- Desktop Table Row ----
@@ -6805,10 +6985,10 @@
             ${teacherNoteHtml}
           </td>
           <td>
-            <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${stBadge} <span class="badge ${isReactivated ? "b-react" : "b-done"}">${used}/${maxA}</span> ${cheatTag}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${stBadge} <span class="badge ${attBadgeCls}">${attBadgeDesktopTxt}</span> ${cheatTag}</div>
             <div class="sub-txt">${expired ? "لم يُسلّم قبل انتهاء الوقت" : escapeHtml(r.timeSpent || "—")} • ${escapeHtml(r.dateStr || "")}</div>
           </td>
-          <td>${scoreHtml}</td>
+          <td>${scoreHtmlDesktop}</td>
           <td>
             <div style="display:flex; align-items:center; gap:5px;">
               ${hasEssays ? `<button type="button" class="btn btn-sm btn-amber essay-btn" style="background:#fef3c7;color:#92400e;" title="مراجعة المقالي">✍️</button>` : ""}
@@ -6848,7 +7028,7 @@
         tr.querySelector(".del-btn").addEventListener("click", () => { closeAllDropdowns(); handleDeleteRow(r); });
         tbody.appendChild(tr);
 
-        // ---- Mobile Card (Red Cheat Highlight + Balanced Action Grid) ----
+        // ---- Mobile Card (Horizontal Name + Vertical Attempts Stack + Full-Width Exam Pill) ----
         const card = document.createElement("div");
         card.className = "stu-card" + (expired ? " expired-card" : "") + ((cheatInfo.totalCheats > 0 || cheatInfo.isLocked) ? " cheated-card" : "") + (isSelected ? " selected-row" : "");
         card.innerHTML = `
@@ -6858,16 +7038,16 @@
               <span class="sc-idx">${idx + 1}</span>
               <div class="sc-name-info">
                 <div class="sc-name">${escapeHtml(r.studentName || "—")}</div>
-                ${rowExamBadgeHtml}
                 <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
                 ${teacherNoteHtml}
               </div>
             </div>
-            <div class="sc-score-box">${scoreHtml}</div>
+            <div class="sc-score-box">${scoreHtmlMobile}</div>
           </div>
+          ${rowExamBadgeMobileHtml}
           <div class="sc-meta">
             ${stBadge}
-            <span class="badge ${isReactivated ? "b-react" : "b-done"}">محاولات ${used}/${maxA}</span>
+            <span class="badge ${attBadgeCls}">${attBadgeMobileTxt}</span>
             ${cheatTag}
           </div>
           <div class="sc-foot">
@@ -6899,48 +7079,13 @@
       });
     }
 
-    // Bulk Reactivation
-    document.getElementById("bulkReactivateBtn").addEventListener("click", async () => {
+    // Bulk / Group / Exam Attempts Manager Trigger
+    document.getElementById("bulkReactivateBtn").addEventListener("click", () => {
       closeAllDropdowns();
       if (!db) return;
-      const rows = getFilteredRows();
-      if (!rows.length) { showToast("لا يوجد طلاب معروضون لتنشيطهم.", "warn"); return; }
-      const ok = await showConfirm({
-        title: "تنشيط جماعي للطلاب",
-        message: `هل تريد إعادة تنشيط كل الطلاب المعروضين (${rows.length} طالب) ومنح كل طالب (+1 محاولة إضافية) وفك أي محاولة معلقة؟`,
-        confirmText: "🔄 تنشيط الكل",
-        icon: "🔄"
-      });
-      if (!ok) return;
-      try {
-        for (let i = 0; i < rows.length; i += 400) {
-          const batch = db.batch();
-          rows.slice(i, i + 400).forEach((r) => {
-            const hist = getAttemptsHistory(r);
-            const used = hist.length;
-            const nextMax = Math.max(used, getEffectiveMaxForRow(r)) + 1;
-            const ref = db.collection(COLS.submissions).doc(`${r.examId}__${r.studentKey || r._docId}`);
-            const payload = {
-              examId: r.examId, gradeId: r.gradeId,
-              gradeName: r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || "",
-              stageId: r.stageId || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].stageId) || "",
-              examTitle: r.examTitle || "",
-              studentKey: r.studentKey || r._docId,
-              studentName: r.studentName || "",
-              studentPhone: r.studentPhone || "",
-              studentGroup: r.studentGroup || "",
-              attemptsUsed: used, maxAttempts: nextMax, attemptsHistory: hist,
-              status: used > 0 ? "completed" : "reactivated",
-              reactivatedAtMs: Date.now(),
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            };
-            if (r._col === COLS.legacy) Object.assign(payload, { score: r.score || 0, total: r.total || 30, percentage: r.percentage || 0, grade: r.grade || "", lessonsBreakdown: r.lessonsBreakdown || [], timeSpent: r.timeSpent || "—", dateStr: r.dateStr || "—", reason: r.reason || "" });
-            batch.set(ref, payload, { merge: true });
-          });
-          await batch.commit();
-        }
-        showToast(`✅ تم تنشيط (${rows.length} طالب) بنجاح!`, "success");
-      } catch (err) { showToast("⚠️ تعذر التنشيط: " + err.message, "error"); }
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId) || catalogById[activeExamId];
+      if (!ex) { showToast("⚠️ اختر اختباراً أولاً لإدارة محاولاته.", "warn"); return; }
+      openExamAttemptsModal(ex, activeGroup);
     });
 
     // Secret Answer Key Modal
@@ -14288,6 +14433,7 @@
         const st = getExamLiveStatus(it.ex);
         const href = resolveExamHref(it.ex);
         const schedPillHtml = formatQuickSchedulePill(it.ex, it.ended);
+        const defMaxAtt = Math.max(1, Number(it.ex.defaultMaxAttempts) || 1);
         const card = document.createElement("div");
         card.className = "qh-card" + (it.liveCount > 0 ? " is-live-card" : (it.pinned ? " is-pinned" : ""));
         card.innerHTML = `
@@ -14305,6 +14451,7 @@
           <div class="qh-card-title">${escapeHtml(it.ex.examTitle || it.examId)}</div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
             ${schedPillHtml}
+            <button type="button" class="qh-att-pill qh-att-btn" title="اضغط لتعديل عدد المحاولات المسموحة أو زيادتها للكل أو لمجموعة محددة">🔢 المحاولات المسموحة: ${defMaxAtt} ✏️</button>
           </div>
           <div class="qh-card-meta">
             <span>👥 دخلوا: <strong>${it.totalCount}</strong></span>
@@ -14325,6 +14472,8 @@
         card.querySelector(".qh-card-title").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
         card.querySelector(".qh-open-btn").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
         card.querySelector(".qh-sched-btn").addEventListener("click", () => openExamScheduleQuick(it.examId, it.gradeId));
+        const attBtn = card.querySelector(".qh-att-btn");
+        if (attBtn) attBtn.addEventListener("click", () => openExamAttemptsModal(it.ex, "all"));
         const pinBtn = card.querySelector(".qh-pin-btn");
         if (pinBtn) pinBtn.addEventListener("click", () => toggleExamPinQuick(it.ex));
         const clsBtn = card.querySelector(".qh-toggle-close-btn");
@@ -14364,6 +14513,168 @@
     });
     document.getElementById("qhSearchInput").addEventListener("input", renderQuickExamsHubModal);
     document.getElementById("qhActiveOnlyBusyChk").addEventListener("change", renderQuickExamsHubModal);
+
+    // =========================================================================
+    // V15: نافذة إدارة محاولات الامتحان والتنشيط الجماعي (للكل أو لمجموعة محددة)
+    // =========================================================================
+    const examAttemptsModal = document.getElementById("examAttemptsModal");
+    let eaTargetExam = null;
+
+    function getExamSubmissionRowsForScope(examId, groupVal) {
+      return allSubmissions.filter((r) => {
+        if (!r || r.examId !== examId) return false;
+        if (groupVal && groupVal !== "all" && (r.studentGroup || "").trim() !== groupVal) return false;
+        return true;
+      });
+    }
+
+    function updateEaTargetHint() {
+      if (!eaTargetExam) return;
+      const grpSel = document.getElementById("eaGroupScopeSel");
+      const grpVal = grpSel ? grpSel.value : "all";
+      const rows = getExamSubmissionRowsForScope(eaTargetExam.examId, grpVal);
+      const hint = document.getElementById("eaTargetCountHint");
+      const lbl = grpVal === "all" ? "كل طلاب هذا الامتحان" : `مجموعة «${grpVal}»`;
+      if (hint) {
+        hint.textContent = rows.length
+          ? `🎯 سيُطبّق التزويد على (${rows.length}) طالب من ${lbl}.`
+          : `ℹ️ لا يوجد طلاب دخلوا الامتحان من ${lbl} بعد — لتحديد المحاولات للطلبة الجدد استخدم القسم (1) بالأعلى.`;
+      }
+    }
+
+    function openExamAttemptsModal(ex, preselectGroup) {
+      if (!ex || !ex.examId) return;
+      eaTargetExam = catalogById[ex.examId] || ex;
+      const gShort = (GRADES_MAP[eaTargetExam.gradeId] && GRADES_MAP[eaTargetExam.gradeId].shortName) || eaTargetExam.gradeName || eaTargetExam.gradeId || "";
+      const defMax = Math.max(1, Number(eaTargetExam.defaultMaxAttempts) || 1);
+
+      document.getElementById("eaExamSub").textContent = `${gShort ? gShort + " • " : ""}${eaTargetExam.examTitle || eaTargetExam.examId}`;
+      document.getElementById("eaCurDefaultBadge").textContent = `الحالي: ${defMax} ${defMax === 1 ? "محاولة" : "محاولات"}`;
+      document.getElementById("eaDefaultMaxInput").value = String(defMax);
+
+      // بناء قائمة المجموعات (الكل + كل المجموعات المسجلة أو التي دخل منها طلاب)
+      const allExRows = getExamSubmissionRowsForScope(eaTargetExam.examId, "all");
+      const officialGrps = groupsByGrade[eaTargetExam.gradeId] || [];
+      const subGrps = allExRows.map(r => (r.studentGroup || "").trim()).filter(Boolean);
+      const uniqueGrps = [...new Set([...officialGrps, ...subGrps])];
+
+      const grpSel = document.getElementById("eaGroupScopeSel");
+      grpSel.innerHTML = `<option value="all">🌍 كل طلاب هذا الامتحان (${allExRows.length} طالب)</option>`;
+      uniqueGrps.forEach((gName) => {
+        const c = allExRows.filter(r => (r.studentGroup || "").trim() === gName).length;
+        const opt = document.createElement("option");
+        opt.value = gName;
+        opt.textContent = `👥 مجموعة: ${gName} (${c} طالب)`;
+        grpSel.appendChild(opt);
+      });
+      if (preselectGroup && preselectGroup !== "all" && uniqueGrps.includes(preselectGroup)) {
+        grpSel.value = preselectGroup;
+      } else {
+        grpSel.value = "all";
+      }
+
+      document.getElementById("eaBulkCustomAddInput").value = "1";
+      document.getElementById("eaUnlockStuckChk").checked = true;
+      updateEaTargetHint();
+      examAttemptsModal.classList.remove("hidden");
+    }
+
+    document.getElementById("closeExamAttemptsBtn").addEventListener("click", () => examAttemptsModal.classList.add("hidden"));
+    document.getElementById("eaGroupScopeSel").addEventListener("change", updateEaTargetHint);
+
+    document.querySelectorAll(".ea-def-preset").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.getElementById("eaDefaultMaxInput").value = b.getAttribute("data-v");
+      });
+    });
+
+    document.getElementById("eaSaveDefaultMaxBtn").addEventListener("click", async () => {
+      if (!db || !eaTargetExam) return;
+      const val = Math.max(1, Math.min(20, parseInt(document.getElementById("eaDefaultMaxInput").value, 10) || 1));
+      try {
+        await db.collection(COLS.catalog).doc(eaTargetExam.examId).set({
+          examId: eaTargetExam.examId,
+          gradeId: eaTargetExam.gradeId || activeGradeId,
+          defaultMaxAttempts: val,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        document.getElementById("eaCurDefaultBadge").textContent = `الحالي: ${val} ${val === 1 ? "محاولة" : "محاولات"}`;
+        showToast(`✅ تم ضبط المحاولات المسموحة للامتحان إلى (${val}) بنجاح!`, "success");
+      } catch (err) {
+        showToast("⚠️ تعذر الحفظ: " + err.message, "error");
+      }
+    });
+
+    async function runBulkAddAttemptsForExam(addDelta) {
+      if (!db || !eaTargetExam) return;
+      const delta = Math.max(1, Math.min(20, Number(addDelta) || 1));
+      const grpVal = document.getElementById("eaGroupScopeSel").value || "all";
+      const unlockStuck = document.getElementById("eaUnlockStuckChk").checked;
+      const rows = getExamSubmissionRowsForScope(eaTargetExam.examId, grpVal);
+      if (!rows.length) {
+        showToast("لا يوجد طلاب دخلوا الامتحان في هذا النطاق لزيادة محاولاتهم.", "warn");
+        return;
+      }
+      const scopeLabel = grpVal === "all" ? `كل طلاب الامتحان (${rows.length} طالب)` : `مجموعة «${grpVal}» (${rows.length} طالب)`;
+      const ok = await showConfirm({
+        title: `زيادة المحاولات (+${delta})`,
+        message: `سيتم إضافة (+${delta}) محاولة لكل طالب في ${scopeLabel}${unlockStuck ? " مع فك أي محاولة معلّقة أو منتهية الوقت" : ""}. هل تريد المتابعة؟`,
+        confirmText: `🔄 إضافة +${delta} الآن`,
+        icon: "🔄"
+      });
+      if (!ok) return;
+
+      try {
+        for (let i = 0; i < rows.length; i += 400) {
+          const batch = db.batch();
+          rows.slice(i, i + 400).forEach((r) => {
+            const hist = getAttemptsHistory(r);
+            const used = hist.length;
+            const nextMax = Math.max(used, getEffectiveMaxForRow(r)) + delta;
+            const ref = db.collection(COLS.submissions).doc(`${r.examId}__${r.studentKey || r._docId}`);
+            const payload = {
+              examId: r.examId,
+              gradeId: r.gradeId,
+              gradeName: r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || "",
+              stageId: r.stageId || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].stageId) || "",
+              examTitle: r.examTitle || eaTargetExam.examTitle || "",
+              studentKey: r.studentKey || r._docId,
+              studentName: r.studentName || "",
+              studentPhone: r.studentPhone || "",
+              studentGroup: r.studentGroup || "",
+              attemptsUsed: used,
+              maxAttempts: nextMax,
+              attemptsHistory: hist,
+              reactivatedAtMs: Date.now(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (unlockStuck || r.status !== "in_progress") {
+              payload.status = used > 0 ? "completed" : "reactivated";
+            }
+            if (r._col === COLS.legacy) {
+              Object.assign(payload, {
+                score: r.score || 0, total: r.total || 30, percentage: r.percentage || 0,
+                grade: r.grade || "", lessonsBreakdown: r.lessonsBreakdown || [],
+                timeSpent: r.timeSpent || "—", dateStr: r.dateStr || "—", reason: r.reason || ""
+              });
+            }
+            batch.set(ref, payload, { merge: true });
+          });
+          await batch.commit();
+        }
+        examAttemptsModal.classList.add("hidden");
+        showToast(`✅ تم إضافة (+${delta}) محاولة لـ (${rows.length}) طالب بنجاح!`, "success");
+      } catch (err) {
+        showToast("⚠️ تعذر التنشيط: " + err.message, "error");
+      }
+    }
+
+    document.getElementById("eaBulkPlus1Btn").addEventListener("click", () => runBulkAddAttemptsForExam(1));
+    document.getElementById("eaBulkPlus2Btn").addEventListener("click", () => runBulkAddAttemptsForExam(2));
+    document.getElementById("eaBulkCustomAddBtn").addEventListener("click", () => {
+      const d = Math.max(1, Math.min(15, parseInt(document.getElementById("eaBulkCustomAddInput").value, 10) || 1));
+      runBulkAddAttemptsForExam(d);
+    });
 
     // سلاسة إغلاق النوافذ بالضغط خارج النافذة أو زر Escape (ما عدا نوافذ التأكيد الحساسة)
     document.querySelectorAll(".modal-backdrop:not(.top-confirm)").forEach((bd) => {
