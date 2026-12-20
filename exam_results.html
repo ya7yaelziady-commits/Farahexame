@@ -2252,6 +2252,113 @@
       flex-direction: column;
       gap: 6px;
     }
+    /* ================= V14 UI POLISH + STUDENT EXAM PILL + MOBILE GRID BALANCE ================= */
+    .db-home-head { cursor: pointer; }
+    .stu-exam-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      border-radius: 8px;
+      padding: 2px 8px;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      max-width: 100%;
+      line-height: 1.4;
+    }
+    .stu-exam-pill-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .stu-exam-unit {
+      background: #0f766e;
+      color: #fff;
+      padding: 0 5px;
+      border-radius: 5px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .device-model-pill {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: rtl;
+      font-size: 0.69rem !important;
+      padding: 2px 8px !important;
+    }
+    .context-strip {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 8px !important;
+      padding: 10px 11px !important;
+      background: linear-gradient(135deg, #f8fafc, #f0fdfa) !important;
+      border: 1.5px solid #cbd5e1 !important;
+    }
+    .ctx-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .quick-link-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    @media (max-width: 640px) {
+      .quick-link-grid {
+        display: grid !important;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px !important;
+        width: 100%;
+      }
+      .quick-link-grid .ql-half { grid-column: span 3; width: 100%; justify-content: center; padding: 7px 6px; font-size: 0.77rem; }
+      .quick-link-grid .ql-third { grid-column: span 2; width: 100%; justify-content: center; padding: 7px 4px; font-size: 0.76rem; }
+      .toolbar { flex-direction: column; align-items: stretch !important; gap: 7px !important; }
+      .toolbar-search { width: 100% !important; min-width: 0 !important; }
+      .toolbar-btns {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px !important;
+        width: 100%;
+      }
+      .toolbar-btns > .btn,
+      .toolbar-btns > .menu-wrap,
+      .toolbar-btns > .menu-wrap > .btn {
+        width: 100% !important;
+        justify-content: center;
+        padding: 8px 8px;
+        font-size: 0.81rem;
+      }
+      .sc-name-row { min-width: 0; flex: 1; align-items: flex-start; }
+      .sc-name-info { min-width: 0; flex: 1; }
+      .stu-card { padding: 11px 12px; gap: 7px; border-radius: 16px; }
+      .stu-card .sc-score-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 4px 8px; text-align: center; }
+    }
+    .qh-sched-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+    }
+    .qh-sched-pill.timed  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .qh-sched-pill.open   { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+    .qh-sched-pill.closed { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
   </style>
 </head>
 <body>
@@ -2358,11 +2465,11 @@
           </div>
           <div class="db-home-head-right">
             <span id="dbHomeMiniSum" style="font-size:0.75rem; font-weight:800; color:#475569;">0 سجل • 0 KB</span>
-            <button id="dbHomeToggleBtn" type="button" class="btn btn-soft btn-sm" style="padding:3px 9px; font-size:0.73rem;">▲ طي</button>
+            <button id="dbHomeToggleBtn" type="button" class="btn btn-soft btn-sm" style="padding:3px 9px; font-size:0.73rem;">▼ عرض العداد</button>
           </div>
         </div>
 
-        <div id="dbHomeBody" class="db-home-body">
+        <div id="dbHomeBody" class="db-home-body hidden">
           <div class="db-home-stats">
             <div class="db-stat-pill">
               <div class="k">👥 الطلبة المسجلون</div>
@@ -2474,14 +2581,16 @@
 
         <section class="card">
           <div id="contextStrip" class="context-strip">
-            <span id="tableContextBanner">📋 اختر اختباراً لعرض نتائجه</span>
-            <div id="quickLinkBar" class="hidden" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span id="quickStatusBadge" class="badge b-open">🟢 مفتوح</span>
-              <a id="quickPreviewExamBtn" href="#" target="_blank" class="btn btn-sm btn-profile-sm hidden" title="معاينة سريعة بدون تسجيل في القاعدة">👑 معاينة</a>
-              <a id="quickStudentSimBtn" href="#" target="_blank" class="btn btn-sm btn-sim-sm hidden" title="دخول كطالب حقيقي بكود تجريبي جديد في كل مرة (يسجّل الدرجة والغش والشهادة فعلياً)">🧪 تجربة كطالب</a>
-              <button id="quickCopyLinkBtn" type="button" class="btn btn-soft btn-sm">📋 نسخ الرابط</button>
-              <button id="quickShortLinkBtn" type="button" class="btn btn-primary btn-sm" title="إنشاء ونسخ رابط مختصر (e.html?c=...)">🔗 مختصر</button>
-              <button id="quickQrBtn" type="button" class="btn btn-amber btn-sm" title="بطاقة QR Code والرابط المختصر للطباعة والواتس">📱 QR</button>
+            <div class="ctx-top-row">
+              <span id="tableContextBanner">📋 اختر اختباراً لعرض نتائجه</span>
+              <span id="quickStatusBadge" class="badge b-open hidden">🟢 مفتوح</span>
+            </div>
+            <div id="quickLinkBar" class="quick-link-grid hidden">
+              <a id="quickPreviewExamBtn" href="#" target="_blank" class="btn btn-sm btn-profile-sm ql-half hidden" title="معاينة سريعة بدون تسجيل في القاعدة">👑 معاينة</a>
+              <a id="quickStudentSimBtn" href="#" target="_blank" class="btn btn-sm btn-sim-sm ql-half hidden" title="دخول كطالب حقيقي بكود تجريبي جديد في كل مرة (يسجّل الدرجة والغش والشهادة فعلياً)">🧪 تجربة كطالب</a>
+              <button id="quickCopyLinkBtn" type="button" class="btn btn-soft btn-sm ql-third">📋 نسخ الرابط</button>
+              <button id="quickShortLinkBtn" type="button" class="btn btn-primary btn-sm ql-third" title="إنشاء ونسخ رابط مختصر (e.html?c=...)">🔗 مختصر</button>
+              <button id="quickQrBtn" type="button" class="btn btn-amber btn-sm ql-third" title="بطاقة QR Code والرابط المختصر للطباعة والواتس">📱 QR</button>
             </div>
           </div>
 
@@ -4579,7 +4688,7 @@
         <input type="text" id="qhSearchInput" class="input" style="flex:1; min-width:190px; padding:7px 11px; font-size:0.84rem;" placeholder="🔎 ابحث باسم الامتحان أو الصف أو اسم الطالب..." />
         <label id="qhActiveOnlyBusyWrap" style="display:inline-flex; align-items:center; gap:5px; font-size:0.77rem; font-weight:800; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:6px 9px; cursor:pointer; white-space:nowrap;">
           <input type="checkbox" id="qhActiveOnlyBusyChk" style="width:15px; height:15px; accent-color:#0f766e;" />
-          <span>🔥 المثبّتة / النشطة اليوم فقط</span>
+          <span>📂 عرض كل المفتوحة (حتى 0 طلاب)</span>
         </label>
       </div>
 
@@ -4796,7 +4905,7 @@
     let activePaperRow = null;
     let activePaperFilter = "all";
     let dbHomeAlertShown = false;
-    let dbHomeCollapsed = localStorage.getItem("fayroz_db_home_collapsed") === "1";
+    let dbHomeCollapsed = localStorage.getItem("fayroz_db_home_collapsed") !== "0";
 
     function getTodayKey() {
       const d = new Date();
@@ -5878,11 +5987,14 @@
         const qBadge = document.getElementById("quickStatusBadge");
         qBadge.className = "badge " + st.cls;
         qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}`;
+        qBadge.classList.remove("hidden");
         quickBar.classList.remove("hidden");
         syncExamControlModalFields(selectedEx);
       } else {
         ctrlBtn.classList.add("hidden");
         quickBar.classList.add("hidden");
+        const qBadge = document.getElementById("quickStatusBadge");
+        if (qBadge) qBadge.classList.add("hidden");
       }
     }
 
@@ -6672,6 +6784,12 @@
         const rowKey = getRowUniqueKey(r);
         const isSelected = selectionMode && selectedDocKeys.has(rowKey);
         const canViewPaper = isDone || hist.length > 0 || expired || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0) || (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) || (Array.isArray(r.lessonsBreakdown) && r.lessonsBreakdown.length > 0);
+        const rowExObj = catalogById[r.examId] || null;
+        const rowExTitle = (rowExObj && rowExObj.examTitle) || r.examTitle || r.examId || "";
+        const rowExUnit = classifyExamTermAndUnit(rowExObj || r, r.gradeId || activeGradeId).unitId || "";
+        const rowExamBadgeHtml = rowExTitle
+          ? `<div class="stu-exam-pill" title="${escapeHtml(rowExTitle)}"><span>📋</span><span class="stu-exam-pill-txt">${escapeHtml(rowExTitle)}</span>${rowExUnit ? `<span class="stu-exam-unit">${escapeHtml(rowExUnit)}</span>` : ""}</div>`
+          : "";
 
         // ---- Desktop Table Row ----
         const tr = document.createElement("tr");
@@ -6682,6 +6800,7 @@
           <td>${idx + 1}</td>
           <td>
             <div style="font-weight:900; color:#0f172a;">${escapeHtml(r.studentName || "—")}</div>
+            ${rowExamBadgeHtml}
             <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
             ${teacherNoteHtml}
           </td>
@@ -6737,8 +6856,9 @@
             <div class="sc-name-row">
               ${selectionMode ? `<input type="checkbox" class="row-chk card-sel-chk" ${isSelected ? "checked" : ""} />` : ""}
               <span class="sc-idx">${idx + 1}</span>
-              <div>
+              <div class="sc-name-info">
                 <div class="sc-name">${escapeHtml(r.studentName || "—")}</div>
+                ${rowExamBadgeHtml}
                 <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
                 ${teacherNoteHtml}
               </div>
@@ -8592,11 +8712,17 @@
       }
     }
 
-    document.getElementById("dbHomeToggleBtn").addEventListener("click", () => {
+    function toggleDbHomeCollapse() {
       dbHomeCollapsed = !dbHomeCollapsed;
       try { localStorage.setItem("fayroz_db_home_collapsed", dbHomeCollapsed ? "1" : "0"); } catch (e) {}
       applyDbHomeCollapseUI();
+    }
+    document.getElementById("dbHomeToggleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleDbHomeCollapse();
     });
+    const dbHomeHeadEl = document.querySelector("#dbHomeCard .db-home-head");
+    if (dbHomeHeadEl) dbHomeHeadEl.addEventListener("click", toggleDbHomeCollapse);
 
     document.getElementById("dbQuickOpenCleanBtn").addEventListener("click", () => {
       renderDbCleanupModal();
@@ -13844,6 +13970,11 @@
         );
         const ended = isExamEndedNow(ex);
         const schedFuture = isExamScheduledFuture(ex);
+        const hasFutureEnd = !!(ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd)) && Date.parse(ex.scheduleEnd) > now);
+        const isOpenNow = !ended && !schedFuture;
+        const pinned = ex.pinnedActive === true;
+        // الامتحان يُعد «قائماً فعلياً الآن» إذا كان مفتوحاً ودخله طالب واحد على الأقل، أو مثبّت، أو مجدول بوقت انتهاء
+        const isReallyActive = isOpenNow && (rows.length > 0 || pinned || hasFutureEnd);
         const cat = classifyExamTermAndUnit(ex, ex.gradeId);
         const gObj = GRADES_MAP[ex.gradeId] || {};
         return {
@@ -13855,8 +13986,10 @@
           termName: cat.termName,
           ended,
           schedFuture,
-          isOpenNow: !ended && !schedFuture,
-          pinned: ex.pinnedActive === true,
+          hasFutureEnd,
+          isOpenNow,
+          isReallyActive,
+          pinned,
           totalCount: rows.length,
           liveCount: liveRows.length,
           doneCount: doneRows.length,
@@ -13868,6 +14001,47 @@
       });
     }
 
+    function formatQuickSchedulePill(ex, ended) {
+      const now = Date.now();
+      if (ex && ex.isClosed === true) {
+        return `<span class="qh-sched-pill closed">🔒 مغلق يدوياً</span>`;
+      }
+      if (ex && ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd))) {
+        const endMs = Date.parse(ex.scheduleEnd);
+        const endStr = new Date(endMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        if (endMs <= now || ended) {
+          return `<span class="qh-sched-pill closed">⏱️ انتهى الموعد (${escapeHtml(endStr)})</span>`;
+        }
+        const remMin = Math.max(1, Math.round((endMs - now) / 60000));
+        const d = Math.floor(remMin / 1440);
+        const h = Math.floor((remMin % 1440) / 60);
+        const m = remMin % 60;
+        const remTxt = d > 0 ? `${d} يوم و ${h} س` : (h > 0 ? `${h} س و ${m} د` : `${m} دقيقة`);
+        return `<span class="qh-sched-pill timed">⏰ ينتهي بعد ${remTxt} (${escapeHtml(endStr)})</span>`;
+      }
+      if (ex && ex.scheduleStart && !isNaN(Date.parse(ex.scheduleStart)) && Date.parse(ex.scheduleStart) > now) {
+        const stStr = new Date(Date.parse(ex.scheduleStart)).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        return `<span class="qh-sched-pill timed">📅 يفتح تلقائياً: ${escapeHtml(stStr)}</span>`;
+      }
+      return `<span class="qh-sched-pill open">♾️ مفتوح بدون موعد إغلاق</span>`;
+    }
+
+    function openExamScheduleQuick(examId, gradeIdFallback) {
+      jumpDirectlyToExam(examId, gradeIdFallback);
+      setTimeout(() => {
+        const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId) || catalogById[activeExamId];
+        if (!ex) return;
+        syncExamControlModalFields(ex);
+        document.querySelectorAll("#cpTabsBar .cp-tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-cptab") === "security"));
+        document.querySelectorAll("#examControlModal .cp-tab-panel").forEach(p => p.classList.toggle("hidden", p.id !== "cpTab_security"));
+        examControlModal.classList.remove("hidden");
+        setTimeout(() => {
+          const se = document.getElementById("schedEndInput");
+          if (se) se.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      }, 150);
+    }
+
     function getLiveSolvingRowsAcrossAllGrades() {
       return allSubmissions
         .filter(r => r && r.status === "in_progress" && !isRowExpired(r))
@@ -13876,7 +14050,7 @@
 
     function renderQuickExamsHubBadges() {
       const items = buildQuickExamStatsList();
-      const activeCnt = items.filter(it => it.isOpenNow).length;
+      const activeCnt = items.filter(it => it.isReallyActive).length;
       const endedCnt = items.filter(it => it.ended).length;
       const liveStudents = getLiveSolvingRowsAcrossAllGrades();
       const liveCnt = liveStudents.length;
@@ -13970,10 +14144,10 @@
       });
 
       const titlesMap = {
-        active:  { t: "🟢 الامتحانات القائمة الآن", s: "مرتّبة تلقائياً: المثبّتة ← اللي فيها طلاب بيحلّوا الآن ← النشطة اليوم. اضغط على أي امتحان لفتح سجل الطلبة فوراً." },
+        active:  { t: "🟢 الامتحانات القائمة فعلياً الآن", s: "تظهر هنا فقط الامتحانات المفتوحة التي دخلها طالب واحد على الأقل (أو المثبّتة/المجدولة) مع حالة موعد انتهائها — بدون زحمة الامتحانات غير المرسلة." },
         ended:   { t: "🔴 الامتحانات المنتهية والمغلقة", s: "اختر الصف من الأزرار بالأسفل لعرض الامتحانات المنتهية فيه وفتح سجلها أو إعادة فتحها بضغطة." },
         livenow: { t: "⏳ الطلاب الذين يحلّون الامتحان الآن (مباشر)", s: "متابعة حية لكل الطلاب الفاتحين للامتحان حالياً عبر جميع الصفوف الدراسية في شاشة واحدة." },
-        search:  { t: "🔎 بحث سريع في جميع الامتحانات", s: "اكتب أي كلمة من اسم الامتحان أو اختر الصف للوصول السريع لأي امتحان (قائم أو منتهٍ)." }
+        search:  { t: "🔎 بحث سريع في جميع الامتحانات", s: "اكتب أي كلمة من اسم الامتحان أو اختر الصف للوصول السريع لأي امتحان (قائم أو منتهٍ أو لم يُرسل بعد)." }
       };
       const meta = titlesMap[qhCurrentTab] || titlesMap.active;
       document.getElementById("qhModalTitle").textContent = meta.t;
@@ -13983,7 +14157,7 @@
       if (busyWrap) busyWrap.classList.toggle("hidden", qhCurrentTab !== "active");
 
       const q = normalizeArabic(document.getElementById("qhSearchInput").value);
-      const onlyBusy = document.getElementById("qhActiveOnlyBusyChk") && document.getElementById("qhActiveOnlyBusyChk").checked;
+      const includeEmptyOpen = document.getElementById("qhActiveOnlyBusyChk") && document.getElementById("qhActiveOnlyBusyChk").checked;
       const pillsWrap = document.getElementById("qhGradePillsWrap");
       const listBody = document.getElementById("qhListBody");
 
@@ -14056,7 +14230,9 @@
       const allItems = buildQuickExamStatsList();
       let baseItems = allItems;
       if (qhCurrentTab === "active") {
-        baseItems = allItems.filter(it => it.isOpenNow);
+        baseItems = includeEmptyOpen
+          ? allItems.filter(it => it.isOpenNow)
+          : allItems.filter(it => it.isReallyActive);
       } else if (qhCurrentTab === "ended") {
         baseItems = allItems.filter(it => it.ended);
       }
@@ -14078,7 +14254,6 @@
 
       let filtered = baseItems.filter((it) => {
         if (qhSelectedGrade !== "all" && it.gradeId !== qhSelectedGrade) return false;
-        if (qhCurrentTab === "active" && onlyBusy && !it.pinned && it.liveCount === 0 && it.recentCount === 0) return false;
         if (q) {
           const hay = normalizeArabic(`${it.ex.examTitle || ""} ${it.examId || ""} ${it.gradeShort} ${it.unitId} ${it.termName} ${it.ex.filePath || ""}`);
           if (!hay.includes(q)) return false;
@@ -14086,13 +14261,14 @@
         return true;
       });
 
-      // ترتيب ذكي جداً: المثبّتة أولاً ← عليها طلاب يحلون الآن ← عليها تسليمات اليوم ← الأحدث نشاطاً
+      // ترتيب ذكي جداً: المثبّتة أولاً ← عليها طلاب يحلون الآن ← عليها تسليمات اليوم ← عليها طلاب ← الأحدث نشاطاً
       filtered.sort((a, b) => {
         if (qhCurrentTab === "active") {
           if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
           if ((a.liveCount > 0) !== (b.liveCount > 0)) return a.liveCount > 0 ? -1 : 1;
           if (a.liveCount !== b.liveCount) return b.liveCount - a.liveCount;
           if ((a.recentCount > 0) !== (b.recentCount > 0)) return a.recentCount > 0 ? -1 : 1;
+          if ((a.totalCount > 0) !== (b.totalCount > 0)) return a.totalCount > 0 ? -1 : 1;
         }
         return b.latestActivityMs - a.latestActivityMs;
       });
@@ -14100,8 +14276,8 @@
       if (!filtered.length) {
         const emptyMsg = qhCurrentTab === "ended"
           ? "لا توجد امتحانات منتهية في هذا الصف حالياً."
-          : (qhCurrentTab === "active" && onlyBusy
-              ? "لا توجد امتحانات مثبّتة أو نشطة اليوم — أزل علامة «المثبّتة / النشطة اليوم فقط» لعرض كل الامتحانات المفتوحة."
+          : (qhCurrentTab === "active" && !includeEmptyOpen
+              ? "لا توجد امتحانات قائمة فعلياً حالياً (لم يدخل أي طالب على امتحان مفتوح بعد) — يمكنك تفعيل خيار «عرض كل المفتوحة (حتى 0 طلاب)» بالاعلى لتثبيت أي امتحان."
               : "لا توجد امتحانات مطابقة للبحث.");
         listBody.innerHTML = `<div class="empty-state" style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:14px;">${escapeHtml(emptyMsg)}</div>`;
         return;
@@ -14111,6 +14287,7 @@
       filtered.forEach((it) => {
         const st = getExamLiveStatus(it.ex);
         const href = resolveExamHref(it.ex);
+        const schedPillHtml = formatQuickSchedulePill(it.ex, it.ended);
         const card = document.createElement("div");
         card.className = "qh-card" + (it.liveCount > 0 ? " is-live-card" : (it.pinned ? " is-pinned" : ""));
         card.innerHTML = `
@@ -14126,6 +14303,9 @@
             <span class="sub-txt">${escapeHtml(getExamTimerBadgeText(it.ex))}</span>
           </div>
           <div class="qh-card-title">${escapeHtml(it.ex.examTitle || it.examId)}</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            ${schedPillHtml}
+          </div>
           <div class="qh-card-meta">
             <span>👥 دخلوا: <strong>${it.totalCount}</strong></span>
             <span>✅ أنهوا: <strong>${it.doneCount}</strong></span>
@@ -14134,15 +14314,17 @@
           </div>
           <div class="qh-card-actions">
             <button type="button" class="btn btn-primary btn-sm qh-open-btn">📋 فتح السجل والأسماء</button>
-            ${!it.ended ? `<button type="button" class="btn btn-soft btn-sm qh-pin-btn">${it.pinned ? "📌 إلغاء التثبيت" : "📌 تثبيت فوق"}</button>` : ""}
+            <button type="button" class="btn btn-outline btn-sm qh-sched-btn">⏰ موعد الإغلاق</button>
+            ${!it.ended ? `<button type="button" class="btn btn-soft btn-sm qh-pin-btn">${it.pinned ? "📌 إلغاء التثبيت" : "📌 تثبيت"}</button>` : ""}
             ${!it.ended
-              ? `<button type="button" class="btn btn-danger-sm btn-sm qh-toggle-close-btn">🔒 إنهاء وإغلاق</button>`
+              ? `<button type="button" class="btn btn-danger-sm btn-sm qh-toggle-close-btn">🔒 إنهاء</button>`
               : `<button type="button" class="btn btn-wa-sm btn-sm qh-toggle-close-btn">🔓 إعادة فتح</button>`}
             ${href ? `<button type="button" class="btn btn-outline btn-sm qh-copy-link-btn">📋 الرابط</button>` : ""}
           </div>
         `;
         card.querySelector(".qh-card-title").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
         card.querySelector(".qh-open-btn").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
+        card.querySelector(".qh-sched-btn").addEventListener("click", () => openExamScheduleQuick(it.examId, it.gradeId));
         const pinBtn = card.querySelector(".qh-pin-btn");
         if (pinBtn) pinBtn.addEventListener("click", () => toggleExamPinQuick(it.ex));
         const clsBtn = card.querySelector(".qh-toggle-close-btn");
