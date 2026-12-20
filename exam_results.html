@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=6"></script>
+  <script src="exam-config.js?v=7"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -2061,6 +2061,41 @@
       box-shadow: 0 0 0 1.5px #cbd5e1;
       vertical-align: middle;
     }
+    .trend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .trend-pill.up   { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .trend-pill.down { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .trend-pill.flat { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .announce-quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #f0fdfa, #fffbeb);
+      border: 1.5px solid #99f6e4;
+      border-radius: 13px;
+      padding: 9px 11px;
+      margin-bottom: 11px;
+    }
+    .tier-msg-box {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 13px;
+      padding: 10px 11px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
   </style>
 </head>
 <body>
@@ -2093,7 +2128,8 @@
           <button type="button" class="dd-item" id="openSiblingAuthMenuBtn"><span>👨‍👩‍👧‍👦 طلبات الإخوة وأكواد السماح (OTP)</span><span id="sibMenuBadge" class="badge b-soft">0</span></button>
 
           <div class="dd-cat-hdr">🎨 الألوان والرسائل والشهادات</div>
-          <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 الألوان وتلوين الصفوف والرسائل</span></button>
+          <button type="button" class="dd-item" id="openAnnouncementsQuickBtn"><span>📢 الإعلانات والرسائل</span><span id="announceMenuBadge" class="badge b-soft">موقوف</span></button>
+          <button type="button" class="dd-item" id="openBrandingBtn"><span>🎨 الألوان وتلوين الصفوف</span></button>
           <button type="button" class="dd-item" id="openCertStudioMenuBtn"><span>📜 مكتبة الشهادات المخصصة (تاتش)</span></button>
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
 
@@ -2596,6 +2632,10 @@
           </select>
           <div id="cpExamGreetCustomWrap" class="hidden" style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
             <input type="text" id="cpExamGreetText" class="input" placeholder="مثال: بالتوفيق يا أبطال تانية إعدادي — ركّزوا في أسئلة التكاثر!" />
+            <div class="cp-two-col">
+              <input type="url" id="cpExamGreetLinkUrl" class="input" dir="ltr" style="font-size:0.79rem; padding:6px 9px; text-align:right;" placeholder="🔗 رابط مرفق اختياري لهذا الامتحان..." />
+              <input type="text" id="cpExamGreetLinkLabel" class="input" style="font-size:0.79rem; padding:6px 9px;" placeholder="اسم زر الرابط (اختياري)" />
+            </div>
             <div class="cp-presets-row">
               <span style="font-size:0.78rem; font-weight:800;">مدة العرض:</span>
               <select id="cpExamGreetHours" class="input" style="width:auto; padding:5px 10px; font-size:0.8rem;">
@@ -2871,6 +2911,23 @@
 
       <!-- ==================== تبويب 2: الرسائل والإعلانات (عام + لكل صف) ==================== -->
       <div id="brTab_messages" class="br-tab-panel hidden">
+        <!-- شريط الحالة السريع + إيقاف كل الإعلانات بضغطة واحدة + التحكم في سرعة الحركة -->
+        <div class="announce-quick-bar">
+          <div style="display:flex; flex-direction:column; gap:3px; min-width:0; flex:1;">
+            <div id="announceQuickStatusTxt" style="font-size:0.82rem; font-weight:900; color:#0f172a;">📢 حالة الإعلانات: موقوفة حالياً</div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px;">
+              <label for="greetingSpeedSelect" style="font-size:0.76rem; font-weight:900; color:#0f766e;">⚡ حركة الشريط:</label>
+              <select id="greetingSpeedSelect" class="nav-select" style="width:auto; padding:4px 9px; font-size:0.78rem;">
+                <option value="static">🛑 ثابت بدون حركة (الأوضح للقراءة)</option>
+                <option value="slow" selected>🐢 بطيء ومريح (موصى به)</option>
+                <option value="medium">🚶 متوسط</option>
+                <option value="fast">⚡ سريع</option>
+              </select>
+            </div>
+          </div>
+          <button id="stopAllAnnouncementsBtn" type="button" class="btn btn-danger btn-sm">🔕 إيقاف كل الإعلانات</button>
+        </div>
+
         <!-- 1) إعلان خاص لكل صف (حفظ فوري في Firestore!) -->
         <div class="gg-box" style="margin-top:0; margin-bottom:12px;">
           <div style="font-weight:900; font-size:0.86rem; color:#92400e;">🎓 1) رسالة / إعلان خاص لصف معيّن (يظهر فوراً على كل امتحانات الصف):</div>
@@ -2884,6 +2941,10 @@
             </select>
           </div>
           <input type="text" id="ggTextInput" class="input" style="font-size:0.84rem; padding:8px 10px;" placeholder="اكتب الرسالة الخاصة بهذا الصف (مثال: امتحان 2 إعدادي القادم يوم الأحد الساعة 7 مساءً)..." />
+          <div class="cp-two-col">
+            <input type="url" id="ggLinkUrlInput" class="input" dir="ltr" style="font-size:0.79rem; padding:6px 9px; text-align:right;" placeholder="🔗 رابط مرفق اختياري (فيديو يوتيوب أو مذكرة PDF)..." />
+            <input type="text" id="ggLinkLabelInput" class="input" style="font-size:0.79rem; padding:6px 9px;" placeholder="اسم زر الرابط (مثال: شاهد الشرح)" />
+          </div>
           <div class="cp-inline" style="justify-content:space-between;">
             <select id="ggHoursSelect" class="input" style="width:auto; padding:5px 9px; font-size:0.79rem;">
               <option value="0">♾️ دائم حتى تحذفه</option>
@@ -2901,6 +2962,10 @@
         <div class="preview-box" style="margin-bottom:10px;">
           <label for="greetingTextInput" style="display:block; font-weight:900; color:#0f766e; font-size:0.86rem; margin-bottom:5px;">🌍 2) شريط الإعلان العام أعلى الامتحان:</label>
           <input type="text" id="greetingTextInput" class="input" placeholder="مثال: كل عام وأنتم بخير 🌙 بالتوفيق يا أبطال الفيروز في العلوم والكيمياء!" />
+          <div class="cp-two-col" style="margin-top:7px;">
+            <input type="url" id="greetingLinkUrlInput" class="input" dir="ltr" style="font-size:0.79rem; padding:6px 9px; text-align:right;" placeholder="🔗 رابط مرفق اختياري (يوتيوب / مذكرة / جروب)..." />
+            <input type="text" id="greetingLinkLabelInput" class="input" style="font-size:0.79rem; padding:6px 9px;" placeholder="اسم زر الرابط (مثال: افتح المذكرة)" />
+          </div>
           <label class="chk-row">
             <input type="checkbox" id="showGreetingChk" />
             <span>تفعيل إظهار الإعلان العام / صورة المناسبة للطلاب</span>
@@ -2982,6 +3047,21 @@
           <div style="margin-top:8px;">
             <label for="globalCertFooterInput" style="display:block; font-size:0.8rem; font-weight:900; color:#0f766e; margin-bottom:4px;">💬 العبارة التشجيعية الافتراضية أسفل جميع الشهادات:</label>
             <input type="text" id="globalCertFooterInput" class="input" placeholder="مثال: مع أطيب التمنيات بالتفوق الدائم — فخور بكم يا أبطال الفيروز 🌟" />
+          </div>
+          <div class="tier-msg-box">
+            <div style="font-size:0.81rem; font-weight:900; color:#0f766e;">🏅 رسائل تشجيع تلقائية مختلفة حسب درجة الطالب (تظهر له في النتيجة والشهادة — اختياري):</div>
+            <div>
+              <label for="tierMsgHighInput" style="display:block; font-size:0.74rem; font-weight:800; color:#15803d; margin-bottom:2px;">🏆 للمتفوقين (85% فأكثر):</label>
+              <input type="text" id="tierMsgHighInput" class="input" style="font-size:0.82rem; padding:6px 9px;" placeholder="مثال: عبقري يا بطل! مستوى مشرّف جداً استمر على القمة 🌟" />
+            </div>
+            <div>
+              <label for="tierMsgMidInput" style="display:block; font-size:0.74rem; font-weight:800; color:#1d4ed8; margin-bottom:2px;">👍 للمتوسطين (60% – 84%):</label>
+              <input type="text" id="tierMsgMidInput" class="input" style="font-size:0.82rem; padding:6px 9px;" placeholder="مثال: أحسنت! راجع أخطاءك البسيطة وستصل للدرجة النهائية قريباً 💪" />
+            </div>
+            <div>
+              <label for="tierMsgLowInput" style="display:block; font-size:0.74rem; font-weight:800; color:#b45309; margin-bottom:2px;">📘 للضعاف (أقل من 60%):</label>
+              <input type="text" id="tierMsgLowInput" class="input" style="font-size:0.82rem; padding:6px 9px;" placeholder="مثال: لا تستسلم! ذاكر الدرس كويس واسأل الأستاذ في الحصة والجاي أفضل بإذن الله 🤍" />
+            </div>
           </div>
         </div>
 
@@ -4404,7 +4484,7 @@
     let brandingConfig = {
       teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
       showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
-      greetingScope: "all", greetingTargetGrades: [], greetingTargetExamId: "", gradeGreetings: {}, customColors: { primary: "#0f766e", accent: "#0284c7", bg: "#e6f7f5" }, gradeThemes: {}, teacherExamDefaults: null, certFooterNote: "",
+      greetingScope: "all", greetingTargetGrades: [], greetingTargetExamId: "", greetingSpeed: "slow", greetingLinkUrl: "", greetingLinkLabel: "", gradeGreetings: {}, tierMessages: { high: "", mid: "", low: "" }, customColors: { primary: "#0f766e", accent: "#0284c7", bg: "#e6f7f5" }, gradeThemes: {}, teacherExamDefaults: null, certFooterNote: "",
       brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "",
       teacherSignature: "", showOfficialStamp: true,
       customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
@@ -4413,6 +4493,15 @@
     };
 
     function getBrandName() { return (brandingConfig.brandName && brandingConfig.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
+    function getTierEncouragementMsgForPct(pct) {
+      const tm = (brandingConfig.tierMessages && typeof brandingConfig.tierMessages === "object") ? brandingConfig.tierMessages : null;
+      if (!tm || pct === null || pct === undefined || isNaN(Number(pct))) return "";
+      const p = Number(pct);
+      if (p >= 85 && tm.high && String(tm.high).trim()) return String(tm.high).trim();
+      if (p >= 60 && p < 85 && tm.mid && String(tm.mid).trim()) return String(tm.mid).trim();
+      if (p < 60 && tm.low && String(tm.low).trim()) return String(tm.low).trim();
+      return "";
+    }
     function getTeacherName() { return (brandingConfig.teacherName && brandingConfig.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي"; }
     function getTeacherPhone() { return (brandingConfig.teacherPhone && brandingConfig.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884"; }
 
@@ -5207,6 +5296,7 @@
           applyDashboardIdentity();
           if (typeof syncBrandingCertSummary === "function") syncBrandingCertSummary();
           if (typeof renderDbHomeWidget === "function") renderDbHomeWidget();
+          if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
         }
       }, () => {});
 
@@ -5273,6 +5363,7 @@
         addTodayLocalReads(Math.max(1, snap.size));
         catalogById = {};
         snap.forEach((doc) => { catalogById[doc.id] = { examId: doc.id, ...doc.data() }; });
+        if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
         renderAll();
       }, () => {});
 
@@ -5696,6 +5787,10 @@
         if (gWrap) gWrap.classList.toggle("hidden", gMode.value !== "custom" && gMode.value !== "merge");
       }
       if (gTxt) gTxt.value = ex.examGreetingText || "";
+      const gLU = document.getElementById("cpExamGreetLinkUrl");
+      if (gLU) gLU.value = ex.examGreetingLinkUrl || "";
+      const gLL = document.getElementById("cpExamGreetLinkLabel");
+      if (gLL) gLL.value = ex.examGreetingLinkLabel || "";
 
       const scEl = document.getElementById("cpShortCertTitle");
       if (scEl) scEl.value = ex.shortCertTitle || "";
@@ -6663,10 +6758,21 @@
       setGreetingDurationModeUI(draftBranding.greetingPermanent !== false);
       const gsEl = document.getElementById("greetingScopeSelect");
       if (gsEl) gsEl.value = draftBranding.greetingScope || "all";
+      const spEl = document.getElementById("greetingSpeedSelect");
+      if (spEl) spEl.value = draftBranding.greetingSpeed || "slow";
+      const glUrl = document.getElementById("greetingLinkUrlInput");
+      if (glUrl) glUrl.value = draftBranding.greetingLinkUrl || "";
+      const glLbl = document.getElementById("greetingLinkLabelInput");
+      if (glLbl) glLbl.value = draftBranding.greetingLinkLabel || "";
       const cfEl = document.getElementById("globalCertFooterInput");
       if (cfEl) cfEl.value = draftBranding.certFooterNote || "";
+      const tm = (draftBranding.tierMessages && typeof draftBranding.tierMessages === "object") ? draftBranding.tierMessages : {};
+      const tmH = document.getElementById("tierMsgHighInput"); if (tmH) tmH.value = tm.high || "";
+      const tmM = document.getElementById("tierMsgMidInput");  if (tmM) tmM.value = tm.mid || "";
+      const tmL = document.getElementById("tierMsgLowInput");  if (tmL) tmL.value = tm.low || "";
       renderGreetingScopeUI();
       renderGradeGreetingsUI();
+      if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
       if (typeof renderGradeThemesUI === "function") renderGradeThemesUI();
       if (typeof syncGlobalCustomColorBox === "function") syncGlobalCustomColorBox();
       syncBrandingCertSummary();
@@ -6776,13 +6882,22 @@
           draftBranding.greetingExpiresAtMs = draftBranding.showGreeting ? (Date.now() + hrs * 3600 * 1000) : 0;
         }
         draftBranding.greetingScope = document.getElementById("greetingScopeSelect").value || "all";
+        draftBranding.greetingSpeed = (document.getElementById("greetingSpeedSelect") && document.getElementById("greetingSpeedSelect").value) || "slow";
+        draftBranding.greetingLinkUrl = (document.getElementById("greetingLinkUrlInput") && document.getElementById("greetingLinkUrlInput").value.trim()) || "";
+        draftBranding.greetingLinkLabel = (document.getElementById("greetingLinkLabelInput") && document.getElementById("greetingLinkLabelInput").value.trim()) || "";
         draftBranding.greetingTargetGrades = [...document.querySelectorAll("#greetingGradesPicker input:checked")].map(i => i.value);
         draftBranding.greetingTargetExamId = (document.getElementById("greetTargetExamSel") && document.getElementById("greetTargetExamSel").value) || "";
         draftBranding.certFooterNote = (document.getElementById("globalCertFooterInput") && document.getElementById("globalCertFooterInput").value.trim()) || "";
+        draftBranding.tierMessages = {
+          high: (document.getElementById("tierMsgHighInput") && document.getElementById("tierMsgHighInput").value.trim()) || "",
+          mid:  (document.getElementById("tierMsgMidInput")  && document.getElementById("tierMsgMidInput").value.trim())  || "",
+          low:  (document.getElementById("tierMsgLowInput")  && document.getElementById("tierMsgLowInput").value.trim())  || ""
+        };
         draftBranding.customColors = { primary: document.getElementById("brCustomPrimary").value || "#0f766e", accent: document.getElementById("brCustomAccent").value || "#0284c7", bg: document.getElementById("brCustomBg").value || "#e6f7f5" };
         await db.collection(COLS.settings).doc("branding_v1").set({ ...draftBranding, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         brandingConfig = JSON.parse(JSON.stringify(draftBranding));
         applyDashboardHeaderAvatar();
+        if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
         showToast("✅ تم حفظ صورتك ومظهر المناسبات وتطبيقها فوراً!", "success");
         brandingModal.classList.add("hidden");
       } catch (err) { showToast("⚠️ تعذّر الحفظ: " + err.message, "error"); }
@@ -6880,7 +6995,20 @@
         const done = p.exams.filter(e => e.latestPct !== null);
         const totalAttempts = p.exams.reduce((s, e) => s + Math.max(e.attemptsUsed, e.status === "in_progress" ? 1 : 0), 0);
         const avgPct = done.length ? Math.round(done.reduce((s, e) => s + e.latestPct, 0) / done.length) : null;
-        return { ...p, phonesList: [...p.phones], groupsList: [...p.groups], examsCount: p.exams.length, totalAttempts, avgPct };
+        let trendDelta = null;
+        let trendHtml = "";
+        if (done.length >= 2) {
+          trendDelta = Number(done[0].latestPct) - Number(done[1].latestPct);
+          const cmpTitle = `مقارنة آخر امتحان (${done[0].latestPct}%) بالسابق (${done[1].latestPct}%)`;
+          if (trendDelta >= 3) {
+            trendHtml = `<span class="trend-pill up" title="${escapeHtml(cmpTitle)}">⬆️ تحسّن (+${trendDelta}%)</span>`;
+          } else if (trendDelta <= -3) {
+            trendHtml = `<span class="trend-pill down" title="${escapeHtml(cmpTitle)}">⬇️ تراجع (${trendDelta}%)</span>`;
+          } else {
+            trendHtml = `<span class="trend-pill flat" title="${escapeHtml(cmpTitle)}">➡️ ثابت (${trendDelta >= 0 ? "+" : ""}${trendDelta}%)</span>`;
+          }
+        }
+        return { ...p, phonesList: [...p.phones], groupsList: [...p.groups], examsCount: p.exams.length, totalAttempts, avgPct, trendDelta, trendHtml };
       });
     }
 
@@ -6973,7 +7101,7 @@
           </td>
           <td>
             <div><span class="badge b-react">${p.examsCount} اختبار</span> <span class="badge b-prog">${p.totalAttempts} محاولة</span></div>
-            <div style="margin-top:4px;">${tier ? `<strong style="color:#0f766e;">${p.avgPct}%</strong> <span class="badge ${tier.cls}">${tier.label}</span>` : "—"}</div>
+            <div style="margin-top:4px; display:flex; flex-wrap:wrap; align-items:center; gap:4px;">${tier ? `<strong style="color:#0f766e;">${p.avgPct}%</strong> <span class="badge ${tier.cls}">${tier.label}</span>` : "—"}${p.trendHtml || ""}</div>
           </td>
           <td><div class="portfolio-exam-list">${examsHtml}</div></td>
           <td><button type="button" class="btn btn-sm btn-profile-sm open-sp-btn">📄 فتح</button></td>
@@ -6992,7 +7120,7 @@
                 <div class="sub-txt">${escapeHtml(p.gradeName)} • ${escapeHtml(p.groupsList.join(" / "))}</div>
               </div>
             </div>
-            <div class="sc-score-box">${tier ? `<strong style="color:#0f766e;">${p.avgPct}%</strong><br/><span class="badge ${tier.cls}">${tier.label}</span>` : "—"}</div>
+            <div class="sc-score-box">${tier ? `<strong style="color:#0f766e;">${p.avgPct}%</strong><br/><span class="badge ${tier.cls}">${tier.label}</span>${p.trendHtml ? `<div style="margin-top:3px;">${p.trendHtml}</div>` : ""}` : "—"}</div>
           </div>
           <div class="portfolio-exam-list">${examsHtml}</div>
           <div class="sc-foot">
@@ -7040,7 +7168,7 @@
           <div class="sp-stat"><div class="k">الصف والمجموعة</div><div class="v" style="font-size:0.86rem;">${escapeHtml(p.gradeName)}<br/>${escapeHtml(p.groupsList.join(" / "))}</div></div>
           <div class="sp-stat"><div class="k">الكود / الموبايل</div><div class="v" style="font-size:0.88rem;" dir="ltr">${escapeHtml(p.phonesList.join(" / "))}</div></div>
           <div class="sp-stat"><div class="k">الامتحانات / المحاولات</div><div class="v">${p.examsCount} / ${p.totalAttempts}</div></div>
-          <div class="sp-stat"><div class="k">المتوسط العام</div><div class="v">${p.avgPct !== null ? p.avgPct + "%" : "—"}</div></div>
+          <div class="sp-stat"><div class="k">المتوسط العام</div><div class="v">${p.avgPct !== null ? p.avgPct + "%" : "—"}</div>${p.trendHtml ? `<div style="margin-top:4px;">${p.trendHtml}</div>` : ""}</div>
         </div>
         ${devSummaryBoxHtml}
         ${examsHtml}
@@ -8973,7 +9101,7 @@
 
       await drawTeacherStampAndSignature(ctx, 130, H - 142, th);
       const customNoteEl = document.getElementById("scCustomFooterInput");
-      const footerNote = (customNoteEl && customNoteEl.value.trim()) || exObj.certFooterNote || brandingConfig.certFooterNote || "";
+      const footerNote = (customNoteEl && customNoteEl.value.trim()) || exObj.certFooterNote || getTierEncouragementMsgForPct(r.percentage) || brandingConfig.certFooterNote || "";
       if (footerNote) {
         ctx.fillStyle = "#fffbeb"; ctx.strokeStyle = "#fcd34d"; ctx.lineWidth = 2;
         ctx.fillRect(245, H - 156, W - 300, 66); ctx.strokeRect(245, H - 156, W - 300, 66);
@@ -9041,7 +9169,7 @@
       currentScRow = r;
       const exObj = catalogById[r.examId] || {};
       const inp = document.getElementById("scCustomFooterInput");
-      if (inp) inp.value = exObj.certFooterNote || brandingConfig.certFooterNote || "";
+      if (inp) inp.value = exObj.certFooterNote || getTierEncouragementMsgForPct(r.percentage) || brandingConfig.certFooterNote || "";
       const ci = getStudentCheatInfo(r);
       const wrap = document.getElementById("scShowCheatWrap");
       const chk = document.getElementById("scShowCheatChk");
@@ -9928,7 +10056,9 @@
         ? "🙈 تم إخفاء الشريط المتحرك في هذا الامتحان"
         : (mode === "merge" ? "✨+🌍 تم حفظ رسالة هذا الامتحان ودمجها مع الإعلان العام!"
         : (mode === "custom" ? "📢 تم حفظ الرسالة الخاصة لهذا الامتحان فقط!" : "🔄 سيتبع هذا الامتحان الإعلان العام وإعلان الصف"));
-      updateSelectedExamCatalog({ examGreetingMode: mode, examGreetingText: txt, examGreetingExpiresAtMs: expMs }, msg);
+      const linkUrl = (document.getElementById("cpExamGreetLinkUrl") && document.getElementById("cpExamGreetLinkUrl").value.trim()) || "";
+      const linkLabel = (document.getElementById("cpExamGreetLinkLabel") && document.getElementById("cpExamGreetLinkLabel").value.trim()) || "";
+      updateSelectedExamCatalog({ examGreetingMode: mode, examGreetingText: txt, examGreetingLinkUrl: needsTxt ? linkUrl : "", examGreetingLinkLabel: needsTxt ? linkLabel : "", examGreetingExpiresAtMs: expMs }, msg);
     });
 
     document.getElementById("saveCertMetaBtn").addEventListener("click", () => {
@@ -10832,7 +10962,7 @@
             <span class="badge b-react">${escapeHtml(gName)}</span>
             <span class="badge ${obj.mode === "hide" ? "b-closed" : "b-prog"}">${escapeHtml(modeLabels[obj.mode] || obj.mode)}</span>
             ${expired ? `<span class="badge b-weak">منتهي</span>` : ""}
-            <div style="margin-top:3px; color:#0f172a;">${obj.mode === "hide" ? "سيُخفى الشريط تماماً في امتحانات هذا الصف" : escapeHtml(obj.text)}</div>
+            <div style="margin-top:3px; color:#0f172a;">${obj.mode === "hide" ? "سيُخفى الشريط تماماً في امتحانات هذا الصف" : escapeHtml(obj.text)}${obj.linkUrl ? ` <span class="badge b-react">🔗 رابط مرفق</span>` : ""}</div>
           </div>
           <button type="button" class="btn btn-sm btn-danger-sm gg-del-btn">🗑️</button>
         `;
@@ -10846,6 +10976,7 @@
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
               }, { merge: true });
               brandingConfig.gradeGreetings = JSON.parse(JSON.stringify(draftBranding.gradeGreetings));
+              if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
               showToast(`🗑️ تم حذف إعلان ${gName} من السحابة فوراً!`, "info");
             } catch (err) { showToast("⚠️ تعذر الحذف: " + err.message, "error"); }
           }
@@ -10859,6 +10990,8 @@
       const existing = (draftBranding.gradeGreetings && draftBranding.gradeGreetings[gid]) || null;
       document.getElementById("ggModeSelect").value = (existing && existing.mode) || "replace";
       document.getElementById("ggTextInput").value = (existing && existing.text) || "";
+      const gLu = document.getElementById("ggLinkUrlInput"); if (gLu) gLu.value = (existing && existing.linkUrl) || "";
+      const gLl = document.getElementById("ggLinkLabelInput"); if (gLl) gLl.value = (existing && existing.linkLabel) || "";
     });
 
     document.getElementById("ggSaveOneBtn").addEventListener("click", async () => {
@@ -10866,24 +10999,35 @@
       const gid = document.getElementById("ggGradeSelect").value;
       const mode = document.getElementById("ggModeSelect").value || "replace";
       const txt = document.getElementById("ggTextInput").value.trim();
+      const gLinkUrl = (document.getElementById("ggLinkUrlInput") && document.getElementById("ggLinkUrlInput").value.trim()) || "";
+      const gLinkLbl = (document.getElementById("ggLinkLabelInput") && document.getElementById("ggLinkLabelInput").value.trim()) || "";
       const hrs = parseInt(document.getElementById("ggHoursSelect").value, 10) || 0;
+      const spd = (document.getElementById("greetingSpeedSelect") && document.getElementById("greetingSpeedSelect").value) || draftBranding.greetingSpeed || "slow";
       if (mode !== "hide" && !txt) { showToast("⚠️ اكتب نص الإعلان الخاص بهذا الصف أولاً.", "warn"); return; }
       draftBranding.gradeGreetings = draftBranding.gradeGreetings || {};
       draftBranding.gradeGreetings[gid] = {
         mode,
         text: mode === "hide" ? "" : txt,
+        linkUrl: mode === "hide" ? "" : gLinkUrl,
+        linkLabel: mode === "hide" ? "" : gLinkLbl,
         expiresAtMs: hrs > 0 ? (Date.now() + hrs * 3600 * 1000) : 0
       };
+      draftBranding.greetingSpeed = spd;
       const btn = document.getElementById("ggSaveOneBtn");
       btn.disabled = true; btn.textContent = "⏳ جاري النشر...";
       try {
         await db.collection(COLS.settings).doc("branding_v1").set({
           gradeGreetings: draftBranding.gradeGreetings,
+          greetingSpeed: spd,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         brandingConfig.gradeGreetings = JSON.parse(JSON.stringify(draftBranding.gradeGreetings));
+        brandingConfig.greetingSpeed = spd;
         document.getElementById("ggTextInput").value = "";
+        if (document.getElementById("ggLinkUrlInput")) document.getElementById("ggLinkUrlInput").value = "";
+        if (document.getElementById("ggLinkLabelInput")) document.getElementById("ggLinkLabelInput").value = "";
         renderGradeGreetingsUI();
+        if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
         const gName = (GRADES_MAP[gid] && GRADES_MAP[gid].shortName) || gid;
         showToast(`✅ تم حفظ ونشر إعلان «${gName}» فوراً على جميع امتحانات الصف!`, "success", 4000);
       } catch (err) {
@@ -11559,7 +11703,7 @@
         ? ((sampleNoteInp && sampleNoteInp.value.trim()) || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟")
         : ((rowOrSample && customInp && customInp.value.trim())
             ? customInp.value.trim()
-            : (exObj.certFooterNote || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟"));
+            : (exObj.certFooterNote || getTierEncouragementMsgForPct(rowOrSample && rowOrSample.percentage) || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟"));
 
       if (lay.showName !== false) drawAtPct(stuName, lay.nameX, lay.nameY, lay.nameSize, lay.nameColor, "900");
       if (lay.showScore !== false) drawAtPct(scoreDisplayText, lay.scoreX, lay.scoreY, lay.scoreSize, lay.scoreColor, "900");
@@ -13063,16 +13207,151 @@
       custom:     { name: "🎨 لون مخصص حر",    c1: "#0f766e", c2: "#0284c7" }
     };
 
-    // تبويبات نافذة المظهر والألوان والرسائل
-    document.querySelectorAll("#brTabsBar .br-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-brtab");
-        document.querySelectorAll("#brTabsBar .br-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-        document.querySelectorAll("#brandingModal .br-tab-panel").forEach(p => {
-          p.classList.toggle("hidden", p.id !== "brTab_" + target);
-        });
+    // تبويبات نافذة المظهر والألوان والرسائل + الوصول السريع للإعلانات وإيقافها بضغطة
+    function switchBrandingTab(target) {
+      document.querySelectorAll("#brTabsBar .br-tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-brtab") === target));
+      document.querySelectorAll("#brandingModal .br-tab-panel").forEach(p => {
+        p.classList.toggle("hidden", p.id !== "brTab_" + target);
       });
+    }
+    document.querySelectorAll("#brTabsBar .br-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchBrandingTab(btn.getAttribute("data-brtab")));
     });
+
+    const openAnnQuickBtn = document.getElementById("openAnnouncementsQuickBtn");
+    if (openAnnQuickBtn) {
+      openAnnQuickBtn.addEventListener("click", () => {
+        openBrandingModal();
+        switchBrandingTab("messages");
+      });
+    }
+
+    function updateAnnouncementsMenuBadge() {
+      const now = Date.now();
+      const b = brandingConfig || {};
+      const gExp = Number(b.greetingExpiresAtMs) || 0;
+      const gExpired = (b.greetingPermanent === false && gExp > 0 && now > gExp);
+      const globalOn = (b.showGreeting === true && !gExpired && !!(b.greetingText && String(b.greetingText).trim()));
+
+      const gMap = (b.gradeGreetings && typeof b.gradeGreetings === "object") ? b.gradeGreetings : {};
+      let activeGradesCnt = 0;
+      Object.values(gMap).forEach((obj) => {
+        if (!obj || obj.mode === "hide") return;
+        const exp = Number(obj.expiresAtMs) || 0;
+        if (exp > 0 && now > exp) return;
+        if (obj.text && String(obj.text).trim()) activeGradesCnt++;
+      });
+
+      let activeExamsCnt = 0;
+      Object.values(catalogById || {}).forEach((ex) => {
+        if (!ex) return;
+        if (ex.examGreetingMode === "custom" || ex.examGreetingMode === "merge") {
+          const exp = Number(ex.examGreetingExpiresAtMs) || 0;
+          if (exp > 0 && now > exp) return;
+          if (ex.examGreetingText && String(ex.examGreetingText).trim()) activeExamsCnt++;
+        }
+      });
+
+      const totalActive = (globalOn ? 1 : 0) + activeGradesCnt + activeExamsCnt;
+      const badge = document.getElementById("announceMenuBadge");
+      if (badge) {
+        if (totalActive > 0) {
+          badge.className = "badge b-done";
+          badge.textContent = totalActive > 1 ? `شغال (${totalActive})` : "شغال 🟢";
+        } else {
+          badge.className = "badge b-soft";
+          badge.textContent = "موقوف";
+        }
+      }
+      const statusTxt = document.getElementById("announceQuickStatusTxt");
+      if (statusTxt) {
+        if (totalActive > 0) {
+          const parts = [];
+          if (globalOn) parts.push("إعلان عام");
+          if (activeGradesCnt > 0) parts.push(`${activeGradesCnt} إعلان صف`);
+          if (activeExamsCnt > 0) parts.push(`${activeExamsCnt} إعلان امتحان`);
+          statusTxt.innerHTML = `🟢 <strong>شغال حالياً:</strong> ${escapeHtml(parts.join(" + "))}`;
+        } else {
+          statusTxt.innerHTML = `⚪ <strong>حالة الإعلانات:</strong> جميع الإعلانات موقوفة حالياً`;
+        }
+      }
+      const stopBtn = document.getElementById("stopAllAnnouncementsBtn");
+      if (stopBtn) stopBtn.disabled = (totalActive === 0);
+    }
+
+    const speedSelInstant = document.getElementById("greetingSpeedSelect");
+    if (speedSelInstant) {
+      speedSelInstant.addEventListener("change", async () => {
+        const val = speedSelInstant.value || "slow";
+        draftBranding.greetingSpeed = val;
+        if (!db) return;
+        try {
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            greetingSpeed: val,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          brandingConfig.greetingSpeed = val;
+          const labels = { static: "ثابت بدون حركة", slow: "بطيء ومريح", medium: "متوسط", fast: "سريع" };
+          showToast(`⚡ تم ضبط حركة الشريط على (${labels[val] || val}) فوراً!`, "success");
+        } catch (err) {
+          showToast("⚠️ تعذر حفظ السرعة: " + err.message, "error");
+        }
+      });
+    }
+
+    const stopAllAnnBtn = document.getElementById("stopAllAnnouncementsBtn");
+    if (stopAllAnnBtn) {
+      stopAllAnnBtn.addEventListener("click", async () => {
+        if (!db) return;
+        const ok = await showConfirm({
+          title: "إيقاف جميع الإعلانات فوراً",
+          message: "سيتم إيقاف الإعلان العام، ومسح إعلانات الصفوف الخاصة، وإلغاء الإعلانات الخاصة بأي امتحان لتظهر كل الامتحانات بدون شريط إعلان. هل تريد المتابعة؟",
+          confirmText: "🔕 نعم، أوقف الكل",
+          danger: true
+        });
+        if (!ok) return;
+        stopAllAnnBtn.disabled = true;
+        try {
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            showGreeting: false,
+            gradeGreetings: {},
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+
+          const examOverrides = Object.values(catalogById || {}).filter(
+            ex => ex && (ex.examGreetingMode === "custom" || ex.examGreetingMode === "merge")
+          );
+          for (let i = 0; i < examOverrides.length; i += 400) {
+            const batch = db.batch();
+            examOverrides.slice(i, i + 400).forEach((ex) => {
+              batch.set(db.collection(COLS.catalog).doc(ex.examId), {
+                examGreetingMode: "inherit",
+                examGreetingText: "",
+                examGreetingLinkUrl: "",
+                examGreetingLinkLabel: "",
+                examGreetingExpiresAtMs: 0,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            });
+            await batch.commit();
+          }
+
+          draftBranding.showGreeting = false;
+          draftBranding.gradeGreetings = {};
+          brandingConfig.showGreeting = false;
+          brandingConfig.gradeGreetings = {};
+          const chk = document.getElementById("showGreetingChk");
+          if (chk) chk.checked = false;
+          renderGradeGreetingsUI();
+          updateGreetingStatusInfo();
+          updateAnnouncementsMenuBadge();
+          showToast("🔕 تم إيقاف جميع الإعلانات عن كل الصفوف والامتحانات فوراً!", "success", 4000);
+        } catch (err) {
+          showToast("⚠️ تعذر الإيقاف: " + err.message, "error");
+          updateAnnouncementsMenuBadge();
+        }
+      });
+    }
 
     function syncGlobalCustomColorBox() {
       const isCustom = (draftBranding.theme === "custom");

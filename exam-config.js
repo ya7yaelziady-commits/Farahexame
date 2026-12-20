@@ -233,7 +233,8 @@ window.FAYROZ_EXAM_CONFIG = {
       certFooterNote: "",
       bypassDupCheckOnce: false,
       activeStudentKey: "",
-      activeStudentName: ""
+      activeStudentName: "",
+      tickerDismissedByStudent: false
     };
 
     var antiCheat = {
@@ -279,14 +280,24 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-cheat-card.warn-card .fz-cheat-btn { background:linear-gradient(135deg,#d97706,#b45309); }",
       ".fz-code-error-ring { border-color:#dc2626 !important; box-shadow:0 0 0 4px rgba(220,38,38,0.2) !important; background:#fef2f2 !important; }",
       ".fz-cheat-toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:99998; background:linear-gradient(135deg,#991b1b,#dc2626); color:#fff; padding:11px 16px; border-radius:14px; font-weight:900; font-size:0.86rem; box-shadow:0 12px 28px rgba(220,38,38,0.4); border:2px solid #fecaca; max-width:92vw; text-align:center; animation:fzPop 0.2s ease-out; }",
-      ".fz-custom-ticker { display:flex !important; align-items:center; gap:10px; background:linear-gradient(135deg,#fffbeb,#fefce8); border:2px solid #f59e0b; border-radius:16px; padding:9px 13px; margin:10px auto 12px; max-width:960px; overflow:hidden; box-shadow:0 6px 18px rgba(217,119,6,0.16); position:relative; z-index:40; }",
+      ".fz-custom-ticker { display:flex !important; align-items:center; gap:8px; background:linear-gradient(135deg,#fffbeb,#fefce8); border:2px solid #f59e0b; border-radius:16px; padding:8px 11px; margin:10px auto 12px; max-width:960px; overflow:hidden; box-shadow:0 6px 18px rgba(217,119,6,0.16); position:relative; z-index:40; }",
       ".fz-custom-ticker.hidden { display:none !important; }",
-      ".fz-custom-ticker-badge { background:linear-gradient(135deg,#d97706,#b45309); color:#fff; font-weight:900; font-size:0.8rem; padding:4px 12px; border-radius:999px; white-space:nowrap; flex-shrink:0; }",
-      ".fz-custom-ticker-track { flex:1; overflow:hidden; white-space:nowrap; direction:rtl; text-align:right; }",
-      ".fz-custom-ticker-text { display:inline-block; font-weight:900; font-size:0.92rem; color:#78350f; line-height:1.5; }",
-      ".fz-custom-ticker-text.is-scroll { padding-left:40px; animation:fzMarqueeRtl 18s linear infinite; }",
-      ".fz-custom-ticker:hover .fz-custom-ticker-text.is-scroll { animation-play-state:paused; }",
-      "@keyframes fzMarqueeRtl { 0%{transform:translateX(-25%);} 100%{transform:translateX(105%);} }",
+      ".fz-custom-ticker-badge { background:linear-gradient(135deg,#d97706,#b45309); color:#fff; font-weight:900; font-size:0.78rem; padding:4px 11px; border-radius:999px; white-space:nowrap; flex-shrink:0; }",
+      ".fz-custom-ticker-track { flex:1; min-width:0; overflow:hidden; position:relative; direction:ltr; }",
+      ".fz-custom-ticker-track.is-static { direction:rtl; text-align:right; overflow:visible; }",
+      ".fz-custom-ticker-text { display:inline-block; font-weight:900; font-size:0.9rem; color:#78350f; line-height:1.55; direction:rtl; unicode-bidi:plaintext; }",
+      ".fz-custom-ticker-text.is-static { display:block; white-space:normal; word-break:break-word; }",
+      ".fz-custom-ticker-text.is-scroll { position:relative; white-space:nowrap; animation:fzMarqueeRtl var(--fz-marquee-dur, 28s) linear infinite; animation-delay:var(--fz-marquee-delay, -2s); will-change:transform, left; }",
+      ".fz-custom-ticker:hover .fz-custom-ticker-text.is-scroll, .fz-custom-ticker:active .fz-custom-ticker-text.is-scroll { animation-play-state:paused; }",
+      "@keyframes fzMarqueeRtl { 0%{left:0%; transform:translateX(-100%);} 100%{left:100%; transform:translateX(0%);} }",
+      ".fz-ticker-link-btn { display:inline-flex; align-items:center; gap:4px; background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff !important; text-decoration:none; font-weight:900; font-size:0.75rem; padding:4px 10px; border-radius:999px; white-space:nowrap; flex-shrink:0; box-shadow:0 2px 6px rgba(0,0,0,0.14); }",
+      ".fz-ticker-link-btn:hover { filter:brightness(0.92); }",
+      ".fz-ticker-close-btn { border:1px solid rgba(15,23,42,0.18); background:rgba(255,255,255,0.82); color:#334155; width:24px; height:24px; border-radius:50%; font-size:0.74rem; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; line-height:1; padding:0; }",
+      ".fz-ticker-close-btn:hover { background:#fee2e2; color:#b91c1c; border-color:#fca5a5; }",
+      ".fz-tier-msg-card { border-radius:16px; padding:12px 15px; margin:10px 0 12px; font-weight:900; font-size:0.93rem; line-height:1.65; text-align:center; border:2px solid #99f6e4; background:linear-gradient(135deg,#f0fdfa,#ecfdf5); color:#0f766e; box-shadow:0 6px 16px rgba(15,118,110,0.1); }",
+      ".fz-tier-msg-card.tier-high { border-color:#86efac; background:linear-gradient(135deg,#f0fdf4,#ecfdf5); color:#15803d; }",
+      ".fz-tier-msg-card.tier-mid  { border-color:#93c5fd; background:linear-gradient(135deg,#eff6ff,#f0f9ff); color:#1d4ed8; }",
+      ".fz-tier-msg-card.tier-low  { border-color:#fcd34d; background:linear-gradient(135deg,#fffbeb,#fef3c7); color:#92400e; }",
       ".fz-sim-bar { position:sticky; top:6px; z-index:99990; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; background:linear-gradient(135deg,#312e81,#4338ca); color:#fff; border:2px solid #a5b4fc; border-radius:14px; padding:8px 12px; margin:8px auto 10px; max-width:920px; box-shadow:0 10px 24px rgba(49,46,129,0.28); font-size:0.8rem; font-weight:800; }",
       ".fz-sim-btns { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }",
       ".fz-sim-btn { border:1px solid rgba(255,255,255,0.4); background:rgba(255,255,255,0.16); color:#fff; border-radius:9px; padding:4px 9px; font-family:inherit; font-size:0.76rem; font-weight:900; cursor:pointer; }",
@@ -486,8 +497,12 @@ window.FAYROZ_EXAM_CONFIG = {
           }
 
           if (cw >= 800 && s.indexOf("مع أطيب التمنيات بدوام التفوق والنجاح") !== -1) {
-            if (runtimeState.certFooterNote && runtimeState.certFooterNote.trim()) {
-              var noteStr = runtimeState.certFooterNote.trim();
+            var resolvedNoteStr = (runtimeState.certFooterNote && runtimeState.certFooterNote.trim()) ? runtimeState.certFooterNote.trim() : "";
+            if (!resolvedNoteStr && typeof getTierEncouragementForCurrentStudent === "function") {
+              resolvedNoteStr = getTierEncouragementForCurrentStudent() || "";
+            }
+            if (resolvedNoteStr) {
+              var noteStr = resolvedNoteStr;
               var maxNoteW = Math.min(cw * 0.56, 620);
               var cFont = this.font || "700 18px Cairo, Tahoma, Arial";
               var wNote = this.measureText(noteStr).width;
@@ -1326,20 +1341,80 @@ window.FAYROZ_EXAM_CONFIG = {
     //    يعرض الإعلان العام + إعلان الصف الخاص + إعلان الامتحان المحدد
     //    بشريط مستقل مضمون الظهور لا يتأثر بإخفاء العناصر الداخلية في ملف الامتحان
     // =========================================================================
+    function sanitizeAnnouncementUrl(rawUrl) {
+      var u = String(rawUrl || "").trim();
+      if (!u) return "";
+      if (/^javascript:/i.test(u) || /^data:/i.test(u)) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      if (/^(www\.|youtu\.be|youtube\.com|drive\.google\.com|t\.me|wa\.me|[a-z0-9-]+\.[a-z]{2,})/i.test(u)) {
+        return "https://" + u;
+      }
+      return "";
+    }
+
     function hideBuiltInAnnouncementBars() {
       var selectors = [
         "#greetingBar", "#greetingBanner", "#announcementBar", "#marqueeBar",
-        "#tickerBar", "#newsTicker", ".greeting-bar", ".marquee-bar",
-        ".announcement-bar", ".ticker-bar", ".ticker-wrap"
+        "#tickerBar", "#newsTicker", "#greetingTicker", "#occasionTicker", "#promoBar",
+        "#occasionGreetingBar", "#examGreetingBar", "#heroTicker", "#announceBar",
+        ".greeting-bar", ".marquee-bar", ".announcement-bar", ".ticker-bar", ".ticker-wrap",
+        ".greeting-ticker", ".occasion-ticker", ".announcement-ticker", ".news-ticker",
+        "[id*='ticker' i]", "[id*='marquee' i]", "[class*='marquee' i]", "marquee"
       ];
       for (var i = 0; i < selectors.length; i++) {
         var els = document.querySelectorAll(selectors[i]);
         for (var k = 0; k < els.length; k++) {
-          if (els[k] && els[k].id !== "fzCustomTickerBar") {
-            els[k].style.setProperty("display", "none", "important");
-          }
+          var el = els[k];
+          if (!el || el.id === "fzCustomTickerBar" || (el.closest && el.closest("#fzCustomTickerBar"))) continue;
+          if (el.id === "examScreen" || el.id === "startScreen" || el.id === "resultScreen") continue;
+          el.style.setProperty("display", "none", "important");
         }
       }
+
+      // فحص ذكي إضافي لإخفاء أي شريط إعلان مدمج قديم مهما كان اسم الكلاس الخاص به (يمنع التكرار 100%)
+      var protectedIds = {
+        fzCustomTickerBar: 1, fzTeacherSimBar: 1, fzComfortBar: 1, fzNetBanner: 1,
+        fzPreStartNote: 1, fzDeviceLockBanner: 1, fzTierMessageCard: 1, fzCustomCertBox: 1,
+        examScreen: 1, startScreen: 1, resultScreen: 1
+      };
+      var gTxtNorm = normAr((runtimeState.brandingDoc && runtimeState.brandingDoc.greetingText) || "");
+      var roots = document.querySelectorAll("body > *, .container > *, main > *, .wrap > *");
+      for (var r = 0; r < roots.length; r++) {
+        var node = roots[r];
+        if (!node || node.nodeType !== 1) continue;
+        var tag = (node.tagName || "").toUpperCase();
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "HEADER" || tag === "MAIN" || tag === "FORM") continue;
+        if (protectedIds[node.id]) continue;
+        if (node.closest && (node.closest("#fzCustomTickerBar") || node.closest("#examScreen") || node.closest("#resultScreen"))) continue;
+        if (node.querySelector && (node.querySelector("#startBtn, #examScreen, #resultScreen, #studentName, header, .hero"))) continue;
+        var txt = (node.textContent || "").replace(/\s+/g, " ").trim();
+        if (!txt || txt.length > 360) continue;
+        var txtNorm = normAr(txt);
+        var hasAnnounceBadge = /^📢\s*اعلان|^اعلان\s+|^🔔\s*اعلان/.test(txtNorm) ||
+          !!(node.querySelector && Array.prototype.some.call(node.querySelectorAll("span, div, strong, b"), function (ch) {
+            var ct = normAr((ch.textContent || "").trim());
+            return ct === "اعلان" || ct === "📢 اعلان" || ct === "📣 اعلان";
+          }));
+        var matchesGlobalGreeting = (gTxtNorm.length >= 10 && txtNorm.indexOf(gTxtNorm) !== -1);
+        if (hasAnnounceBadge || matchesGlobalGreeting) {
+          node.style.setProperty("display", "none", "important");
+        }
+      }
+    }
+
+    var builtInTickerObserverArmed = false;
+    function armBuiltInTickerSuppressor() {
+      if (builtInTickerObserverArmed || typeof MutationObserver === "undefined" || !document.body) return;
+      builtInTickerObserverArmed = true;
+      var debounceId = null;
+      var obs = new MutationObserver(function () {
+        if (debounceId) return;
+        debounceId = setTimeout(function () {
+          debounceId = null;
+          hideBuiltInAnnouncementBars();
+        }, 180);
+      });
+      obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
     }
 
     function applyScopedAnnouncement() {
@@ -1351,17 +1426,24 @@ window.FAYROZ_EXAM_CONFIG = {
 
       // المستوى 1: الإعلان العام (وفق النطاق: كل الصفوف / صفوف محددة / امتحان محدد)
       var globalText = "";
+      var activeLinkUrl = "";
+      var activeLinkLabel = "";
       var gExp = Number(b.greetingExpiresAtMs) || 0;
       var gExpired = (b.greetingPermanent === false && gExp > 0 && now > gExp);
       if (b.showGreeting === true && !gExpired && b.greetingText && String(b.greetingText).trim()) {
         var scope = b.greetingScope || "all";
-        if (scope === "all") {
-          globalText = String(b.greetingText).trim();
-        } else if (scope === "grades") {
+        var inScope = false;
+        if (scope === "all") inScope = true;
+        else if (scope === "grades") {
           var targets = Array.isArray(b.greetingTargetGrades) ? b.greetingTargetGrades.map(function (x) { return String(x || "").toLowerCase(); }) : [];
-          if (gIdNorm && targets.indexOf(gIdNorm) !== -1) globalText = String(b.greetingText).trim();
+          if (gIdNorm && targets.indexOf(gIdNorm) !== -1) inScope = true;
         } else if (scope === "exam") {
-          if (examId && b.greetingTargetExamId === examId) globalText = String(b.greetingText).trim();
+          if (examId && b.greetingTargetExamId === examId) inScope = true;
+        }
+        if (inScope) {
+          globalText = String(b.greetingText).trim();
+          activeLinkUrl = sanitizeAnnouncementUrl(b.greetingLinkUrl);
+          activeLinkLabel = String(b.greetingLinkLabel || "").trim();
         }
       }
 
@@ -1376,14 +1458,19 @@ window.FAYROZ_EXAM_CONFIG = {
         if (!ggExpired) {
           var ggMode = gg.mode || "replace";
           var ggTxt = String(gg.text || "").trim();
+          var ggLink = sanitizeAnnouncementUrl(gg.linkUrl);
           if (ggMode === "hide") {
             baseText = "";
+            activeLinkUrl = "";
           } else if (ggMode === "replace" && ggTxt) {
             baseText = ggTxt;
             badgeLabel = "🎓 تنبيه الصف";
+            activeLinkUrl = ggLink;
+            activeLinkLabel = String(gg.linkLabel || "").trim();
           } else if (ggMode === "merge" && ggTxt) {
             baseText = globalText ? (ggTxt + "   ✦   " + globalText) : ggTxt;
             badgeLabel = "🎓 تنبيه الصف";
+            if (ggLink) { activeLinkUrl = ggLink; activeLinkLabel = String(gg.linkLabel || "").trim(); }
           }
         }
       }
@@ -1393,24 +1480,30 @@ window.FAYROZ_EXAM_CONFIG = {
       var exMode = c.examGreetingMode || "inherit";
       if (exMode === "hide") {
         finalText = "";
+        activeLinkUrl = "";
       } else if (exMode === "custom" || exMode === "merge") {
         var cExp = Number(c.examGreetingExpiresAtMs) || 0;
         var cExpired = (cExp > 0 && now > cExp);
         var cTxt = (!cExpired && c.examGreetingText) ? String(c.examGreetingText).trim() : "";
+        var cLink = (!cExpired) ? sanitizeAnnouncementUrl(c.examGreetingLinkUrl) : "";
         if (exMode === "custom") {
           finalText = cTxt;
           if (cTxt) badgeLabel = "📋 تنبيه الامتحان";
+          activeLinkUrl = cLink;
+          activeLinkLabel = String(c.examGreetingLinkLabel || "").trim();
         } else if (exMode === "merge" && cTxt) {
           finalText = baseText ? (cTxt + "   ✦   " + baseText) : cTxt;
           badgeLabel = "📋 تنبيه الامتحان";
+          if (cLink) { activeLinkUrl = cLink; activeLinkLabel = String(c.examGreetingLinkLabel || "").trim(); }
         }
       }
 
-      var shouldShow = !!(finalText && finalText.length > 0);
+      var shouldShow = !!(finalText && finalText.length > 0) && !runtimeState.tickerDismissedByStudent;
       var customBar = document.getElementById("fzCustomTickerBar");
 
-      // نخفي الشريط القديم المدمج داخل ملف الامتحان منعاً للتكرار أو تعارض الـ hidden
+      // نخفي أي شريط إعلان قديم مدمج داخل ملف الامتحان منعاً للتكرار نهائياً
       hideBuiltInAnnouncementBars();
+      armBuiltInTickerSuppressor();
 
       if (!shouldShow) {
         if (customBar) customBar.classList.add("hidden");
@@ -1423,7 +1516,9 @@ window.FAYROZ_EXAM_CONFIG = {
         customBar.className = "fz-custom-ticker";
         customBar.innerHTML =
           '<span class="fz-custom-ticker-badge" id="fzCustomTickerBadge">📢 إعلان</span>' +
-          '<div class="fz-custom-ticker-track"><span class="fz-custom-ticker-text" id="fzCustomTickerText"></span></div>';
+          '<div class="fz-custom-ticker-track" id="fzCustomTickerTrack"><span class="fz-custom-ticker-text" id="fzCustomTickerText"></span></div>' +
+          '<a id="fzCustomTickerLink" class="fz-ticker-link-btn hidden" target="_blank" rel="noopener noreferrer">🔗 افتح الرابط</a>' +
+          '<button type="button" id="fzCustomTickerClose" class="fz-ticker-close-btn" title="إخفاء الإعلان" aria-label="إخفاء الإعلان">✕</button>';
         var hero = document.querySelector("header, .hero, .header-card, .topbar");
         if (hero && hero.parentNode) {
           hero.parentNode.insertBefore(customBar, hero.nextSibling);
@@ -1431,16 +1526,62 @@ window.FAYROZ_EXAM_CONFIG = {
           var cont = document.querySelector(".container, main") || document.body;
           cont.insertBefore(customBar, cont.firstChild);
         }
+        var clsBtn = document.getElementById("fzCustomTickerClose");
+        if (clsBtn) {
+          clsBtn.addEventListener("click", function () {
+            runtimeState.tickerDismissedByStudent = true;
+            customBar.classList.add("hidden");
+          });
+        }
       }
       customBar.classList.remove("hidden");
       customBar.style.removeProperty("display");
+
       var bEl = document.getElementById("fzCustomTickerBadge");
       if (bEl) bEl.textContent = badgeLabel;
+
+      var linkEl = document.getElementById("fzCustomTickerLink");
+      if (linkEl) {
+        if (activeLinkUrl) {
+          linkEl.href = activeLinkUrl;
+          linkEl.textContent = activeLinkLabel ? ("🔗 " + activeLinkLabel) : "🔗 افتح الرابط";
+          linkEl.classList.remove("hidden");
+          linkEl.style.removeProperty("display");
+        } else {
+          linkEl.classList.add("hidden");
+          linkEl.style.display = "none";
+        }
+      }
+
+      var trackEl = document.getElementById("fzCustomTickerTrack");
       var tSpan = document.getElementById("fzCustomTickerText");
-      if (tSpan) {
+      if (tSpan && trackEl) {
         tSpan.innerHTML = renderColoredMarkup(finalText);
-        // تفعيل الحركة التلقائية بسلاسة إذا كان النص طويلاً أو أكثر من 35 حرفاً
-        tSpan.classList.toggle("is-scroll", finalText.length > 32);
+        var speedMode = String(b.greetingSpeed || "slow").toLowerCase();
+        var isStatic = (speedMode === "static");
+        trackEl.classList.toggle("is-static", isStatic);
+        tSpan.classList.toggle("is-static", isStatic);
+        tSpan.classList.toggle("is-scroll", !isStatic);
+        if (!isStatic) {
+          var txtLen = finalText.length;
+          var durSec = 28;
+          var delaySec = -2.2;
+          if (speedMode === "fast") {
+            durSec = Math.max(12, Math.round(txtLen * 0.18));
+            delaySec = -0.9;
+          } else if (speedMode === "medium") {
+            durSec = Math.max(20, Math.round(txtLen * 0.28));
+            delaySec = -1.6;
+          } else {
+            durSec = Math.max(30, Math.round(txtLen * 0.42));
+            delaySec = -2.5;
+          }
+          tSpan.style.setProperty("--fz-marquee-dur", durSec + "s");
+          tSpan.style.setProperty("--fz-marquee-delay", delaySec + "s");
+        } else {
+          tSpan.style.removeProperty("--fz-marquee-dur");
+          tSpan.style.removeProperty("--fz-marquee-delay");
+        }
       }
     }
 
@@ -1538,7 +1679,7 @@ window.FAYROZ_EXAM_CONFIG = {
         "body:not(.fz-dark) .fz-cbtn { border-color:" + p + " !important; color:" + dk + " !important; }",
         "body:not(.fz-dark) .fz-cbtn.active { background:" + p + " !important; color:#fff !important; }",
         ".fz-custom-ticker { border-color:" + p + " !important; background:linear-gradient(135deg," + bg + ",#ffffff) !important; }",
-        ".fz-custom-ticker-badge { background:linear-gradient(135deg," + p + "," + ac + ") !important; }",
+        ".fz-custom-ticker-badge, .fz-ticker-link-btn { background:linear-gradient(135deg," + p + "," + ac + ") !important; }",
         ".fz-custom-ticker-text { color:" + dk + " !important; }"
       ].join("\n");
     }
@@ -2688,6 +2829,45 @@ window.FAYROZ_EXAM_CONFIG = {
       return { name: name || "الطالب المتفوق", score: score, total: total, pct: pct, examTitle: examTitle };
     }
 
+    function getTierEncouragementForPct(pct) {
+      var b = runtimeState.brandingDoc || {};
+      var tm = (b.tierMessages && typeof b.tierMessages === "object") ? b.tierMessages : null;
+      if (!tm || pct === null || pct === undefined || isNaN(Number(pct))) return "";
+      var p = Number(pct);
+      if (p >= 85 && tm.high && String(tm.high).trim()) return String(tm.high).trim();
+      if (p >= 60 && p < 85 && tm.mid && String(tm.mid).trim()) return String(tm.mid).trim();
+      if (p < 60 && tm.low && String(tm.low).trim()) return String(tm.low).trim();
+      return "";
+    }
+
+    function getTierEncouragementForCurrentStudent() {
+      try {
+        var inf = extractStudentResultSummaryFromDom();
+        return getTierEncouragementForPct(inf && inf.pct);
+      } catch (e) { return ""; }
+    }
+
+    function renderTierEncouragementBanner(resScr, info) {
+      if (!resScr || !info || info.pct === null) return;
+      var msg = getTierEncouragementForPct(info.pct);
+      var existing = document.getElementById("fzTierMessageCard");
+      if (!msg) {
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        return;
+      }
+      var cls = info.pct >= 85 ? "tier-high" : (info.pct >= 60 ? "tier-mid" : "tier-low");
+      var ico = info.pct >= 85 ? "🏆" : (info.pct >= 60 ? "🌟" : "💪");
+      if (!existing) {
+        existing = document.createElement("div");
+        existing.id = "fzTierMessageCard";
+        var anchor = resScr.querySelector(".cert-box, #certBox, #fzCustomCertBox, #fzSafeExitBar");
+        if (anchor && anchor.parentNode === resScr) resScr.insertBefore(existing, anchor);
+        else resScr.insertBefore(existing, resScr.firstChild);
+      }
+      existing.className = "fz-tier-msg-card " + cls;
+      existing.innerHTML = ico + " " + renderColoredMarkup(msg);
+    }
+
     function renderCustomCertificateForStudentOnResult() {
       var resScr = document.getElementById("resultScreen");
       if (!resScr || resScr.classList.contains("hidden")) return;
@@ -2710,6 +2890,9 @@ window.FAYROZ_EXAM_CONFIG = {
           openSiblingPermissionModal("", "");
         });
       }
+
+      // عرض رسالة التشجيع التلقائية حسب درجة الطالب
+      renderTierEncouragementBanner(resScr, resInfoForLock);
 
       // تحديث بصمة الجهاز بعد التسليم
       setTimeout(pushDeviceTelemetryToCloud, 1200);
@@ -2791,7 +2974,8 @@ window.FAYROZ_EXAM_CONFIG = {
           }
 
           if (lay.showNote !== false || lay.showDate !== false) {
-            var noteStr = (lay.showNote !== false) ? (runtimeState.certFooterNote || b.certFooterNote || "") : "";
+            var tierMsgCert = getTierEncouragementForPct(info.pct);
+            var noteStr = (lay.showNote !== false) ? (runtimeState.certFooterNote || tierMsgCert || b.certFooterNote || "") : "";
             var datePart = (lay.showDate !== false) ? new Date().toLocaleDateString("ar-EG") : "";
             var bottomLine = [noteStr, datePart].filter(Boolean).join("  •  ");
             if (bottomLine) {
