@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=7"></script>
+  <script src="exam-config.js?v=8"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -2558,12 +2558,62 @@
     }
     .qe-mode-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background: #dcfce7;
       padding: 3px;
       border-radius: 10px;
       margin-bottom: 4px;
+    }
+    @media (max-width: 520px) { .qe-mode-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .qe-ed-type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      margin-bottom: 4px;
+    }
+    .qe-ed-type-btn {
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      padding: 5px 4px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+    }
+    .qe-ed-type-btn.active { background: #fff; color: #0f766e; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+    .qe-essay-box {
+      background: #f5f3ff;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .qe-essay-test-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #fff;
+      border: 1px dashed #7c3aed;
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+    .qe-essay-test-out {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      line-height: 1.5;
     }
     .qe-mode-tab {
       border: none;
@@ -4179,23 +4229,58 @@
 
       <div id="qeAddForm" class="qe-edit-form hidden" style="margin-bottom:12px; background:#f0fdf4; border-color:#86efac;">
         <div class="qe-mode-tabs" id="qeAddModeTabs">
-          <button type="button" class="qe-mode-tab active" data-qemode="mcq">📝 أختر (4 اختيارات)</button>
-          <button type="button" class="qe-mode-tab" data-qemode="tf">✔️ صح أم ❌ خطأ</button>
-          <button type="button" class="qe-mode-tab" data-qemode="bulk">📋 لصق جماعي سريع</button>
+          <button type="button" class="qe-mode-tab active" data-qemode="mcq">📝 أختر (4)</button>
+          <button type="button" class="qe-mode-tab" data-qemode="tf">✔️ صح / ❌ خطأ</button>
+          <button type="button" class="qe-mode-tab" data-qemode="essay">✍️ مقالي ذكي</button>
+          <button type="button" class="qe-mode-tab" data-qemode="bulk">📋 لصق جماعي</button>
         </div>
         <input type="text" id="qeNewLesson" class="input" placeholder="اسم الدرس / القسم (اختياري — يُستخدم لتوزيع بنك الأسئلة)" />
 
-        <!-- وضع 1 و 2: سؤال فردي (أختر أو صح وخطأ) -->
+        <!-- وضع 1 و 2 و 3: سؤال فردي (أختر أو صح وخطأ أو مقالي ذكي) -->
         <div id="qeSingleAddWrap" style="display:flex; flex-direction:column; gap:7px;">
           <textarea id="qeNewText" style="min-height:68px; margin-bottom:0;" placeholder="اكتب نص السؤال الجديد هنا..."></textarea>
+
+          <!-- اختيارات أختر -->
           <div id="qeNewMcqOptsGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             <input type="text" id="qeNewOpt0" class="input" placeholder="الاختيار (أ) *" />
             <input type="text" id="qeNewOpt1" class="input" placeholder="الاختيار (ب) *" />
             <input type="text" id="qeNewOpt2" class="input" placeholder="الاختيار (جـ) *" />
             <input type="text" id="qeNewOpt3" class="input" placeholder="الاختيار (د) *" />
           </div>
+
+          <!-- إعدادات المقالي الذكي (مرادفات + تسامح إملائي + اختبار) -->
+          <div id="qeNewEssayWrap" class="qe-essay-box hidden">
+            <div style="font-size:0.77rem; font-weight:900; color:#5b21b6;">✍️ إعدادات التصحيح الذكي المرن للسؤال المقالي:</div>
+            <textarea id="qeNewEssayModel" style="min-height:58px; margin-bottom:0; font-size:0.84rem;" placeholder="الإجابة النموذجية الكاملة (تظهر للطالب عند المراجعة وفي نموذج الإجابة)..."></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:0.74rem; font-weight:800; color:#4c1d95;">🔑 الكلمات المفتاحية والمرادفات (كل سطر = فكرة، والمرادفات بينها <code dir="ltr">|</code>):</span>
+              <button type="button" id="qeNewExtractKwBtn" class="btn btn-sm btn-outline">⚡ استخراج تلقائي من النموذجية</button>
+            </div>
+            <textarea id="qeNewEssayKeywords" style="min-height:76px; margin-bottom:0; font-size:0.82rem;" placeholder="مثال (كل سطر فكرة مطلوبة):&#10;التسخين | الحرارة | رفع درجة الحرارة | تسخين&#10;تزداد | زيادة | ارتفاع | سرعة التصادمات"></textarea>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <label style="font-size:0.78rem; font-weight:800;">الدرجة القصوى:</label>
+              <select id="qeNewEssayMaxScore" class="input" style="width:auto; padding:4px 9px; font-size:0.8rem;">
+                <option value="1">1 درجة</option>
+                <option value="1.5">1.5 درجة</option>
+                <option value="2" selected>2 درجة</option>
+                <option value="3">3 درجات</option>
+                <option value="4">4 درجات</option>
+                <option value="5">5 درجات</option>
+              </select>
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.76rem; font-weight:800; color:#4c1d95; cursor:pointer;">
+                <input type="checkbox" id="qeNewEssayFuzzyChk" checked style="width:15px;height:15px;accent-color:#7c3aed;" />
+                <span>✨ تسامح إملائي ذكي (أخطاء الحروف والهمزات والـ «ال»)</span>
+              </label>
+            </div>
+            <div class="qe-essay-test-row">
+              <input type="text" id="qeNewEssayTestInp" class="input" style="flex:1; min-width:150px; padding:5px 8px; font-size:0.79rem;" placeholder="🧪 اكتب إجابة طالب تجريبية لاختبار التصحيح المرن..." />
+              <button type="button" id="qeNewEssayTestBtn" class="btn btn-sm btn-violet">🧪 اختبر</button>
+            </div>
+            <div id="qeNewEssayTestOut" class="qe-essay-test-out hidden"></div>
+          </div>
+
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <label style="font-size:0.82rem; font-weight:800;">الإجابة الصحيحة:</label>
+            <label id="qeNewCorrLbl" style="font-size:0.82rem; font-weight:800;">الإجابة الصحيحة:</label>
             <select id="qeNewCorrect" class="input" style="width:auto; padding:5px 10px;">
               <option value="0">أ</option><option value="1">ب</option><option value="2">جـ</option><option value="3">د</option>
             </select>
@@ -4208,14 +4293,15 @@
           </div>
         </div>
 
-        <!-- وضع 3: اللصق الجماعي السريع (صح/خطأ أو أختر في سطور متتالية) -->
+        <!-- وضع 4: اللصق الجماعي السريع (صح/خطأ أو أختر أو مقالي في سطور متتالية) -->
         <div id="qeBulkAddWrap" class="hidden" style="display:flex; flex-direction:column; gap:7px;">
           <div style="font-size:0.75rem; font-weight:800; color:#166534; line-height:1.6;">
             💡 الصق أي عدد من الأسئلة (كل سؤال في سطر):<br/>
             • <strong>لأسئلة صح وخطأ:</strong> <code>نص العبارة | صح</code> أو <code>نص العبارة | خطأ</code><br/>
-            • <strong>لأسئلة أختر:</strong> <code>نص السؤال | أ | ب | ج | د | أ</code> (آخر خانة: أ أو ب أو ج أو د أو رقم 1-4)
+            • <strong>لأسئلة أختر:</strong> <code>نص السؤال | أ | ب | ج | د | أ</code> (آخر خانة: أ أو ب أو ج أو د أو رقم 1-4)<br/>
+            • <strong>لأسئلة مقالي ذكي:</strong> <code>مقالي: نص السؤال | الإجابة النموذجية | كلمة1/مرادف1 ; كلمة2/مرادف2</code>
           </div>
-          <textarea id="qeBulkTextarea" style="min-height:115px; margin-bottom:0;" placeholder="يزداد ضغط السائل بزيادة العمق | صح&#10;يقاس الشغل بوحدة النيوتن | خطأ"></textarea>
+          <textarea id="qeBulkTextarea" style="min-height:115px; margin-bottom:0;" placeholder="يزداد ضغط السائل بزيادة العمق | صح&#10;يقاس الشغل بوحدة النيوتن | خطأ&#10;مقالي: علل تزداد سرعة التفاعل بالتسخين؟ | لزيادة سرعة الجزيئات وعدد التصادمات | سرعة/تزداد/زيادة ; تصادمات/جزيئات"></textarea>
           <div style="display:flex; gap:7px; flex-wrap:wrap;">
             <button id="qeConfirmBulkBtn" type="button" class="btn btn-success btn-sm">⚡ إضافة كل السطور دفعة واحدة</button>
             <button id="qeCancelBulkBtn" type="button" class="btn btn-soft btn-sm">إلغاء</button>
@@ -7462,14 +7548,14 @@
       lastAnswerKeyObj = ex;
       document.getElementById("akModalTitle").textContent = `📄 نموذج الإجابة: ${ex.examTitle || ex.examId}`;
       const body = document.getElementById("akModalBody");
-      const ak = Array.isArray(ex.answerKey) ? ex.answerKey : [];
+      const ak = getEffectiveAnswerKeyForExam(ex);
       if (!ak.length) {
         body.innerHTML = `<div class="empty-state" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; color:#92400e;">ℹ️ افتح رابط الامتحان المحدّث مرة واحدة بعد رفعه ليرفع نموذج إجابته السري تلقائياً هنا.</div>`;
         lastAnswerKeyText = "";
       } else {
         body.innerHTML = ak.map((item, i) => `
           <div class="ak-item">
-            <div style="font-size:0.74rem; color:#0369a1; font-weight:800;">${escapeHtml(item.lessonName || "")}</div>
+            <div style="font-size:0.74rem; color:#0369a1; font-weight:800;">${escapeHtml(item.lessonName || "")} ${item.type === "essay" ? `<span class="badge b-react">✍️ مقالي (${item.maxScore || 1} د)</span>` : (item.isTrueFalse ? `<span class="badge b-prog">✔️ صح/خطأ</span>` : "")}</div>
             <div class="ak-q">${i + 1}) ${escapeHtml(item.text)}</div>
             <div class="ak-ans">✅ ${escapeHtml(item.correctAnswer)}</div>
           </div>
@@ -7488,11 +7574,12 @@
       navigator.clipboard.writeText(lastAnswerKeyText).then(() => showToast("✅ تم نسخ نموذج الإجابة للواتساب!", "success")).catch(() => showToast("تعذر النسخ التلقائي", "error"));
     });
     document.getElementById("printAnswerKeyBtn").addEventListener("click", () => {
-      if (!lastAnswerKeyObj || !Array.isArray(lastAnswerKeyObj.answerKey) || !lastAnswerKeyObj.answerKey.length) { showToast("لا يوجد نموذج إجابة لطباعته.", "warn"); return; }
+      const effAk = lastAnswerKeyObj ? getEffectiveAnswerKeyForExam(lastAnswerKeyObj) : [];
+      if (!effAk.length) { showToast("لا يوجد نموذج إجابة لطباعته.", "warn"); return; }
       const ex = lastAnswerKeyObj;
       const win = window.open("", "_blank");
       if (!win) { showToast("يرجى السماح بالنوافذ المنبثقة للطباعة.", "warn"); return; }
-      const rowsHtml = ex.answerKey.map((item, i) => `<div class="q-row"><div class="q-txt"><strong>${i + 1})</strong> ${escapeHtml(item.text)}</div><div class="q-ans">✓ الإجابة الصحيحة: ${escapeHtml(item.correctAnswer)}</div></div>`).join("");
+      const rowsHtml = effAk.map((item, i) => `<div class="q-row"><div class="q-txt"><strong>${i + 1})</strong> ${escapeHtml(item.text)}</div><div class="q-ans">✓ الإجابة الصحيحة: ${escapeHtml(item.correctAnswer)}</div></div>`).join("");
       win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>نموذج الإجابة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#0f172a;line-height:1.65}.hdr{border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}.q-row{border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin-bottom:8px;page-break-inside:avoid}.q-ans{color:#15803d;font-weight:bold}@media print{.no-print{display:none}}</style></head><body><div class="no-print" style="margin-bottom:12px;"><button onclick="window.print()" style="padding:8px 18px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div><div class="hdr"><div><h2 style="margin:0;color:#0f766e;font-size:18px;">${escapeHtml(getBrandName())} — نموذج الإجابة</h2><p style="margin:4px 0 0;font-size:13px;">${escapeHtml(ex.examTitle)} (${escapeHtml(ex.gradeName || "")})</p></div><div style="text-align:left;font-size:13px;font-weight:bold;">${escapeHtml(getTeacherName())}<br/>${escapeHtml(getTeacherPhone())}</div></div>${rowsHtml}</body></html>`);
       win.document.close();
     });
@@ -10553,7 +10640,156 @@
       );
     });
 
-    // ---------- 4) EXAM QUESTIONS EDITOR (DELETE / EDIT / ADD / RE-GRADE) ----------
+    // ---------- 4) EXAM QUESTIONS EDITOR (MCQ / TRUE-FALSE / SMART ESSAY / RE-GRADE) ----------
+    function parseKeywordGroupsText(rawText) {
+      return String(rawText || "")
+        .split(/\r?\n/)
+        .map(ln => ln.trim())
+        .filter(Boolean)
+        .map(ln => ln.split(/\s*[|\/،,؛;]\s*/).map(s => s.trim()).filter(Boolean))
+        .filter(arr => arr.length > 0);
+    }
+
+    function formatKeywordGroupsToText(groups) {
+      if (!Array.isArray(groups)) return "";
+      return groups.map(g => Array.isArray(g) ? g.join(" | ") : String(g || "").trim()).filter(Boolean).join("\n");
+    }
+
+    function extractSmartKeywordsFromModelAnswer(modelText) {
+      const stop = new Set(["في","من","علي","على","الي","إلى","عن","ان","أن","إن","او","أو","هذا","هذه","هؤلاء","التي","الذي","الذين","هو","هي","هم","مع","بين","عند","كل","لان","لأن","لانه","لأنه","لانها","لأنها","بسبب","تكون","يكون","حيث","كما","ذلك","تلك","التى","الذى","ما","لا","لم","لن","قد","ثم","حتى","حتي"]);
+      const cleaned = String(modelText || "").replace(/[.,،؛:;!?؟()\[\]{}"'«»\-_/\\]+/g, " ").trim();
+      const rawWords = cleaned.split(/\s+/).filter(Boolean);
+      const seen = new Set();
+      const out = [];
+      rawWords.forEach((w) => {
+        const nw = normalizeArabic(w);
+        if (nw.length >= 3 && !stop.has(nw) && !seen.has(nw)) {
+          seen.add(nw);
+          out.push(w);
+        }
+      });
+      return out.slice(0, 6).join("\n");
+    }
+
+    function gradeFlexibleEssayDash(studentAnswer, qObj) {
+      if (typeof window.FAYROZ_GRADE_ESSAY === "function") {
+        return window.FAYROZ_GRADE_ESSAY(studentAnswer, qObj);
+      }
+      const normE = (s) => String(s || "")
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/[ىئ]/g, "ي").replace(/ؤ/g, "و")
+        .replace(/[.,،؛:;!?؟()\[\]{}"'«»\-_/\\+=*#@~`^|<>]+/g, " ")
+        .replace(/(.)\1{2,}/g, "$1").replace(/\s+/g, " ").trim().toLowerCase();
+      const stripPre = (w) => {
+        if (w.length >= 5 && /^(وال|بال|كال|فال|لل)/.test(w)) return w.slice(3);
+        if (w.length >= 4 && /^ال/.test(w)) return w.slice(2);
+        if (w.length >= 5 && /^[وبكفل]/.test(w)) return w.slice(1);
+        return w;
+      };
+      const editDist = (a, b, maxA) => {
+        if (a === b) return 0;
+        if (Math.abs(a.length - b.length) > maxA) return maxA + 1;
+        let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+          const cur = [i]; let rMin = i;
+          for (let j = 1; j <= b.length; j++) {
+            const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            cur[j] = v; if (v < rMin) rMin = v;
+          }
+          if (rMin > maxA) return maxA + 1;
+          prev = cur;
+        }
+        return prev[b.length];
+      };
+      const maxScore = Math.max(0.5, Number(qObj && qObj.maxScore) || 1);
+      const ansNorm = normE(studentAnswer);
+      const allowFuzzy = !(qObj && qObj.fuzzyTolerance === false);
+      const groups = Array.isArray(qObj && qObj.keywordGroups) && qObj.keywordGroups.length
+        ? qObj.keywordGroups
+        : parseKeywordGroupsText(extractSmartKeywordsFromModelAnswer(qObj && qObj.modelAnswer));
+      if (!ansNorm) return { score: 0, maxScore, pct: 0, isCorrect: false, isPartial: false, matchedGroups: [], missingGroups: groups.map(g => Array.isArray(g) ? g[0] : g) };
+      const ansWords = ansNorm.split(" ").filter(Boolean);
+      const wordMatch = (kw) => {
+        const k = normE(kw); if (!k) return false;
+        const ks = stripPre(k);
+        return ansWords.some((aw) => {
+          const as = stripPre(aw);
+          if (aw === k || as === ks) return true;
+          if (ks.length >= 3 && (aw.includes(ks) || (as.length >= 3 && ks.includes(as) && Math.abs(as.length - ks.length) <= 2))) return true;
+          if (allowFuzzy && ks.length >= 4 && as.length >= 4) {
+            const tol = ks.length >= 7 ? 2 : 1;
+            if (editDist(ks, as, tol) <= tol) return true;
+          }
+          return false;
+        });
+      };
+      const synMatch = (syn) => {
+        const sn = normE(syn); if (!sn) return false;
+        if (ansNorm.includes(sn)) return true;
+        const sw = sn.split(" ").filter(w => w.length >= 2);
+        if (sw.length <= 1) return wordMatch(sw[0] || sn);
+        const hits = sw.filter(wordMatch).length;
+        return hits >= Math.ceil(sw.length * 0.75);
+      };
+      const matchedGroups = [], missingGroups = [];
+      groups.forEach((syns) => {
+        const arr = Array.isArray(syns) ? syns : [syns];
+        const hit = arr.find(synMatch);
+        if (hit) matchedGroups.push(hit); else missingGroups.push(arr[0]);
+      });
+      if (!groups.length) return { score: maxScore, maxScore, pct: 100, isCorrect: true, isPartial: false, matchedGroups: [], missingGroups: [] };
+      const ratio = Math.min(1, matchedGroups.length / groups.length);
+      let earned = Math.min(maxScore, Math.round(ratio * maxScore * 2) / 2);
+      if (earned === 0 && matchedGroups.length > 0 && ratio >= 0.25) earned = 0.5;
+      return { score: earned, maxScore, pct: Math.round((earned / maxScore) * 100), isCorrect: earned >= maxScore, isPartial: earned > 0 && earned < maxScore, matchedGroups, missingGroups };
+    }
+
+    function getEffectiveAnswerKeyForExam(ex) {
+      if (!ex) return [];
+      const base = Array.isArray(ex.answerKey) ? ex.answerKey : [];
+      const ov = ex.questionOverrides || {};
+      const delSet = new Set((ov.deletedIds || []).map(String));
+      const edMap = ov.edited || {};
+      const added = Array.isArray(ov.added) ? ov.added : [];
+      const out = [];
+      base.forEach((item, idx) => {
+        const sid = String(item.id !== undefined ? item.id : (idx + 1));
+        if (delSet.has(sid)) return;
+        const ed = edMap[sid];
+        if (ed) {
+          const isEss = ed.type === "essay";
+          const corrAns = isEss
+            ? (ed.modelAnswer || ed.correctAnswer || "")
+            : (ed.correctAnswer || (Array.isArray(ed.options) ? ed.options[ed.correct] : "") || item.correctAnswer || "");
+          out.push({
+            ...item,
+            text: ed.text || item.text,
+            type: isEss ? "essay" : "mcq",
+            isTrueFalse: !isEss && !!ed.isTrueFalse,
+            maxScore: Number(ed.maxScore) || Number(item.maxScore) || 1,
+            correctAnswer: corrAns
+          });
+        } else {
+          out.push(item);
+        }
+      });
+      added.forEach((nq) => {
+        if (!nq || !nq.text || delSet.has(String(nq.id))) return;
+        const isEss = nq.type === "essay";
+        out.push({
+          id: nq.id,
+          type: isEss ? "essay" : "mcq",
+          isTrueFalse: !isEss && !!nq.isTrueFalse,
+          lessonName: nq.lessonName || "أسئلة إضافية",
+          maxScore: Number(nq.maxScore) || 1,
+          text: nq.text,
+          correctAnswer: isEss ? (nq.modelAnswer || "") : ((nq.options && nq.options[nq.correct]) || "")
+        });
+      });
+      return out;
+    }
+
     const questionEditorModal = document.getElementById("questionEditorModal");
     let draftQOverrides = { deletedIds: [], edited: {}, added: [] };
     let qeBaseQuestions = [];
@@ -10565,8 +10801,8 @@
       const edMap = draftQOverrides.edited || {};
       const addedList = Array.isArray(draftQOverrides.added) ? draftQOverrides.added : [];
       const allItems = [
-        ...qeBaseQuestions.map(q => ({ ...q, _isAdded: false })),
-        ...addedList.map(q => ({ ...q, _isAdded: true, correctAnswer: (q.options && q.options[q.correct]) || q.modelAnswer || "" }))
+        ...qeBaseQuestions.map((q, i) => ({ ...q, id: (q.id !== undefined && q.id !== null) ? q.id : (i + 1), _isAdded: false })),
+        ...addedList.map(q => ({ ...q, _isAdded: true, correctAnswer: q.type === "essay" ? (q.modelAnswer || "") : ((q.options && q.options[q.correct]) || "") }))
       ];
       if (!allItems.length) {
         body.innerHTML = `<div class="empty-state">افتح رابط الامتحان مرة واحدة أولاً ليرفع أسئلته هنا، أو أضف سؤالاً جديداً من الزر أعلاه.</div>`;
@@ -10577,40 +10813,92 @@
         const isDel = delSet.has(sid);
         const ed = edMap[sid] || null;
         const dispText = (ed && ed.text) || q.text || "";
-        const dispAns = (ed && ed.correctAnswer) || (ed && ed.options && ed.options[ed.correct]) || q.correctAnswer || "";
+        const effType = (ed && ed.type) || q.type || "mcq";
+        const effOpts = (ed && ed.options) || q.options || [];
+        const isEssQ = (effType === "essay");
+        const isTfQ = !isEssQ && ((ed && typeof ed.isTrueFalse === "boolean") ? ed.isTrueFalse : (q.isTrueFalse === true || (effOpts.length === 2 && /صح|خطأ|خطا/.test(effOpts.join(" ")))));
+        const dispAns = isEssQ
+          ? ((ed && ed.modelAnswer) || q.modelAnswer || q.correctAnswer || "")
+          : ((ed && ed.correctAnswer) || (ed && ed.options && ed.options[ed.correct]) || q.correctAnswer || "");
+        const effKwGroups = (ed && Array.isArray(ed.keywordGroups)) ? ed.keywordGroups : (Array.isArray(q.keywordGroups) ? q.keywordGroups : (Array.isArray(q.keywords) ? q.keywords : []));
+        const effMaxScore = Number((ed && ed.maxScore) || q.maxScore) || (isEssQ ? 2 : 1);
+        const effFuzzy = (ed && typeof ed.fuzzyTolerance === "boolean") ? ed.fuzzyTolerance : (q.fuzzyTolerance !== false);
+
         const isEditing = qeEditingId === sid;
         let editHtml = "";
-        const effOpts = (ed && ed.options) || q.options || [];
-        const isTfQ = (ed && typeof ed.isTrueFalse === "boolean") ? ed.isTrueFalse : (q.isTrueFalse === true || (effOpts.length === 2 && /صح|خطأ|خطا/.test(effOpts.join(" "))));
         if (isEditing) {
+          const initMode = isEssQ ? "essay" : (isTfQ ? "tf" : "mcq");
           const curOpts = effOpts.length ? effOpts : [dispAns, "", "", ""];
           const curCorr = ed ? (Number(ed.correct) || 0) : (Number(q.correct) || 0);
           editHtml = `
-            <div class="qe-edit-form" data-tf-mode="${isTfQ ? "1" : "0"}">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                <span style="font-size:0.76rem; font-weight:900; color:#0f766e;">✏️ عدّل نص السؤال بحرية (يمكنك صياغته ليلائم صح وخطأ):</span>
-                <button type="button" class="btn btn-sm btn-amber qe-toggle-tf-btn">${isTfQ ? "🔄 تحويل لـ 4 اختيارات" : "🔄 تحويل لـ ✔️ صح / ❌ خطأ"}</button>
+            <div class="qe-edit-form" data-ed-mode="${initMode}" data-orig-text="${escapeHtml(q.text || "")}">
+              <div class="qe-ed-type-tabs">
+                <button type="button" class="qe-ed-type-btn ${initMode === "mcq" ? "active" : ""}" data-t="mcq">📝 أختر (4)</button>
+                <button type="button" class="qe-ed-type-btn ${initMode === "tf" ? "active" : ""}" data-t="tf">✔️ صح / ❌ خطأ</button>
+                <button type="button" class="qe-ed-type-btn ${initMode === "essay" ? "active" : ""}" data-t="essay">✍️ مقالي ذكي</button>
               </div>
-              <textarea class="qe-ed-text" style="min-height:66px; margin-bottom:0;">${escapeHtml(dispText)}</textarea>
-              <div class="qe-ed-opts-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-                <input type="text" class="input qe-ed-o0" value="${escapeHtml(isTfQ ? (curOpts[0] || "✔️ صح") : (curOpts[0] || ""))}" placeholder="الاختيار أ" ${isTfQ ? "readonly" : ""} />
-                <input type="text" class="input qe-ed-o1" value="${escapeHtml(isTfQ ? (curOpts[1] || "❌ خطأ") : (curOpts[1] || ""))}" placeholder="الاختيار ب" ${isTfQ ? "readonly" : ""} />
-                <input type="text" class="input qe-ed-o2 ${isTfQ ? "hidden" : ""}" value="${escapeHtml(isTfQ ? "" : (curOpts[2] || ""))}" placeholder="الاختيار جـ" />
-                <input type="text" class="input qe-ed-o3 ${isTfQ ? "hidden" : ""}" value="${escapeHtml(isTfQ ? "" : (curOpts[3] || ""))}" placeholder="الاختيار د" />
+              <textarea class="qe-ed-text" style="min-height:66px; margin-bottom:0;" placeholder="اكتب نص السؤال هنا...">${escapeHtml(dispText)}</textarea>
+
+              <!-- قسم الأختر / صح وخطأ -->
+              <div class="qe-ed-mcq-wrap ${initMode === "essay" ? "hidden" : ""}" style="display:flex; flex-direction:column; gap:6px;">
+                <div class="qe-ed-opts-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                  <input type="text" class="input qe-ed-o0" value="${escapeHtml(initMode === "tf" ? (curOpts[0] || "✔️ صح") : (curOpts[0] || ""))}" placeholder="الاختيار أ" ${initMode === "tf" ? "readonly" : ""} />
+                  <input type="text" class="input qe-ed-o1" value="${escapeHtml(initMode === "tf" ? (curOpts[1] || "❌ خطأ") : (curOpts[1] || ""))}" placeholder="الاختيار ب" ${initMode === "tf" ? "readonly" : ""} />
+                  <input type="text" class="input qe-ed-o2 ${initMode === "tf" ? "hidden" : ""}" value="${escapeHtml(initMode === "tf" ? "" : (curOpts[2] || ""))}" placeholder="الاختيار جـ" />
+                  <input type="text" class="input qe-ed-o3 ${initMode === "tf" ? "hidden" : ""}" value="${escapeHtml(initMode === "tf" ? "" : (curOpts[3] || ""))}" placeholder="الاختيار د" />
+                </div>
+                <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+                  <label style="font-size:0.78rem; font-weight:800;">الإجابة الصحيحة:</label>
+                  <select class="input qe-ed-corr" style="width:auto; padding:4px 8px;">
+                    ${initMode === "tf"
+                      ? `<option value="0" ${curCorr === 0 ? "selected" : ""}>✔️ صح</option><option value="1" ${curCorr === 1 ? "selected" : ""}>❌ خطأ</option>`
+                      : `<option value="0" ${curCorr === 0 ? "selected" : ""}>أ</option><option value="1" ${curCorr === 1 ? "selected" : ""}>ب</option><option value="2" ${curCorr === 2 ? "selected" : ""}>جـ</option><option value="3" ${curCorr === 3 ? "selected" : ""}>د</option>`}
+                  </select>
+                </div>
               </div>
-              <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
-                <label style="font-size:0.78rem; font-weight:800;">الإجابة الصحيحة:</label>
-                <select class="input qe-ed-corr" style="width:auto; padding:4px 8px;">
-                  ${isTfQ
-                    ? `<option value="0" ${curCorr === 0 ? "selected" : ""}>✔️ صح</option><option value="1" ${curCorr === 1 ? "selected" : ""}>❌ خطأ</option>`
-                    : `<option value="0" ${curCorr === 0 ? "selected" : ""}>أ</option><option value="1" ${curCorr === 1 ? "selected" : ""}>ب</option><option value="2" ${curCorr === 2 ? "selected" : ""}>جـ</option><option value="3" ${curCorr === 3 ? "selected" : ""}>د</option>`}
-                </select>
+
+              <!-- قسم المقالي الذكي (مرادفات + تسامح إملائي + اختبار مباشر) -->
+              <div class="qe-ed-essay-wrap qe-essay-box ${initMode === "essay" ? "" : "hidden"}">
+                <div style="font-size:0.76rem; font-weight:900; color:#5b21b6;">✍️ تحويل السؤال لمقالي ذكي (لا يُشترط تطابق النص الحرفي):</div>
+                <textarea class="qe-ed-model" style="min-height:56px; margin-bottom:0; font-size:0.83rem;" placeholder="الإجابة النموذجية الكاملة...">${escapeHtml(isEssQ ? dispAns : (q.correctAnswer || ""))}</textarea>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px;">
+                  <span style="font-size:0.73rem; font-weight:800; color:#4c1d95;">🔑 الكلمات المفتاحية والمرادفات (كل سطر = فكرة، وافصل المرادفات بـ <code dir="ltr">|</code>):</span>
+                  <button type="button" class="btn btn-sm btn-outline qe-ed-extract-kw">⚡ استخراج من النموذجية</button>
+                </div>
+                <textarea class="qe-ed-keywords" style="min-height:74px; margin-bottom:0; font-size:0.81rem;" placeholder="مثال:&#10;التسخين | الحرارة | رفع درجة الحرارة&#10;تزداد | زيادة | ارتفاع | سرعة التصادمات">${escapeHtml(formatKeywordGroupsToText(effKwGroups))}</textarea>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                  <label style="font-size:0.77rem; font-weight:800;">الدرجة القصوى:</label>
+                  <select class="input qe-ed-maxscore" style="width:auto; padding:4px 8px; font-size:0.79rem;">
+                    ${[1, 1.5, 2, 3, 4, 5].map(v => `<option value="${v}" ${effMaxScore === v ? "selected" : ""}>${v} درجة</option>`).join("")}
+                  </select>
+                  <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.75rem; font-weight:800; color:#4c1d95; cursor:pointer;">
+                    <input type="checkbox" class="qe-ed-fuzzy" ${effFuzzy ? "checked" : ""} style="width:15px;height:15px;accent-color:#7c3aed;" />
+                    <span>✨ تسامح إملائي ذكي (حروف/همزات/ال)</span>
+                  </label>
+                </div>
+                <div class="qe-essay-test-row">
+                  <input type="text" class="input qe-ed-test-inp" style="flex:1; min-width:140px; padding:4px 8px; font-size:0.78rem;" placeholder="🧪 جرّب إجابة طالب بأخطاء إملائية أو مرادفات..." />
+                  <button type="button" class="btn btn-sm btn-violet qe-ed-test-btn">🧪 اختبر</button>
+                </div>
+                <div class="qe-essay-test-out qe-ed-test-out hidden"></div>
+              </div>
+
+              <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap; padding-top:4px;">
                 <button type="button" class="btn btn-success btn-sm qe-apply-ed" data-id="${escapeHtml(sid)}">✓ تطبيق التعديل</button>
+                ${ed && !q._isAdded ? `<button type="button" class="btn btn-amber btn-sm qe-undo-ed" data-id="${escapeHtml(sid)}">↩️ استعادة الأصل</button>` : ""}
                 <button type="button" class="btn btn-soft btn-sm qe-cancel-ed">إلغاء</button>
               </div>
             </div>`;
         }
-        return `<div class="qe-item ${isDel ? "deleted" : ""} ${q._isAdded ? "added" : ""}"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div style="font-weight:800; font-size:0.85rem; color:#0f172a; line-height:1.5;">${idx + 1}) ${escapeHtml(dispText)} ${isTfQ ? `<span class="badge b-prog">✔️ صح/خطأ</span>` : ""} ${isDel ? `<span class="badge b-weak">محذوف</span>` : ""} ${ed ? `<span class="badge b-react">معدّل</span>` : ""} ${q._isAdded ? `<span class="badge b-done">مُضاف</span>` : ""}</div><div style="display:flex; gap:5px; flex-shrink:0;">${!isDel ? `<button type="button" class="btn btn-sm btn-outline qe-edit-btn" data-id="${escapeHtml(sid)}">✏️</button>` : ""}<button type="button" class="btn btn-sm ${isDel ? "btn-wa-sm" : "btn-danger-sm"} qe-del-btn" data-id="${escapeHtml(sid)}" data-added="${q._isAdded ? "1" : "0"}">${isDel ? "↩️ استعادة" : "🗑️ حذف"}</button></div></div><div style="font-size:0.79rem; font-weight:800; color:#15803d; margin-top:4px;">✅ ${escapeHtml(dispAns)}</div>${editHtml}</div>`;
+
+        const typeBadge = isEssQ
+          ? `<span class="badge b-react">✍️ مقالي ذكي (${effMaxScore} د)</span>`
+          : (isTfQ ? `<span class="badge b-prog">✔️ صح/خطأ</span>` : "");
+        const kwPreviewHtml = (isEssQ && effKwGroups.length)
+          ? `<div style="font-size:0.72rem; color:#6d28d9; font-weight:800; margin-top:3px;">🔑 أفكار التصحيح (${effKwGroups.length}): ${escapeHtml(effKwGroups.map(g => Array.isArray(g) ? g.join(" / ") : g).join("  •  "))}</div>`
+          : "";
+
+        return `<div class="qe-item ${isDel ? "deleted" : ""} ${q._isAdded ? "added" : ""}"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div style="font-weight:800; font-size:0.85rem; color:#0f172a; line-height:1.5;">${idx + 1}) ${escapeHtml(dispText)} ${typeBadge} ${isDel ? `<span class="badge b-weak">محذوف</span>` : ""} ${ed ? `<span class="badge b-react">معدّل</span>` : ""} ${q._isAdded ? `<span class="badge b-done">مُضاف</span>` : ""}</div><div style="display:flex; gap:5px; flex-shrink:0;">${!isDel ? `<button type="button" class="btn btn-sm btn-outline qe-edit-btn" data-id="${escapeHtml(sid)}">✏️</button>` : ""}<button type="button" class="btn btn-sm ${isDel ? "btn-wa-sm" : "btn-danger-sm"} qe-del-btn" data-id="${escapeHtml(sid)}" data-added="${q._isAdded ? "1" : "0"}">${isDel ? "↩️ استعادة" : "🗑️ حذف"}</button></div></div><div style="font-size:0.79rem; font-weight:800; color:#15803d; margin-top:4px;">✅ ${escapeHtml(dispAns)}</div>${kwPreviewHtml}${editHtml}</div>`;
       }).join("");
 
       body.querySelectorAll(".qe-del-btn").forEach((b) => {
@@ -10626,52 +10914,143 @@
       });
       body.querySelectorAll(".qe-edit-btn").forEach((b) => b.addEventListener("click", () => { qeEditingId = b.getAttribute("data-id"); renderQuestionEditorList(); }));
       body.querySelectorAll(".qe-cancel-ed").forEach((b) => b.addEventListener("click", () => { qeEditingId = null; renderQuestionEditorList(); }));
-      body.querySelectorAll(".qe-toggle-tf-btn").forEach((b) => {
+      body.querySelectorAll(".qe-undo-ed").forEach((b) => {
         b.addEventListener("click", () => {
-          const form = b.closest(".qe-edit-form");
-          const toTf = form.getAttribute("data-tf-mode") !== "1";
-          form.setAttribute("data-tf-mode", toTf ? "1" : "0");
-          b.textContent = toTf ? "🔄 تحويل لـ 4 اختيارات" : "🔄 تحويل لـ ✔️ صح / ❌ خطأ";
-          const o0 = form.querySelector(".qe-ed-o0");
-          const o1 = form.querySelector(".qe-ed-o1");
-          const o2 = form.querySelector(".qe-ed-o2");
-          const o3 = form.querySelector(".qe-ed-o3");
-          const corrSel = form.querySelector(".qe-ed-corr");
-          if (toTf) {
-            o0.value = "✔️ صح"; o0.readOnly = true;
-            o1.value = "❌ خطأ"; o1.readOnly = true;
-            o2.value = ""; o2.classList.add("hidden");
-            o3.value = ""; o3.classList.add("hidden");
-            corrSel.innerHTML = `<option value="0">✔️ صح</option><option value="1">❌ خطأ</option>`;
-            corrSel.value = "0";
-            const ta = form.querySelector(".qe-ed-text");
-            if (ta) { ta.focus(); }
-            showToast("✔️ تم تحويل السؤال إلى صح وخطأ — يمكنك تعديل نص السؤال أعلاه وتحديد الإجابة الصحيحة!", "info");
+          const sid = b.getAttribute("data-id");
+          if (draftQOverrides.edited) delete draftQOverrides.edited[sid];
+          qeEditingId = null;
+          renderQuestionEditorList();
+          showToast("↩️ تم إرجاع السؤال لأصله — اضغط «حفظ التعديلات في السحابة»", "info");
+        });
+      });
+
+      body.querySelectorAll(".qe-ed-type-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const form = btn.closest(".qe-edit-form");
+          const targetT = btn.getAttribute("data-t");
+          form.setAttribute("data-ed-mode", targetT);
+          form.querySelectorAll(".qe-ed-type-btn").forEach(x => x.classList.toggle("active", x === btn));
+          const mcqWrap = form.querySelector(".qe-ed-mcq-wrap");
+          const essWrap = form.querySelector(".qe-ed-essay-wrap");
+          mcqWrap.classList.toggle("hidden", targetT === "essay");
+          essWrap.classList.toggle("hidden", targetT !== "essay");
+          if (targetT !== "essay") {
+            const o0 = form.querySelector(".qe-ed-o0");
+            const o1 = form.querySelector(".qe-ed-o1");
+            const o2 = form.querySelector(".qe-ed-o2");
+            const o3 = form.querySelector(".qe-ed-o3");
+            const corrSel = form.querySelector(".qe-ed-corr");
+            if (targetT === "tf") {
+              o0.value = "✔️ صح"; o0.readOnly = true;
+              o1.value = "❌ خطأ"; o1.readOnly = true;
+              o2.value = ""; o2.classList.add("hidden");
+              o3.value = ""; o3.classList.add("hidden");
+              corrSel.innerHTML = `<option value="0">✔️ صح</option><option value="1">❌ خطأ</option>`;
+              corrSel.value = "0";
+            } else {
+              if (o0.value === "✔️ صح") o0.value = "";
+              if (o1.value === "❌ خطأ") o1.value = "";
+              o0.readOnly = false; o1.readOnly = false;
+              o2.classList.remove("hidden"); o3.classList.remove("hidden");
+              corrSel.innerHTML = `<option value="0">أ</option><option value="1">ب</option><option value="2">جـ</option><option value="3">د</option>`;
+            }
           } else {
-            o0.value = ""; o0.readOnly = false;
-            o1.value = ""; o1.readOnly = false;
-            o2.classList.remove("hidden");
-            o3.classList.remove("hidden");
-            corrSel.innerHTML = `<option value="0">أ</option><option value="1">ب</option><option value="2">جـ</option><option value="3">د</option>`;
+            const kwBox = form.querySelector(".qe-ed-keywords");
+            const modBox = form.querySelector(".qe-ed-model");
+            if (kwBox && !kwBox.value.trim() && modBox && modBox.value.trim()) {
+              kwBox.value = extractSmartKeywordsFromModelAnswer(modBox.value);
+            }
           }
         });
       });
+
+      body.querySelectorAll(".qe-ed-extract-kw").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const form = btn.closest(".qe-edit-form");
+          const modVal = form.querySelector(".qe-ed-model").value.trim();
+          if (!modVal) { showToast("⚠️ اكتب الإجابة النموذجية أولاً ثم اضغط استخراج.", "warn"); return; }
+          form.querySelector(".qe-ed-keywords").value = extractSmartKeywordsFromModelAnswer(modVal);
+          showToast("⚡ تم استخراج الكلمات الأساسية — يمكنك إضافة المرادفات بعلامة | في كل سطر!", "success");
+        });
+      });
+
+      body.querySelectorAll(".qe-ed-test-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const form = btn.closest(".qe-edit-form");
+          const sampleAns = form.querySelector(".qe-ed-test-inp").value.trim();
+          const modVal = form.querySelector(".qe-ed-model").value.trim();
+          const kwGroups = parseKeywordGroupsText(form.querySelector(".qe-ed-keywords").value);
+          const maxSc = parseFloat(form.querySelector(".qe-ed-maxscore").value) || 2;
+          const fuzzy = form.querySelector(".qe-ed-fuzzy").checked;
+          const res = gradeFlexibleEssayDash(sampleAns, { modelAnswer: modVal, keywordGroups: kwGroups, maxScore: maxSc, fuzzyTolerance: fuzzy });
+          const out = form.querySelector(".qe-ed-test-out");
+          out.classList.remove("hidden");
+          out.style.background = res.isCorrect ? "#f0fdf4" : (res.isPartial ? "#fffbeb" : "#fef2f2");
+          out.style.color = res.isCorrect ? "#166534" : (res.isPartial ? "#92400e" : "#991b1b");
+          out.innerHTML = `${res.isCorrect ? "✅ إجابة كاملة" : (res.isPartial ? "🌗 درجة جزئية" : "❌ غير مطابقة")} — <strong>الدرجة: ${res.score} / ${res.maxScore} (${res.pct}%)</strong>` +
+            (res.matchedGroups.length ? `<br/>✔️ طابق: ${escapeHtml(res.matchedGroups.join(" ، "))}` : "") +
+            (res.missingGroups.length ? `<br/>⚠️ ناقص: ${escapeHtml(res.missingGroups.join(" ، "))}` : "");
+        });
+      });
+
       body.querySelectorAll(".qe-apply-ed").forEach((b) => {
         b.addEventListener("click", () => {
           const sid = b.getAttribute("data-id");
           const card = b.closest(".qe-item");
           const form = card.querySelector(".qe-edit-form");
-          const isTfMode = form && form.getAttribute("data-tf-mode") === "1";
+          const mode = (form && form.getAttribute("data-ed-mode")) || "mcq";
+          const origText = (form && form.getAttribute("data-orig-text")) || "";
           const txt = card.querySelector(".qe-ed-text").value.trim();
+          if (!txt) { showToast("اكتب نص السؤال أولاً", "warn"); return; }
+
+          const addedItem = (draftQOverrides.added || []).find(x => String(x.id) === sid);
+          if (mode === "essay") {
+            const modelAns = card.querySelector(".qe-ed-model").value.trim();
+            const kwGroups = parseKeywordGroupsText(card.querySelector(".qe-ed-keywords").value);
+            const maxSc = parseFloat(card.querySelector(".qe-ed-maxscore").value) || 2;
+            const fuzzy = card.querySelector(".qe-ed-fuzzy").checked;
+            if (!modelAns && !kwGroups.length) {
+              showToast("⚠️ اكتب الإجابة النموذجية أو الكلمات المفتاحية للمقالي.", "warn");
+              return;
+            }
+            const finalKw = kwGroups.length ? kwGroups : parseKeywordGroupsText(extractSmartKeywordsFromModelAnswer(modelAns));
+            const essObj = {
+              type: "essay",
+              isTrueFalse: false,
+              text: txt,
+              originalText: origText,
+              options: [],
+              modelAnswer: modelAns || finalKw.map(g => g[0]).join(" — "),
+              correctAnswer: modelAns || finalKw.map(g => g[0]).join(" — "),
+              keywordGroups: finalKw,
+              keywords: finalKw,
+              maxScore: maxSc,
+              fuzzyTolerance: fuzzy
+            };
+            if (addedItem) Object.assign(addedItem, essObj);
+            else { draftQOverrides.edited = draftQOverrides.edited || {}; draftQOverrides.edited[sid] = essObj; }
+            qeEditingId = null; renderQuestionEditorList();
+            showToast("✍️ تم تحويل السؤال لمقالي ذكي — اضغط «حفظ التعديلات في السحابة»!", "success");
+            return;
+          }
+
+          const isTfMode = (mode === "tf");
           const opts = isTfMode
             ? ["✔️ صح", "❌ خطأ"]
             : [0,1,2,3].map(i => card.querySelector(`.qe-ed-o${i}`).value.trim()).filter(Boolean);
           const corr = Math.min(Math.max(0, opts.length - 1), Math.max(0, parseInt(card.querySelector(".qe-ed-corr").value, 10) || 0));
-          if (!txt) { showToast("اكتب نص السؤال أولاً", "warn"); return; }
           if (!isTfMode && opts.length < 2) { showToast("⚠️ أدخل اختيارين على الأقل أو حوّل السؤال لـ صح وخطأ", "warn"); return; }
-          const addedItem = (draftQOverrides.added || []).find(x => String(x.id) === sid);
-          if (addedItem) { addedItem.text = txt; addedItem.options = opts; addedItem.correct = corr; addedItem.isTrueFalse = isTfMode; }
-          else { draftQOverrides.edited = draftQOverrides.edited || {}; draftQOverrides.edited[sid] = { text: txt, options: opts, correct: corr, isTrueFalse: isTfMode, correctAnswer: opts[corr] || "" }; }
+          const mcqObj = {
+            type: "mcq",
+            text: txt,
+            originalText: origText,
+            options: opts,
+            correct: corr,
+            isTrueFalse: isTfMode,
+            correctAnswer: opts[corr] || ""
+          };
+          if (addedItem) Object.assign(addedItem, mcqObj);
+          else { draftQOverrides.edited = draftQOverrides.edited || {}; draftQOverrides.edited[sid] = mcqObj; }
           qeEditingId = null; renderQuestionEditorList();
           showToast("✓ تم تعديل السؤال — اضغط «حفظ التعديلات في السحابة»", "info");
         });
@@ -10691,6 +11070,7 @@
       questionEditorModal.classList.remove("hidden");
     });
     document.getElementById("closeQuestionEditorBtn").addEventListener("click", () => questionEditorModal.classList.add("hidden"));
+
     let qeAddMode = "mcq";
     function setQeAddMode(mode) {
       qeAddMode = mode || "mcq";
@@ -10698,11 +11078,15 @@
       document.getElementById("qeSingleAddWrap").classList.toggle("hidden", qeAddMode === "bulk");
       document.getElementById("qeBulkAddWrap").classList.toggle("hidden", qeAddMode !== "bulk");
       document.getElementById("qeNewMcqOptsGrid").classList.toggle("hidden", qeAddMode !== "mcq");
+      document.getElementById("qeNewEssayWrap").classList.toggle("hidden", qeAddMode !== "essay");
+      document.getElementById("qeNewCorrLbl").classList.toggle("hidden", qeAddMode === "essay");
       document.getElementById("qeNewCorrect").classList.toggle("hidden", qeAddMode !== "mcq");
       document.getElementById("qeNewTfCorrect").classList.toggle("hidden", qeAddMode !== "tf");
       document.getElementById("qeNewText").placeholder = qeAddMode === "tf"
         ? "اكتب عبارة «صح أم خطأ» هنا (مثال: تزداد سرعة التفاعل برفع درجة الحرارة)..."
-        : "اكتب نص السؤال الجديد هنا...";
+        : (qeAddMode === "essay"
+          ? "اكتب نص السؤال المقالي هنا (مثال: علل: تزداد سرعة التفاعل الكيميائي برفع درجة الحرارة؟)..."
+          : "اكتب نص السؤال الجديد هنا...");
     }
     document.querySelectorAll("#qeAddModeTabs .qe-mode-tab").forEach((b) => {
       b.addEventListener("click", () => setQeAddMode(b.getAttribute("data-qemode")));
@@ -10710,6 +11094,30 @@
     document.getElementById("qeToggleAddBtn").addEventListener("click", () => document.getElementById("qeAddForm").classList.toggle("hidden"));
     document.getElementById("qeCancelAddBtn").addEventListener("click", () => document.getElementById("qeAddForm").classList.add("hidden"));
     document.getElementById("qeCancelBulkBtn").addEventListener("click", () => document.getElementById("qeAddForm").classList.add("hidden"));
+
+    document.getElementById("qeNewExtractKwBtn").addEventListener("click", () => {
+      const m = document.getElementById("qeNewEssayModel").value.trim();
+      if (!m) { showToast("⚠️ اكتب الإجابة النموذجية أولاً.", "warn"); return; }
+      document.getElementById("qeNewEssayKeywords").value = extractSmartKeywordsFromModelAnswer(m);
+      showToast("⚡ تم استخراج الكلمات الأساسية — أضف المرادفات بعلامة | في كل سطر!", "success");
+    });
+
+    document.getElementById("qeNewEssayTestBtn").addEventListener("click", () => {
+      const ans = document.getElementById("qeNewEssayTestInp").value.trim();
+      const mod = document.getElementById("qeNewEssayModel").value.trim();
+      const kws = parseKeywordGroupsText(document.getElementById("qeNewEssayKeywords").value);
+      const mx = parseFloat(document.getElementById("qeNewEssayMaxScore").value) || 2;
+      const fz = document.getElementById("qeNewEssayFuzzyChk").checked;
+      const res = gradeFlexibleEssayDash(ans, { modelAnswer: mod, keywordGroups: kws, maxScore: mx, fuzzyTolerance: fz });
+      const out = document.getElementById("qeNewEssayTestOut");
+      out.classList.remove("hidden");
+      out.style.background = res.isCorrect ? "#f0fdf4" : (res.isPartial ? "#fffbeb" : "#fef2f2");
+      out.style.color = res.isCorrect ? "#166534" : (res.isPartial ? "#92400e" : "#991b1b");
+      out.innerHTML = `${res.isCorrect ? "✅ إجابة كاملة" : (res.isPartial ? "🌗 درجة جزئية" : "❌ غير مطابقة")} — <strong>الدرجة: ${res.score} / ${res.maxScore} (${res.pct}%)</strong>` +
+        (res.matchedGroups.length ? `<br/>✔️ طابق: ${escapeHtml(res.matchedGroups.join(" ، "))}` : "") +
+        (res.missingGroups.length ? `<br/>⚠️ ناقص: ${escapeHtml(res.missingGroups.join(" ، "))}` : "");
+    });
+
     document.getElementById("qeConfirmAddBtn").addEventListener("click", () => {
       const txt = document.getElementById("qeNewText").value.trim();
       const lName = document.getElementById("qeNewLesson").value.trim() || "أسئلة إضافية";
@@ -10724,6 +11132,25 @@
         showToast("✔️ تمت إضافة سؤال «صح وخطأ» — اضغط «حفظ التعديلات في السحابة»", "success");
         return;
       }
+      if (qeAddMode === "essay") {
+        const mod = document.getElementById("qeNewEssayModel").value.trim();
+        const kwGroups = parseKeywordGroupsText(document.getElementById("qeNewEssayKeywords").value);
+        const mx = parseFloat(document.getElementById("qeNewEssayMaxScore").value) || 2;
+        const fz = document.getElementById("qeNewEssayFuzzyChk").checked;
+        if (!txt || (!mod && !kwGroups.length)) { showToast("⚠️ اكتب نص السؤال المقالي والإجابة النموذجية أو الكلمات المفتاحية.", "warn"); return; }
+        const finalKw = kwGroups.length ? kwGroups : parseKeywordGroupsText(extractSmartKeywordsFromModelAnswer(mod));
+        draftQOverrides.added.push({
+          id: "custom_essay_" + Date.now(), type: "essay", isTrueFalse: false, lesson: 1, lessonName: lName,
+          maxScore: mx, text: txt, options: [], modelAnswer: mod || finalKw.map(g => g[0]).join(" — "),
+          keywordGroups: finalKw, keywords: finalKw, fuzzyTolerance: fz
+        });
+        ["qeNewText", "qeNewEssayModel", "qeNewEssayKeywords", "qeNewEssayTestInp"].forEach(id => { document.getElementById(id).value = ""; });
+        document.getElementById("qeNewEssayTestOut").classList.add("hidden");
+        document.getElementById("qeAddForm").classList.add("hidden");
+        renderQuestionEditorList();
+        showToast("✍️ تمت إضافة سؤال «مقالي ذكي» — اضغط «حفظ التعديلات في السحابة»", "success");
+        return;
+      }
       const opts = [0,1,2,3].map(i => document.getElementById(`qeNewOpt${i}`).value.trim());
       const corr = parseInt(document.getElementById("qeNewCorrect").value, 10) || 0;
       if (!txt || opts.some(o => !o)) { showToast("⚠️ اكتب نص السؤال والاختيارات الأربعة كاملة.", "warn"); return; }
@@ -10733,6 +11160,7 @@
       renderQuestionEditorList();
       showToast("✅ تمت إضافة السؤال — اضغط «حفظ التعديلات في السحابة»", "success");
     });
+
     document.getElementById("qeConfirmBulkBtn").addEventListener("click", () => {
       const raw = document.getElementById("qeBulkTextarea").value.trim();
       const lName = document.getElementById("qeNewLesson").value.trim() || "أسئلة إضافية";
@@ -10741,6 +11169,23 @@
       const addedNow = [];
       const baseTs = Date.now();
       lines.forEach((ln, idx) => {
+        if (/^مقالي\s*[:：]/.test(ln)) {
+          const clean = ln.replace(/^مقالي\s*[:：]\s*/, "");
+          const parts = clean.split(/\s*\|\s*/).map(p => p.trim()).filter(Boolean);
+          if (parts.length >= 2) {
+            const qTxt = parts[0];
+            const modA = parts[1];
+            const kwRaw = parts[2] || "";
+            const kwGroups = kwRaw
+              ? kwRaw.split(/\s*[؛;]\s*/).map(g => g.split(/\s*[\/،,]\s*/).map(x => x.trim()).filter(Boolean)).filter(a => a.length)
+              : parseKeywordGroupsText(extractSmartKeywordsFromModelAnswer(modA));
+            addedNow.push({
+              id: `custom_essay_${baseTs}_${idx}`, type: "essay", isTrueFalse: false, lesson: 1, lessonName: lName,
+              maxScore: 2, text: qTxt, options: [], modelAnswer: modA, keywordGroups: kwGroups, keywords: kwGroups, fuzzyTolerance: true
+            });
+          }
+          return;
+        }
         const parts = ln.split(/\s*\|\s*/).map(p => p.trim()).filter(Boolean);
         if (parts.length === 2) {
           const ansNorm = normalizeArabic(parts[1]);
@@ -10765,15 +11210,32 @@
       renderQuestionEditorList();
       showToast(`⚡ تمت إضافة (${addedNow.length}) سؤال بنجاح — اضغط «حفظ التعديلات في السحابة»!`, "success");
     });
+
+    // حفظ نظيف في Firestore يستبدل خريطة questionOverrides بالكامل (لمنع بقاء تعديلات قديمة محذوفة!)
     document.getElementById("qeSaveAllBtn").addEventListener("click", async () => {
       if (!db || !activeExamId) return;
-      await updateSelectedExamCatalog({ questionOverrides: draftQOverrides }, "✅ تم حفظ تعديلات الأسئلة في السحابة وتطبيقها فوراً!");
+      const docRef = db.collection(COLS.catalog).doc(activeExamId);
+      const cleanPayload = {
+        deletedIds: Array.isArray(draftQOverrides.deletedIds) ? draftQOverrides.deletedIds : [],
+        edited: (draftQOverrides.edited && typeof draftQOverrides.edited === "object") ? draftQOverrides.edited : {},
+        added: Array.isArray(draftQOverrides.added) ? draftQOverrides.added : []
+      };
+      try {
+        await docRef.update({
+          questionOverrides: cleanPayload,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast("✅ تم حفظ تعديلات الأسئلة في السحابة وتطبيقها فوراً!", "success");
+      } catch (e) {
+        await updateSelectedExamCatalog({ questionOverrides: cleanPayload }, "✅ تم حفظ تعديلات الأسئلة في السحابة وتطبيقها فوراً!");
+      }
     });
+
     document.getElementById("qeRegradeBtn").addEventListener("click", async () => {
       if (!db || !activeExamId) return;
       const rows = allSubmissions.filter(s => s.examId === activeExamId && s.status === "completed" && Array.isArray(s.reviewItems) && s.reviewItems.length > 0);
       if (!rows.length) { showToast("لا توجد تسليمات مكتملة بتفاصيل أسئلة لإعادة تصحيحها.", "info"); return; }
-      const ok = await showConfirm({ title: "إعادة تصحيح درجات الطلاب السابقين", message: `سيتم إعادة حساب درجات (${rows.length}) طالب بناءً على الأسئلة المحذوفة والإجابات المعدّلة حالياً. هل تريد المتابعة؟`, confirmText: "🔄 إعادة التصحيح الآن", icon: "🔄" });
+      const ok = await showConfirm({ title: "إعادة تصحيح درجات الطلاب السابقين", message: `سيتم إعادة حساب درجات (${rows.length}) طالب بناءً على الأسئلة المحذوفة والإجابات المعدّلة والمرادفات المقالية الجديدة. هل تريد المتابعة؟`, confirmText: "🔄 إعادة التصحيح الآن", icon: "🔄" });
       if (!ok) return;
       const delSet = new Set((draftQOverrides.deletedIds || []).map(String));
       const edMap = draftQOverrides.edited || {};
@@ -10784,11 +11246,24 @@
             let newScore = 0, newTotal = 0; const newWrong = [];
             const newRev = (r.reviewItems || []).filter(it => !delSet.has(String(it.id))).map((it) => {
               const ed = edMap[String(it.id)];
+              const isEss = (it.type === "essay") || (ed && ed.type === "essay");
+              if (isEss) {
+                const maxSc = Number((ed && ed.maxScore) || it.maxScore) || 1;
+                const resE = ed
+                  ? gradeFlexibleEssayDash(it.userAnswer || "", ed)
+                  : { score: (it.score !== undefined ? Number(it.score) : (it.isCorrect ? maxSc : 0)), maxScore: maxSc, isCorrect: !!it.isCorrect };
+                newTotal += resE.maxScore;
+                newScore += resE.score;
+                if (resE.score < resE.maxScore) newWrong.push(it.id);
+                return { ...it, type: "essay", correctAnswer: (ed && ed.modelAnswer) || it.correctAnswer, score: resE.score, maxScore: resE.maxScore, isCorrect: resE.isCorrect };
+              }
               const corrAns = (ed && ed.correctAnswer) ? ed.correctAnswer : it.correctAnswer;
-              const isOk = (it.type === "essay") ? !!it.isCorrect : (normalizeArabic(it.userAnswer) === normalizeArabic(corrAns));
-              newTotal += 1; if (isOk) newScore += 1; else newWrong.push(it.id);
+              const isOk = (normalizeArabic(it.userAnswer) === normalizeArabic(corrAns));
+              const mx = Number(it.maxScore) || 1;
+              newTotal += mx; if (isOk) newScore += mx; else newWrong.push(it.id);
               return { ...it, correctAnswer: corrAns, isCorrect: isOk };
             });
+            newScore = Math.round(newScore * 2) / 2;
             const newPct = newTotal > 0 ? Math.round((newScore / newTotal) * 100) : 0;
             batch.set(db.collection(r._col || COLS.submissions).doc(r._docId), {
               score: newScore, total: newTotal, percentage: newPct, grade: getGradeLabelDash(newPct),
