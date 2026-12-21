@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بنك الامتحان الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)</title>
+  <title>بنك أفكار عليا الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -36,8 +36,32 @@
       line-height: 1.6;
       -webkit-tap-highlight-color: transparent;
     }
-    .container { max-width: 860px; margin: 0 auto; }
+    .container { max-width: 860px; margin: 0 auto; position: relative; z-index: 2; }
     .hidden { display: none !important; }
+
+    /* ================= BUILT-IN CRISP ANTI-SCREENSHOT WATERMARK ================= */
+    #localExamWatermark {
+      position: fixed;
+      inset: 0;
+      z-index: 9992;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background-repeat: repeat;
+      background-position: center;
+      opacity: 0.13;
+      transition: opacity 0.2s;
+    }
+    body.fz-dark #localExamWatermark { opacity: 0.17; }
+    /* منع ازدواج العلامة المائية مع الطبقة العامة في exam-config.js */
+    body.fz-local-wm-on #fzWatermarkLayer { display: none !important; }
+    @media print {
+      #examScreen, .hero, #localExamWatermark { display: none !important; visibility: hidden !important; }
+      body::before {
+        content: "🚫 ممنوع طباعة أو تصوير أسئلة الاختبار — الفيروز في العلوم والكيمياء (أ. يحيى علي الزيادي)";
+        display: block; padding: 60px 20px; text-align: center; font-size: 22px; font-weight: 900; color: #dc2626;
+      }
+    }
 
     /* ================= HERO HEADER ================= */
     .hero {
@@ -82,7 +106,7 @@
     .hero-brand { font-size: 1.18rem; font-weight: 900; line-height: 1.3; }
     .hero-teacher { font-size: 0.84rem; font-weight: 700; opacity: 0.94; color: #fef08a; }
     .hero-sub {
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 800;
       margin-top: 6px;
       background: rgba(255,255,255,0.14);
@@ -117,7 +141,7 @@
       text-align: center;
     }
     .meta-item .k { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
-    .meta-item .v { font-size: 0.95rem; font-weight: 900; color: var(--primary-dark); }
+    .meta-item .v { font-size: 0.94rem; font-weight: 900; color: var(--primary-dark); }
 
     .auto-grade-box {
       background: linear-gradient(135deg, #f5f3ff, #f0fdfa);
@@ -130,12 +154,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: #4c1d95;
     }
     .bank-pill {
-      background: linear-gradient(135deg, #0f766e, #0d9488);
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
       color: #fff;
       padding: 3px 10px;
       border-radius: 999px;
@@ -186,11 +210,10 @@
       text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: linear-gradient(135deg, var(--primary), #6d28d9); color: #fff; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25); }
-    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25); }
     .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border-strong); }
-    .btn-danger { background: #dc2626; color: #fff; }
 
     .err-box {
       background: #fef2f2;
@@ -215,7 +238,7 @@
       text-align: center;
     }
 
-    /* ================= EXAM SCREEN ================= */
+    /* ================= EXAM SCREEN (ONE-WAY LOCKED FLOW) ================= */
     .exam-hud {
       display: flex;
       flex-wrap: wrap;
@@ -226,7 +249,22 @@
       border: 1.5px solid #e2e8f0;
       border-radius: 15px;
       padding: 10px 13px;
+      margin-bottom: 10px;
+    }
+    .oneway-notice {
+      background: #fff1f2;
+      border: 1.5px solid #fecdd3;
+      color: #9f1239;
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 0.77rem;
+      font-weight: 900;
       margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .timer-pill {
       display: inline-flex;
@@ -249,7 +287,7 @@
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .progress-fill {
       height: 100%;
@@ -292,10 +330,10 @@
     .q-type-pill.tf  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
 
     .question-text {
-      font-size: 1.08rem;
+      font-size: 1.07rem;
       font-weight: 900;
       color: #0f172a;
-      line-height: 1.75;
+      line-height: 1.8;
       margin-bottom: 14px;
     }
     body.fz-dark .question-text { color: #f8fafc; }
@@ -357,36 +395,17 @@
 
     .exam-nav-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 8px;
-      flex-wrap: wrap;
       padding-top: 10px;
       border-top: 1.5px dashed #e2e8f0;
     }
-    .q-dots {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #f1f5f9;
-      justify-content: center;
+    .answer-required-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #64748b;
     }
-    .q-dot {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
-      font-family: inherit;
-      font-size: 0.77rem;
-      font-weight: 900;
-      color: #475569;
-      cursor: pointer;
-    }
-    .q-dot.answered { background: #dcfce7; border-color: #16a34a; color: #166534; }
-    .q-dot.current  { background: var(--primary); border-color: var(--primary); color: #fff; transform: scale(1.08); }
 
     /* ================= RESULT SCREEN ================= */
     .result-hero {
@@ -472,6 +491,9 @@
   </style>
 </head>
 <body>
+  <!-- طبقة العلامة المائية المدمجة المضادة للتصوير والتسريب (تظهر بوضوح فوق الأسئلة فقط) -->
+  <div id="localExamWatermark" class="hidden" aria-hidden="true"></div>
+
   <div class="container">
     <header class="hero">
       <div class="hero-top">
@@ -482,48 +504,47 @@
           <div id="heroTeacherEl" class="hero-teacher">الأستاذ يحيى علي الزيادي • 01004999884</div>
         </div>
       </div>
-      <div id="heroSubtitleEl" class="hero-sub">بنك الامتحان الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)</div>
+      <div id="heroSubtitleEl" class="hero-sub">بنك أفكار عليا الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)</div>
     </header>
 
     <!-- ================= START SCREEN ================= -->
     <section id="startScreen" class="card">
       <div id="teacherPreviewBanner" class="teacher-preview-banner hidden">
-        👑 وضع معاينة المعلم مفعّل — يمكنك تصفح الاختبار والحل ومراجعة الإجابات بدون تسجيل درجة في قاعدة البيانات.
+        👑 وضع معاينة المعلم مفعّل — يمكنك تصفح الاختبار بنفس نظام عدم الرجوع والعلامة المائية بدون تسجيل درجة في القاعدة.
       </div>
 
       <div id="closedBanner" class="err-box hidden"></div>
 
       <div id="autoGradeBox" class="auto-grade-box">
         <span>🎓 الصف الثاني الثانوي (علمي) — شامل الترم الأول (SH1)</span>
-        <span id="bankBadgePill" class="bank-pill">🧠 بنك 120 سؤال متجدد</span>
+        <span id="bankBadgePill" class="bank-pill">🔥 بنك 100 سؤال أفكار عليا</span>
       </div>
 
       <div class="meta-grid">
         <div class="meta-item">
           <div class="k">📝 عدد الأسئلة</div>
-          <div id="metaCount" class="v">25 سؤالاً (من بنك 120)</div>
+          <div id="metaCount" class="v">25 سؤالاً (من بنك 100)</div>
         </div>
         <div class="meta-item">
           <div class="k">⏱️ الزمن المحدد</div>
-          <div id="metaTime" class="v">30 دقيقة</div>
+          <div id="metaTime" class="v">35 دقيقة</div>
         </div>
         <div class="meta-item">
-          <div class="k">🔄 نوع الأسئلة</div>
-          <div class="v">اختر + صح وخطأ</div>
+          <div class="k">🔒 نظام التنقل</div>
+          <div class="v">اتجاه واحد (بلا رجوع)</div>
         </div>
       </div>
 
       <p id="startInstructionText" style="font-size:0.86rem; font-weight:800; color:#475569; margin-bottom:10px; text-align:center;">
-        اختر مجموعتك وأدخل اسمك ثلاثياً وكودك أو رقم موبايلك لبدء نموذج جديد مخصّص لك من بنك امتحانات المحافظات.
+        اختر مجموعتك وأدخل اسمك ثلاثياً وكودك لبدء نموذج متجدد من بنك الأفكار العليا للمتفوقين.
       </p>
 
       <div class="rules-box">
-        <h3>⚠️ تعليمات هامة قبل بدء الاختبار:</h3>
+        <h3>⚠️ تعليمات هامة جداً قبل الدخول:</h3>
         <ul>
-          <li>يتم سحب <strong>نموذج عشوائي جديد ومتوازن</strong> لكل طالب من بنك الأسئلة (اختر من متعدد + صح وخطأ).</li>
-          <li>في كل محاولة جديدة يتم اختيار <strong>أسئلة جديدة لم تسبق رؤيتها</strong> لقياس الفهم الحقيقي.</li>
-          <li>يُمنع الخروج من صفحة الاختبار أو تبديل التبويبات أو النسخ؛ يُرصد تلقائياً لدى المعلم.</li>
-          <li>راجع إجاباتك جيداً قبل الضغط على زر <strong>«إنهاء وتسليم الاختبار»</strong>.</li>
+          <li><strong>نظام الاتجاه الواحد:</strong> بمجرد اختيار إجابتك والضغط على <strong>«تأكيد والانتقال للسؤال التالي»</strong> يختفي السؤال نهائياً <strong>ولا يمكنك الرجوع إليه مرة أخرى</strong> — فكّر جيداً قبل التأكيد!</li>
+          <li><strong>بنك أفكار عليا متجدد:</strong> يُسحب لكل طالب نموذج عشوائي متوازن ومختلف (اختر من متعدد + صح وخطأ تركّات عليا) ولا تتكرر نفس الأسئلة في المحاولات التالية.</li>
+          <li><strong>حماية ضد الغش والتسريب:</strong> تظهر <strong>علامة مائية باسمك وكودك</strong> فوق الأسئلة لمنع التصوير، ويُرصد أي خروج من الصفحة أو نسخ تلقائياً لدى المعلم.</li>
         </ul>
       </div>
 
@@ -554,18 +575,23 @@
       </div>
 
       <button id="startBtn" type="button" class="btn btn-primary" style="width:100%; font-size:1.02rem; padding:13px;">
-        🚀 بدء الاختبار الآن
+        🚀 بدء تحدي الأفكار العليا الآن
       </button>
     </section>
 
-    <!-- ================= EXAM SCREEN ================= -->
+    <!-- ================= EXAM SCREEN (NO BACK / NO DOTS) ================= -->
     <section id="examScreen" class="card hidden">
       <div class="exam-hud">
-        <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">
+        <div style="font-weight:900; font-size:0.9rem; color:#0f172a;">
           <span id="qCounter">سؤال 1 من 25</span>
-          <span id="answeredCounter" style="color:#0f766e; margin-right:8px; font-size:0.8rem;">(تم حل 0)</span>
+          <span id="remainingQBadge" style="color:#6d28d9; margin-right:7px; font-size:0.8rem;">(متبقي 24)</span>
         </div>
-        <div id="timerDisplay" class="timer-pill">⏱️ 30:00</div>
+        <div id="timerDisplay" class="timer-pill">⏱️ 35:00</div>
+      </div>
+
+      <div class="oneway-notice">
+        <span>🔒 تنقل في اتجاه واحد فقط — السؤال الذي تُجيب عليه يُقفل ويختفي ولا يمكن الرجوع إليه</span>
+        <span>💧 محمي بعلامة مائية</span>
       </div>
 
       <div class="progress-track">
@@ -581,12 +607,14 @@
       <div id="optionsContainer" class="options-grid"></div>
 
       <div class="exam-nav-row">
-        <button id="prevBtn" type="button" class="btn btn-outline">→ السابق</button>
-        <button id="nextBtn" type="button" class="btn btn-primary">التالي ←</button>
-        <button id="submitBtn" type="button" class="btn btn-success hidden">✅ إنهاء وتسليم الاختبار</button>
+        <div id="answerRequiredHint" class="answer-required-hint">👆 اختر إجابتك بدقة أولاً لتفعيل زر التأكيد والانتقال للسؤال التالي</div>
+        <button id="nextBtn" type="button" class="btn btn-primary" style="width:100%; padding:13px;" disabled>
+          ✔️ تأكيد الإجابة والانتقال للسؤال التالي ←
+        </button>
+        <button id="submitBtn" type="button" class="btn btn-success hidden" style="width:100%; padding:13px;" disabled>
+          ✅ تأكيد آخر سؤال وإنهاء الاختبار
+        </button>
       </div>
-
-      <div id="qDotsNav" class="q-dots"></div>
     </section>
 
     <!-- ================= RESULT SCREEN ================= -->
@@ -626,25 +654,26 @@
     </section>
   </div>
 
-  <!-- Confirm Submit Modal -->
+  <!-- Confirm Final Submit Modal -->
   <div id="submitConfirmModal" class="confirm-backdrop hidden">
     <div class="confirm-card">
-      <div style="font-size:2.1rem; margin-bottom:6px;">📋</div>
-      <h3 style="font-size:1.05rem; font-weight:900; color:#0f172a; margin-bottom:6px;">تأكيد تسليم الاختبار</h3>
+      <div style="font-size:2.1rem; margin-bottom:6px;">🏆</div>
+      <h3 style="font-size:1.05rem; font-weight:900; color:#0f172a; margin-bottom:6px;">اعتماد وتسليم الاختبار</h3>
       <p id="submitConfirmMsg" style="font-size:0.88rem; font-weight:700; color:#475569; margin-bottom:14px; line-height:1.65;"></p>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button id="confirmSubmitYesBtn" type="button" class="btn btn-success">✅ نعم، سلّم الآن</button>
-        <button id="confirmSubmitNoBtn" type="button" class="btn btn-outline">↩️ مراجعة</button>
+        <button id="confirmSubmitYesBtn" type="button" class="btn btn-success">✅ اعتماد وتسليم الآن</button>
+        <button id="confirmSubmitNoBtn" type="button" class="btn btn-outline">↩️ تعديل آخر سؤال</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1) تعريف هوية الامتحان (Sec2 / Sh1) + بنك الأسئلة الداخلي الكامل (120 سؤالاً)
+    // 1) تعريف هوية الامتحان (Sec2 / Sh1) + بنك الأفكار العليا الكامل (100 سؤال)
     // =========================================================================
     var EXAM_META = {
       examId: "sec2_sh1_chem_bank_2027",
+      bankVersion: "v2_hots_100_oneway",
       gradeId: "sec2",
       gradeName: "الصف الثاني الثانوي (علمي)",
       stageId: "sec",
@@ -652,14 +681,14 @@
       termName: "الترم الأول",
       unitId: "SH1",
       unitName: "SH1 • شامل الترم الأول",
-      examTitle: "بنك الامتحان الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)",
+      examTitle: "بنك أفكار عليا الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)",
       filePath: "Sec2/Sh1/exam1.html",
       fileName: "exam1.html",
       defaultDrawCount: 25,
-      defaultDurationMinutes: 30
+      defaultDurationMinutes: 35
     };
 
-    var RAW_QUESTIONS = [{"id": 1, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد أوربيتالات مستوى الطاقة الرئيسي (n) يُحدَّد من العلاقة:", "options": ["n²", "2n²", "3n²", "n - 1"], "correct": 0}, {"id": 2, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد أوربيتالات مستوى الطاقة الرئيسي الثالث (M) يساوي:", "options": ["3", "9", "10", "18"], "correct": 1}, {"id": 3, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد الأوربيتالات في مستوى الطاقة الرئيسي الرابع (n = 4) يساوي:", "options": ["4", "8", "16", "32"], "correct": 2}, {"id": 4, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يُحدَّد عدد الأوربيتالات في أي مستوى طاقة فرعي من العلاقة:", "options": ["2l + 1", "4l + 2", "2n²", "n²"], "correct": 0}, {"id": 5, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تُعبِّر العلاقة الرياضية 2(2l + 1) أو (4l + 2) عن:", "options": ["عدد الأوربيتالات في المستوى الفرعي", "أقصى عدد للإلكترونات في المستوى الفرعي", "عدد المستويات الفرعية في المستوى الرئيسي", "طاقة المستوى الفرعي"], "correct": 1}, {"id": 6, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تُعبِّر العلاقة (n + l) عن:", "options": ["عدد الأوربيتالات", "عدد الإلكترونات", "طاقة المستوى الفرعي", "عدد المستويات الرئيسية"], "correct": 2}, {"id": 7, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "العالم الذي توصل إلى مبدأ الاستبعاد (لا يتفق إلكترونان في ذرة واحدة في نفس أعداد الكم الأربعة) هو:", "options": ["شرودنجر", "رذرفورد", "هايزنبرج", "باولي"], "correct": 3}, {"id": 8, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "العالم الذي توصل إلى مبدأ عدم التأكد (يستحيل عملياً تحديد مكان وسرعة الإلكترون معاً بدقة) هو:", "options": ["هايزنبرج", "شرودنجر", "دي براولي", "أينشتاين"], "correct": 0}, {"id": 9, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تمكَّن العالم ............. من تأسيس النظرية الميكانيكية الموجية للذرة ووضع المعادلة الموجية:", "options": ["هايزنبرج", "شرودنجر", "طومسون", "باولي"], "correct": 1}, {"id": 10, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "أدخلت نظرية ............. فكرة الكم (الكوانتم) لتحديد طاقة الإلكترونات في مستويات الطاقة:", "options": ["دالتون", "طومسون", "بور", "أرسطو"], "correct": 2}, {"id": 11, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "اتفق كلٌّ من العالِمين طومسون ورذرفورد على أن الذرة:", "options": ["كرة مصمتة", "كرة متجانسة من الشحنات", "لها نواة موجبة مركزية", "متعادلة كهربياً"], "correct": 3}, {"id": 12, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "اكتشف العالم ............. وجود نواة تتركز بها الشحنة الموجبة ومعظم كتلة الذرة:", "options": ["رذرفورد", "طومسون", "بور", "بويل"], "correct": 0}, {"id": 13, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "في تجربة رذرفورد المعملية، تنحرف أشعة ............. عند تعرضها لمجال كهربي أو مغناطيسي في عكس اتجاه انحراف الإلكترونات:", "options": ["بيتا السالبة", "ألفا الموجبة", "جاما المتعادلة", "المهبط"], "correct": 1}, {"id": 14, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يظهر الطيف الخطي المرئي لذرة الهيدروجين عند عودة الإلكترونات المثارة من المستويات العليا إلى المستوى الرئيسي:", "options": ["الأول (K)", "الثاني (L)", "الثالث (M)", "الرابع (N)"], "correct": 1}, {"id": 15, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "الطيف الذي يُعد خاصية أساسية ومميزة لكل عنصر (كبصمة الإصبع) هو الطيف:", "options": ["المغناطيسي", "الكهربي", "الخطي (الانبعاث الذري)", "المستمر"], "correct": 2}, {"id": 16, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "منطقة من الفراغ داخل السحابة الإلكترونية يزداد فيها احتمال تواجد الإلكترون تُسمى:", "options": ["الكم (الكوانتم)", "الأوربيتال", "المنطقة المحرمة", "المدار الدائري"], "correct": 1}, {"id": 17, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "مقدار الطاقة المكتسبة أو المنطلقة عندما ينتقل الإلكترون من مستوى طاقة إلى مستوى طاقة آخر يُسمى:", "options": ["الكم (الكوانتم)", "الأوربيتال", "الميل الإلكتروني", "جهد التأين"], "correct": 0}, {"id": 18, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد الكم الذي يحدد نوعية حركة الإلكترون المغزلية حول محوره هو عدد الكم:", "options": ["الرئيسي (n)", "الثانوي (l)", "المغناطيسي (mₗ)", "المغزلي (mₛ)"], "correct": 3}, {"id": 19, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "من القيم الصحيحة المحتملة لعدد الكم الرئيسي (n):", "options": ["0", "+½", "2", "-1"], "correct": 2}, {"id": 20, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "إذا كانت أعداد الكم الأربعة للإلكترون الأخير في ذرة عنصر هي (n=4, l=0, mₗ=0, mₛ=-½)، فإن العدد الذري للعنصر يساوي:", "options": ["19", "20", "15", "40"], "correct": 1}, {"id": 21, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "أعداد الكم الأربعة (n=4, l=0, mₗ=0, mₛ=+½) تصلح للإلكترون الأخير في ذرة:", "options": ["البوتاسيوم (₁₉K)", "الصوديوم (₁₁Na)", "الروبيديوم (₃₇Rb)", "السكانديوم (₂₁Sc)"], "correct": 0}, {"id": 22, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "ما العدد الذري للعنصر الذي أعداد الكم الأربعة للإلكترون الأخير في ذرته هي (n=2, l=1, mₗ=+1, mₛ=+½)؟", "options": ["5", "7", "9", "11"], "correct": 1}, {"id": 23, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد الإلكترونات المفردة في ذرة الخارصين (₃₀Zn) في حالتها المستقرة يساوي:", "options": ["0", "1", "2", "3"], "correct": 0}, {"id": 24, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تحتوي ذرة الصوديوم (₁₁Na) على عدد ............. أوربيتالات كاملة الامتلاء بالإلكترونات:", "options": ["2", "3", "5", "6"], "correct": 2}, {"id": 25, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عنصر عدده الذري 14 (₁₄Si) تتوزع إلكتروناته في عدد ............. أوربيتالات مشغولة بالإلكترونات:", "options": ["7", "8", "12", "16"], "correct": 1}, {"id": 26, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "إذا كان فرق الطاقة بين المستويين (K, L) في ذرة ما يساوي 12.5 eV، فإن فرق الطاقة بين المستويين (L, M) يساوي تقريباً:", "options": ["5.5 eV", "12.5 eV", "15 eV", "20.5 eV"], "correct": 0}, {"id": 27, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "للإلكترون طبيعة مزدوجة؛ أي أنه جسيم مادي سالب الشحنة تصاحبه حركة موجية.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 28, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "التوزيع الإلكتروني لذرة الأكسجين المستقرة (₈O) هو: 1s², 2s¹, 2p³, 3s¹.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 29, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يختلف إلكترونا الأوربيتال الواحد في عدد الكم الثانوي (l).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 30, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "في تجربة رذرفورد يُبطَّن اللوح المعدني بطبقة من كبريتيد الخارصين (ZnS) لأنه يُحدث وميضاً عند اصطدام جسيمات ألفا به.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 31, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "طاقة المستوى الفرعي 4s أقل من طاقة المستوى الفرعي 3d، ولذلك يُملأ 4s بالإلكترونات أولاً.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 32, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد أوربيتالات المستوى الفرعي 4f يساوي 6 أوربيتالات.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 33, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يتكون الطيف الخطي المرئي لذرة الهيدروجين من 4 خطوط ملونة تفصل بينها مساحات معتمة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 34, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "طبقاً لنموذج بور، لكي ينتقل الإلكترون من المستوى K إلى المستوى N فإنه يكتسب 3 كمّات (كوانتم) من الطاقة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 35, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "لا يحدث ازدواج بين إلكترونين في مستوى طاقة فرعي معين إلا بعد أن تُشغل أوربيتالاته فرادى أولاً (قاعدة هوند).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 36, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يمكن أن تكون قيمة عدد الكم الثانوي (l = 2) عندما يكون عدد الكم الرئيسي (n = 1).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 37, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "قدرة الذرة على جذب إلكترونات الرابطة الكيميائية نحوها تُسمى:", "options": ["جهد التأين", "الميل الإلكتروني", "السالبية الكهربية", "الأكسدة"], "correct": 2}, {"id": 38, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "مقدار الطاقة المنطلقة عندما تكتسب الذرة المفردة الغازية إلكتروناً يُسمى:", "options": ["الميل الإلكتروني", "جهد التأين", "السالبية الكهربية", "طاقة التنشيط"], "correct": 0}, {"id": 39, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عنصر ينتهي توزيعه الإلكتروني بالمستويين الفرعيين 4s², 3d⁵ يكون عنصراً:", "options": ["انتقالياً رئيسياً", "انتقالياً داخلياً", "ممثلاً", "خاملاً"], "correct": 0}, {"id": 40, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العناصر التي يتتابع فيها امتلاء المستوى الفرعي (d) بالإلكترونات تُسمى العناصر:", "options": ["الممثلة", "الانتقالية الرئيسية", "الانتقالية الداخلية", "النبيلة"], "correct": 1}, {"id": 41, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عدد أنواع العناصر الموجودة في الدورة السادسة من الجدول الدوري الحديث يساوي:", "options": ["3", "4", "5", "6"], "correct": 1}, {"id": 42, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الذي تركيبه الإلكتروني [₅₄Xe] 6s², 4f², 5d¹ يُعد عنصراً:", "options": ["نبيلاً", "انتقالياً داخلياً", "انتقالياً رئيسياً", "ممثلاً"], "correct": 1}, {"id": 43, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الذي ينتهي توزيعه بـ 6s², 4f¹⁴, 5d³ ينتمي إلى السلسلة الانتقالية:", "options": ["الأولى", "الثانية", "الثالثة", "الرابعة"], "correct": 2}, {"id": 44, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تقع السلسلة الانتقالية الثانية (التي يتتابع فيها امتلاء 4d) في الدورة:", "options": ["الثالثة", "الرابعة", "الخامسة", "السادسة"], "correct": 2}, {"id": 45, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "يُعتبر عنصر ............. من أقوى العناصر من ناحية الخاصية الفلزية في الجدول الدوري:", "options": ["الفلور", "السيزيوم", "الليثيوم", "النيون"], "correct": 1}, {"id": 46, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الأكبر سالبية كهربية بين جميع عناصر الجدول الدوري هو:", "options": ["الكلور (₁₇Cl)", "الفلور (₉F)", "الصوديوم (₁₁Na)", "الألومنيوم (₁₃Al)"], "correct": 1}, {"id": 47, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "أكبر عناصر الجدول الدوري في قيمة الميل الإلكتروني هو عنصر:", "options": ["الفلور (₉F)", "الكلور (₁₇Cl)", "النيون (₁₀Ne)", "الفوسفور (₁₅P)"], "correct": 1}, {"id": 48, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "يصعب جداً الحصول على أيون ............. بالتفاعلات الكيميائية العادية (لتسببه في كسر مستوى طاقة مكتمل):", "options": ["₁₁Na⁺", "₁₂Mg²⁺", "₁₃Al³⁺", "₁₈Ar⁺"], "correct": 3}, {"id": 49, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "أكبر الذرات حجماً في الدورة الأفقية الواحدة هي ذرات عناصر المجموعة:", "options": ["1A", "2A", "7A", "الصفرية"], "correct": 0}, {"id": 50, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تحتوي المجموعة الرأسية ............. على أقل العناصر الممثلة في نصف القطر الذري:", "options": ["1A", "2A", "5A", "7A"], "correct": 3}, {"id": 51, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "نصف قطر الأيون الموجب (مثل Na⁺) ............. نصف قطر ذرته المتعادلة:", "options": ["أقل من", "أكبر من", "يساوي", "ضعف"], "correct": 0}, {"id": 52, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جهد التأين ............. في الدورة الأفقية و............. في المجموعة الرأسية بزيادة العدد الذري:", "options": ["يزداد ، يقل", "يقل ، يزداد", "يقل ، يقل", "يزداد ، يزداد"], "correct": 0}, {"id": 53, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تزداد السالبية الكهربية في الدورات الأفقية بزيادة العدد الذري:", "options": ["بازدياد نصف قطر الذرة", "بنقص العدد الذري", "بنقص نصف قطر الذرة", "بثبات نصف قطر الذرة"], "correct": 2}, {"id": 54, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "البيكومتر (pm) — المستخدم في قياس أنصاف الأقطار الذرية — يعادل ............. متر:", "options": ["10⁻¹²", "10¹²", "10⁻⁹", "10⁻⁶"], "correct": 0}, {"id": 55, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "يُعتبر عنصر ............. من العناصر الممثلة:", "options": ["₂₆Fe", "₁₉K", "₁₈Ar", "₂₉Cu"], "correct": 1}, {"id": 56, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عنصر (X) ينتهي توزيعه الإلكتروني بالمستوى الفرعي 4p³، فإن عدد الإلكترونات في مستواه الرئيسي الثالث (M) يساوي:", "options": ["9", "10", "18", "32"], "correct": 2}, {"id": 57, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الذي يحتوي مستوى طاقته الرئيسي الثالث (M) على عدد من الإلكترونات يساوي ضعف عددها في مستواه الرئيسي الثاني (L) يكون عنصراً:", "options": ["ممثلاً من الفئة p", "انتقالياً رئيسياً", "خاملاً", "ممثلاً من الفئة s"], "correct": 1}, {"id": 58, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جهد التأين الثالث للماغنسيوم (₁₂Mg) يكون ............. مقارنة بجهد تأينه الثاني:", "options": ["صغيراً جداً", "مساوياً له", "مرتفعاً جداً", "أقل منه"], "correct": 2}, {"id": 59, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عناصر تتميز بكبر أنصاف أقطار ذراتها وصغر جهد تأينها وميلها الإلكتروني هي:", "options": ["الفلزات", "اللافلزات", "الهالوجينات", "الغازات النبيلة"], "correct": 0}, {"id": 60, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عناصر لها مظهر الفلزات ومعظم خواص اللافلزات وتُستخدم في صناعة الترانزستور تُسمى:", "options": ["الفلزات القلوية", "أشباه الفلزات", "اللانثانيدات", "الهالوجينات"], "correct": 1}, {"id": 61, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "نصف قطر أيون الحديد الثلاثي (Fe³⁺) أكبر من نصف قطر أيون الحديد الثنائي (Fe²⁺).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 62, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "شحنة النواة الفعالة (Zₑff) دائماً أقل من شحنة النواة الفعلية (Z) بسبب تأثير حجب الإلكترونات الداخلية.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 63, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عنصرا الدورة الأولى بالجدول الدوري الحديث (H, He) يختلفان في قيمة عدد الكم المغناطيسي (mₗ).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 64, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "رُتِّبت العناصر في الجدول الدوري الحديث تصاعدياً حسب الكتل الذرية للعناصر.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 65, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "الميل الإلكتروني لذرة الفلور (₉F) أقل من الميل الإلكتروني لذرة الكلور (₁₇Cl) لصغر حجم ذرة الفلور وقوة التنافر بين إلكتروناتها.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 66, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تشغل العناصر الانتقالية الرئيسية (الفئة d) ثمانية أعمدة فقط في وسط الجدول الدوري.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 67, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جهد التأين الأول للغازات النبيلة في المجموعة الصفرية مرتفع جداً لاكتمال جميع مستويات طاقتها بالإلكترونات.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 68, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تقترب قيم الميل الإلكتروني لذرات عناصر البريليوم (₄Be) والنيتروجين (₇N) والنيون (₁₀Ne) من الصفر لاستقرار توزيعها الإلكتروني.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 69, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جميع عناصر سلسلة الأكتينيدات (التي يتتابع فيها امتلاء 5f) عناصر مشعة وأنويتها غير مستقرة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 70, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "طول الرابطة في جزيء كلوريد الحديد الثنائي (FeCl₂) أصغر من طول الرابطة في جزيء كلوريد الحديد الثلاثي (FeCl₃).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 71, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "أكسيد الألومنيوم (Al₂O₃) وأكسيد الخارصين (ZnO) يُصنَّفان من الأكاسيد:", "options": ["الحامضية", "القاعدية", "المتعادلة", "المترددة"], "correct": 3}, {"id": 72, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "كل مما يأتي من الأكاسيد الحامضية عدا:", "options": ["CO₂", "SO₃", "P₂O₅", "Al₂O₃"], "correct": 3}, {"id": 73, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "أكاسيد الفلزات (مثل Na₂O و MgO) تُسمى عادةً أكاسيد:", "options": ["حامضية", "قاعدية", "مترددة", "متعادلة"], "correct": 1}, {"id": 74, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "يتفاعل هيدروكسيد الصوديوم (NaOH) مع ............. معطياً ملحاً وماء:", "options": ["SO₂", "MgO", "FeO", "Na₂O"], "correct": 0}, {"id": 75, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عند ذوبان أكسيد العنصر الذي ينتهي تركيبه الإلكتروني بـ ............. في الماء يتكون حمض:", "options": ["3s¹", "3p¹", "3p⁴", "3p⁶"], "correct": 2}, {"id": 76, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "الأكاسيد التي لا تتفاعل مع الأحماض أو القلويات ولا تذوب بسهولة في الماء (مثل CO و NO) تُسمى أكاسيد:", "options": ["مترددة", "متعادلة", "قاعدية", "حامضية"], "correct": 1}, {"id": 77, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عملية فقد إلكترونات ينتج عنها زيادة في الشحنة الموجبة (أو نقص في الشحنة السالبة) تُسمى:", "options": ["الأكسدة", "الاختزال", "التعادل", "التميؤ"], "correct": 0}, {"id": 78, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "العدد الذي يمثل الشحنة الكهربية (الموجبة أو السالبة) التي تبدو على الأيون أو الذرة في المركب الأيوني أو التساهمي هو:", "options": ["عدد الكم المغزلي", "عدد الكم المغناطيسي", "عدد التأكسد", "العدد الكتلي"], "correct": 2}, {"id": 79, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "مجموع أعداد التأكسد للعناصر المختلفة في الجزيء المتعادل يساوي دائماً:", "options": ["صفر (Zero)", "+1", "+2", "-2"], "correct": 0}, {"id": 80, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الأكسجين في مركب فلوريد الأكسجين (OF₂) يساوي:", "options": ["-2", "-1", "-½", "+2"], "correct": 3}, {"id": 81, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الأكسجين في مركب سوبر أكسيد البوتاسيوم (KO₂) يساوي:", "options": ["-2", "-1", "-½", "+2"], "correct": 2}, {"id": 82, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد اليود في مركب فوق يودات البوتاسيوم (KIO₄) يساوي:", "options": ["+1", "-1", "+7", "-7"], "correct": 2}, {"id": 83, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الكلور في مركب كلورات الصوديوم (NaClO₃) يساوي:", "options": ["+1", "+3", "+5", "+7"], "correct": 2}, {"id": 84, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الكبريت في مركب ثيوكبريتات الصوديوم (Na₂S₂O₃) يساوي:", "options": ["+2", "+4", "+6", "-2"], "correct": 0}, {"id": 85, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الكروم في مركب ثاني كرومات البوتاسيوم (K₂Cr₂O₇) يساوي:", "options": ["+3", "+6", "+7", "+2"], "correct": 1}, {"id": 86, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الهيدروجين في هيدريدات الفلزات النشطة (مثل NaH و CaH₂ و LiH) يساوي:", "options": ["+1", "-1", "-2", "صفر"], "correct": 1}, {"id": 87, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "أيٌّ من التفاعلات الآتية يُعد تفاعل أكسدة واختزال؟", "options": ["NaOH + HCl → NaCl + H₂O", "NaCl + AgNO₃ → NaNO₃ + AgCl", "2P + 5HClO + 3H₂O → 2H₃PO₄ + 5HCl", "CaCO₃ → CaO + CO₂"], "correct": 2}, {"id": 88, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التفاعل: K₂Cr₂O₇ + 6FeCl₂ + 14HCl → 2KCl + 2CrCl₃ + 6FeCl₃ + 7H₂O، العامل المؤكسد هو:", "options": ["K₂Cr₂O₇", "FeCl₂", "HCl", "FeCl₃"], "correct": 0}, {"id": 89, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "تذوب أكاسيد اللافلزات (مثل CO₂ و SO₃) في الماء وتُعطي قلويات.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 90, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "يتفاعل أكسيد الخارصين (ZnO) مع هيدروكسيد الصوديوم (الصودا الكاوية) كأكسيد حامضي مكوناً خارصينات الصوديوم وماء.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 91, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عندما يكون عدد تأكسد الذرة المركزية في المركب أكبر ما يمكن (مثل N في HNO₃)، فإنه يعمل كعامل مؤكسد فقط.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 92, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التحول (NO₂ → N₂O₄) تحدث عملية أكسدة واختزال لذرة النيتروجين.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 93, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التفاعل (Cr₂O₇²⁻ → Cr₂O₃) تحدث عملية اختزال لعنصر الكروم؛ حيث ينخفض عدد تأكسده من +6 إلى +3.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 94, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عند التحليل الكهربي لمصهور هيدريد الكالسيوم (CaH₂)، يتصاعد غاز الهيدروجين عند المصعد (الأنود).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 95, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "حمض البيركلوريك (HClO₄) أقوى حامضية من حمض الكبريتيك (H₂SO₄) لزيادة عدد ذرات الأكسجين غير المرتبطة بالهيدروجين.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 96, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التفاعل (FeCl₂ → FeCl₃) تحدث عملية اختزال لأيون الحديد.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 97, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "يشغل المول الواحد من أي غاز في الظروف القياسية (STP) حجماً ثابتاً قدره:", "options": ["22.4 لتر", "24 لتر", "2.24 لتر", "0.224 لتر"], "correct": 0}, {"id": 98, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "وحدة قياس التركيز المولاري (المولارية) للمحاليل هي:", "options": ["mol / L", "g / mol", "mol / g", "L / mol"], "correct": 0}, {"id": 99, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة التي تعبر عن نوع وعدد ذرات كل عنصر في الجزيء وطريقة ارتباط الذرات مع بعضها هي الصيغة:", "options": ["الأولية", "الجزيئية", "البنائية", "الأيونية"], "correct": 2}, {"id": 100, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "المادة التي تُستهلك تماماً أثناء التفاعل الكيميائي وتحدد كمية المادة الناتجة هي:", "options": ["العامل الحفاز", "العامل المحدد للتفاعل", "العامل المؤكسد", "المادة الفائضة"], "correct": 1}, {"id": 101, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كتلة الكربون في عينة كتلتها 14 g من غاز أول أكسيد الكربون (CO) تساوي ............. (علماً بأن C=12, O=16):", "options": ["3 g", "6 g", "12 g", "28 g"], "correct": 1}, {"id": 102, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كل مما يلي يعبر عن 0.25 mol من غاز النيتروجين (N₂) عند ظروف (RTP) عدا ............. (علماً بأن N=14):", "options": ["7 g", "0.5 mol atom", "3.01 × 10²³ atom", "5.6 L"], "correct": 3}, {"id": 103, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الحجم الذي يشغله عدد 1.505 × 10²³ جزيء من غاز الأكسجين في الظروف القياسية (STP) يساوي:", "options": ["2.24 لتر", "5.6 لتر", "11.2 لتر", "0.56 لتر"], "correct": 1}, {"id": 104, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة الأولية لمركب هيدروكربوني يتكون من 75% كربون و 25% هيدروجين هي ............. (C=12, H=1):", "options": ["CH₄", "CH₂", "C₂H₄", "C₃H₈"], "correct": 0}, {"id": 105, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة الأولية لمركب يحتوي على 14.3% هيدروجين والباقي كربون (85.7%) هي ............. (C=12, H=1):", "options": ["CH₂", "C₂H₄", "C₂H₆", "CH₄"], "correct": 0}, {"id": 106, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "المركب الذي صيغته الأولية CH₂ وكتلته المولية 56 g/mol تكون صيغته الجزيئية ............. (C=12, H=1):", "options": ["C₂H₄", "C₃H₆", "C₄H₈", "C₄H₂"], "correct": 2}, {"id": 107, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "مركب صيغته الأولية CH₂ وكتلته المولية 28 g/mol فتكون صيغته الجزيئية ............. (C=12, H=1):", "options": ["C₂H₄", "CH₂", "C₃H₆", "C₄H₈"], "correct": 0}, {"id": 108, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "محلول حجمه 0.5 لتر من هيدروكسيد الصوديوم (NaOH) تركيزه 0.2 M، تكون كتلة NaOH المذابة فيه ............. (Na=23, O=16, H=1):", "options": ["4 g", "8 g", "20 g", "40 g"], "correct": 0}, {"id": 109, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "التركيز المولاري للمحلول الناتج من إضافة 240 cm³ من الماء إلى 10 cm³ من محلول كربونات الصوديوم تركيزه 0.8 M يساوي:", "options": ["0.016 M", "0.032 M", "0.04 M", "0.064 M"], "correct": 1}, {"id": 110, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "ما تركيز الحمض المخفف الناتج من إضافة 400 cm³ من الماء المقطر إلى 100 cm³ من حمض تركيزه 0.1 M؟", "options": ["0.01 M", "0.02 M", "0.04 M", "0.08 M"], "correct": 1}, {"id": 111, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "التركيز المولاري للمحلول الناتج من إذابة 2 g من هيدروكسيد الصوديوم (NaOH) في ماء مقطر لعمل محلول حجمه 500 mL يساوي (NaOH=40):", "options": ["0.05 M", "0.1 M", "0.2 M", "0.5 M"], "correct": 1}, {"id": 112, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كتلة هيدروكسيد البوتاسيوم (KOH) اللازمة لتحضير 200 mL من محلول تركيزه 0.5 M تساوي ............. (KOH = 56 g/mol):", "options": ["2.8 g", "5.6 g", "11.2 g", "28 g"], "correct": 1}, {"id": 113, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كتلة مول واحد من أي غاز في الظروف القياسية (STP) هي كتلة:", "options": ["22.4 لتر من الغاز", "6.02 × 10²³ جزيء من الغاز", "مول جزيء واحد من الغاز", "جميع ما سبق"], "correct": 3}, {"id": 114, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "يُعبَّر عن التركيز المولاري لمحلول بمعلومية عدد مولات المذاب الموجودة في 100 mL من المحلول.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 115, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "عدد ذرات مول واحد من غاز الهيليوم (He) يساوي نصف عدد ذرات مول واحد من غاز الهيدروجين (H₂).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 116, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة الأولية لسكر الجلوكوز (C₆H₁₂O₆) هي CH₂O.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 117, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "عدد جزيئات مول واحد من غاز النشادر (NH₃) يساوي عدد جزيئات مول واحد من غاز ثاني أكسيد الكربون (CO₂).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 118, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الحجم الذي يشغله 1.6 g من غاز الميثان (CH₄) عند ظروف STP يساوي 2.24 لتر (C=12, H=1).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 119, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "درجة الحرارة عند ظروف الغرفة القياسية (RTP) تكافئ 273 كلفن (0°C).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 120, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "عدد أفوجادرو هو عدد الجزيئات أو الذرات أو الأيونات الموجودة في مول واحد من المادة ويساوي 6.02 × 10²³.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}];
+    var RAW_QUESTIONS = [{"id": 1, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "إلكترونان (X) و (Y) في نفس الذرة لهما نفس قيمتي (n = 3, l = 2) ولكن يختلفان في قيمة (mₗ) ولهما نفس قيمة (mₛ = +½)، فهذا يعني أنهما يقعان في:", "options": ["نفس الأوربيتال داخل المستوى الفرعي 3d", "أوربيتالين مختلفين داخل المستوى الفرعي 3d", "مستويين فرعيين مختلفين في نفس المستوى الرئيسي", "مستويين رئيسيين مختلفين ولهما نفس الطاقة"], "correct": 1}, {"id": 2, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "أيٌّ من مجموعات أعداد الكم الأربعة الآتية (n, l, mₗ, mₛ) مستحيلة علمياً ولا يمكن أن تصف أي إلكترون في ذرة؟", "options": ["(3, 2, -2, +½)", "(4, 0, 0, -½)", "(2, 2, -1, +½)", "(3, 1, 0, -½)"], "correct": 2}, {"id": 3, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "عنصر (X) أعداد الكم الأربعة للإلكترون الأخير (الأعلى طاقة) في ذرته المستقرة هي (n = 3, l = 1, mₗ = -1, mₛ = -½)، فإن العدد الذري لهذا العنصر يساوي:", "options": ["13", "15", "16", "18"], "correct": 2}, {"id": 4, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "إذا كان الإلكترون الأخير في ذرة عنصر له أعداد الكم (n = 3, l = 2, mₗ = +2, mₛ = +½)، فإن عدد الأوربيتالات تامة الامتلاء في ذرة هذا العنصر يساوي:", "options": ["9 أوربيتالات", "10 أوربيتالات", "12 أوربيتالاً", "15 أوربيتالاً"], "correct": 1}, {"id": 5, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "عنصر انتقالي عدده الذري 24 (₂₄Cr)، ما النسبة بين عدد الأوربيتالات نصف الممتلئة إلى عدد الأوربيتالات تامة الامتلاء في ذرته المستقرة؟", "options": ["6 : 9 (أي 2 : 3)", "4 : 10 (أي 2 : 5)", "5 : 9", "6 : 10 (أي 3 : 5)"], "correct": 0}, {"id": 6, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "ما عدد الإلكترونات التي لها عدد الكم المغزلي (mₛ = +½) في ذرة الكبريت المستقرة (₁₆S) إذا افترضنا أن أول إلكترون في كل أوربيتال يأخذ (+½)؟", "options": ["7 إلكترونات", "8 إلكترونات", "9 إلكترونات", "10 إلكترونات"], "correct": 2}, {"id": 7, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "في أيون النحاس الثنائي (₂₉Cu²⁺)، ما عدد الأوربيتالات المشغولة بالإلكترونات في المستوى الرئيسي الثالث (M)؟", "options": ["4 أوربيتالات", "5 أوربيتالات", "8 أوربيتالات", "9 أوربيتالات"], "correct": 3}, {"id": 8, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "عند مقارنة أيون الحديد الثنائي (₂₆Fe²⁺) بأيون الحديد الثلاثي (₂₆Fe³⁺)، نجد أن الفرق في عدد الإلكترونات المفردة بينهما يساوي:", "options": ["صفر", "1 إلكترون (لصالح Fe³⁺)", "1 إلكترون (لصالح Fe²⁺)", "2 إلكترون (لصالح Fe³⁺)"], "correct": 1}, {"id": 9, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "ما أقصى عدد من الإلكترونات في ذرة واحدة يمكن أن يكون لها أعداد الكم (n = 4, l = 2, mₗ = 0) معاً؟", "options": ["إلكترون واحد فقط", "إلكترونان فقط", "5 إلكترونات", "10 إلكترونات"], "correct": 1}, {"id": 10, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "أقصى عدد من الإلكترونات في ذرة واحدة يمكن أن تشترك في عدد الكم الرئيسي (n = 3) والمغناطيسي (mₗ = 0) معاً يساوي:", "options": ["2 إلكترون", "4 إلكترونات", "6 إلكترونات", "8 إلكترونات"], "correct": 2}, {"id": 11, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "في ذرة الهيدروجين المثارة، إذا كان فرق الطاقة بين المستويين (K → L) يساوي E₁، وفرق الطاقة بين (L → M) يساوي E₂، وفرق الطاقة بين (M → N) يساوي E₃، فإن الترتيب الصحيح هو:", "options": ["E₁ = E₂ = E₃", "E₁ > E₂ > E₃", "E₃ > E₂ > E₁", "E₂ > E₁ > E₃"], "correct": 1}, {"id": 12, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "أيٌّ من انتقالات الإلكترون الآتية في ذرة الهيدروجين ينتج عنه فوتون ضوئي مرئي ذو أكبر تردد وأقصر طول موجي (اللون البنفسجي)؟", "options": ["من n = 3 إلى n = 2", "من n = 6 إلى n = 2", "من n = 2 إلى n = 1", "من n = 5 إلى n = 3"], "correct": 1}, {"id": 13, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "إذا اكتسب إلكترون في المستوى (K) كمية من الطاقة أقل قليلاً من فرق الطاقة بين المستويين (K, L)، فإنه:", "options": ["ينتقل ويستقر في منتصف المسافة بين K و L", "ينتقل إلى المستوى L ثم يعود فوراً", "لا يمتص هذه الطاقة ويظل في مستواه K", "يتحرر تماماً من الذرة وتتحول لأيون موجب"], "correct": 2}, {"id": 14, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "يتشابه الإلكترونان الأخيران في ذرتي الصوديوم (₁₁Na) والبوتاسيوم (₁₉K) في جميع أعداد الكم الآتية عدا:", "options": ["عدد الكم الثانوي (l)", "عدد الكم المغناطيسي (mₗ)", "عدد الكم المغزلي (mₛ)", "عدد الكم الرئيسي (n)"], "correct": 3}, {"id": 15, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "عنصر يتساوى فيه عدد الإلكترونات الموجودة في جميع مستوياته الفرعية من النوع (s) مع عدد الإلكترونات الموجودة في جميع مستوياته الفرعية من النوع (p)، يكون عدده الذري:", "options": ["10 أو 12", "12 أو 20", "14 أو 18", "12 أو 18"], "correct": 1}, {"id": 16, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "في تجربة رذرفورد، إذا استُبدلت رقيقة الذهب (₇₉Au) برقيقة من الألومنيوم (₁₃Al) بنفس السمك، فإن نسبة جسيمات ألفا التي تنحرف بزاوية كبيرة:", "options": ["تزداد بشكل كبير جداً", "تقل لأن الشحنة الموجبة لنواة الألومنيوم أصغر بكثير من نواة الذهب", "لا تتغير إطلاقاً", "تنعدم تماماً وتنفذ 100% على استقامتها"], "correct": 1}, {"id": 17, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "الترتيب التصاعدي الصحيح للمستويات الفرعية الآتية حسب طاقتها تبعاً لمبدأ البناء التصاعدي (n + l) هو:", "options": ["4p < 5s < 4d < 5p", "4p < 4d < 5s < 5p", "5s < 4p < 4d < 5p", "4d < 4p < 5s < 5p"], "correct": 0}, {"id": 18, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "عنصر (Y) في حالته المستقرة يحتوي على 3 إلكترونات مفردة في المستوى الفرعي (4p)، فإن العدد الذري لهذا العنصر يساوي:", "options": ["15", "23", "33", "35"], "correct": 2}, {"id": 19, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "ما عدد المستويات الفرعية المشغولة بالإلكترونات في ذرة النيكل (₂₈Ni)؟", "options": ["5 مستويات فرعية", "6 مستويات فرعية", "7 مستويات فرعية", "8 مستويات فرعية"], "correct": 2}, {"id": 20, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "التوزيع الإلكتروني [₁₀Ne] 3s², 3pₓ², 3pᵧ¹, 3p_z⁰ لذرة الفوسفور (₁₅P) يُمثّل مخالفة صريحة لـ:", "options": ["مبدأ البناء التصاعدي فقط", "مبدأ باولي للاستبعاد فقط", "قاعدة هوند", "مبدأ عدم التأكد لهايزنبرج"], "correct": 2}, {"id": 21, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "في أيون البوتاسيوم الموجب (₁₉K⁺)، تكون أعداد الكم الأربعة للإلكترون الأخير هي نفسها أعداد الكم الأربعة للإلكترون الأخير في ذرة الأرجون (₁₈Ar).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 22, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "بما أن المستويين الفرعيين 4p و 3d لهما نفس مجموع (n + l = 5)، فإن طاقتهما متساوية تماماً ويمتلئان في وقت واحد.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 23, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "التوزيع الإلكتروني (1s², 2s², 2p⁵, 3s¹) لذرة النيون (₁₀Ne) يُمثّل ذرة مثارة وليس خطأً في مبدأ باولي للاستبعاد.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 24, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "عند تأين ذرة عنصر انتقالي مثل المنجنيز (₂₅Mn) لتكوين أيون (Mn²⁺)، تُفقد الإلكترونات أولاً من المستوى الفرعي 3d لأنه الأعلى طاقة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 25, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "لا يتنافر إلكترونا الأوربيتال الواحد رغم تماثل شحنتهما السالبة؛ لأن دوران كل منهما حول محوره في اتجاه معاكس يولّد مجالين مغناطيسيين متجاذبين يقللان التنافر.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 26, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "تُطبَّق العلاقة (2n²) لحساب السعة القصوى من الإلكترونات في جميع مستويات الطاقة الرئيسية بما فيها المستويان السادس والسابع.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 27, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "عنصر عدده الذري 42 (الموليبدينوم ₄₂Mo) يشذ توزيعه الإلكتروني مثل الكروم، ولذلك يحتوي على 6 إلكترونات مفردة في حالته المستقرة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 28, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم (أفكار عليا)", "maxScore": 1, "text": "نجح نموذج بور الذري في تفسير الطيف الخطي لذرة الهيليوم (₂He) وأيون الليثيوم (₃Li⁺) بنفس الدقة التي فسر بها ذرة الهيدروجين.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 29, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "عنصر ممثل (X) يُكوِّن أيوناً ثنائياً موجباً (X²⁺) له نفس التركيب الإلكتروني لغاز الأرجون (₁₈Ar)، فإن العنصر (X) يقع في:", "options": ["الدورة الثالثة والمجموعة 2A", "الدورة الرابعة والمجموعة 2A", "الدورة الثالثة والمجموعة الصفرية", "الدورة الرابعة والمجموعة 2B"], "correct": 1}, {"id": 30, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "عنصر ممثل (M) جهود تأينه الأربعة الأولى بالكيلوجول/مول هي: (738 ، 1451 ، 7733 ، 10540)، فإن صيغة أكسيده ومجموعته في الجدول الدوري هما:", "options": ["M₂O والمجموعة 1A", "MO والمجموعة 2A", "M₂O₃ والمجموعة 3A", "MO₂ والمجموعة 4A"], "correct": 1}, {"id": 31, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "الترتيب التنازلي الصحيح للأيونات متساوية الإلكترونات الآتية حسب نصف القطر الأيوني هو:", "options": ["Al³⁺ > Mg²⁺ > Na⁺ > F⁻ > O²⁻", "O²⁻ > F⁻ > Na⁺ > Mg²⁺ > Al³⁺", "Na⁺ > Mg²⁺ > Al³⁺ > O²⁻ > F⁻", "F⁻ > O²⁻ > Al³⁺ > Mg²⁺ > Na⁺"], "correct": 1}, {"id": 32, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "إذا كان طول الرابطة في جزيء الهيدروجين (H₂) يساوي 0.60 Å، وفي جزيء الكلور (Cl₂) يساوي 1.98 Å، وفي جزيء رابع كلوريد الكربون (C–Cl) يساوي 1.76 Å، فإن طول الرابطة (C–H) في الميثان يساوي:", "options": ["1.07 Å", "1.37 Å", "1.29 Å", "0.99 Å"], "correct": 0}, {"id": 33, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "عنصر (X) ينتهي توزيعه الإلكتروني بالمستوى الرئيسي (M) وعند اتحاده مع الأكسجين يُكوِّن أكسيداً قاعدياً صيغته (X₂O)، فإن عدده الذري وموقعه هما:", "options": ["11 — الدورة الثالثة والمجموعة 1A", "12 — الدورة الثالثة والمجموعة 2A", "19 — الدورة الرابعة والمجموعة 1A", "13 — الدورة الثالثة والمجموعة 3A"], "correct": 0}, {"id": 34, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "العنصر الذي يقع في الدورة الثالثة والمجموعة 5A يكون التوزيع الإلكتروني لأيونه المستقر مطابقاً للغاز الخامل:", "options": ["₁₀Ne (بفقد 5 إلكترونات)", "₁₈Ar (باكتساب 3 إلكترونات)", "₁₀Ne (باكتساب 3 إلكترونات)", "₃₆Kr (باكتساب 3 إلكترونات)"], "correct": 1}, {"id": 35, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "ثلاثة عناصر (A, B, C) تقع في دورة أفقية واحدة سالبيتها الكهربية على الترتيب (0.9 ، 1.5 ، 3.0)، فإن الترتيب التصاعدي الصحيح لها حسب نصف القطر الذري هو:", "options": ["A < B < C", "C < B < A", "B < A < C", "C < A < B"], "correct": 1}, {"id": 36, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "عنصر ممثل تحتوي ذرته على أربعة مستويات طاقة رئيسية مشغولة بالإلكترونات وفي مستوى طاقته الفرعي الأخير 3 إلكترونات مفردة؛ ما عدد الأوربيتالات تامة الامتلاء في ذرته؟", "options": ["12 أوربيتالاً", "15 أوربيتالاً", "16 أوربيتالاً", "18 أوربيتالاً"], "correct": 1}, {"id": 37, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "جهد التأين الأول لعنصر الفوسفور (₁₅P) أكبر من جهد التأين الأول لعنصر الكبريت (₁₆S) رغم أن الكبريت يليه في نفس الدورة؛ والسبب هو:", "options": ["كبر نصف قطر ذرة الفوسفور عن الكبريت", "كون المستوى الفرعي 3p نصف ممتلئ في الفوسفور (3p³) مما يمنحه ثباتاً إضافياً", "زيادة شحنة النواة الفعالة للفوسفور عن الكبريت", "كون الكبريت من أشباه الفلزات"], "correct": 1}, {"id": 38, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "عند ترتيب العناصر (₃Li, ₄Be, ₆C, ₈O) تصاعدياً حسب قيمة الميل الإلكتروني (مع مراعاة حالات الاستقرار الإلكتروني)، يكون الترتيب الأدق هو:", "options": ["Be < Li < C < O", "Li < Be < C < O", "O < C < Be < Li", "Li < C < Be < O"], "correct": 0}, {"id": 39, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "في المركب الهيدروكسيلي (M–O–H)، إذا كانت قوة الجذب بين (M) و (O) أكبر بكثير من قوة الجذب بين (O) و (H)، فإن المادة تتأين في الماء وتعطي:", "options": ["أيونات الهيدروكسيد (OH⁻) وتسلك كقاعدة", "أيونات الهيدروجين (H⁺) وتسلك كحمض", "كلا الأيونين وتسلك كأكسيد متردد", "محلولاً متعادلاً لا يتأين"], "correct": 1}, {"id": 40, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "الترتيب التنازلي الصحيح للأحماض الأكسجينية الآتية حسب القوة الحامضية هو:", "options": ["H₄SiO₄ > H₃PO₄ > H₂SO₄ > HClO₄", "HClO₄ > H₂SO₄ > H₃PO₄ > H₄SiO₄", "H₂SO₄ > HClO₄ > H₃PO₄ > H₄SiO₄", "HClO₄ > H₃PO₄ > H₂SO₄ > H₄SiO₄"], "correct": 1}, {"id": 41, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "أيٌّ من أزواج العناصر الآتية يمتلك أكبر فرق في السالبية الكهربية وبالتالي يُكوِّن أقوى رابطة أيونية عند اتحادهما؟", "options": ["الليثيوم والكلور (LiCl)", "الصوديوم والفلور (NaF)", "السيزيوم والفلور (CsF)", "البوتاسيوم والبروم (KBr)"], "correct": 2}, {"id": 42, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "العنصر (X) الذي يُكوِّن المركبين (XCl₃) و (X₂O₃) ويقع في الدورة الثالثة يكون تركيبه الإلكتروني الخارجي:", "options": ["3s², 3p¹", "3s², 3p³", "3s², 3p⁵", "4s², 3d¹"], "correct": 0}, {"id": 43, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "تحتوي الدورة السادسة في الجدول الدوري الحديث على 32 عنصراً لأنها تشتمل على ملء المستويات الفرعية:", "options": ["6s, 5d, 6p فقط", "6s, 4f, 5d, 6p", "6s, 5f, 5d, 6p", "6s, 4f, 6d, 6p"], "correct": 1}, {"id": 44, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "عنصر الإيتريوم (₃₉Y) يقع في الجدول الدوري الحديث في:", "options": ["الدورة الرابعة والمجموعة 3B (انتقالي رئيسي)", "الدورة الخامسة والمجموعة 3B (انتقالي رئيسي)", "الدورة الخامسة والمجموعة 3A (عنصر ممثل)", "الدورة السادسة (لانثانيد داخلي)"], "correct": 1}, {"id": 45, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "إذا كانت النسبة بين عدد ذرات الأكسجين غير المرتبطة بالهيدروجين (m - n) إلى عدد مجموعات الهيدروكسيل (n) في حمض أكسجيني تساوي (2 : 2) أي (1 : 1)، فإن صيغة هذا الحمض هي:", "options": ["HClO₄", "H₂SO₄", "H₃PO₄", "H₄SiO₄"], "correct": 1}, {"id": 46, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "تتشابه الخواص الكيميائية لجميع عناصر اللانثانيدات بدرجة كبيرة جداً مما يصعب فصلها، وذلك لأن:", "options": ["أعدادها الذرية متقاربة جداً", "جميعها لها نفس التركيب الإلكتروني لمستوى الطاقة الخارجي (6s²)", "جميعها غازات خاملة مشعة", "نصف قطرها الذري متساوٍ تماماً"], "correct": 1}, {"id": 47, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "يُعرَّف نصف قطر الذرة علمياً بدقة بأنه المسافة المستقيمة من مركز النواة إلى أبعد إلكترون يدور حولها.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 48, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "تشير السالبية الكهربية إلى الذرة وهي في حالتها المفردة الغازية، بينما يشير الميل الإلكتروني إلى الذرة وهي مرتبطة في جزيء.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 49, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "كلما زادت الشحنة الموجبة على كاتيون نفس الفلز (مثل Fe²⁺ إلى Fe³⁺)، زادت قوة جذب النواة للإلكترونات المتبقية فقلّ نصف القطر الأيوني.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 50, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "تتميز عناصر المجموعة الثامنة (VIII) في الفئة d بأنها تتكون من ثلاثة أعمدة رأسية، والتشابه الأفقي بين عناصرها أكبر من التشابه الرأسي.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 51, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "التركيب الإلكتروني لعناصر المجموعة 3A من الفئة p هو (ns², np²).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 52, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "يُعتبر عنصر الفلور (₉F) أقوى اللافلزات كيميائياً وأكبرها سالبية كهربية، لكنه ليس الأكبر في قيمة الميل الإلكتروني.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 53, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "تضم الدورة الثالثة بالجدول الدوري الحديث 8 عناصر فقط لأن المستوى الفرعي 3d يمتلئ بعد 4s في الدورة الرابعة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 54, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص (أفكار عليا)", "maxScore": 1, "text": "في سلسلة الأكتينيدات يُحتمل وجود مستويات فرعية تصل قيمة (n + l) فيها إلى 8، كما أن جميع عناصرها مشعة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 55, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في التفاعل: Cl₂ + H₂O → HCl + HClO، أيُّ العبارات الآتية تصف التغير الحادث للكلور بدقة؟", "options": ["يحدث للكلور أكسدة فقط", "يحدث للكلور اختزال فقط", "يحدث للكلور أكسدة واختزال معاً (تفاعل عدم تناسب) من 0 إلى +1 و -1", "لا يُعد هذا التفاعل من تفاعلات الأكسدة والاختزال"], "correct": 2}, {"id": 56, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في التفاعل: 2H₂S + SO₂ → 2H₂O + 3S، يُصنَّف هذا التفاعل ضمن تفاعلات .............، والعامل المؤكسد فيه هو .............:", "options": ["عدم التناسب — H₂S", "التناسب المشترك — SO₂", "التناسب المشترك — H₂S", "التعادل — SO₂"], "correct": 1}, {"id": 57, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "عند مقارنة عدد تأكسد الكبريت في المركبات الآتية: (Na₂S₂O₃ ، NaHSO₃ ، K₂S ، SO₃)، فإن الترتيب التصاعدي الصحيح لعدد تأكسد الكبريت هو:", "options": ["K₂S (-2) < Na₂S₂O₃ (+2) < NaHSO₃ (+4) < SO₃ (+6)", "K₂S (-2) < NaHSO₃ (+4) < Na₂S₂O₃ (+2) < SO₃ (+6)", "Na₂S₂O₃ (+2) < K₂S (-2) < NaHSO₃ (+4) < SO₃ (+6)", "SO₃ (+6) < NaHSO₃ (+4) < Na₂S₂O₃ (+2) < K₂S (-2)"], "correct": 0}, {"id": 58, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "ما عدد مولات الإلكترونات التي يكتسبها مول واحد من أيونات ثاني الكرومات (Cr₂O₇²⁻) عند اختزاله تماماً إلى أيونات الكروم الثلاثي (2Cr³⁺)؟", "options": ["3 مول إلكترونات", "6 مول إلكترونات", "2 مول إلكترونات", "12 مول إلكترونات"], "correct": 1}, {"id": 59, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "أيٌّ من المركبات الآتية يمكنه أن يعمل كعامل مؤكسد فقط ولا يمكنه أن يعمل كعامل مختزل في التفاعلات الكيميائية؟", "options": ["SO₂", "HNO₃", "CH₄", "H₂S"], "correct": 1}, {"id": 60, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "أيٌّ من المركبات الآتية يعمل كعامل مختزل فقط لأن ذرته المركزية في أدنى عدد تأكسد ممكن لها؟", "options": ["KMnO₄", "HNO₃", "CH₄", "SO₂"], "correct": 2}, {"id": 61, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في مركب نترات الأمونيوم (NH₄NO₃)، عدد تأكسد ذرتي النيتروجين في مجموعتي الأمونيوم (NH₄⁺) والنترات (NO₃⁻) على الترتيب هما:", "options": ["+1 و -1", "-3 و +5", "+3 و -5", "-3 و +3"], "correct": 1}, {"id": 62, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في التفاعل: 2H₂SO₄(conc) + C → 2H₂O + CO₂ + 2SO₂، يتغير عدد تأكسد الكربون من ............. إلى .............، ويتغير عدد تأكسد الكبريت من ............. إلى .............:", "options": ["(0 → +4) ، (+6 → +4)", "(0 → +2) ، (+6 → +2)", "(+4 → 0) ، (+4 → +6)", "(0 → +4) ، (+4 → +2)"], "correct": 0}, {"id": 63, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في التفاعل: MnO₂ + 4HCl → MnCl₂ + Cl₂ + 2H₂O، ما عدد مولات HCl التي تعرّضت للأكسدة الفعلية فقط من بين الـ 4 مولات المتفاعلة؟", "options": ["1 مول فقط", "2 مول فقط", "3 مولات", "4 مولات كاملة"], "correct": 1}, {"id": 64, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "ادرس المخطط: (SO₃ + A → B) ثم (B + MgO → MgSO₄ + A)؛ فإن المادتين (A) و (B) على الترتيب هما:", "options": ["H₂O و H₂SO₄", "NaOH و Na₂SO₄", "H₂SO₄ و H₂O", "O₂ و H₂SO₃"], "correct": 0}, {"id": 65, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "عند موازنة المعادلة الأيونية الآتية باستخدام أعداد التأكسد: (x Cu²⁺ + y Al → y Al³⁺ + x Cu)، فإن قيمتي (x , y) على الترتيب هما:", "options": ["x = 2 , y = 3", "x = 3 , y = 2", "x = 1 , y = 2", "x = 3 , y = 1"], "correct": 1}, {"id": 66, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "أيُّ المركبات الآتية يكون فيها عدد تأكسد الأكسجين موجباً؟ ولماذا؟", "options": ["H₂O₂ — لأنه فوق أكسيد", "KO₂ — لأنه سوبر أكسيد", "OF₂ — لأن السالبية الكهربية للفلور أكبر من الأكسجين", "Na₂O — لأن الصوديوم فلز نشط"], "correct": 2}, {"id": 67, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "للتمييز عملياً بين مسحوق أكسيد الماغنسيوم (MgO) ومسحوق أكسيد الخارصين (ZnO) يُضاف لكل منهما محلول .............:", "options": ["حمض الهيدروكلوريك المخفف (يذوب كلاهما)", "هيدروكسيد الصوديوم المركز (يذوب ZnO فقط لأنه متردد)", "حمض الكبريتيك المخفف (يذوب كلاهما)", "الماء البارد فقط"], "correct": 1}, {"id": 68, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في التفاعل: Fe₂O₃ + 3CO → 2Fe + 3CO₂، ما المادة التي تمثل العامل المختزل وما عدد الإلكترونات المفقودة من مول واحد منها؟", "options": ["Fe₂O₃ — يفقد 3 إلكترونات", "CO — يفقد 2 إلكترون (يتحول الكربون من +2 إلى +4)", "CO — يفقد 4 إلكترونات", "Fe — يفقد 3 إلكترونات"], "correct": 1}, {"id": 69, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "عدد تأكسد المنجنيز في مركب برمنجنات البوتاسيوم (KMnO₄) يزيد بمقدار ............. عن عدد تأكسد اليود في حمض البيرأيوديك (HIO₄):", "options": ["صفر (كلاهما +7)", "+1", "+2", "-2"], "correct": 0}, {"id": 70, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "أيٌّ من التحولات الآتية لا يتضمن حدوث أكسدة أو اختزال على الإطلاق؟", "options": ["CrO₄²⁻ → Cr₂O₇²⁻", "Cr₂O₇²⁻ → Cr³⁺", "MnO₄⁻ → MnO₂", "NO₃⁻ → NO"], "correct": 0}, {"id": 71, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "المركب الذي تكون ذرته المركزية في عدد تأكسد متوسط (مثل SO₂ أو HNO₂) يمكن أن يسلك كعامل مؤكسد أو كعامل مختزل حسب المادة المتفاعلة معه.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 72, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "عدد تأكسد الهيدروجين في هيدريد الألومنيوم (AlH₃) يساوي (-3).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 73, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "عند تفاعل الفوسفور مع حمض الهيبوكلوروز (2P + 5HClO + 3H₂O → 2H₃PO₄ + 5HCl)، يتأكسد الفوسفور من 0 إلى +5 ويُختزل الكلور من +1 إلى -1.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 74, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في جميع المركبات الكيميائية دون استثناء، يكون عدد تأكسد الأكسجين دائماً (-2).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 75, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في التفاعل (2FeCl₃ + H₂S → 2FeCl₂ + 2HCl + S)، يُعد غاز كبريتيد الهيدروجين (H₂S) عاملاً مختزلاً بينما FeCl₃ عاملاً مؤكسداً.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 76, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "عند ذوبان أكسيد البوتاسيوم (K₂O) في الماء يتكون محلول يزرّق ورقة عباد الشمس الحمراء؛ لأنه أكسيد قاعدي.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 77, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "عندما يتفاعل أكسيد الخارصين (ZnO) مع حمض الكبريتيك المخفف فإنه يسلك كأكسيد حامضي.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 78, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد (أفكار عليا)", "maxScore": 1, "text": "في تفاعل تخليق النشادر (N₂ + 3H₂ → 2NH₃)، يُختزل النيتروجين من 0 إلى -3 بينما يتأكسد الهيدروجين من 0 إلى +1.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 79, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عينة من كربونات الصوديوم (Na₂CO₃) كتلتها 26.5 g أُذيبت تماماً في الماء؛ ما عدد أيونات الصوديوم (Na⁺) الناتجة عن الذوبان؟ (Na=23, C=12, O=16)", "options": ["1.505 × 10²³ أيون", "3.01 × 10²³ أيون", "4.515 × 10²³ أيون", "6.02 × 10²³ أيون"], "correct": 1}, {"id": 80, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "ما حجم الماء المقطر اللازم إضافته إلى 200 mL من محلول تركيزه 1.5 M ليصبح تركيز المحلول المخفف 0.5 M؟", "options": ["200 mL", "400 mL", "600 mL", "800 mL"], "correct": 1}, {"id": 81, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عند خلط 200 mL من محلول HCl تركيزه 0.4 M مع 300 mL من محلول HCl تركيزه 0.9 M، فإن التركيز المولاري للمحلول الناتج يساوي:", "options": ["0.65 M", "0.70 M", "0.75 M", "1.30 M"], "correct": 1}, {"id": 82, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عند خلط 14.4 L من غاز الأكسجين (O₂) مع 24 L من غاز الهيدروجين (H₂) في ظروف (RTP) لتكوين بخار الماء (2H₂ + O₂ → 2H₂O)، ما العامل المحدد وما الكتلة المتبقية بدون تفاعل؟ (O=16, H=1)", "options": ["H₂ هو العامل المحدد — ويتبقى 3.2 g من O₂", "O₂ هو العامل المحدد — ويتبقى 0.4 g من H₂", "H₂ هو العامل المحدد — ويتبقى 6.4 g من O₂", "لا يوجد متفاعل فائض ويُستهلك الغازان تماماً"], "correct": 0}, {"id": 83, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "هيدروكربون صيغته CₓHᵧ وكتلته المولية 58 g/mol، نتج عن احتراق 0.5 mol منه تماماً 88 g من CO₂ و 45 g من بخار الماء (H₂O)؛ فإن صيغته الجزيئية هي: (C=12, H=1, O=16)", "options": ["C₂H₅", "C₃H₈", "C₄H₁₀", "C₄H₈"], "correct": 2}, {"id": 84, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "ينحل 5 mol من نترات البوتاسيوم بالحرارة تبعاً للمعادلة (2KNO₃ → 2KNO₂ + O₂)؛ ما الفرق بين حجم غاز الأكسجين الناتج عند ظروف (RTP) وحجمه عند ظروف (STP)؟", "options": ["1.6 لتر", "4 لترات", "5.6 لترات", "8 لترات"], "correct": 1}, {"id": 85, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "ما كتلة الماغنسيوم (Mg = 24) اللازمة للتفاعل التام مع وفرة من حمض الكبريتيك المخفف لإنتاج 2.24 L من غاز الهيدروجين في الظروف القياسية (STP)؟", "options": ["1.2 g", "2.4 g", "4.8 g", "24 g"], "correct": 1}, {"id": 86, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عند تفاعل 4.6 g من الصوديوم (Na = 23) تماماً مع الماء (2Na + 2H₂O → 2NaOH + H₂)، فإن حجم غاز الهيدروجين المتصاعد عند ظروف الغرفة القياسية (RTP) يساوي:", "options": ["1.12 L", "2.24 L", "2.40 L", "4.80 L"], "correct": 2}, {"id": 87, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "ما عدد ذرات الهيدروجين الموجودة في 2 mol من غاز الميثان (CH₄)؟", "options": ["2 × 6.02 × 10²³ ذرة", "4 × 6.02 × 10²³ ذرة", "8 × 6.02 × 10²³ ذرة", "10 × 6.02 × 10²³ ذرة"], "correct": 2}, {"id": 88, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عند مقارنة 11 g من غاز CO₂ (الكتلة المولية 44) مع 5.6 L من غاز CH₄ في الظروف القياسية (STP)، نجد أنهما يتساويان في:", "options": ["عدد الذرات الكلي فقط", "عدد الجزيئات (0.25 مول جزيء لكل منهما) ويختلفان في عدد الذرات", "الكتلة بالجرام فقط", "الكثافة في الظروف القياسية"], "correct": 1}, {"id": 89, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عند حساب الصيغة الأولية لمركب يتكون من 25.9% نيتروجين و 74.1% أكسجين (علماً بأن N=14, O=16)، تكون صيغته الأولية هي:", "options": ["NO₂", "N₂O₃", "N₂O₅", "NO"], "correct": 2}, {"id": 90, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "إذا تفاعل 264 g من عنصر السترونشيوم (Sr = 88) تماماً مع 213 g من الكلور (Cl = 35.5)، فإن الصيغة الكيميائية للمركب الناتج هي:", "options": ["SrCl", "SrCl₂", "Sr₂Cl₃", "SrCl₃"], "correct": 1}, {"id": 91, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "ما حجم محلول حمض الهيدروكلوريك المركز (تركيزه 2 M) اللازم لتحضير 250 cm³ من محلول مخفف تركيزه 0.15 M؟", "options": ["12.5 cm³", "18.75 cm³", "37.5 cm³", "75 cm³"], "correct": 1}, {"id": 92, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "ما إجمالي عدد الأيونات (الموجبة والسالبة معاً) الناتجة عن ذوبان 16 g من كبريتات النحاس اللامائية (CuSO₄ = 160 g/mol) في الماء؟", "options": ["6.02 × 10²² أيون", "1.204 × 10²³ أيون", "1.806 × 10²³ أيون", "6.02 × 10²³ أيون"], "correct": 1}, {"id": 93, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "الترتيب التصاعدي الصحيح للمركبات الآتية حسب كتلتها المولية (علماً بأن Cl=35.5, O=16, C=12, H=1) هو:", "options": ["CH₄ < H₂O < HCl < CO₂", "H₂O < CH₄ < CO₂ < HCl", "CH₄ < H₂O < CO₂ < HCl", "HCl < CO₂ < H₂O < CH₄"], "correct": 0}, {"id": 94, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "في الظروف القياسية (STP)، كتلة 11.2 L من غاز ما تساوي 22 g، فإن هذا الغاز يُحتمل أن يكون ............. (C=12, O=16, N=14, H=1):", "options": ["CO", "CH₄", "CO₂", "NH₃"], "correct": 2}, {"id": 95, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عدد ذرات الأكسجين في 16 g من غاز الأكسجين (O₂) يساوي تماماً عدد ذرات الأكسجين في 16 g من غاز الأوزون (O₃).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 96, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "بتضاعف عدد مولات غاز ما في الظروف القياسية (STP)، يتضاعف كلٌّ من حجم الغاز وكثافته معاً.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 97, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "لا تصلح الصيغة الأولية غالباً لتحديد هوية المركب الكيميائي بمفردها؛ لأن عدة مركبات مختلفة (مثل C₂H₄ و C₃H₆ و C₄H₈) قد تشترك في نفس الصيغة الأولية.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 98, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "المول الواحد من غاز الميثان (CH₄) يشغل في ظروف الغرفة القياسية (RTP) حجماً أكبر من الحجم الذي يشغله في الظروف القياسية (STP).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 99, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "عند تخفيف محلول مائي بإضافة الماء المقطر إليه، يقل تركيزه المولاري بينما يظل عدد مولات المذاب ثابتاً لا يتغير.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 100, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمولارية (أفكار عليا)", "maxScore": 1, "text": "كتلة جزيء واحد فقط من الإيثانول (C₂H₅OH = 46 g/mol) تساوي 46 جراماً.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}];
     var ORIGINAL_BANK_SNAPSHOT = RAW_QUESTIONS.map(function (q) {
       return {
         id: q.id,
@@ -676,7 +705,7 @@
     });
 
     // =========================================================================
-    // 2) تهيئة الإعدادات + Firebase + وضع معاينة المعلم
+    // 2) تهيئة الإعدادات + Firebase + وضع معاينة المعلم + العلامة المائية المدمجة
     // =========================================================================
     var CFG = window.FAYROZ_EXAM_CONFIG || {};
     var COLS = CFG.collections || {
@@ -700,7 +729,7 @@
     var liveCatalog = {
       durationMinutes: EXAM_META.defaultDurationMinutes,
       timerMode: "total",
-      questionTimeSeconds: 60,
+      questionTimeSeconds: 75,
       defaultMaxAttempts: 1,
       mcqLimit: EXAM_META.defaultDrawCount,
       essayLimit: 0,
@@ -708,6 +737,7 @@
       shuffleOptions: true,
       avoidRepeatQuestions: true,
       balancedByLesson: true,
+      watermarkEnabled: true,
       isClosed: false,
       showReviewToStudents: false,
       scheduleStart: "",
@@ -716,6 +746,7 @@
 
     var activeQuestions = [];
     var userAnswers = {};
+    var lockedQuestionIds = {}; // كل سؤال تم تأكيده يُقفل نهائياً ويُحذف من إمكانية الرجوع
     var currentIdx = 0;
     var examStartedAtMs = 0;
     var examFinished = false;
@@ -745,6 +776,51 @@
         h = Math.imul(h, 16777619);
       }
       return "ADM" + (h >>> 0).toString(36).toUpperCase();
+    }
+
+    // محرك العلامة المائية المدمج الواضح فوق الأسئلة لمنع التصوير والغش
+    function renderBuiltInWatermark(showNow) {
+      var wm = document.getElementById("localExamWatermark");
+      if (!wm) return;
+      var enabled = (liveCatalog.watermarkEnabled !== false);
+      if (!showNow || !enabled || examFinished) {
+        wm.classList.add("hidden");
+        document.body.classList.remove("fz-local-wm-on");
+        return;
+      }
+      var sName = (currentStudent.name || document.getElementById("studentName").value || "طالب الفيروز").trim();
+      var sCode = (currentStudent.key || normalizeCodeKey(document.getElementById("studentPhone").value) || "").trim();
+      var teacherTxt = (liveBranding.teacherName || "الأستاذ يحيى علي الزيادي").trim();
+      var brandTxt = (liveBranding.brandName || "الفيروز في العلوم والكيمياء").trim();
+      var timeTag = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+
+      var line1 = (sName + (sCode ? (" • " + sCode) : "")).slice(0, 36);
+      var line2 = teacherTxt.slice(0, 30);
+      var line3 = (brandTxt.slice(0, 26) + " • " + timeTag);
+
+      var isDark = document.body.classList.contains("fz-dark");
+      var fillColor = isDark ? "#e2e8f0" : "#1e1b4b";
+      var svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="330" height="215">' +
+          '<g transform="rotate(-24 165 107)" text-anchor="middle" font-family="Cairo, Tahoma, Arial" font-weight="900" fill="' + fillColor + '">' +
+            '<text x="165" y="82" font-size="16">' + escapeHtml(line1) + '</text>' +
+            '<text x="165" y="108" font-size="14" opacity="0.92">' + escapeHtml(line2) + '</text>' +
+            '<text x="165" y="131" font-size="11.5" opacity="0.78">' + escapeHtml(line3) + '</text>' +
+          '</g>' +
+        '</svg>';
+      wm.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+      wm.classList.remove("hidden");
+      document.body.classList.add("fz-local-wm-on");
+    }
+
+    // تحديث لون العلامة المائية تلقائياً لو بدّل الطالب بين الوضع الليلي والنهاري
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      new MutationObserver(function () {
+        var es = document.getElementById("examScreen");
+        if (es && !es.classList.contains("hidden") && !examFinished) {
+          renderBuiltInWatermark(true);
+        }
+      }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     }
 
     function checkUrlParams() {
@@ -801,12 +877,12 @@
           : (effectiveCount + " سؤالاً");
       }
       var bpEl = document.getElementById("bankBadgePill");
-      if (bpEl) bpEl.textContent = "🧠 بنك " + bankLen + " سؤال متجدد";
+      if (bpEl) bpEl.textContent = "🔥 بنك " + bankLen + " سؤال أفكار عليا";
 
       var mtEl = document.getElementById("metaTime");
       if (mtEl) {
         if (liveCatalog.timerMode === "per_question") {
-          var qs = Number(liveCatalog.questionTimeSeconds) || 60;
+          var qs = Number(liveCatalog.questionTimeSeconds) || 75;
           mtEl.textContent = (qs % 60 === 0) ? ((qs / 60) + " دقيقة / سؤال") : (qs + " ثانية / سؤال");
         } else {
           mtEl.textContent = (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) + " دقيقة";
@@ -858,14 +934,13 @@
       return true;
     }
 
-    // تسجيل الامتحان وبنك أسئلته تلقائياً في Firestore (بدون مسح إعدادات المعلم إن وُجدت مسبقاً)
+    // مزامنة الكتالوج وتحديث answerKey تلقائياً عند ترقية bankVersion دون المساس بإعدادات المعلم
     function syncExamCatalogAndSettings() {
       if (!initFirebaseSafe()) {
         refreshStartMetaDisplay();
         return;
       }
 
-      // 1) تحقق من كلمة مرور المعلم السحابية لوضع المعاينة
       db.collection(COLS.settings).doc("security_v1").get().then(function (doc) {
         if (doc.exists && doc.data() && doc.data().teacherPassword) {
           teacherPassLive = String(doc.data().teacherPassword).trim();
@@ -879,7 +954,6 @@
         }
       }).catch(function () {});
 
-      // 2) تحميل الهوية
       db.collection(COLS.settings).doc("branding_v1").get().then(function (doc) {
         if (doc.exists) {
           var d = doc.data() || {};
@@ -888,7 +962,6 @@
         }
       }).catch(function () {});
 
-      // 3) تحميل وتسجيل وثيقة الكتالوج الخاصة بهذا الامتحان
       var catRef = db.collection(COLS.catalog).doc(EXAM_META.examId);
       var cleanHref = window.location.href.split("?")[0].split("#")[0];
       catRef.get().then(function (doc) {
@@ -899,11 +972,14 @@
           });
           refreshStartMetaDisplay();
           checkScheduleAndClosedState();
-          // نحدّث فقط answerKey والرابط لو كانت غير مسجلة بعد دون المساس بإعدادات المعلم
+
           var patch = {};
-          if (!Array.isArray(d.answerKey) || d.answerKey.length < ORIGINAL_BANK_SNAPSHOT.length) {
+          if (d.bankVersion !== EXAM_META.bankVersion) {
+            patch.bankVersion = EXAM_META.bankVersion;
+            patch.examTitle = EXAM_META.examTitle;
             patch.answerKey = ORIGINAL_BANK_SNAPSHOT;
             patch.bankTotalQuestions = ORIGINAL_BANK_SNAPSHOT.length;
+            patch.watermarkEnabled = true;
           }
           if (!d.examUrl && /^https?:\/\//i.test(cleanHref)) patch.examUrl = cleanHref;
           if (!d.filePath) patch.filePath = EXAM_META.filePath;
@@ -913,9 +989,9 @@
             catRef.set(patch, { merge: true }).catch(function () {});
           }
         } else {
-          // أول فتح للاختبار: نسجله بالإعدادات الافتراضية الذكية للبنك (25 سؤال متغير + خلط + عدم تكرار + توزيع متوازن)
           catRef.set({
             examId: EXAM_META.examId,
+            bankVersion: EXAM_META.bankVersion,
             gradeId: EXAM_META.gradeId,
             gradeName: EXAM_META.gradeName,
             stageId: EXAM_META.stageId,
@@ -931,7 +1007,7 @@
             bankTotalQuestions: ORIGINAL_BANK_SNAPSHOT.length,
             durationMinutes: EXAM_META.defaultDurationMinutes,
             timerMode: "total",
-            questionTimeSeconds: 60,
+            questionTimeSeconds: 75,
             defaultMaxAttempts: 1,
             mcqLimit: EXAM_META.defaultDrawCount,
             essayLimit: 0,
@@ -958,7 +1034,7 @@
     }
 
     // =========================================================================
-    // 3) محرك سحب نموذج متوازن ومتجدد (25 سؤالاً من بنك 120 سؤالاً)
+    // 3) محرك سحب نموذج أفكار عليا متوازن ومتجدد (25 سؤالاً من بنك 100 سؤال)
     // =========================================================================
     function shuffleArr(arr) {
       var a = arr.slice();
@@ -996,9 +1072,16 @@
       if (pool.length <= drawLimit) {
         chosen = (liveCatalog.shuffleQuestions !== false) ? shuffleArr(pool) : pool.slice();
       } else {
-        // فصل الأسئلة الجديدة (غير المرئية سابقاً) عن السابقة + توزيع متوازن بين الأبواب وبين (أختر وصح/خطأ)
-        var byLesson = {};
+        // الأسئلة المعدّلة أو المضافة من المعلم لها أولوية قصوى
+        var priorityCustom = [];
+        var normalPool = [];
         pool.forEach(function (q) {
+          if (q && (q.__fzEdited || q.__fzAdded)) priorityCustom.push(q);
+          else normalPool.push(q);
+        });
+
+        var byLesson = {};
+        normalPool.forEach(function (q) {
           var lk = String(q.lessonName || q.lesson || "عام");
           if (!byLesson[lk]) byLesson[lk] = [];
           byLesson[lk].push(q);
@@ -1014,7 +1097,7 @@
           return shuffleArr(unseen).concat(shuffleArr(seen));
         });
 
-        // سحب متوازن بنظام الدور بين الأبواب الأربعة
+        chosen = priorityCustom.slice(0, drawLimit);
         var progress = true;
         while (chosen.length < drawLimit && progress) {
           progress = false;
@@ -1028,7 +1111,6 @@
         chosen = shuffleArr(chosen);
       }
 
-      // حفظ أرقام الأسئلة المسحوبة كي لا تتكرر في المحاولة القادمة
       if (!isTeacherPreview && liveCatalog.avoidRepeatQuestions !== false && ORIGINAL_BANK_SNAPSHOT.length > drawLimit) {
         try {
           var nowIds = chosen.map(function (q) { return String(q.id); });
@@ -1038,7 +1120,6 @@
         } catch (e) {}
       }
 
-      // خلط اختيارات أسئلة (أختر) فقط مع تثبيت ترتيب (صح / خطأ)
       return chosen.map(function (q) {
         var copy = {
           id: q.id,
@@ -1103,7 +1184,7 @@
       var startBtn = document.getElementById("startBtn");
       var origLabel = startBtn.textContent;
       startBtn.disabled = true;
-      startBtn.textContent = "⏳ جاري تجهيز نموذجك الجديد...";
+      startBtn.textContent = "⏳ جاري تجهيز نموذج الأفكار العليا...";
 
       var defaultMax = Math.max(1, Number(liveCatalog.defaultMaxAttempts) || 1);
       var attemptNum = 1;
@@ -1142,6 +1223,7 @@
 
       activeQuestions = buildAttemptQuestions(codeKey);
       userAnswers = {};
+      lockedQuestionIds = {};
       currentIdx = 0;
       examStartedAtMs = Date.now();
       examFinished = false;
@@ -1178,18 +1260,19 @@
       startBtn.textContent = origLabel;
       document.getElementById("startScreen").classList.add("hidden");
       document.getElementById("examScreen").classList.remove("hidden");
+      renderBuiltInWatermark(true);
       startExamTimer();
       renderQuestion();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     // =========================================================================
-    // 5) المؤقت الزمني (شامل أو لكل سؤال) + عرض الأسئلة
+    // 5) المؤقت الزمني + نظام السؤال الواحد في اتجاه واحد فقط (بلا رجوع نهائياً)
     // =========================================================================
     function startExamTimer() {
       if (timerIntervalId) clearInterval(timerIntervalId);
       if (liveCatalog.timerMode === "per_question") {
-        remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+        remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 75);
       } else {
         remainingSeconds = Math.max(5, Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) * 60;
       }
@@ -1200,9 +1283,11 @@
         updateTimerDisplay();
         if (remainingSeconds <= 0) {
           if (liveCatalog.timerMode === "per_question") {
+            var curQ = activeQuestions[currentIdx];
+            if (curQ) lockedQuestionIds[String(curQ.id)] = true;
             if (currentIdx < activeQuestions.length - 1) {
               currentIdx++;
-              remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+              remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 75);
               renderQuestion();
             } else {
               finishExam("⏰ انتهى الوقت المحدد لآخر سؤال");
@@ -1234,18 +1319,41 @@
       return { ansCnt: ansCnt, partSc: partSc };
     }
 
-    var lastProgressPushMs = 0;
-    function syncProgressSilently() {
+    function pushProgressNow() {
       if (isTeacherPreview || !db || !currentStudent.key || examFinished) return;
-      var now = Date.now();
-      if (now - lastProgressPushMs < 4000) return;
-      lastProgressPushMs = now;
       var p = computeLivePartial();
       db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + currentStudent.key).set({
         answeredCount: p.ansCnt,
         partialScore: p.partSc,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true }).catch(function () {});
+    }
+
+    function hasValidAnswerForCurrentQ(q) {
+      if (!q) return false;
+      var val = userAnswers[String(q.id)];
+      if (q.type === "essay") return String(val || "").trim().length >= 1;
+      return val !== undefined && val !== null && val !== "";
+    }
+
+    function syncOneWayButtonsState(q) {
+      var answered = hasValidAnswerForCurrentQ(q);
+      var isLast = currentIdx === activeQuestions.length - 1;
+      var nextBtn = document.getElementById("nextBtn");
+      var subBtn = document.getElementById("submitBtn");
+      var hint = document.getElementById("answerRequiredHint");
+
+      nextBtn.classList.toggle("hidden", isLast);
+      subBtn.classList.toggle("hidden", !isLast);
+      nextBtn.disabled = !answered;
+      subBtn.disabled = !answered;
+
+      if (hint) {
+        hint.textContent = answered
+          ? (isLast ? "✅ اخترت إجابة آخر سؤال — اضغط «تأكيد وإنهاء الاختبار» لاعتماد نتيجتك" : "⚠️ بمجرد الضغط على «تأكيد والانتقال للتالي» يُقفل هذا السؤال ولا يمكنك الرجوع إليه")
+          : "👆 اختر إجابتك بدقة أولاً لتفعيل زر التأكيد والانتقال للسؤال التالي";
+        hint.style.color = answered ? "#b45309" : "#64748b";
+      }
     }
 
     function renderQuestion() {
@@ -1255,23 +1363,23 @@
 
       var q = activeQuestions[currentIdx];
       var totalQ = activeQuestions.length;
-      var p = computeLivePartial();
+      var remAfter = Math.max(0, totalQ - currentIdx - 1);
 
       document.getElementById("qCounter").textContent = "سؤال " + (currentIdx + 1) + " من " + totalQ;
-      document.getElementById("answeredCounter").textContent = "(تم حل " + p.ansCnt + "/" + totalQ + ")";
+      document.getElementById("remainingQBadge").textContent = remAfter > 0 ? ("(متبقي " + remAfter + ")") : "(السؤال الأخير)";
       document.getElementById("progressFill").style.width = Math.round(((currentIdx + 1) / totalQ) * 100) + "%";
       document.getElementById("qLessonBadge").textContent = "📘 " + (q.lessonName || "الكيمياء");
 
       var tBadge = document.getElementById("qTypeBadge");
       if (q.type === "essay") {
         tBadge.className = "q-type-pill mcq";
-        tBadge.textContent = "✍️ سؤال مقالي";
+        tBadge.textContent = "✍️ سؤال مقالي ذكي";
       } else if (q.isTrueFalse) {
         tBadge.className = "q-type-pill tf";
-        tBadge.textContent = "✔️ ضع علامة صح أو خطأ";
+        tBadge.textContent = "✔️ صح أم خطأ (فكرة عليا)";
       } else {
         tBadge.className = "q-type-pill mcq";
-        tBadge.textContent = "📝 اختر الإجابة الصحيحة";
+        tBadge.textContent = "🔥 اختر الإجابة الدقيقة";
       }
 
       document.getElementById("questionText").textContent = (currentIdx + 1) + ") " + q.text;
@@ -1284,11 +1392,11 @@
         var ta = document.createElement("textarea");
         ta.className = "input";
         ta.rows = 4;
-        ta.placeholder = "اكتب إجابتك هنا بأسلوبك الواضح...";
+        ta.placeholder = "اكتب إجابتك العلمية بوضوح هنا...";
         ta.value = userAnswers[String(q.id)] || "";
         ta.addEventListener("input", function () {
           userAnswers[String(q.id)] = ta.value;
-          updateDotsAndCounters();
+          syncOneWayButtonsState(q);
         });
         optsEl.appendChild(ta);
       } else {
@@ -1304,59 +1412,27 @@
             btn.innerHTML = '<span class="opt-letter">' + (letters[oi] || (oi + 1)) + '</span><span>' + escapeHtml(optText) + '</span>';
           }
           btn.addEventListener("click", function () {
+            if (lockedQuestionIds[String(q.id)]) return;
             userAnswers[String(q.id)] = oi;
             renderQuestion();
-            syncProgressSilently();
           });
           optsEl.appendChild(btn);
         });
       }
 
-      var isPerQ = liveCatalog.timerMode === "per_question";
-      document.getElementById("prevBtn").classList.toggle("hidden", isPerQ || currentIdx === 0);
-      var isLast = currentIdx === totalQ - 1;
-      document.getElementById("nextBtn").classList.toggle("hidden", isLast);
-      document.getElementById("submitBtn").classList.toggle("hidden", !isLast);
-
-      renderDotsNav();
+      syncOneWayButtonsState(q);
     }
 
-    function updateDotsAndCounters() {
-      var p = computeLivePartial();
-      document.getElementById("answeredCounter").textContent = "(تم حل " + p.ansCnt + "/" + activeQuestions.length + ")";
-      renderDotsNav();
-    }
-
-    function renderDotsNav() {
-      var wrap = document.getElementById("qDotsNav");
-      var isPerQ = liveCatalog.timerMode === "per_question";
-      wrap.classList.toggle("hidden", isPerQ);
-      if (isPerQ) return;
-      wrap.innerHTML = "";
-      activeQuestions.forEach(function (q, idx) {
-        var b = document.createElement("button");
-        b.type = "button";
-        var ans = userAnswers[String(q.id)];
-        var isAns = ans !== undefined && ans !== "" && ans !== null;
-        b.className = "q-dot" + (idx === currentIdx ? " current" : (isAns ? " answered" : ""));
-        b.textContent = String(idx + 1);
-        b.addEventListener("click", function () {
-          currentIdx = idx;
-          renderQuestion();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-        wrap.appendChild(b);
-      });
-    }
-
-    document.getElementById("prevBtn").addEventListener("click", function () {
-      if (currentIdx > 0) { currentIdx--; renderQuestion(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-    });
+    // زر التأكيد والانتقال للأمام فقط (يقفل السؤال السابق نهائياً ولا يمكن الرجوع له!)
     document.getElementById("nextBtn").addEventListener("click", function () {
+      var q = activeQuestions[currentIdx];
+      if (!q || !hasValidAnswerForCurrentQ(q)) return;
+      lockedQuestionIds[String(q.id)] = true;
+      pushProgressNow();
       if (currentIdx < activeQuestions.length - 1) {
         currentIdx++;
         if (liveCatalog.timerMode === "per_question") {
-          remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+          remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 75);
         }
         renderQuestion();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1364,12 +1440,10 @@
     });
 
     document.getElementById("submitBtn").addEventListener("click", function () {
-      var p = computeLivePartial();
-      var unans = activeQuestions.length - p.ansCnt;
-      var msg = unans > 0
-        ? ("تبقَّى لديك (" + unans + ") سؤال لم تُجب عنه بعد! هل أنت متأكد أنك تريد تسليم الاختبار الآن؟")
-        : ("لقد أجبت على جميع الأسئلة (" + activeQuestions.length + "/" + activeQuestions.length + ")! هل تريد اعتماد النتيجة والتسليم الآن؟");
-      document.getElementById("submitConfirmMsg").textContent = msg;
+      var q = activeQuestions[currentIdx];
+      if (!q || !hasValidAnswerForCurrentQ(q)) return;
+      document.getElementById("submitConfirmMsg").textContent =
+        "لقد أتممت الإجابة على جميع أسئلة النموذج (" + activeQuestions.length + " سؤالاً). هل تريد اعتماد إجابة السؤال الأخير وتسليم الاختبار الآن؟";
       document.getElementById("submitConfirmModal").classList.remove("hidden");
     });
     document.getElementById("confirmSubmitNoBtn").addEventListener("click", function () {
@@ -1377,7 +1451,9 @@
     });
     document.getElementById("confirmSubmitYesBtn").addEventListener("click", function () {
       document.getElementById("submitConfirmModal").classList.add("hidden");
-      finishExam("إتمام الاختبار بنجاح");
+      var q = activeQuestions[currentIdx];
+      if (q) lockedQuestionIds[String(q.id)] = true;
+      finishExam("إتمام اختبار الأفكار العليا بنجاح");
     });
 
     // =========================================================================
@@ -1386,6 +1462,7 @@
     function finishExam(reasonText) {
       if (examFinished) return;
       examFinished = true;
+      renderBuiltInWatermark(false);
       if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; }
 
       var finishedMs = Date.now();
@@ -1450,7 +1527,6 @@
       var dateStr = new Date(finishedMs).toLocaleString("ar-EG");
       var lessonsBreakdown = Object.values(lessonMap);
 
-      // حفظ في Cloud Firestore
       if (!isTeacherPreview && db && currentStudent.key) {
         var hist = currentStudent.prevHistory.slice();
         hist.push({
@@ -1498,7 +1574,6 @@
         }, { merge: true }).catch(function () {});
       }
 
-      // عرض شاشة النتيجة
       document.getElementById("examScreen").classList.add("hidden");
       document.getElementById("resultScreen").classList.remove("hidden");
 
@@ -1510,7 +1585,6 @@
       document.getElementById("resWrongCnt").textContent = String(wrongCnt);
       document.getElementById("resTimeSpent").textContent = timeSpentStr;
 
-      // تحليل الأبواب
       var bdBox = document.getElementById("lessonsBreakdownBox");
       bdBox.innerHTML = '<div style="font-weight:900;font-size:0.86rem;color:#4c1d95;margin-bottom:4px;">📊 تحليلك التفصيلي حسب أبواب المنهج:</div>' +
         lessonsBreakdown.map(function (l) {
@@ -1519,7 +1593,6 @@
                  '<div class="bd-bar"><div class="bd-fill" style="width:' + lp + '%;"></div></div>';
         }).join("");
 
-      // زر واتساب للأستاذ
       var waNum = String(CFG.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
       var waMsg = [
         "🌟 *نتيجة " + EXAM_META.examTitle + "*",
@@ -1530,17 +1603,15 @@
       ].join("\n");
       document.getElementById("waTeacherBtn").href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(waMsg);
 
-      // إظهار زر محاولة جديدة بأسئلة جديدة لو مسموح بمحاولات إضافية أو معاينة
       var remAtt = currentStudent.maxAttempts - currentStudent.attemptNum;
       var newAttBtn = document.getElementById("newAttemptBtn");
       if (isTeacherPreview || remAtt > 0) {
         newAttBtn.classList.remove("hidden");
         newAttBtn.textContent = isTeacherPreview
-          ? "🔄 تجربة نموذج جديد (25 سؤالاً جديداً من البنك)"
+          ? "🔄 تجربة نموذج جديد (25 سؤالاً جديداً من بنك الأفكار العليا)"
           : ("🔄 دخول محاولة جديدة بأسئلة جديدة (متبقي " + remAtt + ")");
       }
 
-      // مراجعة الأخطاء
       var canShowRev = isTeacherPreview || liveCatalog.showReviewToStudents === true;
       document.getElementById("reviewSection").classList.toggle("hidden", !canShowRev);
       document.getElementById("reviewHiddenNotice").classList.toggle("hidden", canShowRev);
@@ -1641,7 +1712,6 @@
       a.click();
     });
 
-    // تشغيل التهيئة فور التحميل
     checkUrlParams();
     applyBrandingUI();
     refreshStartMetaDisplay();
