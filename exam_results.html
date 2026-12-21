@@ -10737,8 +10737,7 @@
       const raw = document.getElementById("qeBulkTextarea").value.trim();
       const lName = document.getElementById("qeNewLesson").value.trim() || "أسئلة إضافية";
       if (!raw) { showToast("⚠️ الصق الأسئلة أولاً (كل سؤال في سطر).", "warn"); return; }
-      const lines = raw.split(/?
-/).map(s => s.trim()).filter(Boolean);
+      const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const addedNow = [];
       const baseTs = Date.now();
       lines.forEach((ln, idx) => {
