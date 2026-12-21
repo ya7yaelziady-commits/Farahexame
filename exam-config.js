@@ -41,7 +41,8 @@ window.FAYROZ_EXAM_CONFIG = {
     lockOnCopy: false,          // هل تُحتسب محاولة النسخ ضمن عدّاد الإغلاق الفوري (أم تُسجّل في المربع الأحمر فقط)
     preventDuplicateCode: true, // منع دخول طالب بكود مستخدم لزميل آخر
     deviceLockEnabled: true,    // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
-    graceSeconds: 3             // تايمر مهلة الخروج وسحب الإشعارات بالثواني (0 = فوري)
+    graceSeconds: 3,            // تايمر مهلة الخروج وسحب الإشعارات بالثواني (0 = فوري)
+    watermarkEnabled: true      // علامة مائية باسم الطالب وكوده فوق الأسئلة لمنع تسريب الصور
   },
 
   // المراحل والصفوف الدراسية (الابتدائية + الإعدادية + الثانوية)
@@ -234,7 +235,8 @@ window.FAYROZ_EXAM_CONFIG = {
       bypassDupCheckOnce: false,
       activeStudentKey: "",
       activeStudentName: "",
-      tickerDismissedByStudent: false
+      tickerDismissedByStudent: false,
+      watermarkEnabled: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.watermarkEnabled !== false)
     };
 
     var antiCheat = {
@@ -356,6 +358,10 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-shield-pill.warn { background:#fef3c7; color:#92400e; border-color:#f59e0b; }",
       ".fz-shield-pill.danger { background:#fee2e2; color:#b91c1c; border-color:#f87171; }",
       "body.fz-exam-running, body.fz-exam-running html { overscroll-behavior-y: contain !important; }",
+      ".fz-watermark-layer { position:fixed; inset:0; z-index:9990; pointer-events:none; user-select:none; -webkit-user-select:none; background-repeat:repeat; background-position:center; opacity:0.072; }",
+      "body.fz-dark .fz-watermark-layer { opacity:0.105; }",
+      ".fz-privacy-curtain { position:fixed; inset:0; z-index:999999; background:#020617; color:#fef08a; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-weight:900; font-size:1.15rem; line-height:1.8; }",
+      "@media print { #examScreen, .q-card, .question-card, .options, .opt, header, .hero { display:none !important; visibility:hidden !important; } body::before { content:'🚫 ممنوع طباعة أو حفظ أسئلة الاختبار — الفيروز في العلوم والكيمياء'; display:block; padding:60px 20px; text-align:center; font-size:22px; font-weight:900; color:#dc2626; } }",
       "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
     ].join("\n");
     document.head.appendChild(style);
@@ -573,7 +579,10 @@ window.FAYROZ_EXAM_CONFIG = {
         }
 
         if (prevVal) {
-          var matched = official.find(function (g) { return g === prevVal || normAr(g) === normAr(prevVal); });
+          var stripAl = function (s) { return normAr(s).replace(/^ال/, ""); };
+          var matched = official.find(function (g) {
+            return g === prevVal || normAr(g) === normAr(prevVal) || stripAl(g) === stripAl(prevVal);
+          });
           if (matched) sel.value = matched;
         }
       }
@@ -1146,6 +1155,24 @@ window.FAYROZ_EXAM_CONFIG = {
         var inputs = findStudentInputs();
         var gSel = findGroupSelectEl();
         if (!inputs.nameEl || !inputs.codeEl) return;
+
+        // 0) توحيد وإلزام المجموعات الرسمية ومنع دخول أي مجموعة غريبة (مثل المجموعة الأولى أو الاولاد)
+        if (gSel && Array.isArray(runtimeState.officialGroups) && runtimeState.officialGroups.length && !runtimeState.allowManualGroup) {
+          enforceOfficialGroupsOnSelect();
+          var chosenGrp = (gSel.value || "").trim();
+          if (chosenGrp && runtimeState.officialGroups.indexOf(chosenGrp) === -1) {
+            var stripAlG = function (s) { return normAr(s).replace(/^ال/, ""); };
+            var canonG = runtimeState.officialGroups.find(function (g) { return normAr(g) === normAr(chosenGrp) || stripAlG(g) === stripAlG(chosenGrp); });
+            gSel.value = canonG || "";
+          }
+          if (!gSel.value) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            playWarningBeep();
+            showAlertModal("⚠️ اختر مجموعتك الرسمية أولاً", "من فضلك اختر مجموعتك من القائمة (<strong>" + escapeSafe(runtimeState.officialGroups.join(" / ")) + "</strong>) قبل بدء الاختبار.", "حسناً — اختيار المجموعة", true, function () { try { gSel.focus(); } catch (ex) {} });
+            return;
+          }
+        }
 
         // 1) التحقق من وضع «الكود المسجّل فقط» وجلب الاسم تلقائياً
         if (runtimeState.requireRegisteredCode && runtimeState.gradeRosterList.length > 0) {
@@ -2067,39 +2094,104 @@ window.FAYROZ_EXAM_CONFIG = {
         e.preventDefault();
       });
 
-      // تفعيل منع pull-to-refresh أثناء فتح الامتحان
+      // تفعيل منع pull-to-refresh + العلامة المائية أثناء فتح الامتحان
       if (typeof MutationObserver !== "undefined") {
         var runObs = new MutationObserver(function () {
           document.body.classList.toggle("fz-exam-running", isExamActiveNow());
           updateLiveAntiCheatBadge();
+          updateExamWatermarkOverlay();
         });
         runObs.observe(examScreenEl, { attributes: true, attributeFilter: ["class"] });
       }
     }
 
-    // رصد اختصارات النسخ ولقطة الشاشة وأدوات المطورين
+    function updateExamWatermarkOverlay() {
+      var existing = document.getElementById("fzWatermarkLayer");
+      if (!runtimeState.watermarkEnabled || !isExamActiveNow()) {
+        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        return;
+      }
+      captureActiveStudentIdentity();
+      var sName = runtimeState.activeStudentName || "طالب الفيروز";
+      var sCode = runtimeState.activeStudentKey || "";
+      var brandShort = (runtimeState.brandingDoc && runtimeState.brandingDoc.brandName) || cfg.brandName || "الفيروز";
+      var timeTag = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+      var line1 = (sName + (sCode ? (" • " + sCode) : "")).slice(0, 38);
+      var line2 = brandShort.slice(0, 26) + " • " + timeTag;
+
+      var isDark = document.body.classList.contains("fz-dark");
+      var fillCol = isDark ? "#e2e8f0" : "#0f172a";
+      var svgStr =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200">' +
+          '<g transform="rotate(-24 160 100)" text-anchor="middle" font-family="Cairo, Tahoma, Arial" font-weight="900" fill="' + fillCol + '">' +
+            '<text x="160" y="92" font-size="16">' + escapeSafe(line1) + '</text>' +
+            '<text x="160" y="116" font-size="12" opacity="0.82">' + escapeSafe(line2) + '</text>' +
+          '</g>' +
+        '</svg>';
+      var dataUri = "url(\"data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr) + "\")";
+
+      if (!existing) {
+        existing = document.createElement("div");
+        existing.id = "fzWatermarkLayer";
+        existing.className = "fz-watermark-layer";
+        existing.setAttribute("aria-hidden", "true");
+        document.body.appendChild(existing);
+      }
+      existing.style.backgroundImage = dataUri;
+    }
+
+    function flashPrivacyCurtain(reasonLabel) {
+      var old = document.getElementById("fzPrivacyCurtain");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var cur = document.createElement("div");
+      cur.id = "fzPrivacyCurtain";
+      cur.className = "fz-privacy-curtain";
+      cur.innerHTML = '<div>🚫</div><div>ممنوع تصوير أو طباعة أسئلة الاختبار!</div><div style="font-size:0.86rem;color:#fecaca;margin-top:6px;">تم تسجيل المحاولة (' + escapeSafe(reasonLabel || "تصوير شاشة") + ') وإرسال تنبيه فوري للمعلم.</div>';
+      document.body.appendChild(cur);
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("🚫 ممنوع تصوير أو نسخ أسئلة اختبار الفيروز").catch(function () {}); } catch (e) {}
+      setTimeout(function () { if (cur.parentNode) cur.parentNode.removeChild(cur); }, 1600);
+    }
+
+    function handleCaptureOrCopyAttempt(kind, lbl) {
+      var now = Date.now();
+      if (now - antiCheat.lastCopyTs < 1800) return;
+      antiCheat.lastCopyTs = now;
+      playWarningBeep();
+      if (kind === "screenshot") flashPrivacyCurtain(lbl);
+      var lockedNow = recordCheatIncident(kind, lbl, antiCheat.lockOnCopy, 0);
+      if (lockedNow) {
+        showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تم إغلاق الامتحان تلقائياً بسبب تكرار محاولات الغش (" + escapeSafe(lbl) + ").", true);
+      } else {
+        showQuickRedToast("🚨 تم رصد (" + lbl + ") وتسجيلها في تقريرك لدى المعلم!");
+      }
+    }
+
+    // رصد اختصارات النسخ ولقطة الشاشة والطباعة وأدوات المطورين
     document.addEventListener("keydown", function (e) {
       if (!antiCheat.enabled || !isExamActiveNow()) return;
       var inField = e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT");
       var keyLow = String(e.key || "").toLowerCase();
       var isCopyKey = !inField && (e.ctrlKey || e.metaKey) && (keyLow === "c" || keyLow === "x" || keyLow === "u" || keyLow === "s");
-      var isShotKey = (e.key === "PrintScreen" || e.keyCode === 44);
+      var isPrintKey = (e.ctrlKey || e.metaKey) && keyLow === "p";
+      var isShotKey = (e.key === "PrintScreen" || e.keyCode === 44) ||
+        (e.metaKey && e.shiftKey && (keyLow === "s" || keyLow === "3" || keyLow === "4" || keyLow === "5"));
       var isDevKey = (e.key === "F12") || ((e.ctrlKey || e.metaKey) && e.shiftKey && (keyLow === "i" || keyLow === "j" || keyLow === "c"));
 
-      if (isCopyKey || isShotKey || isDevKey) {
+      if (isCopyKey || isShotKey || isPrintKey || isDevKey) {
         e.preventDefault();
-        var now = Date.now();
-        if (now - antiCheat.lastCopyTs < 2000) return;
-        antiCheat.lastCopyTs = now;
-        playWarningBeep();
-        var lbl = isShotKey ? "محاولة لقطة شاشة" : (isDevKey ? "فتح أدوات المتصفح" : "اختصار نسخ السؤال");
-        var lockedNow = recordCheatIncident(isShotKey ? "screenshot" : "copy", lbl, antiCheat.lockOnCopy, 0);
-        if (lockedNow) {
-          showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تم إغلاق الامتحان تلقائياً بسبب تكرار محاولات الغش (" + escapeSafe(lbl) + ").", true);
-        } else {
-          showQuickRedToast("🚨 تم رصد (" + lbl + ") وتسجيلها في تقريرك لدى المعلم!");
-        }
+        var lbl = isPrintKey ? "محاولة طباعة / حفظ PDF" : (isShotKey ? "محاولة لقطة شاشة" : (isDevKey ? "فتح أدوات المتصفح" : "اختصار نسخ السؤال"));
+        handleCaptureOrCopyAttempt((isShotKey || isPrintKey) ? "screenshot" : "copy", lbl);
       }
+    });
+    document.addEventListener("keyup", function (e) {
+      if (!antiCheat.enabled || !isExamActiveNow()) return;
+      if (e.key === "PrintScreen" || e.keyCode === 44) {
+        handleCaptureOrCopyAttempt("screenshot", "محاولة لقطة شاشة (PrintScreen)");
+      }
+    });
+    window.addEventListener("beforeprint", function () {
+      if (!antiCheat.enabled || !isExamActiveNow()) return;
+      handleCaptureOrCopyAttempt("screenshot", "محاولة طباعة الأسئلة");
     });
 
     // رصد الخروج من الصفحة وتبديل التبويب (عبر المحرك الموحّد)
@@ -2160,6 +2252,7 @@ window.FAYROZ_EXAM_CONFIG = {
           } else if (Array.isArray(ed.options) && ed.options.length >= 2) {
             q.options = ed.options.slice();
             q.correct = Number(ed.correct) || 0;
+            if (typeof ed.isTrueFalse === "boolean") q.isTrueFalse = ed.isTrueFalse;
           }
         }
       }
@@ -2176,6 +2269,7 @@ window.FAYROZ_EXAM_CONFIG = {
           text: nq.text,
           options: Array.isArray(nq.options) ? nq.options : [],
           correct: Number(nq.correct) || 0,
+          isTrueFalse: !!nq.isTrueFalse,
           modelAnswer: nq.modelAnswer || "",
           keywords: nq.keywords || []
         });
@@ -2188,43 +2282,143 @@ window.FAYROZ_EXAM_CONFIG = {
       } catch (e) {}
     }
 
-    function applyShuffleOverrides(shuffleQs, shuffleOpts) {
+    function fisherYatesShuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    function isTrueFalseQuestion(q) {
+      if (!q || !Array.isArray(q.options) || q.options.length !== 2) return false;
+      if (q.isTrueFalse === true) return true;
+      var a = normAr(q.options[0]);
+      var b = normAr(q.options[1]);
+      var hasT = /صح|صواب|صحيح|true/.test(a) || /صح|صواب|صحيح|true/.test(b);
+      var hasF = /خطا|خطأ|غلط|false/.test(a) || /خطا|خطأ|غلط|false/.test(b);
+      return hasT && hasF;
+    }
+
+    function drawSmartBankSubset(pool, limit, seenSet, balancedByLesson) {
+      if (!limit || limit <= 0 || pool.length <= limit) return pool;
+
+      function prioritizeUnseen(list) {
+        var unseen = [];
+        var seen = [];
+        list.forEach(function (q) {
+          if (seenSet && seenSet[String(q.id)]) seen.push(q);
+          else unseen.push(q);
+        });
+        return fisherYatesShuffle(unseen).concat(fisherYatesShuffle(seen));
+      }
+
+      // التوزيع المتوازن على الدروس/الأقسام لمنع تكدس الأسئلة من درس واحد
+      if (balancedByLesson !== false) {
+        var byLesson = {};
+        pool.forEach(function (q) {
+          var lk = String((q && (q.lessonName || q.lesson)) || "عام").trim() || "عام";
+          if (!byLesson[lk]) byLesson[lk] = [];
+          byLesson[lk].push(q);
+        });
+        var lessonKeys = fisherYatesShuffle(Object.keys(byLesson));
+        if (lessonKeys.length >= 2) {
+          var queues = lessonKeys.map(function (k) { return prioritizeUnseen(byLesson[k]); });
+          var pickedBal = [];
+          var progress = true;
+          while (pickedBal.length < limit && progress) {
+            progress = false;
+            for (var qi = 0; qi < queues.length && pickedBal.length < limit; qi++) {
+              if (queues[qi].length > 0) {
+                pickedBal.push(queues[qi].shift());
+                progress = true;
+              }
+            }
+          }
+          return fisherYatesShuffle(pickedBal);
+        }
+      }
+
+      return fisherYatesShuffle(prioritizeUnseen(pool).slice(0, limit));
+    }
+
+    function applyShuffleOverrides(shuffleQs, shuffleOpts, bankOpts) {
       if (typeof RAW_QUESTIONS === "undefined" || !Array.isArray(RAW_QUESTIONS) || !RAW_QUESTIONS.length) return;
       if (window.__fzShuffleApplied) return;
       window.__fzShuffleApplied = true;
 
-      if (shuffleOpts) {
-        RAW_QUESTIONS.forEach(function (q) {
-          if (!q || q.type === "essay" || !Array.isArray(q.options) || q.options.length < 2) return;
-          var pairs = q.options.map(function (opt, idx) { return { text: opt, isCorrect: idx === Number(q.correct) }; });
-          for (var i = pairs.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var tmp = pairs[i]; pairs[i] = pairs[j]; pairs[j] = tmp;
+      var bo = bankOpts || {};
+      var mcqLimit = Math.max(0, Number(bo.mcqLimit) || 0);
+      var essayLimit = Math.max(0, Number(bo.essayLimit) || 0);
+      var avoidRepeat = (bo.avoidRepeatQuestions !== false);
+      var balancedByLesson = (bo.balancedByLesson !== false);
+
+      var mcqs = [];
+      var essays = [];
+      RAW_QUESTIONS.forEach(function (q) {
+        if (q && q.type === "essay") essays.push(q);
+        else mcqs.push(q);
+      });
+
+      var hasBankTrim = (mcqLimit > 0 && mcqs.length > mcqLimit) || (essayLimit > 0 && essays.length > essayLimit);
+      var seenStorageKey = "fayroz_seen_qids_" + (examId || "default");
+      var seenSet = {};
+      var prevSeenArr = [];
+      if (hasBankTrim && avoidRepeat) {
+        try {
+          var rawSeen = JSON.parse(localStorage.getItem(seenStorageKey) || "[]");
+          if (Array.isArray(rawSeen)) {
+            prevSeenArr = rawSeen.map(String);
+            prevSeenArr.forEach(function (id) { seenSet[id] = true; });
           }
+        } catch (e) {}
+      }
+
+      if (mcqLimit > 0 && mcqs.length > mcqLimit) {
+        mcqs = drawSmartBankSubset(mcqs, mcqLimit, avoidRepeat ? seenSet : null, balancedByLesson);
+      } else if (shuffleQs) {
+        mcqs = fisherYatesShuffle(mcqs);
+      }
+
+      if (essayLimit > 0 && essays.length > essayLimit) {
+        essays = drawSmartBankSubset(essays, essayLimit, avoidRepeat ? seenSet : null, balancedByLesson);
+      } else if (shuffleQs) {
+        essays = fisherYatesShuffle(essays);
+      }
+
+      var finalQs = mcqs.concat(essays);
+      if (shuffleOpts) {
+        finalQs.forEach(function (q) {
+          if (!q || q.type === "essay" || !Array.isArray(q.options) || q.options.length < 2) return;
+          // أسئلة صح وخطأ تحتفظ دائماً بترتيبها الثابت (صح ثم خطأ)
+          if (isTrueFalseQuestion(q)) return;
+          var pairs = q.options.map(function (opt, idx) { return { text: opt, isCorrect: idx === Number(q.correct) }; });
+          pairs = fisherYatesShuffle(pairs);
           q.options = pairs.map(function (p) { return p.text; });
           var newIdx = pairs.findIndex(function (p) { return p.isCorrect; });
           q.correct = newIdx >= 0 ? newIdx : 0;
         });
       }
 
-      if (shuffleQs) {
-        var mcqs = [];
-        var essays = [];
-        RAW_QUESTIONS.forEach(function (q) {
-          if (q && q.type === "essay") essays.push(q);
-          else mcqs.push(q);
-        });
-        for (var a = mcqs.length - 1; a > 0; a--) {
-          var b = Math.floor(Math.random() * (a + 1));
-          var t = mcqs[a]; mcqs[a] = mcqs[b]; mcqs[b] = t;
-        }
-        for (var e1 = essays.length - 1; e1 > 0; e1--) {
-          var e2 = Math.floor(Math.random() * (e1 + 1));
-          var te = essays[e1]; essays[e1] = essays[e2]; essays[e2] = te;
-        }
-        RAW_QUESTIONS.length = 0;
-        mcqs.concat(essays).forEach(function (q) { RAW_QUESTIONS.push(q); });
+      if (hasBankTrim && avoidRepeat) {
+        try {
+          var newIds = finalQs.map(function (q) { return String(q.id); });
+          var mergedSeen = prevSeenArr.concat(newIds);
+          // إذا شاف الطالب أغلب أسئلة البنك نصفر الذاكرة لبدء دورة جديدة منعشة
+          if (mergedSeen.length >= RAW_QUESTIONS.length) mergedSeen = newIds;
+          localStorage.setItem(seenStorageKey, JSON.stringify(mergedSeen));
+        } catch (e) {}
       }
+
+      RAW_QUESTIONS.length = 0;
+      finalQs.forEach(function (q) { RAW_QUESTIONS.push(q); });
+
+      try {
+        if (typeof refreshStartMetaDisplay === "function") refreshStartMetaDisplay();
+        var mc = document.getElementById("metaCount");
+        if (mc && RAW_QUESTIONS.length) mc.textContent = RAW_QUESTIONS.length + " سؤالاً";
+      } catch (e) {}
     }
 
     // =========================================================================
@@ -2705,6 +2899,7 @@ window.FAYROZ_EXAM_CONFIG = {
         isDark = !isDark;
         try { localStorage.setItem("fayroz_dark_mode", isDark ? "1" : "0"); } catch (e) {}
         applyComfort();
+        updateExamWatermarkOverlay();
       });
       applyComfort();
       updateLiveAntiCheatBadge();
@@ -3235,8 +3430,19 @@ window.FAYROZ_EXAM_CONFIG = {
             if (d.examAccessPin && String(d.examAccessPin).trim()) enforceExamAccessPin(String(d.examAccessPin).trim());
             if (d.shortCertTitle && String(d.shortCertTitle).trim()) runtimeState.shortCertTitle = String(d.shortCertTitle).trim();
             if (d.certFooterNote && String(d.certFooterNote).trim()) runtimeState.certFooterNote = String(d.certFooterNote).trim();
+            if (typeof d.watermarkEnabled === "boolean") {
+              runtimeState.watermarkEnabled = d.watermarkEnabled;
+              updateExamWatermarkOverlay();
+            }
             if (d.questionOverrides) applyQuestionOverrides(d.questionOverrides);
-            if (d.shuffleQuestions === true || d.shuffleOptions === true) applyShuffleOverrides(d.shuffleQuestions === true, d.shuffleOptions === true);
+            if (d.shuffleQuestions === true || d.shuffleOptions === true || Number(d.mcqLimit) > 0 || Number(d.essayLimit) > 0) {
+              applyShuffleOverrides(d.shuffleQuestions === true, d.shuffleOptions === true, {
+                mcqLimit: Number(d.mcqLimit) || 0,
+                essayLimit: Number(d.essayLimit) || 0,
+                avoidRepeatQuestions: (d.avoidRepeatQuestions !== false),
+                balancedByLesson: (d.balancedByLesson !== false)
+              });
+            }
             if (d.uiOverrides) {
               setTimeout(function () { applyUiOverrides(d.uiOverrides); }, 500);
               setTimeout(function () { applyUiOverrides(d.uiOverrides); }, 1100);
