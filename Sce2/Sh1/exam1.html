@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنك الامتحان الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../exam-config.js?v=8"></script>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #ede9fe;
+      --accent: #0f766e;
+      --bg: #f5f3ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #ede9fe 0%, #f1f5f9 300px, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 56px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* ================= HERO HEADER ================= */
+    .hero {
+      background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 55%, #0f766e 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(91, 33, 182, 0.25);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .hero-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid #fef08a;
+      object-fit: cover;
+      background: rgba(255,255,255,0.2);
+      display: block;
+    }
+    .hero-avatar-fb {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid #fef08a;
+      background: rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+    }
+    .hero-brand { font-size: 1.18rem; font-weight: 900; line-height: 1.3; }
+    .hero-teacher { font-size: 0.84rem; font-weight: 700; opacity: 0.94; color: #fef08a; }
+    .hero-sub {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-top: 6px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 12px;
+      padding: 6px 12px;
+      display: inline-block;
+    }
+
+    /* ================= CARDS ================= */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) { .meta-grid { grid-template-columns: 1fr 1fr; } }
+    .meta-item {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .meta-item .k { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .meta-item .v { font-size: 0.95rem; font-weight: 900; color: var(--primary-dark); }
+
+    .auto-grade-box {
+      background: linear-gradient(135deg, #f5f3ff, #f0fdfa);
+      border: 1.5px solid #c4b5fd;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #4c1d95;
+    }
+    .bank-pill {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+
+    .rules-box {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .rules-box h3 { font-size: 0.9rem; font-weight: 900; color: #92400e; margin-bottom: 6px; }
+    .rules-box ul { padding-right: 18px; font-size: 0.83rem; font-weight: 700; color: #78350f; line-height: 1.75; }
+
+    .field-group { margin-bottom: 11px; }
+    .field-group label { display: block; font-size: 0.84rem; font-weight: 800; color: #334155; margin-bottom: 4px; }
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+      transition: 0.15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), #6d28d9); color: #fff; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25); }
+    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border-strong); }
+    .btn-danger { background: #dc2626; color: #fff; }
+
+    .err-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 11px;
+      text-align: center;
+    }
+    .teacher-preview-banner {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      border-radius: 14px;
+      padding: 9px 13px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    /* ================= EXAM SCREEN ================= */
+    .exam-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 10px 13px;
+      margin-bottom: 11px;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: 11px;
+      padding: 5px 12px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      direction: ltr;
+    }
+    .timer-pill.low { background: #fee2e2; color: #b91c1c; border-color: #ef4444; animation: pulseRed 1s infinite; }
+    @keyframes pulseRed { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #0f766e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .q-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #c4b5fd;
+    }
+    .q-type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+    .q-type-pill.mcq { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .q-type-pill.tf  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.75;
+      margin-bottom: 14px;
+    }
+    body.fz-dark .question-text { color: #f8fafc; }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    .options-grid.tf-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 15px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.15s;
+    }
+    .options-grid.tf-grid .option-btn {
+      justify-content: center;
+      text-align: center;
+      font-size: 1.06rem;
+      padding: 16px 12px;
+    }
+    .option-btn:hover { border-color: var(--primary); background: #f5f3ff; }
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.18);
+    }
+    .opt-letter {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .option-btn.selected .opt-letter { background: var(--primary); color: #fff; }
+
+    .exam-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1.5px dashed #e2e8f0;
+    }
+    .q-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      justify-content: center;
+    }
+    .q-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+    }
+    .q-dot.answered { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .q-dot.current  { background: var(--primary); border-color: var(--primary); color: #fff; transform: scale(1.08); }
+
+    /* ================= RESULT SCREEN ================= */
+    .result-hero {
+      text-align: center;
+      padding: 16px 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f5f3ff, #f0fdfa);
+      border: 2px solid #c4b5fd;
+      margin-bottom: 14px;
+    }
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #0f766e;
+      line-height: 1.2;
+      margin: 6px 0;
+    }
+    .res-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .res-stat {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 8px;
+      text-align: center;
+    }
+    .res-stat .k { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .res-stat .v { font-size: 1rem; font-weight: 900; color: var(--primary-dark); }
+
+    .breakdown-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .bd-row { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 800; margin-top: 6px; }
+    .bd-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+    .bd-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #0f766e); border-radius: 999px; }
+
+    .cert-box {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .cert-box canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+    }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+
+    .review-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .rev-item {
+      border-radius: 14px;
+      padding: 11px 13px;
+      border: 1.5px solid #e2e8f0;
+    }
+    .rev-item.ok  { background: #f0fdf4; border-color: #86efac; }
+    .rev-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .rev-q { font-weight: 900; font-size: 0.9rem; margin-bottom: 5px; color: #0f172a; }
+    .rev-a { font-size: 0.83rem; font-weight: 800; padding: 4px 8px; border-radius: 8px; margin-top: 4px; }
+    .rev-a.stu-ok  { background: #dcfce7; color: #166534; }
+    .rev-a.stu-bad { background: #fee2e2; color: #991b1b; }
+    .rev-a.model   { background: #fff; border: 1px solid #86efac; color: #15803d; }
+
+    .confirm-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.68); backdrop-filter: blur(4px);
+      z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .confirm-card {
+      background: #fff; border-radius: 20px; max-width: 400px; width: 100%; padding: 20px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <img id="heroAvatarImg" class="hero-avatar hidden" alt="صورة المعلم" />
+        <div id="heroAvatarFb" class="hero-avatar-fb">🧪</div>
+        <div style="text-align:right;">
+          <div id="heroBrandEl" class="hero-brand">الفيروز في العلوم والكيمياء</div>
+          <div id="heroTeacherEl" class="hero-teacher">الأستاذ يحيى علي الزيادي • 01004999884</div>
+        </div>
+      </div>
+      <div id="heroSubtitleEl" class="hero-sub">بنك الامتحان الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)</div>
+    </header>
+
+    <!-- ================= START SCREEN ================= -->
+    <section id="startScreen" class="card">
+      <div id="teacherPreviewBanner" class="teacher-preview-banner hidden">
+        👑 وضع معاينة المعلم مفعّل — يمكنك تصفح الاختبار والحل ومراجعة الإجابات بدون تسجيل درجة في قاعدة البيانات.
+      </div>
+
+      <div id="closedBanner" class="err-box hidden"></div>
+
+      <div id="autoGradeBox" class="auto-grade-box">
+        <span>🎓 الصف الثاني الثانوي (علمي) — شامل الترم الأول (SH1)</span>
+        <span id="bankBadgePill" class="bank-pill">🧠 بنك 120 سؤال متجدد</span>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="k">📝 عدد الأسئلة</div>
+          <div id="metaCount" class="v">25 سؤالاً (من بنك 120)</div>
+        </div>
+        <div class="meta-item">
+          <div class="k">⏱️ الزمن المحدد</div>
+          <div id="metaTime" class="v">30 دقيقة</div>
+        </div>
+        <div class="meta-item">
+          <div class="k">🔄 نوع الأسئلة</div>
+          <div class="v">اختر + صح وخطأ</div>
+        </div>
+      </div>
+
+      <p id="startInstructionText" style="font-size:0.86rem; font-weight:800; color:#475569; margin-bottom:10px; text-align:center;">
+        اختر مجموعتك وأدخل اسمك ثلاثياً وكودك أو رقم موبايلك لبدء نموذج جديد مخصّص لك من بنك امتحانات المحافظات.
+      </p>
+
+      <div class="rules-box">
+        <h3>⚠️ تعليمات هامة قبل بدء الاختبار:</h3>
+        <ul>
+          <li>يتم سحب <strong>نموذج عشوائي جديد ومتوازن</strong> لكل طالب من بنك الأسئلة (اختر من متعدد + صح وخطأ).</li>
+          <li>في كل محاولة جديدة يتم اختيار <strong>أسئلة جديدة لم تسبق رؤيتها</strong> لقياس الفهم الحقيقي.</li>
+          <li>يُمنع الخروج من صفحة الاختبار أو تبديل التبويبات أو النسخ؛ يُرصد تلقائياً لدى المعلم.</li>
+          <li>راجع إجاباتك جيداً قبل الضغط على زر <strong>«إنهاء وتسليم الاختبار»</strong>.</li>
+        </ul>
+      </div>
+
+      <div id="startErrorBox" class="err-box hidden"></div>
+
+      <div class="field-group">
+        <label for="studentGroup">👥 المجموعة:</label>
+        <select id="studentGroup" class="input">
+          <option value="">— اختر مجموعتك —</option>
+          <option value="أولاد">أولاد</option>
+          <option value="بنات">بنات</option>
+        </select>
+      </div>
+
+      <div id="manualGroupWrap" class="field-group hidden">
+        <label for="manualGroupInput">✍️ اكتب اسم مجموعتك:</label>
+        <input type="text" id="manualGroupInput" class="input" placeholder="مثال: مجموعة السبت الساعة 4" />
+      </div>
+
+      <div class="field-group">
+        <label for="studentName">👤 اسم الطالب ثلاثياً:</label>
+        <input type="text" id="studentName" class="input" placeholder="اكتب اسمك ثلاثياً باللغة العربية..." autocomplete="name" />
+      </div>
+
+      <div class="field-group">
+        <label for="studentPhone">🔢 الكود الشخصي أو رقم الموبايل:</label>
+        <input type="text" id="studentPhone" class="input" dir="ltr" style="text-align:right;" placeholder="مثال: 105 أو 010xxxxxxxx" autocomplete="tel" />
+      </div>
+
+      <button id="startBtn" type="button" class="btn btn-primary" style="width:100%; font-size:1.02rem; padding:13px;">
+        🚀 بدء الاختبار الآن
+      </button>
+    </section>
+
+    <!-- ================= EXAM SCREEN ================= -->
+    <section id="examScreen" class="card hidden">
+      <div class="exam-hud">
+        <div style="font-weight:900; font-size:0.88rem; color:#0f172a;">
+          <span id="qCounter">سؤال 1 من 25</span>
+          <span id="answeredCounter" style="color:#0f766e; margin-right:8px; font-size:0.8rem;">(تم حل 0)</span>
+        </div>
+        <div id="timerDisplay" class="timer-pill">⏱️ 30:00</div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="q-header-row">
+        <span id="qLessonBadge" class="q-badge">📘 الباب الأول</span>
+        <span id="qTypeBadge" class="q-type-pill mcq">📝 اختر الإجابة الصحيحة</span>
+      </div>
+
+      <div id="questionText" class="question-text"></div>
+      <div id="optionsContainer" class="options-grid"></div>
+
+      <div class="exam-nav-row">
+        <button id="prevBtn" type="button" class="btn btn-outline">→ السابق</button>
+        <button id="nextBtn" type="button" class="btn btn-primary">التالي ←</button>
+        <button id="submitBtn" type="button" class="btn btn-success hidden">✅ إنهاء وتسليم الاختبار</button>
+      </div>
+
+      <div id="qDotsNav" class="q-dots"></div>
+    </section>
+
+    <!-- ================= RESULT SCREEN ================= -->
+    <section id="resultScreen" class="card hidden">
+      <div class="result-hero">
+        <div id="resReasonBadge" style="font-size:0.82rem; font-weight:900; color:#6d28d9;">✅ تم تسليم الاختبار وحفظ النتيجة بنجاح</div>
+        <div id="resStudentName" style="font-size:1.12rem; font-weight:900; color:#0f172a; margin-top:4px;"></div>
+        <div id="finalScore" class="score-big">0 / 25</div>
+        <div id="resPctGrade" style="font-size:0.96rem; font-weight:900; color:#0f766e;"></div>
+      </div>
+
+      <div class="res-stats-grid">
+        <div class="res-stat"><div class="k">✔️ إجابات صحيحة</div><div id="resCorrectCnt" class="v" style="color:#16a34a;">0</div></div>
+        <div class="res-stat"><div class="k">❌ إجابات خاطئة</div><div id="resWrongCnt" class="v" style="color:#dc2626;">0</div></div>
+        <div class="res-stat"><div class="k">⏱️ الزمن المستغرق</div><div id="resTimeSpent" class="v">—</div></div>
+      </div>
+
+      <div id="lessonsBreakdownBox" class="breakdown-box"></div>
+
+      <div id="certBox" class="cert-box">
+        <canvas id="certCanvas" width="1200" height="850"></canvas>
+      </div>
+
+      <div class="action-row">
+        <button id="dlCertBtn" type="button" class="btn btn-primary">💾 تحميل الشهادة PNG</button>
+        <a id="waTeacherBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 إرسال النتيجة للأستاذ واتساب</a>
+        <button id="newAttemptBtn" type="button" class="btn btn-outline hidden">🔄 دخول محاولة جديدة بأسئلة جديدة</button>
+      </div>
+
+      <div id="reviewSection" class="hidden" style="margin-top:14px;">
+        <h3 style="font-size:0.96rem; font-weight:900; color:#0f766e; margin-bottom:6px;">📝 مراجعة إجاباتك والإجابات النموذجية:</h3>
+        <div id="reviewList" class="review-list"></div>
+      </div>
+      <div id="reviewHiddenNotice" class="hidden" style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:13px; padding:11px; text-align:center; font-size:0.84rem; font-weight:800; color:#475569; margin-top:10px;">
+        🙈 مراجعة الإجابات مخفية حالياً بأمر المعلم وستُتاح فور انتهاء الجميع من الاختبار.
+      </div>
+    </section>
+  </div>
+
+  <!-- Confirm Submit Modal -->
+  <div id="submitConfirmModal" class="confirm-backdrop hidden">
+    <div class="confirm-card">
+      <div style="font-size:2.1rem; margin-bottom:6px;">📋</div>
+      <h3 style="font-size:1.05rem; font-weight:900; color:#0f172a; margin-bottom:6px;">تأكيد تسليم الاختبار</h3>
+      <p id="submitConfirmMsg" style="font-size:0.88rem; font-weight:700; color:#475569; margin-bottom:14px; line-height:1.65;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button id="confirmSubmitYesBtn" type="button" class="btn btn-success">✅ نعم، سلّم الآن</button>
+        <button id="confirmSubmitNoBtn" type="button" class="btn btn-outline">↩️ مراجعة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1) تعريف هوية الامتحان (Sec2 / Sh1) + بنك الأسئلة الداخلي الكامل (120 سؤالاً)
+    // =========================================================================
+    var EXAM_META = {
+      examId: "sec2_sh1_chem_bank_2027",
+      gradeId: "sec2",
+      gradeName: "الصف الثاني الثانوي (علمي)",
+      stageId: "sec",
+      termId: "term1",
+      termName: "الترم الأول",
+      unitId: "SH1",
+      unitName: "SH1 • شامل الترم الأول",
+      examTitle: "بنك الامتحان الشامل — كيمياء الصف الثاني الثانوي (الترم الأول)",
+      filePath: "Sec2/Sh1/exam1.html",
+      fileName: "exam1.html",
+      defaultDrawCount: 25,
+      defaultDurationMinutes: 30
+    };
+
+    var RAW_QUESTIONS = [{"id": 1, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد أوربيتالات مستوى الطاقة الرئيسي (n) يُحدَّد من العلاقة:", "options": ["n²", "2n²", "3n²", "n - 1"], "correct": 0}, {"id": 2, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد أوربيتالات مستوى الطاقة الرئيسي الثالث (M) يساوي:", "options": ["3", "9", "10", "18"], "correct": 1}, {"id": 3, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد الأوربيتالات في مستوى الطاقة الرئيسي الرابع (n = 4) يساوي:", "options": ["4", "8", "16", "32"], "correct": 2}, {"id": 4, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يُحدَّد عدد الأوربيتالات في أي مستوى طاقة فرعي من العلاقة:", "options": ["2l + 1", "4l + 2", "2n²", "n²"], "correct": 0}, {"id": 5, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تُعبِّر العلاقة الرياضية 2(2l + 1) أو (4l + 2) عن:", "options": ["عدد الأوربيتالات في المستوى الفرعي", "أقصى عدد للإلكترونات في المستوى الفرعي", "عدد المستويات الفرعية في المستوى الرئيسي", "طاقة المستوى الفرعي"], "correct": 1}, {"id": 6, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تُعبِّر العلاقة (n + l) عن:", "options": ["عدد الأوربيتالات", "عدد الإلكترونات", "طاقة المستوى الفرعي", "عدد المستويات الرئيسية"], "correct": 2}, {"id": 7, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "العالم الذي توصل إلى مبدأ الاستبعاد (لا يتفق إلكترونان في ذرة واحدة في نفس أعداد الكم الأربعة) هو:", "options": ["شرودنجر", "رذرفورد", "هايزنبرج", "باولي"], "correct": 3}, {"id": 8, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "العالم الذي توصل إلى مبدأ عدم التأكد (يستحيل عملياً تحديد مكان وسرعة الإلكترون معاً بدقة) هو:", "options": ["هايزنبرج", "شرودنجر", "دي براولي", "أينشتاين"], "correct": 0}, {"id": 9, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تمكَّن العالم ............. من تأسيس النظرية الميكانيكية الموجية للذرة ووضع المعادلة الموجية:", "options": ["هايزنبرج", "شرودنجر", "طومسون", "باولي"], "correct": 1}, {"id": 10, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "أدخلت نظرية ............. فكرة الكم (الكوانتم) لتحديد طاقة الإلكترونات في مستويات الطاقة:", "options": ["دالتون", "طومسون", "بور", "أرسطو"], "correct": 2}, {"id": 11, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "اتفق كلٌّ من العالِمين طومسون ورذرفورد على أن الذرة:", "options": ["كرة مصمتة", "كرة متجانسة من الشحنات", "لها نواة موجبة مركزية", "متعادلة كهربياً"], "correct": 3}, {"id": 12, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "اكتشف العالم ............. وجود نواة تتركز بها الشحنة الموجبة ومعظم كتلة الذرة:", "options": ["رذرفورد", "طومسون", "بور", "بويل"], "correct": 0}, {"id": 13, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "في تجربة رذرفورد المعملية، تنحرف أشعة ............. عند تعرضها لمجال كهربي أو مغناطيسي في عكس اتجاه انحراف الإلكترونات:", "options": ["بيتا السالبة", "ألفا الموجبة", "جاما المتعادلة", "المهبط"], "correct": 1}, {"id": 14, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يظهر الطيف الخطي المرئي لذرة الهيدروجين عند عودة الإلكترونات المثارة من المستويات العليا إلى المستوى الرئيسي:", "options": ["الأول (K)", "الثاني (L)", "الثالث (M)", "الرابع (N)"], "correct": 1}, {"id": 15, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "الطيف الذي يُعد خاصية أساسية ومميزة لكل عنصر (كبصمة الإصبع) هو الطيف:", "options": ["المغناطيسي", "الكهربي", "الخطي (الانبعاث الذري)", "المستمر"], "correct": 2}, {"id": 16, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "منطقة من الفراغ داخل السحابة الإلكترونية يزداد فيها احتمال تواجد الإلكترون تُسمى:", "options": ["الكم (الكوانتم)", "الأوربيتال", "المنطقة المحرمة", "المدار الدائري"], "correct": 1}, {"id": 17, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "مقدار الطاقة المكتسبة أو المنطلقة عندما ينتقل الإلكترون من مستوى طاقة إلى مستوى طاقة آخر يُسمى:", "options": ["الكم (الكوانتم)", "الأوربيتال", "الميل الإلكتروني", "جهد التأين"], "correct": 0}, {"id": 18, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد الكم الذي يحدد نوعية حركة الإلكترون المغزلية حول محوره هو عدد الكم:", "options": ["الرئيسي (n)", "الثانوي (l)", "المغناطيسي (mₗ)", "المغزلي (mₛ)"], "correct": 3}, {"id": 19, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "من القيم الصحيحة المحتملة لعدد الكم الرئيسي (n):", "options": ["0", "+½", "2", "-1"], "correct": 2}, {"id": 20, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "إذا كانت أعداد الكم الأربعة للإلكترون الأخير في ذرة عنصر هي (n=4, l=0, mₗ=0, mₛ=-½)، فإن العدد الذري للعنصر يساوي:", "options": ["19", "20", "15", "40"], "correct": 1}, {"id": 21, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "أعداد الكم الأربعة (n=4, l=0, mₗ=0, mₛ=+½) تصلح للإلكترون الأخير في ذرة:", "options": ["البوتاسيوم (₁₉K)", "الصوديوم (₁₁Na)", "الروبيديوم (₃₇Rb)", "السكانديوم (₂₁Sc)"], "correct": 0}, {"id": 22, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "ما العدد الذري للعنصر الذي أعداد الكم الأربعة للإلكترون الأخير في ذرته هي (n=2, l=1, mₗ=+1, mₛ=+½)؟", "options": ["5", "7", "9", "11"], "correct": 1}, {"id": 23, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد الإلكترونات المفردة في ذرة الخارصين (₃₀Zn) في حالتها المستقرة يساوي:", "options": ["0", "1", "2", "3"], "correct": 0}, {"id": 24, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "تحتوي ذرة الصوديوم (₁₁Na) على عدد ............. أوربيتالات كاملة الامتلاء بالإلكترونات:", "options": ["2", "3", "5", "6"], "correct": 2}, {"id": 25, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عنصر عدده الذري 14 (₁₄Si) تتوزع إلكتروناته في عدد ............. أوربيتالات مشغولة بالإلكترونات:", "options": ["7", "8", "12", "16"], "correct": 1}, {"id": 26, "type": "mcq", "isTrueFalse": false, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "إذا كان فرق الطاقة بين المستويين (K, L) في ذرة ما يساوي 12.5 eV، فإن فرق الطاقة بين المستويين (L, M) يساوي تقريباً:", "options": ["5.5 eV", "12.5 eV", "15 eV", "20.5 eV"], "correct": 0}, {"id": 27, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "للإلكترون طبيعة مزدوجة؛ أي أنه جسيم مادي سالب الشحنة تصاحبه حركة موجية.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 28, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "التوزيع الإلكتروني لذرة الأكسجين المستقرة (₈O) هو: 1s², 2s¹, 2p³, 3s¹.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 29, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يختلف إلكترونا الأوربيتال الواحد في عدد الكم الثانوي (l).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 30, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "في تجربة رذرفورد يُبطَّن اللوح المعدني بطبقة من كبريتيد الخارصين (ZnS) لأنه يُحدث وميضاً عند اصطدام جسيمات ألفا به.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 31, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "طاقة المستوى الفرعي 4s أقل من طاقة المستوى الفرعي 3d، ولذلك يُملأ 4s بالإلكترونات أولاً.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 32, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "عدد أوربيتالات المستوى الفرعي 4f يساوي 6 أوربيتالات.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 33, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يتكون الطيف الخطي المرئي لذرة الهيدروجين من 4 خطوط ملونة تفصل بينها مساحات معتمة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 34, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "طبقاً لنموذج بور، لكي ينتقل الإلكترون من المستوى K إلى المستوى N فإنه يكتسب 3 كمّات (كوانتم) من الطاقة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 35, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "لا يحدث ازدواج بين إلكترونين في مستوى طاقة فرعي معين إلا بعد أن تُشغل أوربيتالاته فرادى أولاً (قاعدة هوند).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 36, "type": "mcq", "isTrueFalse": true, "lesson": 1, "lessonName": "بنية الذرة وأعداد الكم", "maxScore": 1, "text": "يمكن أن تكون قيمة عدد الكم الثانوي (l = 2) عندما يكون عدد الكم الرئيسي (n = 1).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 37, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "قدرة الذرة على جذب إلكترونات الرابطة الكيميائية نحوها تُسمى:", "options": ["جهد التأين", "الميل الإلكتروني", "السالبية الكهربية", "الأكسدة"], "correct": 2}, {"id": 38, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "مقدار الطاقة المنطلقة عندما تكتسب الذرة المفردة الغازية إلكتروناً يُسمى:", "options": ["الميل الإلكتروني", "جهد التأين", "السالبية الكهربية", "طاقة التنشيط"], "correct": 0}, {"id": 39, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عنصر ينتهي توزيعه الإلكتروني بالمستويين الفرعيين 4s², 3d⁵ يكون عنصراً:", "options": ["انتقالياً رئيسياً", "انتقالياً داخلياً", "ممثلاً", "خاملاً"], "correct": 0}, {"id": 40, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العناصر التي يتتابع فيها امتلاء المستوى الفرعي (d) بالإلكترونات تُسمى العناصر:", "options": ["الممثلة", "الانتقالية الرئيسية", "الانتقالية الداخلية", "النبيلة"], "correct": 1}, {"id": 41, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عدد أنواع العناصر الموجودة في الدورة السادسة من الجدول الدوري الحديث يساوي:", "options": ["3", "4", "5", "6"], "correct": 1}, {"id": 42, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الذي تركيبه الإلكتروني [₅₄Xe] 6s², 4f², 5d¹ يُعد عنصراً:", "options": ["نبيلاً", "انتقالياً داخلياً", "انتقالياً رئيسياً", "ممثلاً"], "correct": 1}, {"id": 43, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الذي ينتهي توزيعه بـ 6s², 4f¹⁴, 5d³ ينتمي إلى السلسلة الانتقالية:", "options": ["الأولى", "الثانية", "الثالثة", "الرابعة"], "correct": 2}, {"id": 44, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تقع السلسلة الانتقالية الثانية (التي يتتابع فيها امتلاء 4d) في الدورة:", "options": ["الثالثة", "الرابعة", "الخامسة", "السادسة"], "correct": 2}, {"id": 45, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "يُعتبر عنصر ............. من أقوى العناصر من ناحية الخاصية الفلزية في الجدول الدوري:", "options": ["الفلور", "السيزيوم", "الليثيوم", "النيون"], "correct": 1}, {"id": 46, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الأكبر سالبية كهربية بين جميع عناصر الجدول الدوري هو:", "options": ["الكلور (₁₇Cl)", "الفلور (₉F)", "الصوديوم (₁₁Na)", "الألومنيوم (₁₃Al)"], "correct": 1}, {"id": 47, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "أكبر عناصر الجدول الدوري في قيمة الميل الإلكتروني هو عنصر:", "options": ["الفلور (₉F)", "الكلور (₁₇Cl)", "النيون (₁₀Ne)", "الفوسفور (₁₅P)"], "correct": 1}, {"id": 48, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "يصعب جداً الحصول على أيون ............. بالتفاعلات الكيميائية العادية (لتسببه في كسر مستوى طاقة مكتمل):", "options": ["₁₁Na⁺", "₁₂Mg²⁺", "₁₃Al³⁺", "₁₈Ar⁺"], "correct": 3}, {"id": 49, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "أكبر الذرات حجماً في الدورة الأفقية الواحدة هي ذرات عناصر المجموعة:", "options": ["1A", "2A", "7A", "الصفرية"], "correct": 0}, {"id": 50, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تحتوي المجموعة الرأسية ............. على أقل العناصر الممثلة في نصف القطر الذري:", "options": ["1A", "2A", "5A", "7A"], "correct": 3}, {"id": 51, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "نصف قطر الأيون الموجب (مثل Na⁺) ............. نصف قطر ذرته المتعادلة:", "options": ["أقل من", "أكبر من", "يساوي", "ضعف"], "correct": 0}, {"id": 52, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جهد التأين ............. في الدورة الأفقية و............. في المجموعة الرأسية بزيادة العدد الذري:", "options": ["يزداد ، يقل", "يقل ، يزداد", "يقل ، يقل", "يزداد ، يزداد"], "correct": 0}, {"id": 53, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تزداد السالبية الكهربية في الدورات الأفقية بزيادة العدد الذري:", "options": ["بازدياد نصف قطر الذرة", "بنقص العدد الذري", "بنقص نصف قطر الذرة", "بثبات نصف قطر الذرة"], "correct": 2}, {"id": 54, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "البيكومتر (pm) — المستخدم في قياس أنصاف الأقطار الذرية — يعادل ............. متر:", "options": ["10⁻¹²", "10¹²", "10⁻⁹", "10⁻⁶"], "correct": 0}, {"id": 55, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "يُعتبر عنصر ............. من العناصر الممثلة:", "options": ["₂₆Fe", "₁₉K", "₁₈Ar", "₂₉Cu"], "correct": 1}, {"id": 56, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عنصر (X) ينتهي توزيعه الإلكتروني بالمستوى الفرعي 4p³، فإن عدد الإلكترونات في مستواه الرئيسي الثالث (M) يساوي:", "options": ["9", "10", "18", "32"], "correct": 2}, {"id": 57, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "العنصر الذي يحتوي مستوى طاقته الرئيسي الثالث (M) على عدد من الإلكترونات يساوي ضعف عددها في مستواه الرئيسي الثاني (L) يكون عنصراً:", "options": ["ممثلاً من الفئة p", "انتقالياً رئيسياً", "خاملاً", "ممثلاً من الفئة s"], "correct": 1}, {"id": 58, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جهد التأين الثالث للماغنسيوم (₁₂Mg) يكون ............. مقارنة بجهد تأينه الثاني:", "options": ["صغيراً جداً", "مساوياً له", "مرتفعاً جداً", "أقل منه"], "correct": 2}, {"id": 59, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عناصر تتميز بكبر أنصاف أقطار ذراتها وصغر جهد تأينها وميلها الإلكتروني هي:", "options": ["الفلزات", "اللافلزات", "الهالوجينات", "الغازات النبيلة"], "correct": 0}, {"id": 60, "type": "mcq", "isTrueFalse": false, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عناصر لها مظهر الفلزات ومعظم خواص اللافلزات وتُستخدم في صناعة الترانزستور تُسمى:", "options": ["الفلزات القلوية", "أشباه الفلزات", "اللانثانيدات", "الهالوجينات"], "correct": 1}, {"id": 61, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "نصف قطر أيون الحديد الثلاثي (Fe³⁺) أكبر من نصف قطر أيون الحديد الثنائي (Fe²⁺).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 62, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "شحنة النواة الفعالة (Zₑff) دائماً أقل من شحنة النواة الفعلية (Z) بسبب تأثير حجب الإلكترونات الداخلية.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 63, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "عنصرا الدورة الأولى بالجدول الدوري الحديث (H, He) يختلفان في قيمة عدد الكم المغناطيسي (mₗ).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 64, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "رُتِّبت العناصر في الجدول الدوري الحديث تصاعدياً حسب الكتل الذرية للعناصر.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 65, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "الميل الإلكتروني لذرة الفلور (₉F) أقل من الميل الإلكتروني لذرة الكلور (₁₇Cl) لصغر حجم ذرة الفلور وقوة التنافر بين إلكتروناتها.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 66, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تشغل العناصر الانتقالية الرئيسية (الفئة d) ثمانية أعمدة فقط في وسط الجدول الدوري.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 67, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جهد التأين الأول للغازات النبيلة في المجموعة الصفرية مرتفع جداً لاكتمال جميع مستويات طاقتها بالإلكترونات.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 68, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "تقترب قيم الميل الإلكتروني لذرات عناصر البريليوم (₄Be) والنيتروجين (₇N) والنيون (₁₀Ne) من الصفر لاستقرار توزيعها الإلكتروني.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 69, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "جميع عناصر سلسلة الأكتينيدات (التي يتتابع فيها امتلاء 5f) عناصر مشعة وأنويتها غير مستقرة.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 70, "type": "mcq", "isTrueFalse": true, "lesson": 2, "lessonName": "الجدول الدوري وتدرج الخواص", "maxScore": 1, "text": "طول الرابطة في جزيء كلوريد الحديد الثنائي (FeCl₂) أصغر من طول الرابطة في جزيء كلوريد الحديد الثلاثي (FeCl₃).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 71, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "أكسيد الألومنيوم (Al₂O₃) وأكسيد الخارصين (ZnO) يُصنَّفان من الأكاسيد:", "options": ["الحامضية", "القاعدية", "المتعادلة", "المترددة"], "correct": 3}, {"id": 72, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "كل مما يأتي من الأكاسيد الحامضية عدا:", "options": ["CO₂", "SO₃", "P₂O₅", "Al₂O₃"], "correct": 3}, {"id": 73, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "أكاسيد الفلزات (مثل Na₂O و MgO) تُسمى عادةً أكاسيد:", "options": ["حامضية", "قاعدية", "مترددة", "متعادلة"], "correct": 1}, {"id": 74, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "يتفاعل هيدروكسيد الصوديوم (NaOH) مع ............. معطياً ملحاً وماء:", "options": ["SO₂", "MgO", "FeO", "Na₂O"], "correct": 0}, {"id": 75, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عند ذوبان أكسيد العنصر الذي ينتهي تركيبه الإلكتروني بـ ............. في الماء يتكون حمض:", "options": ["3s¹", "3p¹", "3p⁴", "3p⁶"], "correct": 2}, {"id": 76, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "الأكاسيد التي لا تتفاعل مع الأحماض أو القلويات ولا تذوب بسهولة في الماء (مثل CO و NO) تُسمى أكاسيد:", "options": ["مترددة", "متعادلة", "قاعدية", "حامضية"], "correct": 1}, {"id": 77, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عملية فقد إلكترونات ينتج عنها زيادة في الشحنة الموجبة (أو نقص في الشحنة السالبة) تُسمى:", "options": ["الأكسدة", "الاختزال", "التعادل", "التميؤ"], "correct": 0}, {"id": 78, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "العدد الذي يمثل الشحنة الكهربية (الموجبة أو السالبة) التي تبدو على الأيون أو الذرة في المركب الأيوني أو التساهمي هو:", "options": ["عدد الكم المغزلي", "عدد الكم المغناطيسي", "عدد التأكسد", "العدد الكتلي"], "correct": 2}, {"id": 79, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "مجموع أعداد التأكسد للعناصر المختلفة في الجزيء المتعادل يساوي دائماً:", "options": ["صفر (Zero)", "+1", "+2", "-2"], "correct": 0}, {"id": 80, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الأكسجين في مركب فلوريد الأكسجين (OF₂) يساوي:", "options": ["-2", "-1", "-½", "+2"], "correct": 3}, {"id": 81, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الأكسجين في مركب سوبر أكسيد البوتاسيوم (KO₂) يساوي:", "options": ["-2", "-1", "-½", "+2"], "correct": 2}, {"id": 82, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد اليود في مركب فوق يودات البوتاسيوم (KIO₄) يساوي:", "options": ["+1", "-1", "+7", "-7"], "correct": 2}, {"id": 83, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الكلور في مركب كلورات الصوديوم (NaClO₃) يساوي:", "options": ["+1", "+3", "+5", "+7"], "correct": 2}, {"id": 84, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الكبريت في مركب ثيوكبريتات الصوديوم (Na₂S₂O₃) يساوي:", "options": ["+2", "+4", "+6", "-2"], "correct": 0}, {"id": 85, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الكروم في مركب ثاني كرومات البوتاسيوم (K₂Cr₂O₇) يساوي:", "options": ["+3", "+6", "+7", "+2"], "correct": 1}, {"id": 86, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عدد تأكسد الهيدروجين في هيدريدات الفلزات النشطة (مثل NaH و CaH₂ و LiH) يساوي:", "options": ["+1", "-1", "-2", "صفر"], "correct": 1}, {"id": 87, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "أيٌّ من التفاعلات الآتية يُعد تفاعل أكسدة واختزال؟", "options": ["NaOH + HCl → NaCl + H₂O", "NaCl + AgNO₃ → NaNO₃ + AgCl", "2P + 5HClO + 3H₂O → 2H₃PO₄ + 5HCl", "CaCO₃ → CaO + CO₂"], "correct": 2}, {"id": 88, "type": "mcq", "isTrueFalse": false, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التفاعل: K₂Cr₂O₇ + 6FeCl₂ + 14HCl → 2KCl + 2CrCl₃ + 6FeCl₃ + 7H₂O، العامل المؤكسد هو:", "options": ["K₂Cr₂O₇", "FeCl₂", "HCl", "FeCl₃"], "correct": 0}, {"id": 89, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "تذوب أكاسيد اللافلزات (مثل CO₂ و SO₃) في الماء وتُعطي قلويات.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 90, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "يتفاعل أكسيد الخارصين (ZnO) مع هيدروكسيد الصوديوم (الصودا الكاوية) كأكسيد حامضي مكوناً خارصينات الصوديوم وماء.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 91, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عندما يكون عدد تأكسد الذرة المركزية في المركب أكبر ما يمكن (مثل N في HNO₃)، فإنه يعمل كعامل مؤكسد فقط.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 92, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التحول (NO₂ → N₂O₄) تحدث عملية أكسدة واختزال لذرة النيتروجين.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 93, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التفاعل (Cr₂O₇²⁻ → Cr₂O₃) تحدث عملية اختزال لعنصر الكروم؛ حيث ينخفض عدد تأكسده من +6 إلى +3.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 94, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "عند التحليل الكهربي لمصهور هيدريد الكالسيوم (CaH₂)، يتصاعد غاز الهيدروجين عند المصعد (الأنود).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 95, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "حمض البيركلوريك (HClO₄) أقوى حامضية من حمض الكبريتيك (H₂SO₄) لزيادة عدد ذرات الأكسجين غير المرتبطة بالهيدروجين.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 96, "type": "mcq", "isTrueFalse": true, "lesson": 3, "lessonName": "الأكاسيد وأعداد التأكسد", "maxScore": 1, "text": "في التفاعل (FeCl₂ → FeCl₃) تحدث عملية اختزال لأيون الحديد.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 97, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "يشغل المول الواحد من أي غاز في الظروف القياسية (STP) حجماً ثابتاً قدره:", "options": ["22.4 لتر", "24 لتر", "2.24 لتر", "0.224 لتر"], "correct": 0}, {"id": 98, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "وحدة قياس التركيز المولاري (المولارية) للمحاليل هي:", "options": ["mol / L", "g / mol", "mol / g", "L / mol"], "correct": 0}, {"id": 99, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة التي تعبر عن نوع وعدد ذرات كل عنصر في الجزيء وطريقة ارتباط الذرات مع بعضها هي الصيغة:", "options": ["الأولية", "الجزيئية", "البنائية", "الأيونية"], "correct": 2}, {"id": 100, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "المادة التي تُستهلك تماماً أثناء التفاعل الكيميائي وتحدد كمية المادة الناتجة هي:", "options": ["العامل الحفاز", "العامل المحدد للتفاعل", "العامل المؤكسد", "المادة الفائضة"], "correct": 1}, {"id": 101, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كتلة الكربون في عينة كتلتها 14 g من غاز أول أكسيد الكربون (CO) تساوي ............. (علماً بأن C=12, O=16):", "options": ["3 g", "6 g", "12 g", "28 g"], "correct": 1}, {"id": 102, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كل مما يلي يعبر عن 0.25 mol من غاز النيتروجين (N₂) عند ظروف (RTP) عدا ............. (علماً بأن N=14):", "options": ["7 g", "0.5 mol atom", "3.01 × 10²³ atom", "5.6 L"], "correct": 3}, {"id": 103, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الحجم الذي يشغله عدد 1.505 × 10²³ جزيء من غاز الأكسجين في الظروف القياسية (STP) يساوي:", "options": ["2.24 لتر", "5.6 لتر", "11.2 لتر", "0.56 لتر"], "correct": 1}, {"id": 104, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة الأولية لمركب هيدروكربوني يتكون من 75% كربون و 25% هيدروجين هي ............. (C=12, H=1):", "options": ["CH₄", "CH₂", "C₂H₄", "C₃H₈"], "correct": 0}, {"id": 105, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة الأولية لمركب يحتوي على 14.3% هيدروجين والباقي كربون (85.7%) هي ............. (C=12, H=1):", "options": ["CH₂", "C₂H₄", "C₂H₆", "CH₄"], "correct": 0}, {"id": 106, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "المركب الذي صيغته الأولية CH₂ وكتلته المولية 56 g/mol تكون صيغته الجزيئية ............. (C=12, H=1):", "options": ["C₂H₄", "C₃H₆", "C₄H₈", "C₄H₂"], "correct": 2}, {"id": 107, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "مركب صيغته الأولية CH₂ وكتلته المولية 28 g/mol فتكون صيغته الجزيئية ............. (C=12, H=1):", "options": ["C₂H₄", "CH₂", "C₃H₆", "C₄H₈"], "correct": 0}, {"id": 108, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "محلول حجمه 0.5 لتر من هيدروكسيد الصوديوم (NaOH) تركيزه 0.2 M، تكون كتلة NaOH المذابة فيه ............. (Na=23, O=16, H=1):", "options": ["4 g", "8 g", "20 g", "40 g"], "correct": 0}, {"id": 109, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "التركيز المولاري للمحلول الناتج من إضافة 240 cm³ من الماء إلى 10 cm³ من محلول كربونات الصوديوم تركيزه 0.8 M يساوي:", "options": ["0.016 M", "0.032 M", "0.04 M", "0.064 M"], "correct": 1}, {"id": 110, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "ما تركيز الحمض المخفف الناتج من إضافة 400 cm³ من الماء المقطر إلى 100 cm³ من حمض تركيزه 0.1 M؟", "options": ["0.01 M", "0.02 M", "0.04 M", "0.08 M"], "correct": 1}, {"id": 111, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "التركيز المولاري للمحلول الناتج من إذابة 2 g من هيدروكسيد الصوديوم (NaOH) في ماء مقطر لعمل محلول حجمه 500 mL يساوي (NaOH=40):", "options": ["0.05 M", "0.1 M", "0.2 M", "0.5 M"], "correct": 1}, {"id": 112, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كتلة هيدروكسيد البوتاسيوم (KOH) اللازمة لتحضير 200 mL من محلول تركيزه 0.5 M تساوي ............. (KOH = 56 g/mol):", "options": ["2.8 g", "5.6 g", "11.2 g", "28 g"], "correct": 1}, {"id": 113, "type": "mcq", "isTrueFalse": false, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "كتلة مول واحد من أي غاز في الظروف القياسية (STP) هي كتلة:", "options": ["22.4 لتر من الغاز", "6.02 × 10²³ جزيء من الغاز", "مول جزيء واحد من الغاز", "جميع ما سبق"], "correct": 3}, {"id": 114, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "يُعبَّر عن التركيز المولاري لمحلول بمعلومية عدد مولات المذاب الموجودة في 100 mL من المحلول.", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 115, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "عدد ذرات مول واحد من غاز الهيليوم (He) يساوي نصف عدد ذرات مول واحد من غاز الهيدروجين (H₂).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 116, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الصيغة الأولية لسكر الجلوكوز (C₆H₁₂O₆) هي CH₂O.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 117, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "عدد جزيئات مول واحد من غاز النشادر (NH₃) يساوي عدد جزيئات مول واحد من غاز ثاني أكسيد الكربون (CO₂).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 118, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "الحجم الذي يشغله 1.6 g من غاز الميثان (CH₄) عند ظروف STP يساوي 2.24 لتر (C=12, H=1).", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}, {"id": 119, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "درجة الحرارة عند ظروف الغرفة القياسية (RTP) تكافئ 273 كلفن (0°C).", "options": ["✔️ صح", "❌ خطأ"], "correct": 1}, {"id": 120, "type": "mcq", "isTrueFalse": true, "lesson": 4, "lessonName": "الحساب الكيميائي والمول والمولارية", "maxScore": 1, "text": "عدد أفوجادرو هو عدد الجزيئات أو الذرات أو الأيونات الموجودة في مول واحد من المادة ويساوي 6.02 × 10²³.", "options": ["✔️ صح", "❌ خطأ"], "correct": 0}];
+    var ORIGINAL_BANK_SNAPSHOT = RAW_QUESTIONS.map(function (q) {
+      return {
+        id: q.id,
+        type: q.type,
+        isTrueFalse: !!q.isTrueFalse,
+        lesson: q.lesson,
+        lessonName: q.lessonName,
+        maxScore: q.maxScore || 1,
+        text: q.text,
+        options: q.options.slice(),
+        correct: q.correct,
+        correctAnswer: q.options[q.correct] || ""
+      };
+    });
+
+    // =========================================================================
+    // 2) تهيئة الإعدادات + Firebase + وضع معاينة المعلم
+    // =========================================================================
+    var CFG = window.FAYROZ_EXAM_CONFIG || {};
+    var COLS = CFG.collections || {
+      settings: "fayroz_exam_settings",
+      catalog: "fayroz_exams_catalog",
+      submissions: "fayroz_exam_submissions"
+    };
+
+    var db = null;
+    var isTeacherPreview = false;
+    var teacherPassLive = String(CFG.teacherPassword || "01004999884");
+    var liveBranding = {
+      brandName: CFG.brandName || "الفيروز في العلوم والكيمياء",
+      teacherName: CFG.teacherName || "الأستاذ يحيى علي الزيادي",
+      teacherPhone: CFG.teacherPhoneDisplay || "01004999884",
+      teacherAvatar: "",
+      teacherSignature: "",
+      showOfficialStamp: true,
+      certFooterNote: ""
+    };
+    var liveCatalog = {
+      durationMinutes: EXAM_META.defaultDurationMinutes,
+      timerMode: "total",
+      questionTimeSeconds: 60,
+      defaultMaxAttempts: 1,
+      mcqLimit: EXAM_META.defaultDrawCount,
+      essayLimit: 0,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      avoidRepeatQuestions: true,
+      balancedByLesson: true,
+      isClosed: false,
+      showReviewToStudents: false,
+      scheduleStart: "",
+      scheduleEnd: ""
+    };
+
+    var activeQuestions = [];
+    var userAnswers = {};
+    var currentIdx = 0;
+    var examStartedAtMs = 0;
+    var examFinished = false;
+    var timerIntervalId = null;
+    var remainingSeconds = 0;
+    var currentStudent = { name: "", phone: "", key: "", group: "", attemptNum: 1, maxAttempts: 1, prevHistory: [] };
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+      });
+    }
+
+    function normalizeCodeKey(raw) {
+      var ar = "٠١٢٣٤٥٦٧٨٩";
+      return String(raw || "").trim()
+        .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+        .replace(/[\s\-_\/\\.#$[\]]+/g, "")
+        .toUpperCase();
+    }
+
+    function makeTeacherToken(pass) {
+      var str = "FAYROZ_ADMIN_PREVIEW::" + String(pass || "01004999884").trim();
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "ADM" + (h >>> 0).toString(36).toUpperCase();
+    }
+
+    function checkUrlParams() {
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get("eid")) EXAM_META.examId = sp.get("eid").trim();
+        if (sp.get("reset") === "fayroz") {
+          try {
+            localStorage.removeItem("fayroz_exam_state_" + EXAM_META.examId);
+            localStorage.removeItem("fayroz_seen_qids_" + EXAM_META.examId);
+          } catch (e) {}
+        }
+        var tok = (sp.get("teacher_try") || "").trim();
+        if (tok && tok === makeTeacherToken(teacherPassLive)) {
+          isTeacherPreview = true;
+          document.getElementById("teacherPreviewBanner").classList.remove("hidden");
+        }
+      } catch (e) {}
+    }
+
+    function initFirebaseSafe() {
+      try {
+        var fc = CFG.firebaseConfig || {};
+        if (!fc.apiKey || typeof firebase === "undefined") return false;
+        if (!firebase.apps.length) firebase.initializeApp(fc);
+        db = firebase.firestore();
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function getGradeLabel(pct) {
+      if (pct >= 90) return "🏆 عبقري متفوق (امتياز)";
+      if (pct >= 80) return "🌟 ممتاز جداً";
+      if (pct >= 70) return "👍 جيد جداً";
+      if (pct >= 60) return "📘 جيد";
+      return "💪 يحتاج لمراجعة الأفكار العليا";
+    }
+
+    function formatClock(totalSec) {
+      var s = Math.max(0, Math.floor(totalSec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+    }
+
+    function refreshStartMetaDisplay() {
+      var drawTarget = Number(liveCatalog.mcqLimit) > 0 ? Number(liveCatalog.mcqLimit) : EXAM_META.defaultDrawCount;
+      var bankLen = Math.max(RAW_QUESTIONS.length, ORIGINAL_BANK_SNAPSHOT.length);
+      var effectiveCount = Math.min(drawTarget, bankLen);
+      var mcEl = document.getElementById("metaCount");
+      if (mcEl) {
+        mcEl.textContent = bankLen > effectiveCount
+          ? (effectiveCount + " سؤالاً (من بنك " + bankLen + ")")
+          : (effectiveCount + " سؤالاً");
+      }
+      var bpEl = document.getElementById("bankBadgePill");
+      if (bpEl) bpEl.textContent = "🧠 بنك " + bankLen + " سؤال متجدد";
+
+      var mtEl = document.getElementById("metaTime");
+      if (mtEl) {
+        if (liveCatalog.timerMode === "per_question") {
+          var qs = Number(liveCatalog.questionTimeSeconds) || 60;
+          mtEl.textContent = (qs % 60 === 0) ? ((qs / 60) + " دقيقة / سؤال") : (qs + " ثانية / سؤال");
+        } else {
+          mtEl.textContent = (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) + " دقيقة";
+        }
+      }
+    }
+
+    function applyBrandingUI() {
+      var brand = (liveBranding.brandName || "").trim() || CFG.brandName || "الفيروز في العلوم والكيمياء";
+      var teacher = (liveBranding.teacherName || "").trim() || CFG.teacherName || "الأستاذ يحيى علي الزيادي";
+      var phone = (liveBranding.teacherPhone || "").trim() || CFG.teacherPhoneDisplay || "01004999884";
+      document.getElementById("heroBrandEl").textContent = brand;
+      document.getElementById("heroTeacherEl").textContent = teacher + " • " + phone;
+      if (liveBranding.teacherAvatar) {
+        var img = document.getElementById("heroAvatarImg");
+        img.src = liveBranding.teacherAvatar;
+        img.classList.remove("hidden");
+        document.getElementById("heroAvatarFb").classList.add("hidden");
+      }
+    }
+
+    function checkScheduleAndClosedState() {
+      var banner = document.getElementById("closedBanner");
+      var btn = document.getElementById("startBtn");
+      if (isTeacherPreview) {
+        banner.classList.add("hidden");
+        return true;
+      }
+      if (liveCatalog.isClosed === true) {
+        banner.textContent = "🔒 هذا الاختبار مغلق حالياً بأمر المعلم.";
+        banner.classList.remove("hidden");
+        btn.disabled = true;
+        return false;
+      }
+      var now = Date.now();
+      if (liveCatalog.scheduleStart && !isNaN(Date.parse(liveCatalog.scheduleStart)) && now < Date.parse(liveCatalog.scheduleStart)) {
+        banner.textContent = "⏰ لم يحن موعد فتح الاختبار بعد — يفتح في: " + new Date(liveCatalog.scheduleStart).toLocaleString("ar-EG");
+        banner.classList.remove("hidden");
+        btn.disabled = true;
+        return false;
+      }
+      if (liveCatalog.scheduleEnd && !isNaN(Date.parse(liveCatalog.scheduleEnd)) && now > Date.parse(liveCatalog.scheduleEnd)) {
+        banner.textContent = "🔴 انتهى الموعد المحدد لهذا الاختبار.";
+        banner.classList.remove("hidden");
+        btn.disabled = true;
+        return false;
+      }
+      banner.classList.add("hidden");
+      return true;
+    }
+
+    // تسجيل الامتحان وبنك أسئلته تلقائياً في Firestore (بدون مسح إعدادات المعلم إن وُجدت مسبقاً)
+    function syncExamCatalogAndSettings() {
+      if (!initFirebaseSafe()) {
+        refreshStartMetaDisplay();
+        return;
+      }
+
+      // 1) تحقق من كلمة مرور المعلم السحابية لوضع المعاينة
+      db.collection(COLS.settings).doc("security_v1").get().then(function (doc) {
+        if (doc.exists && doc.data() && doc.data().teacherPassword) {
+          teacherPassLive = String(doc.data().teacherPassword).trim();
+          var sp = new URLSearchParams(window.location.search);
+          var tok = (sp.get("teacher_try") || "").trim();
+          if (tok && tok === makeTeacherToken(teacherPassLive)) {
+            isTeacherPreview = true;
+            document.getElementById("teacherPreviewBanner").classList.remove("hidden");
+            checkScheduleAndClosedState();
+          }
+        }
+      }).catch(function () {});
+
+      // 2) تحميل الهوية
+      db.collection(COLS.settings).doc("branding_v1").get().then(function (doc) {
+        if (doc.exists) {
+          var d = doc.data() || {};
+          Object.keys(d).forEach(function (k) { liveBranding[k] = d[k]; });
+          applyBrandingUI();
+        }
+      }).catch(function () {});
+
+      // 3) تحميل وتسجيل وثيقة الكتالوج الخاصة بهذا الامتحان
+      var catRef = db.collection(COLS.catalog).doc(EXAM_META.examId);
+      var cleanHref = window.location.href.split("?")[0].split("#")[0];
+      catRef.get().then(function (doc) {
+        if (doc.exists) {
+          var d = doc.data() || {};
+          Object.keys(d).forEach(function (k) {
+            if (d[k] !== undefined) liveCatalog[k] = d[k];
+          });
+          refreshStartMetaDisplay();
+          checkScheduleAndClosedState();
+          // نحدّث فقط answerKey والرابط لو كانت غير مسجلة بعد دون المساس بإعدادات المعلم
+          var patch = {};
+          if (!Array.isArray(d.answerKey) || d.answerKey.length < ORIGINAL_BANK_SNAPSHOT.length) {
+            patch.answerKey = ORIGINAL_BANK_SNAPSHOT;
+            patch.bankTotalQuestions = ORIGINAL_BANK_SNAPSHOT.length;
+          }
+          if (!d.examUrl && /^https?:\/\//i.test(cleanHref)) patch.examUrl = cleanHref;
+          if (!d.filePath) patch.filePath = EXAM_META.filePath;
+          if (!d.fileName) patch.fileName = EXAM_META.fileName;
+          if (Object.keys(patch).length) {
+            patch.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+            catRef.set(patch, { merge: true }).catch(function () {});
+          }
+        } else {
+          // أول فتح للاختبار: نسجله بالإعدادات الافتراضية الذكية للبنك (25 سؤال متغير + خلط + عدم تكرار + توزيع متوازن)
+          catRef.set({
+            examId: EXAM_META.examId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            stageId: EXAM_META.stageId,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: EXAM_META.examTitle,
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: /^https?:\/\//i.test(cleanHref) ? cleanHref : "",
+            totalQuestions: EXAM_META.defaultDrawCount,
+            bankTotalQuestions: ORIGINAL_BANK_SNAPSHOT.length,
+            durationMinutes: EXAM_META.defaultDurationMinutes,
+            timerMode: "total",
+            questionTimeSeconds: 60,
+            defaultMaxAttempts: 1,
+            mcqLimit: EXAM_META.defaultDrawCount,
+            essayLimit: 0,
+            shuffleQuestions: true,
+            shuffleOptions: true,
+            avoidRepeatQuestions: true,
+            balancedByLesson: true,
+            isClosed: false,
+            showReviewToStudents: false,
+            antiCheatEnabled: true,
+            antiCheatMaxWarnings: 2,
+            antiCheatGraceSeconds: 3,
+            preventDuplicateCode: true,
+            deviceLockEnabled: true,
+            watermarkEnabled: true,
+            answerKey: ORIGINAL_BANK_SNAPSHOT,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+          refreshStartMetaDisplay();
+        }
+      }).catch(function () {
+        refreshStartMetaDisplay();
+      });
+    }
+
+    // =========================================================================
+    // 3) محرك سحب نموذج متوازن ومتجدد (25 سؤالاً من بنك 120 سؤالاً)
+    // =========================================================================
+    function shuffleArr(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    function isTfQ(q) {
+      if (!q || !Array.isArray(q.options) || q.options.length !== 2) return false;
+      if (q.isTrueFalse === true) return true;
+      var joined = q.options.join(" ");
+      return /صح|صواب/.test(joined) && /خطأ|خطا/.test(joined);
+    }
+
+    function buildAttemptQuestions(studentKeyForSeen) {
+      var drawLimit = Number(liveCatalog.mcqLimit) > 0 ? Number(liveCatalog.mcqLimit) : EXAM_META.defaultDrawCount;
+      var pool = RAW_QUESTIONS.slice();
+      var seenKey = "fayroz_seen_qids_" + EXAM_META.examId + (studentKeyForSeen ? ("_" + studentKeyForSeen) : "");
+      var prevSeen = [];
+      var seenSet = {};
+      if (!isTeacherPreview && liveCatalog.avoidRepeatQuestions !== false) {
+        try {
+          var rawS = JSON.parse(localStorage.getItem(seenKey) || "[]");
+          if (Array.isArray(rawS)) {
+            prevSeen = rawS.map(String);
+            prevSeen.forEach(function (id) { seenSet[id] = true; });
+          }
+        } catch (e) {}
+      }
+
+      var chosen = [];
+      if (pool.length <= drawLimit) {
+        chosen = (liveCatalog.shuffleQuestions !== false) ? shuffleArr(pool) : pool.slice();
+      } else {
+        // فصل الأسئلة الجديدة (غير المرئية سابقاً) عن السابقة + توزيع متوازن بين الأبواب وبين (أختر وصح/خطأ)
+        var byLesson = {};
+        pool.forEach(function (q) {
+          var lk = String(q.lessonName || q.lesson || "عام");
+          if (!byLesson[lk]) byLesson[lk] = [];
+          byLesson[lk].push(q);
+        });
+        var lessonKeys = shuffleArr(Object.keys(byLesson));
+        var queues = lessonKeys.map(function (k) {
+          var unseen = [];
+          var seen = [];
+          byLesson[k].forEach(function (q) {
+            if (seenSet[String(q.id)]) seen.push(q);
+            else unseen.push(q);
+          });
+          return shuffleArr(unseen).concat(shuffleArr(seen));
+        });
+
+        // سحب متوازن بنظام الدور بين الأبواب الأربعة
+        var progress = true;
+        while (chosen.length < drawLimit && progress) {
+          progress = false;
+          for (var qi = 0; qi < queues.length && chosen.length < drawLimit; qi++) {
+            if (queues[qi].length > 0) {
+              chosen.push(queues[qi].shift());
+              progress = true;
+            }
+          }
+        }
+        chosen = shuffleArr(chosen);
+      }
+
+      // حفظ أرقام الأسئلة المسحوبة كي لا تتكرر في المحاولة القادمة
+      if (!isTeacherPreview && liveCatalog.avoidRepeatQuestions !== false && ORIGINAL_BANK_SNAPSHOT.length > drawLimit) {
+        try {
+          var nowIds = chosen.map(function (q) { return String(q.id); });
+          var merged = prevSeen.concat(nowIds);
+          if (merged.length >= ORIGINAL_BANK_SNAPSHOT.length - 5) merged = nowIds;
+          localStorage.setItem(seenKey, JSON.stringify(merged));
+        } catch (e) {}
+      }
+
+      // خلط اختيارات أسئلة (أختر) فقط مع تثبيت ترتيب (صح / خطأ)
+      return chosen.map(function (q) {
+        var copy = {
+          id: q.id,
+          type: q.type || "mcq",
+          isTrueFalse: isTfQ(q),
+          lesson: q.lesson || 1,
+          lessonName: q.lessonName || "الكيمياء",
+          maxScore: Number(q.maxScore) || 1,
+          text: q.text,
+          options: Array.isArray(q.options) ? q.options.slice() : [],
+          correct: Number(q.correct) || 0,
+          modelAnswer: q.modelAnswer || "",
+          keywordGroups: q.keywordGroups || q.keywords || []
+        };
+        if (copy.type !== "essay" && !copy.isTrueFalse && copy.options.length >= 2 && liveCatalog.shuffleOptions !== false) {
+          var pairs = copy.options.map(function (t, i) { return { t: t, ok: i === copy.correct }; });
+          pairs = shuffleArr(pairs);
+          copy.options = pairs.map(function (p) { return p.t; });
+          copy.correct = pairs.findIndex(function (p) { return p.ok; });
+          if (copy.correct < 0) copy.correct = 0;
+        }
+        return copy;
+      });
+    }
+
+    // =========================================================================
+    // 4) بدء الاختبار والتحقق من المحاولات
+    // =========================================================================
+    var groupSel = document.getElementById("studentGroup");
+    groupSel.addEventListener("change", function () {
+      var mw = document.getElementById("manualGroupWrap");
+      if (mw) mw.classList.toggle("hidden", groupSel.value !== "__other__");
+    });
+
+    function showStartError(msg) {
+      var el = document.getElementById("startErrorBox");
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("startBtn").addEventListener("click", async function () {
+      showStartError("");
+      if (!checkScheduleAndClosedState()) return;
+
+      var name = (document.getElementById("studentName").value || "").trim();
+      var phoneRaw = (document.getElementById("studentPhone").value || "").trim();
+      var codeKey = normalizeCodeKey(phoneRaw);
+      var grp = groupSel.value;
+      if (grp === "__other__") grp = (document.getElementById("manualGroupInput").value || "").trim();
+
+      if (!isTeacherPreview) {
+        if (!grp) { showStartError("⚠️ من فضلك اختر مجموعتك أولاً."); return; }
+        if (name.length < 4) { showStartError("⚠️ من فضلك اكتب اسمك ثلاثياً بشكل صحيح."); return; }
+        if (codeKey.length < 2) { showStartError("⚠️ من فضلك أدخل كودك الشخصي أو رقم موبايلك."); return; }
+      } else {
+        if (!name) name = "معاينة المعلم";
+        if (!codeKey) codeKey = "PREVIEW";
+        if (!grp) grp = "معاينة";
+      }
+
+      var startBtn = document.getElementById("startBtn");
+      var origLabel = startBtn.textContent;
+      startBtn.disabled = true;
+      startBtn.textContent = "⏳ جاري تجهيز نموذجك الجديد...";
+
+      var defaultMax = Math.max(1, Number(liveCatalog.defaultMaxAttempts) || 1);
+      var attemptNum = 1;
+      var maxAllowed = defaultMax;
+      var prevHist = [];
+
+      if (!isTeacherPreview && db) {
+        try {
+          var subRef = db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + codeKey);
+          var subDoc = await subRef.get();
+          if (subDoc.exists) {
+            var sd = subDoc.data() || {};
+            prevHist = Array.isArray(sd.attemptsHistory) ? sd.attemptsHistory.slice() : [];
+            var used = typeof sd.attemptsUsed === "number" ? sd.attemptsUsed : prevHist.length;
+            maxAllowed = Math.max(defaultMax, Number(sd.maxAttempts) || 1);
+            if (sd.status === "completed" && used >= maxAllowed) {
+              startBtn.disabled = false;
+              startBtn.textContent = origLabel;
+              showStartError("🔒 لقد استنفدت عدد المحاولات المسموح بها (" + used + " من " + maxAllowed + "). آخر درجة لك: " + sd.score + "/" + (sd.total || 25) + " (" + sd.percentage + "%). اطلب من الأستاذ إعادة التنشيط لدخول محاولة جديدة.");
+              return;
+            }
+            attemptNum = used + 1;
+          }
+        } catch (e) {}
+      }
+
+      currentStudent = {
+        name: name,
+        phone: phoneRaw || codeKey,
+        key: codeKey,
+        group: grp,
+        attemptNum: attemptNum,
+        maxAttempts: maxAllowed,
+        prevHistory: prevHist
+      };
+
+      activeQuestions = buildAttemptQuestions(codeKey);
+      userAnswers = {};
+      currentIdx = 0;
+      examStartedAtMs = Date.now();
+      examFinished = false;
+
+      if (!isTeacherPreview && db) {
+        var totalMax = activeQuestions.reduce(function (s, q) { return s + (Number(q.maxScore) || 1); }, 0);
+        db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + codeKey).set({
+          examId: EXAM_META.examId,
+          examTitle: EXAM_META.examTitle,
+          gradeId: EXAM_META.gradeId,
+          gradeName: EXAM_META.gradeName,
+          stageId: EXAM_META.stageId,
+          termId: EXAM_META.termId,
+          unitId: EXAM_META.unitId,
+          studentName: currentStudent.name,
+          studentPhone: currentStudent.phone,
+          studentKey: currentStudent.key,
+          studentGroup: currentStudent.group,
+          status: "in_progress",
+          currentAttemptNumber: attemptNum,
+          maxAttempts: maxAllowed,
+          attemptsUsed: prevHist.length,
+          attemptsHistory: prevHist,
+          total: totalMax,
+          answeredCount: 0,
+          partialScore: 0,
+          startedAtMs: examStartedAtMs,
+          dateStr: new Date().toLocaleString("ar-EG"),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function () {});
+      }
+
+      startBtn.disabled = false;
+      startBtn.textContent = origLabel;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("examScreen").classList.remove("hidden");
+      startExamTimer();
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // =========================================================================
+    // 5) المؤقت الزمني (شامل أو لكل سؤال) + عرض الأسئلة
+    // =========================================================================
+    function startExamTimer() {
+      if (timerIntervalId) clearInterval(timerIntervalId);
+      if (liveCatalog.timerMode === "per_question") {
+        remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+      } else {
+        remainingSeconds = Math.max(5, Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) * 60;
+      }
+      updateTimerDisplay();
+      timerIntervalId = setInterval(function () {
+        if (examFinished) { clearInterval(timerIntervalId); return; }
+        remainingSeconds--;
+        updateTimerDisplay();
+        if (remainingSeconds <= 0) {
+          if (liveCatalog.timerMode === "per_question") {
+            if (currentIdx < activeQuestions.length - 1) {
+              currentIdx++;
+              remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+              renderQuestion();
+            } else {
+              finishExam("⏰ انتهى الوقت المحدد لآخر سؤال");
+            }
+          } else {
+            finishExam("⏰ انتهى الوقت المحدد للاختبار");
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      var el = document.getElementById("timerDisplay");
+      el.textContent = "⏱️ " + formatClock(remainingSeconds);
+      el.classList.toggle("low", remainingSeconds <= (liveCatalog.timerMode === "per_question" ? 10 : 120));
+    }
+
+    function computeLivePartial() {
+      var ansCnt = 0, partSc = 0;
+      activeQuestions.forEach(function (q) {
+        var val = userAnswers[String(q.id)];
+        if (val !== undefined && val !== "" && val !== null) {
+          ansCnt++;
+          if (q.type !== "essay" && Number(val) === Number(q.correct)) {
+            partSc += (Number(q.maxScore) || 1);
+          }
+        }
+      });
+      return { ansCnt: ansCnt, partSc: partSc };
+    }
+
+    var lastProgressPushMs = 0;
+    function syncProgressSilently() {
+      if (isTeacherPreview || !db || !currentStudent.key || examFinished) return;
+      var now = Date.now();
+      if (now - lastProgressPushMs < 4000) return;
+      lastProgressPushMs = now;
+      var p = computeLivePartial();
+      db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + currentStudent.key).set({
+        answeredCount: p.ansCnt,
+        partialScore: p.partSc,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(function () {});
+    }
+
+    function renderQuestion() {
+      if (!activeQuestions.length) return;
+      if (currentIdx < 0) currentIdx = 0;
+      if (currentIdx >= activeQuestions.length) currentIdx = activeQuestions.length - 1;
+
+      var q = activeQuestions[currentIdx];
+      var totalQ = activeQuestions.length;
+      var p = computeLivePartial();
+
+      document.getElementById("qCounter").textContent = "سؤال " + (currentIdx + 1) + " من " + totalQ;
+      document.getElementById("answeredCounter").textContent = "(تم حل " + p.ansCnt + "/" + totalQ + ")";
+      document.getElementById("progressFill").style.width = Math.round(((currentIdx + 1) / totalQ) * 100) + "%";
+      document.getElementById("qLessonBadge").textContent = "📘 " + (q.lessonName || "الكيمياء");
+
+      var tBadge = document.getElementById("qTypeBadge");
+      if (q.type === "essay") {
+        tBadge.className = "q-type-pill mcq";
+        tBadge.textContent = "✍️ سؤال مقالي";
+      } else if (q.isTrueFalse) {
+        tBadge.className = "q-type-pill tf";
+        tBadge.textContent = "✔️ ضع علامة صح أو خطأ";
+      } else {
+        tBadge.className = "q-type-pill mcq";
+        tBadge.textContent = "📝 اختر الإجابة الصحيحة";
+      }
+
+      document.getElementById("questionText").textContent = (currentIdx + 1) + ") " + q.text;
+
+      var optsEl = document.getElementById("optionsContainer");
+      optsEl.className = "options-grid" + (q.isTrueFalse ? " tf-grid" : "");
+      optsEl.innerHTML = "";
+
+      if (q.type === "essay") {
+        var ta = document.createElement("textarea");
+        ta.className = "input";
+        ta.rows = 4;
+        ta.placeholder = "اكتب إجابتك هنا بأسلوبك الواضح...";
+        ta.value = userAnswers[String(q.id)] || "";
+        ta.addEventListener("input", function () {
+          userAnswers[String(q.id)] = ta.value;
+          updateDotsAndCounters();
+        });
+        optsEl.appendChild(ta);
+      } else {
+        var letters = ["أ", "ب", "جـ", "د", "هـ"];
+        var chosenVal = userAnswers[String(q.id)];
+        (q.options || []).forEach(function (optText, oi) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn" + (chosenVal === oi ? " selected" : "");
+          if (q.isTrueFalse) {
+            btn.innerHTML = "<span>" + escapeHtml(optText) + "</span>";
+          } else {
+            btn.innerHTML = '<span class="opt-letter">' + (letters[oi] || (oi + 1)) + '</span><span>' + escapeHtml(optText) + '</span>';
+          }
+          btn.addEventListener("click", function () {
+            userAnswers[String(q.id)] = oi;
+            renderQuestion();
+            syncProgressSilently();
+          });
+          optsEl.appendChild(btn);
+        });
+      }
+
+      var isPerQ = liveCatalog.timerMode === "per_question";
+      document.getElementById("prevBtn").classList.toggle("hidden", isPerQ || currentIdx === 0);
+      var isLast = currentIdx === totalQ - 1;
+      document.getElementById("nextBtn").classList.toggle("hidden", isLast);
+      document.getElementById("submitBtn").classList.toggle("hidden", !isLast);
+
+      renderDotsNav();
+    }
+
+    function updateDotsAndCounters() {
+      var p = computeLivePartial();
+      document.getElementById("answeredCounter").textContent = "(تم حل " + p.ansCnt + "/" + activeQuestions.length + ")";
+      renderDotsNav();
+    }
+
+    function renderDotsNav() {
+      var wrap = document.getElementById("qDotsNav");
+      var isPerQ = liveCatalog.timerMode === "per_question";
+      wrap.classList.toggle("hidden", isPerQ);
+      if (isPerQ) return;
+      wrap.innerHTML = "";
+      activeQuestions.forEach(function (q, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        var ans = userAnswers[String(q.id)];
+        var isAns = ans !== undefined && ans !== "" && ans !== null;
+        b.className = "q-dot" + (idx === currentIdx ? " current" : (isAns ? " answered" : ""));
+        b.textContent = String(idx + 1);
+        b.addEventListener("click", function () {
+          currentIdx = idx;
+          renderQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", function () {
+      if (currentIdx > 0) { currentIdx--; renderQuestion(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    });
+    document.getElementById("nextBtn").addEventListener("click", function () {
+      if (currentIdx < activeQuestions.length - 1) {
+        currentIdx++;
+        if (liveCatalog.timerMode === "per_question") {
+          remainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+        }
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", function () {
+      var p = computeLivePartial();
+      var unans = activeQuestions.length - p.ansCnt;
+      var msg = unans > 0
+        ? ("تبقَّى لديك (" + unans + ") سؤال لم تُجب عنه بعد! هل أنت متأكد أنك تريد تسليم الاختبار الآن؟")
+        : ("لقد أجبت على جميع الأسئلة (" + activeQuestions.length + "/" + activeQuestions.length + ")! هل تريد اعتماد النتيجة والتسليم الآن؟");
+      document.getElementById("submitConfirmMsg").textContent = msg;
+      document.getElementById("submitConfirmModal").classList.remove("hidden");
+    });
+    document.getElementById("confirmSubmitNoBtn").addEventListener("click", function () {
+      document.getElementById("submitConfirmModal").classList.add("hidden");
+    });
+    document.getElementById("confirmSubmitYesBtn").addEventListener("click", function () {
+      document.getElementById("submitConfirmModal").classList.add("hidden");
+      finishExam("إتمام الاختبار بنجاح");
+    });
+
+    // =========================================================================
+    // 6) إنهاء الاختبار والتصحيح وحفظ السجل الكامل ورسم الشهادة
+    // =========================================================================
+    function finishExam(reasonText) {
+      if (examFinished) return;
+      examFinished = true;
+      if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; }
+
+      var finishedMs = Date.now();
+      var spentSec = Math.max(1, Math.round((finishedMs - examStartedAtMs) / 1000));
+      var spentMin = Math.floor(spentSec / 60);
+      var spentRemSec = spentSec % 60;
+      var timeSpentStr = (spentMin > 0 ? (spentMin + " دقيقة و ") : "") + spentRemSec + " ثانية";
+
+      var score = 0;
+      var total = 0;
+      var correctCnt = 0;
+      var wrongCnt = 0;
+      var wrongIds = [];
+      var reviewItems = [];
+      var essayAnswers = [];
+      var lessonMap = {};
+
+      activeQuestions.forEach(function (q) {
+        var mx = Number(q.maxScore) || 1;
+        total += mx;
+        var lKey = q.lessonName || "الكيمياء";
+        if (!lessonMap[lKey]) lessonMap[lKey] = { id: q.lesson || 1, name: lKey, got: 0, max: 0 };
+        lessonMap[lKey].max += mx;
+
+        var rawAns = userAnswers[String(q.id)];
+        if (q.type === "essay") {
+          var stuTxt = String(rawAns || "").trim();
+          var resE = (typeof window.FAYROZ_GRADE_ESSAY === "function")
+            ? window.FAYROZ_GRADE_ESSAY(stuTxt, q)
+            : { score: stuTxt ? mx : 0, maxScore: mx, isCorrect: !!stuTxt, matchedGroups: [], missingGroups: [] };
+          score += resE.score;
+          lessonMap[lKey].got += resE.score;
+          if (resE.isCorrect) correctCnt++; else { wrongCnt++; wrongIds.push(q.id); }
+          essayAnswers.push({
+            id: q.id, text: q.text, userAnswer: stuTxt || "لم يُجب",
+            modelAnswer: q.modelAnswer || "", autoScore: resE.score, score: resE.score, maxScore: mx,
+            matchedKeywords: resE.matchedGroups || [], missingKeywords: resE.missingGroups || [], isCorrect: resE.isCorrect
+          });
+          reviewItems.push({
+            id: q.id, type: "essay", lessonName: lKey, text: q.text,
+            userAnswer: stuTxt || "لم يُجب", correctAnswer: q.modelAnswer || "",
+            score: resE.score, maxScore: mx, isCorrect: resE.isCorrect
+          });
+        } else {
+          var hasAns = rawAns !== undefined && rawAns !== null && rawAns !== "";
+          var uIdx = hasAns ? Number(rawAns) : -1;
+          var uText = (uIdx >= 0 && q.options[uIdx] !== undefined) ? q.options[uIdx] : "لم يُجب";
+          var cText = (q.options[q.correct] !== undefined) ? q.options[q.correct] : "";
+          var isOk = hasAns && (uIdx === Number(q.correct));
+          if (isOk) { score += mx; lessonMap[lKey].got += mx; correctCnt++; }
+          else { wrongCnt++; wrongIds.push(q.id); }
+          reviewItems.push({
+            id: q.id, type: "mcq", isTrueFalse: !!q.isTrueFalse, lessonName: lKey, text: q.text,
+            userAnswer: uText, correctAnswer: cText, score: isOk ? mx : 0, maxScore: mx, isCorrect: isOk
+          });
+        }
+      });
+
+      score = Math.round(score * 2) / 2;
+      var pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      var gradeLbl = getGradeLabel(pct);
+      var dateStr = new Date(finishedMs).toLocaleString("ar-EG");
+      var lessonsBreakdown = Object.values(lessonMap);
+
+      // حفظ في Cloud Firestore
+      if (!isTeacherPreview && db && currentStudent.key) {
+        var hist = currentStudent.prevHistory.slice();
+        hist.push({
+          attemptNumber: currentStudent.attemptNum,
+          score: score,
+          total: total,
+          percentage: pct,
+          grade: gradeLbl,
+          timeSpent: timeSpentStr,
+          reason: reasonText || "إتمام الاختبار",
+          dateStr: dateStr,
+          finishedAtMs: finishedMs
+        });
+        db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + currentStudent.key).set({
+          examId: EXAM_META.examId,
+          examTitle: EXAM_META.examTitle,
+          gradeId: EXAM_META.gradeId,
+          gradeName: EXAM_META.gradeName,
+          stageId: EXAM_META.stageId,
+          termId: EXAM_META.termId,
+          unitId: EXAM_META.unitId,
+          studentName: currentStudent.name,
+          studentPhone: currentStudent.phone,
+          studentKey: currentStudent.key,
+          studentGroup: currentStudent.group,
+          status: "completed",
+          score: score,
+          total: total,
+          percentage: pct,
+          grade: gradeLbl,
+          timeSpent: timeSpentStr,
+          reason: reasonText || "إتمام الاختبار",
+          dateStr: dateStr,
+          startedAtMs: examStartedAtMs,
+          finishedAtMs: finishedMs,
+          answeredCount: activeQuestions.length,
+          attemptsUsed: hist.length,
+          maxAttempts: currentStudent.maxAttempts,
+          attemptsHistory: hist,
+          lessonsBreakdown: lessonsBreakdown,
+          wrongQuestionIds: wrongIds,
+          reviewItems: reviewItems,
+          essayAnswers: essayAnswers,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function () {});
+      }
+
+      // عرض شاشة النتيجة
+      document.getElementById("examScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      document.getElementById("resReasonBadge").textContent = reasonText || "✅ تم تسليم الاختبار بنجاح";
+      document.getElementById("resStudentName").textContent = currentStudent.name + " (" + currentStudent.group + ")";
+      document.getElementById("finalScore").textContent = score + " / " + total;
+      document.getElementById("resPctGrade").textContent = pct + "% — " + gradeLbl;
+      document.getElementById("resCorrectCnt").textContent = String(correctCnt);
+      document.getElementById("resWrongCnt").textContent = String(wrongCnt);
+      document.getElementById("resTimeSpent").textContent = timeSpentStr;
+
+      // تحليل الأبواب
+      var bdBox = document.getElementById("lessonsBreakdownBox");
+      bdBox.innerHTML = '<div style="font-weight:900;font-size:0.86rem;color:#4c1d95;margin-bottom:4px;">📊 تحليلك التفصيلي حسب أبواب المنهج:</div>' +
+        lessonsBreakdown.map(function (l) {
+          var lp = l.max > 0 ? Math.round((l.got / l.max) * 100) : 0;
+          return '<div class="bd-row"><span>' + escapeHtml(l.name) + '</span><span>' + l.got + ' / ' + l.max + ' (' + lp + '%)</span></div>' +
+                 '<div class="bd-bar"><div class="bd-fill" style="width:' + lp + '%;"></div></div>';
+        }).join("");
+
+      // زر واتساب للأستاذ
+      var waNum = String(CFG.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      var waMsg = [
+        "🌟 *نتيجة " + EXAM_META.examTitle + "*",
+        "👤 *الطالب:* " + currentStudent.name + " (" + currentStudent.group + ")",
+        "🎯 *الدرجة:* " + score + " / " + total + " (" + pct + "%)",
+        "🏅 *التقدير:* " + gradeLbl,
+        "⏱️ *الزمن:* " + timeSpentStr
+      ].join("\n");
+      document.getElementById("waTeacherBtn").href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(waMsg);
+
+      // إظهار زر محاولة جديدة بأسئلة جديدة لو مسموح بمحاولات إضافية أو معاينة
+      var remAtt = currentStudent.maxAttempts - currentStudent.attemptNum;
+      var newAttBtn = document.getElementById("newAttemptBtn");
+      if (isTeacherPreview || remAtt > 0) {
+        newAttBtn.classList.remove("hidden");
+        newAttBtn.textContent = isTeacherPreview
+          ? "🔄 تجربة نموذج جديد (25 سؤالاً جديداً من البنك)"
+          : ("🔄 دخول محاولة جديدة بأسئلة جديدة (متبقي " + remAtt + ")");
+      }
+
+      // مراجعة الأخطاء
+      var canShowRev = isTeacherPreview || liveCatalog.showReviewToStudents === true;
+      document.getElementById("reviewSection").classList.toggle("hidden", !canShowRev);
+      document.getElementById("reviewHiddenNotice").classList.toggle("hidden", canShowRev);
+      if (canShowRev) {
+        document.getElementById("reviewList").innerHTML = reviewItems.map(function (it, i) {
+          return '<div class="rev-item ' + (it.isCorrect ? "ok" : "bad") + '">' +
+            '<div class="rev-q">' + (i + 1) + ') ' + escapeHtml(it.text) + '</div>' +
+            '<div class="rev-a ' + (it.isCorrect ? "stu-ok" : "stu-bad") + '">' + (it.isCorrect ? "✔️ إجابتك صحيحة: " : "❌ إجابتك: ") + escapeHtml(it.userAnswer) + '</div>' +
+            (!it.isCorrect ? ('<div class="rev-a model">✅ الإجابة الصحيحة: ' + escapeHtml(it.correctAnswer) + '</div>') : "") +
+          '</div>';
+        }).join("");
+      }
+
+      drawBuiltInCertificate(currentStudent.name, score, total, pct, gradeLbl, dateStr);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("newAttemptBtn").addEventListener("click", function () {
+      window.location.reload();
+    });
+
+    function drawBuiltInCertificate(studentName, score, total, pct, gradeLbl, dateStr) {
+      var canvas = document.getElementById("certCanvas");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      var W = canvas.width, H = canvas.height;
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+
+      var bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#f5f3ff");
+      bg.addColorStop(0.5, "#ffffff");
+      bg.addColorStop(1, "#f0fdfa");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#5b21b6";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      var hdr = ctx.createLinearGradient(46, 46, W - 46, 195);
+      hdr.addColorStop(0, "#5b21b6");
+      hdr.addColorStop(0.6, "#7c3aed");
+      hdr.addColorStop(1, "#0f766e");
+      ctx.fillStyle = hdr;
+      ctx.fillRect(46, 46, W - 92, 148);
+
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "900 36px Cairo, Tahoma, Arial";
+      ctx.fillText(liveBranding.brandName || "الفيروز في العلوم والكيمياء", W / 2, 108);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 24px Cairo, Tahoma, Arial";
+      ctx.fillText("شهادة تقدير وتميّز علمي — " + (liveBranding.teacherName || "الأستاذ يحيى علي الزيادي"), W / 2, 158);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "800 24px Cairo, Tahoma, Arial";
+      ctx.fillText("تُمنح هذه الشهادة للطالب / الطالبة", W / 2, 260);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 46px Cairo, Tahoma, Arial";
+      ctx.fillText(studentName, W / 2, 332);
+
+      ctx.fillStyle = "#5b21b6";
+      ctx.font = "800 25px Cairo, Tahoma, Arial";
+      ctx.fillText("لإتمامه: " + EXAM_META.examTitle, W / 2, 405);
+
+      ctx.fillStyle = "#f0fdfa";
+      ctx.strokeStyle = "#0f766e";
+      ctx.lineWidth = 3;
+      ctx.fillRect(W / 2 - 260, 445, 520, 125);
+      ctx.strokeRect(W / 2 - 260, 445, 520, 125);
+
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "900 44px Cairo, Tahoma, Arial";
+      ctx.fillText(score + " / " + total + "   (" + pct + "%)", W / 2, 502);
+      ctx.fillStyle = "#b45309";
+      ctx.font = "900 24px Cairo, Tahoma, Arial";
+      ctx.fillText(gradeLbl, W / 2, 548);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "800 20px Cairo, Tahoma, Arial";
+      ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", W / 2, 650);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "700 18px Cairo, Tahoma, Arial";
+      ctx.fillText("التاريخ: " + dateStr + "  •  هاتف الأستاذ: " + (liveBranding.teacherPhone || "01004999884"), W / 2, 745);
+    }
+
+    document.getElementById("dlCertBtn").addEventListener("click", function () {
+      var canvas = document.getElementById("certCanvas");
+      if (!canvas) return;
+      var a = document.createElement("a");
+      a.download = "شهادة_" + (currentStudent.name || "طالب").replace(/\s+/g, "_") + ".png";
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    // تشغيل التهيئة فور التحميل
+    checkUrlParams();
+    applyBrandingUI();
+    refreshStartMetaDisplay();
+    syncExamCatalogAndSettings();
+  </script>
+</body>
+</html>
