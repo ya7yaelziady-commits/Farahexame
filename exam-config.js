@@ -1,5 +1,5 @@
 // =========================================================================
-// ملف الإعدادات المركزي الموحد + محرك التحديث والحماية الشامل لجميع الامتحانات (V6)
+// ملف الإعدادات المركزي الموحد + محرك التحديث والحماية الشامل لجميع الامتحانات (V7)
 // الفيروز في العلوم والكيمياء — الأستاذ يحيى علي الزيادي | 01004999884
 // =========================================================================
 // يُرفع هذا الملف مرة واحدة فقط على GitHub، ويخدم جميع الامتحانات (القديمة والجديدة) ولوحة النتائج
@@ -97,7 +97,7 @@ window.FAYROZ_EXAM_CONFIG = {
 };
 
 // =========================================================================
-// محرك التحديث والحماية الشامل لجميع الامتحانات (V6)
+// محرك التحديث والحماية الشامل لجميع الامتحانات (V7)
 // 1) دعم النسخ الحقيقي للامتحان بالرابط (?eid=...) بدون رفع ملفات HTML مكررة
 // 2) إلزام قائمة المجموعات السحابية الرسمية ومنع ظهور مجموعات غير موجودة
 // 3) الحماية الذكية من تكرار الكود بين طالبين مختلفين قبل فتح الامتحان
@@ -1338,33 +1338,54 @@ window.FAYROZ_EXAM_CONFIG = {
           return false;
         }
 
+        var dupCheckSettled = false;
+        var dupTimeoutId = setTimeout(function () {
+          if (dupCheckSettled) return;
+          dupCheckSettled = true;
+          proceedNormally();
+        }, 3200);
+        function finishDupProceed() {
+          if (dupCheckSettled) return;
+          dupCheckSettled = true;
+          clearTimeout(dupTimeoutId);
+          proceedNormally();
+        }
+        function finishDupBlock(targetId) {
+          if (dupCheckSettled) return;
+          dupCheckSettled = true;
+          clearTimeout(dupTimeoutId);
+          blockWithDuplicateMessage(targetId);
+        }
+
         fdb.collection(cols.submissions).doc(docId).get().then(function (doc) {
+          if (dupCheckSettled) return;
           if (doc.exists) {
             var d = doc.data() || {};
             if (d.studentName && !namesLikelySameStudent(enteredName, d.studentName)) {
-              blockWithDuplicateMessage(docId);
+              finishDupBlock(docId);
               return;
             }
-            if (checkConcurrentSessionOnOtherDevice(d, docId)) return;
-            proceedNormally();
+            if (checkConcurrentSessionOnOtherDevice(d, docId)) { dupCheckSettled = true; clearTimeout(dupTimeoutId); return; }
+            finishDupProceed();
             return;
           }
           if (altDocId) {
             return fdb.collection(cols.submissions).doc(altDocId).get().then(function (doc2) {
+              if (dupCheckSettled) return;
               if (doc2.exists) {
                 var d2 = doc2.data() || {};
                 if (d2.studentName && !namesLikelySameStudent(enteredName, d2.studentName)) {
-                  blockWithDuplicateMessage(altDocId);
+                  finishDupBlock(altDocId);
                   return;
                 }
-                if (checkConcurrentSessionOnOtherDevice(d2, altDocId)) return;
+                if (checkConcurrentSessionOnOtherDevice(d2, altDocId)) { dupCheckSettled = true; clearTimeout(dupTimeoutId); return; }
               }
-              proceedNormally();
+              finishDupProceed();
             });
           }
-          proceedNormally();
+          finishDupProceed();
         }).catch(function () {
-          proceedNormally();
+          finishDupProceed();
         });
       }, true);
     }
@@ -3809,6 +3830,7 @@ window.FAYROZ_EXAM_CONFIG = {
         if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) return;
         if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
         var fdb = firebase.firestore();
+        try { fdb.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (eLp) {}
 
         // حارس منع البدء السريع قبل تحميل تعديلات الأسئلة + إعدادات الحماية (يعمل للطالب ولـ «تجربة كطالب» أيضاً!)
         var startBtnGuard = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');

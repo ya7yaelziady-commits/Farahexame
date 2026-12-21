@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=8"></script>
+  <script src="exam-config.js?v=9"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -5699,6 +5699,7 @@
       activeExamId = e.target.value || "";
       resultsCurrentPage = 1;
       renderExamCards();
+      renderGroupTabs();
       renderKPIsAndTable();
     });
 
@@ -6391,20 +6392,27 @@
 
     function renderGroupTabs() {
       const gSel = document.getElementById("groupSelect");
-      const gradeRows = allSubmissions.filter(s => s.gradeId === activeGradeId);
+      const allGradeRows = allSubmissions.filter(s => s.gradeId === activeGradeId);
+      const hasActiveExam = Boolean(activeExamId);
+      const scopeRows = hasActiveExam
+        ? allGradeRows.filter(s => s.examId === activeExamId)
+        : allGradeRows;
+
       const configuredGroups = groupsByGrade[activeGradeId] || [];
-      const submittedCanonGroups = gradeRows.map(r => findCanonicalOfficialGroup(activeGradeId, r.studentGroup)).filter(Boolean);
+      const submittedCanonGroups = allGradeRows.map(r => findCanonicalOfficialGroup(activeGradeId, r.studentGroup)).filter(Boolean);
       const uniqueGroups = [...new Set([...configuredGroups, ...submittedCanonGroups])];
       if (activeGroup !== "all" && !uniqueGroups.includes(activeGroup)) activeGroup = "all";
 
       gSel.innerHTML = "";
       const allOpt = document.createElement("option");
       allOpt.value = "all";
-      allOpt.textContent = `كل المجموعات (${gradeRows.length})`;
+      allOpt.textContent = hasActiveExam
+        ? `كل المجموعات (${scopeRows.length})`
+        : `كل المجموعات (${scopeRows.length} — كل الصف)`;
       gSel.appendChild(allOpt);
 
       uniqueGroups.forEach((gName) => {
-        const cnt = gradeRows.filter(r => rowMatchesSelectedGroup(r, gName, activeGradeId)).length;
+        const cnt = scopeRows.filter(r => rowMatchesSelectedGroup(r, gName, activeGradeId)).length;
         const rLen = getSavedRosterFor(activeGradeId, gName).length;
         const opt = document.createElement("option");
         opt.value = gName;
@@ -6464,6 +6472,7 @@
           examStripGridMode = false;
           resultsCurrentPage = 1;
           renderExamCards();
+          renderGroupTabs();
           renderKPIsAndTable();
         });
         tTabsEl.appendChild(b);
@@ -6499,6 +6508,7 @@
           examStripGridMode = false;
           resultsCurrentPage = 1;
           renderExamCards();
+          renderGroupTabs();
           renderKPIsAndTable();
         });
         uTabsEl.appendChild(b);
@@ -6535,7 +6545,7 @@
         exams.forEach((ex) => {
           const exRows = allSubmissions.filter(s =>
             s.gradeId === activeGradeId && s.examId === ex.examId &&
-            (activeGroup === "all" || (s.studentGroup || "").trim() === activeGroup)
+            (activeGroup === "all" || rowMatchesSelectedGroup(s, activeGroup, activeGradeId))
           );
           const st = getExamLiveStatus(ex);
           const stIcon = st.cls === "b-open" ? "🟢" : (st.cls === "b-sched" ? "⏰" : "🔴");
@@ -6567,6 +6577,7 @@
             examStripGridMode = false;
             resultsCurrentPage = 1;
             renderExamCards();
+            renderGroupTabs();
             renderKPIsAndTable();
           });
           drawerEl.appendChild(card);
@@ -6590,7 +6601,11 @@
         qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}`;
         qBadge.classList.remove("hidden");
         quickBar.classList.remove("hidden");
-        syncExamControlModalFields(selectedEx);
+        if (examControlModal.classList.contains("hidden")) {
+          syncExamControlModalFields(selectedEx);
+        } else {
+          syncExamControlLiveBadgesOnly(selectedEx);
+        }
       } else {
         ctrlBtn.classList.add("hidden");
         quickBar.classList.add("hidden");
@@ -6608,6 +6623,26 @@
     }
     document.getElementById("tmTotalBtn").addEventListener("click", () => setTimerModeUI("total"));
     document.getElementById("tmPerQBtn").addEventListener("click", () => setTimerModeUI("per_question"));
+
+    function syncExamControlLiveBadgesOnly(ex) {
+      if (!ex) return;
+      const st = getExamLiveStatus(ex);
+      const badge = document.getElementById("examStatusBadge");
+      if (badge) { badge.className = "badge " + st.cls; badge.textContent = st.label; }
+      const tCloseBtn = document.getElementById("toggleExamClosedBtn");
+      if (tCloseBtn) tCloseBtn.textContent = ex.isClosed === true ? "🔓 فتح الاختبار" : "🔒 إغلاق الاختبار";
+      const showRev = ex.showReviewToStudents === true;
+      const rBadge = document.getElementById("reviewStatusBadge");
+      if (rBadge) { rBadge.className = "badge " + (showRev ? "b-open" : "b-closed"); rBadge.textContent = showRev ? "👁️ ظاهرة للطلاب" : "🙈 مخفية"; }
+      const tRevBtn = document.getElementById("toggleReviewBtn");
+      if (tRevBtn) tRevBtn.textContent = showRev ? "🙈 إخفاء" : "👁️ إظهار للطلاب";
+      const curPin = String(ex.examAccessPin || "").trim();
+      const pinBadge = document.getElementById("cpPinStatusBadge");
+      if (pinBadge) {
+        pinBadge.classList.toggle("hidden", !curPin);
+        if (curPin) pinBadge.textContent = `🔑 محمي بالرمز: ${curPin}`;
+      }
+    }
 
     function syncExamControlModalFields(ex) {
       if (!ex) return;
@@ -7451,6 +7486,7 @@
                 <div class="dropdown-panel hidden" style="min-width:190px;">
                   ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
                   ${(isDone || hist.length > 0) ? `<button type="button" class="dd-item card-img-dd-btn"><span>🖼️ بطاقة النتيجة والأخطاء (صورة)</span></button>` : ""}
+                  ${(isDone || hist.length > 0) ? `<button type="button" class="dd-item rank-cert-dd-btn"><span>🏆 شهادة الترتيب والتطور (هذا الامتحان)</span></button>` : ""}
                   ${expired ? `<button type="button" class="dd-item fin-btn"><span>🔒 تثبيت النتيجة الجزئية</span></button>` : ""}
                   <button type="button" class="dd-item edit-stu-btn"><span>✏️ تعديل الاسم / المجموعة</span></button>
                   <button type="button" class="dd-item prof-btn"><span>👤 ملف الطالب الشامل</span></button>
@@ -7469,6 +7505,7 @@
         const pDdBtn = tr.querySelector(".paper-dd-btn"); if (pDdBtn) pDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentPaperModal(r); });
         const ciBtn = tr.querySelector(".card-img-btn"); if (ciBtn) ciBtn.addEventListener("click", () => openStudentCardModal(r));
         const ciDdBtn = tr.querySelector(".card-img-dd-btn"); if (ciDdBtn) ciDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentCardModal(r); });
+        const rcDdBtn = tr.querySelector(".rank-cert-dd-btn"); if (rcDdBtn) rcDdBtn.addEventListener("click", () => { closeAllDropdowns(); const fp = findStudentPortfolioForRow(r); if (fp) openStudentRankCertModal(fp, r.examId); });
         tr.querySelector(".react-btn").addEventListener("click", () => openReactivateModal(r));
         const mBtn = tr.querySelector(".row-more-btn"); const mPanel = tr.querySelector(".dropdown-panel");
         mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) openAndPositionDropdown(mPanel, mBtn); });
@@ -8067,17 +8104,24 @@
       });
     }
 
-    function openStudentPortfolioByRow(r) {
+    let activePortfolioContextExamId = "";
+    function findStudentPortfolioForRow(r) {
+      if (!r) return null;
       const portfolios = buildStudentPortfolios();
       const keyNorm = String(r.studentKey || r._docId || "").trim().toUpperCase();
       const nameNorm = normalizeArabic(r.studentName || "");
-      const found = portfolios.find(p => p.gradeId === r.gradeId && (p.phonesList.some(ph => String(ph).trim().toUpperCase() === keyNorm || normalizeDigitsOnly(ph) === normalizeDigitsOnly(keyNorm)) || p.nameNorm === nameNorm));
-      if (found) openStudentPortfolioModal(found);
+      return portfolios.find(p => p.gradeId === r.gradeId && (p.phonesList.some(ph => String(ph).trim().toUpperCase() === keyNorm || normalizeDigitsOnly(ph) === normalizeDigitsOnly(keyNorm)) || p.nameNorm === nameNorm)) || null;
+    }
+
+    function openStudentPortfolioByRow(r) {
+      const found = findStudentPortfolioForRow(r);
+      if (found) openStudentPortfolioModal(found, (r && r.examId) || activeExamId || "");
     }
 
     const studentModal = document.getElementById("studentModal");
-    function openStudentPortfolioModal(p) {
+    function openStudentPortfolioModal(p, contextExamId) {
       activePortfolioForCard = p;
+      activePortfolioContextExamId = contextExamId || "";
       document.getElementById("spModalTitle").textContent = `👤 ${p.studentName}`;
       const examsHtml = p.exams.map((ex, idx) => {
         const atts = ex.attemptsHistory.length
@@ -8091,7 +8135,7 @@
           exDev ? `<span class="device-model-pill">📱 ${escapeHtml(exDev)}</span>` : "",
           exDups.length ? `<span class="dup-intruder-pill">🔐 محاولات دخول بكوده (${exDups.length}×)</span>` : ""
         ].filter(Boolean).join(" ");
-        return `<div class="sp-exam-card" ${exCi.totalCheats > 0 ? 'style="border-color:#f87171; background:#fff5f5;"' : ""}><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${exCi.redBadgeHtml}${exCi.fastBadgeHtml}<button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${exMetaDevHtml ? `<div style="margin-bottom:5px;display:flex;flex-wrap:wrap;gap:5px;">${exMetaDevHtml}</div>` : ""}${atts}</div>`;
+        return `<div class="sp-exam-card" ${exCi.totalCheats > 0 ? 'style="border-color:#f87171; background:#fff5f5;"' : ""}><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${exCi.redBadgeHtml}${exCi.fastBadgeHtml}${ex.latestPct !== null ? `<button type="button" class="btn btn-sm btn-profile-sm sp-open-rank-btn" data-examid="${escapeHtml(ex.examId)}" title="شهادة ترتيب وتطور الطالب في هذا الامتحان تحديداً">🏆 شهادة الترتيب</button>` : ""}<button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${exMetaDevHtml ? `<div style="margin-bottom:5px;display:flex;flex-wrap:wrap;gap:5px;">${exMetaDevHtml}</div>` : ""}${atts}</div>`;
       }).join("");
       const allDevs = [...new Set(p.exams.map(e => String((e.rawRow && (e.rawRow.deviceModel || e.rawRow.deviceLabel)) || "").trim()).filter(Boolean))];
       const devSummaryBoxHtml = allDevs.length
@@ -8123,6 +8167,12 @@
           if (!isNaN(i) && p.exams[i] && p.exams[i].rawRow) {
             openStudentPaperModal(p.exams[i].rawRow);
           }
+        });
+      });
+      document.querySelectorAll("#spModalBody .sp-open-rank-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const targetEid = b.getAttribute("data-examid") || "";
+          openStudentRankCertModal(p, targetEid);
         });
       });
       studentModal.classList.remove("hidden");
@@ -9637,8 +9687,8 @@
       renderDbHomeWidget();
       persistDashNavState();
       renderStageAndGrades();
-      renderGroupTabs();
       renderExamCards();
+      renderGroupTabs();
       renderKPIsAndTable();
       if (activeMode === "portfolio") renderPortfolioView();
       if (!linksDirModal.classList.contains("hidden")) renderLinksDirectoryModal();
@@ -11701,15 +11751,23 @@
       });
     });
 
-    document.getElementById("saveShuffleSettingsBtn").addEventListener("click", () => {
+    function saveShuffleSettingsFromControls(isAuto) {
       const sq = document.getElementById("cpShuffleQuestionsChk").checked;
       const so = document.getElementById("cpShuffleOptionsChk").checked;
       const ar = document.getElementById("cpAvoidRepeatChk") ? document.getElementById("cpAvoidRepeatChk").checked : true;
       const bl = document.getElementById("cpBalancedLessonChk") ? document.getElementById("cpBalancedLessonChk").checked : true;
+      const msg = isAuto
+        ? "✅ تم حفظ الخيار تلقائياً في السحابة"
+        : ((sq || so) ? "🔀 تم حفظ إعدادات بنك الأسئلة والخلط العشوائي بنجاح!" : "↩️ تم تحديث إعدادات الترتيب وبنك الأسئلة");
       updateSelectedExamCatalog(
         { shuffleQuestions: sq, shuffleOptions: so, avoidRepeatQuestions: ar, balancedByLesson: bl },
-        (sq || so) ? "🔀 تم حفظ إعدادات بنك الأسئلة والخلط العشوائي بنجاح!" : "↩️ تم تحديث إعدادات الترتيب وبنك الأسئلة"
+        msg
       );
+    }
+    document.getElementById("saveShuffleSettingsBtn").addEventListener("click", () => saveShuffleSettingsFromControls(false));
+    ["cpShuffleQuestionsChk", "cpShuffleOptionsChk", "cpAvoidRepeatChk", "cpBalancedLessonChk"].forEach((chkId) => {
+      const el = document.getElementById(chkId);
+      if (el) el.addEventListener("change", () => saveShuffleSettingsFromControls(true));
     });
 
     document.getElementById("cpExamGreetMode").addEventListener("change", (e) => {
@@ -15903,16 +15961,24 @@
     wireCustomColorPicker("spc", () => { if (activeSpcTheme === "custom" && activePortfolioForCard) renderCurrentSpcCard(); });
     wireCustomColorPicker("ch", () => { if (activeChTheme === "custom") generateCumulativeHonorImage(); });
 
-    // محرك حساب ترتيب الطالب (في مجموعته وعلى الصف) تراكمياً أو لامتحان محدد
+    // محرك حساب ترتيب الطالب وتطوره الفردي باسمه (في مجموعته وعلى الصف) تراكمياً أو لامتحان محدد
     function computeStudentRankInfo(p, scopeVal) {
+      const doneChronoDesc = (p.exams || [])
+        .filter(e => e.latestPct !== null)
+        .slice()
+        .sort((a, b) => (Number(b.lastTs) || 0) - (Number(a.lastTs) || 0));
+
       const res = {
         mode: scopeVal || "cumulative",
         groupName: (p.groupsList && p.groupsList[0]) ? findCanonicalOfficialGroup(p.gradeId, p.groupsList[0]) : "",
         groupRank: null, groupTotal: 0,
         gradeRank: null, gradeTotal: 0,
         scoreText: "", pct: p.avgPct, examTitle: "التقييم التراكمي الشامل",
-        examsDoneCount: (p.exams || []).filter(e => e.latestPct !== null).length
+        examsDoneCount: doneChronoDesc.length,
+        prevPct: null, prevExamTitle: "", examDelta: null,
+        studentAvgPct: p.avgPct, avgDelta: null
       };
+
       if (!scopeVal || scopeVal === "cumulative") {
         const allP = buildStudentPortfolios().filter(x => x.gradeId === p.gradeId && x.avgPct !== null && !x.exams.every(e => isTeacherTestRow(e.rawRow)));
         const gradeSorted = allP.slice().sort((a, b) => (b.avgPct - a.avgPct) || (b.examsCount - a.examsCount));
@@ -15922,6 +15988,11 @@
           const grpSorted = gradeSorted.filter(x => (x.groupsList || []).some(g => findCanonicalOfficialGroup(x.gradeId, g) === res.groupName));
           const ri = grpSorted.findIndex(x => x.profileId === p.profileId || x.nameNorm === p.nameNorm);
           if (ri >= 0) { res.groupRank = ri + 1; res.groupTotal = grpSorted.length; }
+        }
+        if (doneChronoDesc.length >= 2) {
+          res.prevPct = Number(doneChronoDesc[1].latestPct);
+          res.prevExamTitle = doneChronoDesc[1].examTitle || "";
+          res.examDelta = Number(doneChronoDesc[0].latestPct) - res.prevPct;
         }
         res.scoreText = p.avgPct !== null ? `${p.avgPct}% (متوسط ${res.examsDoneCount} امتحانات)` : "—";
         return res;
@@ -15934,6 +16005,18 @@
       res.scoreText = exObj.latestScore !== null ? `${exObj.latestScore} / ${exObj.latestTotal}` : "—";
       const rowGrp = findCanonicalOfficialGroup(p.gradeId, (exObj.rawRow && exObj.rawRow.studentGroup) || res.groupName);
       res.groupName = rowGrp || res.groupName;
+
+      // مقارنة أداء الطالب في هذا الامتحان بأدائه السابق (بنفس اسمه في نفس الصف) + بمتوسطه العام
+      const curIdx = doneChronoDesc.findIndex(e => e.examId === scopeVal);
+      const prevEx = (curIdx >= 0 && curIdx + 1 < doneChronoDesc.length) ? doneChronoDesc[curIdx + 1] : null;
+      if (prevEx && res.pct !== null) {
+        res.prevPct = Number(prevEx.latestPct);
+        res.prevExamTitle = prevEx.examTitle || "";
+        res.examDelta = Number(res.pct) - res.prevPct;
+      }
+      if (res.pct !== null && p.avgPct !== null) {
+        res.avgDelta = Number(res.pct) - Number(p.avgPct);
+      }
 
       const exSubs = allSubmissions
         .filter(s => s.examId === scopeVal && s.gradeId === p.gradeId && s.status === "completed" && !isTeacherTestRow(s))
@@ -15981,6 +16064,9 @@
       } else {
         badge = "💪 شهادة تشجيع وتحفيز للاستمرار";
         note = "أثق في قدرتك على التحسن الكبير! ذاكر الدرس كويس والامتحان القادم أفضل بكثير 🤍";
+      }
+      if (rk.examDelta !== null && rk.examDelta >= 5 && rk.prevPct !== null) {
+        note = `تقدّم رائع بمقدار (+${rk.examDelta}%) مقارنة بامتحانك السابق (${rk.prevPct}% ← ${pct}%)! ${note}`;
       }
       return { badge, note };
     }
@@ -16069,7 +16155,7 @@
       ctx.fillStyle = th.border; ctx.font = "800 21px Cairo, Tahoma, Arial";
       ctx.fillText(`${p.gradeName}${rk.groupName ? `  •  مجموعة: ${rk.groupName}` : ""}`, W / 2, 384);
 
-      // بطاقات الإحصائيات والترتيب (حسب الخيارات المحددة)
+      // بطاقات الإحصائيات والترتيب والتطور الفردي (حسب الخيارات المحددة)
       const statCards = [];
       if (showGrpRank && rk.groupRank) {
         statCards.push({ k: `🏅 الترتيب في (${rk.groupName || "المجموعة"})`, v: `المركز ${ordinalArabicRank(rk.groupRank)}`, sub: `من أصل ${rk.groupTotal} طالب`, c: "#b45309" });
@@ -16082,11 +16168,27 @@
       }
       if (showTrend) {
         let tVal = getGradeLabelDash(rk.pct || 0).replace(/^[^\s]+\s*/, "");
-        let tSub = scopeVal === "cumulative" ? `عدد الامتحانات: ${rk.examsDoneCount}` : "تقدير الأداء";
-        if (p.trendDelta !== null && scopeVal === "cumulative") {
-          tVal = p.trendDelta >= 3 ? `⬆️ تحسّن (+${p.trendDelta}%)` : (p.trendDelta <= -3 ? `📉 يحتاج تركيز` : "⭐ مستوى ثابت ومتميز");
+        let tSub = scopeVal === "cumulative"
+          ? `عدد الامتحانات: ${rk.examsDoneCount}`
+          : (rk.studentAvgPct !== null ? `متوسطه العام: ${rk.studentAvgPct}%` : "تقدير الأداء");
+        let tColor = "#15803d";
+
+        if (rk.examDelta !== null && rk.prevPct !== null) {
+          if (rk.examDelta >= 3) {
+            tVal = `⬆️ تحسّن (+${rk.examDelta}%)`;
+            tColor = "#15803d";
+          } else if (rk.examDelta <= -3) {
+            tVal = `⬇️ تراجع (${rk.examDelta}%)`;
+            tColor = "#b45309";
+          } else {
+            tVal = `⭐ مستوى ثابت (${rk.examDelta >= 0 ? "+" : ""}${rk.examDelta}%)`;
+            tColor = "#0369a1";
+          }
+          tSub = scopeVal === "cumulative"
+            ? `آخر امتحانين: ${rk.prevPct}% ← ${rk.pct}%`
+            : `السابق: ${rk.prevPct}% ← الحالي: ${rk.pct}%`;
         }
-        statCards.push({ k: "📈 التطور والتقدير", v: tVal.slice(0, 22), sub: tSub, c: "#15803d" });
+        statCards.push({ k: "📈 التطور مقارنة بمستواه", v: tVal.slice(0, 22), sub: tSub, c: tColor });
       }
       if (!statCards.length) {
         statCards.push({ k: "🌟 التقدير العام", v: "متميز", sub: p.gradeName, c: th.border });
@@ -16105,10 +16207,16 @@
         ctx.textAlign = "center";
         ctx.fillStyle = "#64748b"; ctx.font = "800 16px Cairo, Tahoma, Arial";
         ctx.fillText(sc.k, x + cardW / 2, y + 32);
-        ctx.fillStyle = sc.c; ctx.font = "900 25px Cairo, Tahoma, Arial";
+        let vPx = 25;
+        ctx.font = `900 ${vPx}px Cairo, Tahoma, Arial`;
+        while (ctx.measureText(sc.v).width > cardW - 18 && vPx > 16) {
+          vPx -= 1;
+          ctx.font = `900 ${vPx}px Cairo, Tahoma, Arial`;
+        }
+        ctx.fillStyle = sc.c;
         ctx.fillText(sc.v, x + cardW / 2, y + 72);
         ctx.fillStyle = "#475569"; ctx.font = "700 15px Cairo, Tahoma, Arial";
-        ctx.fillText(String(sc.sub || "").slice(0, 26), x + cardW / 2, y + 104);
+        ctx.fillText(String(sc.sub || "").slice(0, 30), x + cardW / 2, y + 104);
       });
 
       // صندوق العبارة التشجيعية
@@ -16139,17 +16247,24 @@
       stage.innerHTML = `<img src="${lastRcUrl}" alt="شهادة الترتيب التشجيعية" />`;
     }
 
-    function openStudentRankCertModal(p) {
+    function openStudentRankCertModal(p, preselectExamId) {
       if (!p) return;
       activePortfolioForCard = p;
       syncAllCustomCardPickersUI();
-      document.getElementById("rcModalTitle").textContent = `🏆 شهادة ترتيب: ${p.studentName}`;
+      document.getElementById("rcModalTitle").textContent = `🏆 شهادة ترتيب وتطور: ${p.studentName}`;
       const sel = document.getElementById("rcScopeSelect");
       const doneExams = (p.exams || []).filter(e => e.latestPct !== null);
       sel.innerHTML = `<option value="cumulative">🏆 الترتيب التراكمي العام (${doneExams.length} امتحانات)</option>` +
         doneExams.map(ex => `<option value="${escapeHtml(ex.examId)}">📋 ${escapeHtml(ex.examTitle)} (${ex.latestScore}/${ex.latestTotal} • ${ex.latestPct}%)</option>`).join("");
-      sel.value = "cumulative";
-      const rk = computeStudentRankInfo(p, "cumulative");
+
+      // اختيار الامتحان الحالي تلقائياً إذا فُتحت من داخل الامتحان أو من زر امتحان محدد في ملف الطالب
+      const preferredEid = preselectExamId || activePortfolioContextExamId || (activeMode === "exams" ? activeExamId : "");
+      const targetScope = (preferredEid && doneExams.some(e => e.examId === preferredEid))
+        ? preferredEid
+        : "cumulative";
+      sel.value = targetScope;
+
+      const rk = computeStudentRankInfo(p, targetScope);
       const def = buildDefaultRankBadgeAndNote(rk);
       document.getElementById("rcBadgeTitleInput").value = def.badge;
       document.getElementById("rcNoteInput").value = def.note;
@@ -16159,7 +16274,7 @@
 
     document.getElementById("spRankCertBtn").addEventListener("click", () => {
       if (!activePortfolioForCard) return;
-      openStudentRankCertModal(activePortfolioForCard);
+      openStudentRankCertModal(activePortfolioForCard, activePortfolioContextExamId || (activeMode === "exams" ? activeExamId : ""));
     });
     document.getElementById("closeRankCertBtn").addEventListener("click", () => studentRankCertModal.classList.add("hidden"));
     document.getElementById("rcScopeSelect").addEventListener("change", () => {
