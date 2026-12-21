@@ -716,6 +716,7 @@
 
     var db = null;
     var isTeacherPreview = false;
+    var isStudentSim = false;
     var teacherPassLive = String(CFG.teacherPassword || "01004999884");
     var liveBranding = {
       brandName: CFG.brandName || "الفيروز في العلوم والكيمياء",
@@ -813,9 +814,13 @@
       document.body.classList.add("fz-local-wm-on");
     }
 
-    // تحديث لون العلامة المائية تلقائياً لو بدّل الطالب بين الوضع الليلي والنهاري
+    // تحديث لون العلامة المائية فقط عند تبديل الوضع الليلي/النهاري فعلياً (بدون أي تكرار)
+    var lastWmDarkState = null;
     if (typeof MutationObserver !== "undefined" && document.body) {
       new MutationObserver(function () {
+        var nowDark = document.body.classList.contains("fz-dark");
+        if (nowDark === lastWmDarkState) return;
+        lastWmDarkState = nowDark;
         var es = document.getElementById("examScreen");
         if (es && !es.classList.contains("hidden") && !examFinished) {
           renderBuiltInWatermark(true);
@@ -833,6 +838,9 @@
             localStorage.removeItem("fayroz_seen_qids_" + EXAM_META.examId);
           } catch (e) {}
         }
+        if (sp.get("student_sim") === "1") {
+          isStudentSim = true;
+        }
         var tok = (sp.get("teacher_try") || "").trim();
         if (tok && tok === makeTeacherToken(teacherPassLive)) {
           isTeacherPreview = true;
@@ -847,8 +855,23 @@
         if (!fc.apiKey || typeof firebase === "undefined") return false;
         if (!firebase.apps.length) firebase.initializeApp(fc);
         db = firebase.firestore();
+        try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e2) {}
         return true;
       } catch (e) { return false; }
+    }
+
+    function withTimeoutPromise(promise, ms) {
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var tid = setTimeout(function () {
+          if (!settled) { settled = true; reject(new Error("timeout")); }
+        }, ms);
+        Promise.resolve(promise).then(function (val) {
+          if (!settled) { settled = true; clearTimeout(tid); resolve(val); }
+        }, function (err) {
+          if (!settled) { settled = true; clearTimeout(tid); reject(err); }
+        });
+      });
     }
 
     function getGradeLabel(pct) {
@@ -985,8 +1008,10 @@
           if (!d.filePath) patch.filePath = EXAM_META.filePath;
           if (!d.fileName) patch.fileName = EXAM_META.fileName;
           if (Object.keys(patch).length) {
-            patch.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
-            catRef.set(patch, { merge: true }).catch(function () {});
+            setTimeout(function () {
+              patch.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+              catRef.set(patch, { merge: true }).catch(function () {});
+            }, 2200);
           }
         } else {
           catRef.set({
@@ -1161,7 +1186,9 @@
       el.classList.remove("hidden");
     }
 
+    var startInFlight = false;
     document.getElementById("startBtn").addEventListener("click", async function () {
+      if (startInFlight) return;
       showStartError("");
       if (!checkScheduleAndClosedState()) return;
 
@@ -1183,87 +1210,104 @@
 
       var startBtn = document.getElementById("startBtn");
       var origLabel = startBtn.textContent;
+      if (origLabel.indexOf("جاري") !== -1) origLabel = "🚀 بدء تحدي الأفكار العليا الآن";
+      startInFlight = true;
       startBtn.disabled = true;
       startBtn.textContent = "⏳ جاري تجهيز نموذج الأفكار العليا...";
 
-      var defaultMax = Math.max(1, Number(liveCatalog.defaultMaxAttempts) || 1);
-      var attemptNum = 1;
-      var maxAllowed = defaultMax;
-      var prevHist = [];
+      try {
+        var defaultMax = Math.max(1, Number(liveCatalog.defaultMaxAttempts) || 1);
+        var attemptNum = 1;
+        var maxAllowed = defaultMax;
+        var prevHist = [];
 
-      if (!isTeacherPreview && db) {
-        try {
-          var subRef = db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + codeKey);
-          var subDoc = await subRef.get();
-          if (subDoc.exists) {
-            var sd = subDoc.data() || {};
-            prevHist = Array.isArray(sd.attemptsHistory) ? sd.attemptsHistory.slice() : [];
-            var used = typeof sd.attemptsUsed === "number" ? sd.attemptsUsed : prevHist.length;
-            maxAllowed = Math.max(defaultMax, Number(sd.maxAttempts) || 1);
-            if (sd.status === "completed" && used >= maxAllowed) {
-              startBtn.disabled = false;
-              startBtn.textContent = origLabel;
-              showStartError("🔒 لقد استنفدت عدد المحاولات المسموح بها (" + used + " من " + maxAllowed + "). آخر درجة لك: " + sd.score + "/" + (sd.total || 25) + " (" + sd.percentage + "%). اطلب من الأستاذ إعادة التنشيط لدخول محاولة جديدة.");
-              return;
+        // التحقق من المحاولات السابقة مع مهلة قصوى 3 ثوانٍ حتى لا يعلّق الزر أبداً على شبكات الموبايل
+        var isTestCode = isStudentSim || /^TEST\d+/.test(codeKey);
+        if (!isTeacherPreview && !isTestCode && db) {
+          try {
+            var subRef = db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + codeKey);
+            var subDoc = await withTimeoutPromise(subRef.get(), 3200);
+            if (subDoc && subDoc.exists) {
+              var sd = subDoc.data() || {};
+              prevHist = Array.isArray(sd.attemptsHistory) ? sd.attemptsHistory.slice() : [];
+              var used = typeof sd.attemptsUsed === "number" ? sd.attemptsUsed : prevHist.length;
+              maxAllowed = Math.max(defaultMax, Number(sd.maxAttempts) || 1);
+              if (sd.status === "completed" && used >= maxAllowed) {
+                showStartError("🔒 لقد استنفدت عدد المحاولات المسموح بها (" + used + " من " + maxAllowed + "). آخر درجة لك: " + sd.score + "/" + (sd.total || 25) + " (" + sd.percentage + "%). اطلب من الأستاذ إعادة التنشيط لدخول محاولة جديدة.");
+                return;
+              }
+              attemptNum = used + 1;
             }
-            attemptNum = used + 1;
+          } catch (eNet) {
+            // في حالة بطء الشبكة نكمل دخول الطالب فوراً بدون تعليق
           }
-        } catch (e) {}
-      }
+        }
 
-      currentStudent = {
-        name: name,
-        phone: phoneRaw || codeKey,
-        key: codeKey,
-        group: grp,
-        attemptNum: attemptNum,
-        maxAttempts: maxAllowed,
-        prevHistory: prevHist
-      };
-
-      activeQuestions = buildAttemptQuestions(codeKey);
-      userAnswers = {};
-      lockedQuestionIds = {};
-      currentIdx = 0;
-      examStartedAtMs = Date.now();
-      examFinished = false;
-
-      if (!isTeacherPreview && db) {
-        var totalMax = activeQuestions.reduce(function (s, q) { return s + (Number(q.maxScore) || 1); }, 0);
-        db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + codeKey).set({
-          examId: EXAM_META.examId,
-          examTitle: EXAM_META.examTitle,
-          gradeId: EXAM_META.gradeId,
-          gradeName: EXAM_META.gradeName,
-          stageId: EXAM_META.stageId,
-          termId: EXAM_META.termId,
-          unitId: EXAM_META.unitId,
-          studentName: currentStudent.name,
-          studentPhone: currentStudent.phone,
-          studentKey: currentStudent.key,
-          studentGroup: currentStudent.group,
-          status: "in_progress",
-          currentAttemptNumber: attemptNum,
+        currentStudent = {
+          name: name,
+          phone: phoneRaw || codeKey,
+          key: codeKey,
+          group: grp,
+          attemptNum: attemptNum,
           maxAttempts: maxAllowed,
-          attemptsUsed: prevHist.length,
-          attemptsHistory: prevHist,
-          total: totalMax,
-          answeredCount: 0,
-          partialScore: 0,
-          startedAtMs: examStartedAtMs,
-          dateStr: new Date().toLocaleString("ar-EG"),
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true }).catch(function () {});
-      }
+          prevHistory: prevHist
+        };
 
-      startBtn.disabled = false;
-      startBtn.textContent = origLabel;
-      document.getElementById("startScreen").classList.add("hidden");
-      document.getElementById("examScreen").classList.remove("hidden");
-      renderBuiltInWatermark(true);
-      startExamTimer();
-      renderQuestion();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+        activeQuestions = buildAttemptQuestions(codeKey);
+        if (!activeQuestions || !activeQuestions.length) {
+          activeQuestions = ORIGINAL_BANK_SNAPSHOT.slice(0, EXAM_META.defaultDrawCount);
+        }
+        userAnswers = {};
+        lockedQuestionIds = {};
+        currentIdx = 0;
+        examStartedAtMs = Date.now();
+        examFinished = false;
+
+        if (!isTeacherPreview && db) {
+          try {
+            var totalMax = activeQuestions.reduce(function (s, q) { return s + (Number(q.maxScore) || 1); }, 0);
+            var initPayload = {
+              examId: EXAM_META.examId,
+              examTitle: EXAM_META.examTitle,
+              gradeId: EXAM_META.gradeId,
+              gradeName: EXAM_META.gradeName,
+              stageId: EXAM_META.stageId,
+              termId: EXAM_META.termId,
+              unitId: EXAM_META.unitId,
+              studentName: currentStudent.name,
+              studentPhone: currentStudent.phone,
+              studentKey: currentStudent.key,
+              studentGroup: currentStudent.group,
+              status: "in_progress",
+              currentAttemptNumber: attemptNum,
+              maxAttempts: maxAllowed,
+              attemptsUsed: prevHist.length,
+              attemptsHistory: prevHist,
+              total: totalMax,
+              answeredCount: 0,
+              partialScore: 0,
+              startedAtMs: examStartedAtMs,
+              dateStr: new Date().toLocaleString("ar-EG"),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (isStudentSim) initPayload.isTeacherTest = true;
+            db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + codeKey).set(initPayload, { merge: true }).catch(function () {});
+          } catch (eWrite) {}
+        }
+
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.remove("hidden");
+        renderBuiltInWatermark(true);
+        startExamTimer();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (errStart) {
+        showStartError("⚠️ تعذر فتح الاختبار، أعد المحاولة الآن (" + (errStart && errStart.message ? errStart.message : "خطأ مؤقت") + ")");
+      } finally {
+        startInFlight = false;
+        startBtn.disabled = false;
+        startBtn.textContent = origLabel;
+      }
     });
 
     // =========================================================================
