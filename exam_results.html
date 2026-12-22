@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=10"></script>
+  <script src="exam-config.js?v=11"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -2660,6 +2660,71 @@
     .rank-inline-pill.r-silver { background: linear-gradient(135deg, #f1f5f9, #e2e8f0); color: #334155; border: 1.5px solid #94a3b8; }
     .rank-inline-pill.r-bronze { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #9a3412; border: 1.5px solid #fb923c; }
     .rank-inline-pill.r-norm   { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+    .sp-dev-panel {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 10px 11px;
+      margin-bottom: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sp-dev-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.77rem;
+      font-weight: 800;
+    }
+    .sp-dev-row.is-blocked { background: #fef2f2; border-color: #fca5a5; }
+    .tr-dur-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    @media (max-width: 480px) { .tr-dur-grid { grid-template-columns: repeat(2, 1fr); } }
+    .tr-dur-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .tr-dur-btn:hover { border-color: #0f766e; background: #f0fdfa; }
+    .tr-dur-btn.active {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      border-color: #0f766e;
+      box-shadow: 0 3px 9px rgba(15, 118, 110, 0.25);
+    }
+    .qh-ended-bulk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #f59e0b;
+      border-radius: 13px;
+      padding: 8px 11px;
+      margin-bottom: 9px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #92400e;
+    }
   </style>
 </head>
 <body>
@@ -2704,6 +2769,8 @@
 
           <div class="dd-cat-hdr">🔒 الأمان والتنبيهات</div>
           <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
+          <button type="button" class="dd-item" id="toggleTrustedTeacherBtn" title="يسمح لك بالدخول والخروج الحر في أي امتحان على هذا الجهاز فقط بدون حظر أو تسجيل درجات وهمية"><span>👑 جهاز المعلم المعتمد (دخول حر)</span><span id="trustedTeacherStatePill" class="badge b-soft">غير معتمد</span></button>
+          <button type="button" class="dd-item" id="openBlockedDevicesBtn"><span>🚫 الأجهزة المحظورة</span><span id="blockedDevicesMenuBadge" class="badge b-soft">0</span></button>
           <button type="button" class="dd-item" id="toggleAutoLockBtn"><span>🔒 قفل تلقائي (30د خمول)</span><span id="autoLockStatePill" class="badge b-soft">مقفول</span></button>
           <button type="button" class="dd-item" id="openPassModalBtn"><span>🔑 تغيير كلمة المرور</span></button>
           <div class="dd-sep"></div>
@@ -3336,10 +3403,17 @@
             <input type="checkbox" id="cpDeviceLockChk" style="width:17px;height:17px;accent-color:#d97706;" checked />
             <span>📱 قفل الجهاز على طالب واحد في هذا الامتحان (دخول الأخ بإذنك من اللوحة أو كود سماح 4 أرقام)</span>
           </label>
-          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#0f766e; background:#f0fdfa; padding:7px 9px; border-radius:9px; border:1px solid #99f6e4;">
-            <input type="checkbox" id="cpWatermarkChk" style="width:17px;height:17px;accent-color:#0f766e;" checked />
-            <span>💧 تفعيل العلامة المائية (طباعة اسم الطالب وكوده بخلفية خفيفة فوق الأسئلة لمنع تسريب السكرين شوت + منع الطباعة)</span>
-          </label>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; background:#f0fdfa; padding:7px 9px; border-radius:9px; border:1px solid #99f6e4;">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#0f766e; flex:1; min-width:210px;">
+              <input type="checkbox" id="cpWatermarkChk" style="width:17px;height:17px;accent-color:#0f766e;" checked />
+              <span>💧 تفعيل العلامة المائية (اسم الطالب وكوده فوق الأسئلة لمنع تسريب التصوير + منع الطباعة)</span>
+            </label>
+            <select id="cpWatermarkOpacitySel" class="input" style="width:auto; padding:4px 9px; font-size:0.78rem;" title="درجة وضوح العلامة المائية في التصوير">
+              <option value="light">خفيفة (7%)</option>
+              <option value="medium" selected>متوسطة — واضحة بالتصوير (14%)</option>
+              <option value="strong">قوية جداً (21%)</option>
+            </select>
+          </div>
           <input type="text" id="cpAntiCheatWarnMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة التحذير عند الخروج (اختياري — {count} {max} {rem})" />
           <input type="text" id="cpAntiCheatLockMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة القفل التلقائي (اختياري)" />
           <div class="cp-inline">
@@ -3754,6 +3828,14 @@
       <div id="reactUnlockStuckWrap" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1.5px dashed #cbd5e1;">
         <p style="font-size:0.82rem; color:#b45309; font-weight:700; margin-bottom:7px;">⚠️ الطالب لم يُكمل محاولته السابقة أو انتهى وقته:</p>
         <button id="reactUnlockStuckBtn" type="button" class="btn btn-amber" style="width:100%;">🔓 فك القفل والسماح بدخول محاولة جديدة</button>
+      </div>
+
+      <div id="reactDeviceCtrlWrap" style="margin-top:12px; padding-top:12px; border-top:1.5px dashed #cbd5e1; display:flex; flex-direction:column; gap:7px;">
+        <div id="reactDeviceInfoTxt" style="font-size:0.78rem; font-weight:800; color:#334155;">📱 التحكم في جهاز الطالب:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button id="reactBreakDeviceLockBtn" type="button" class="btn btn-outline btn-sm" style="flex:1;">🔓 كسر قفل التليفون الواحد</button>
+          <button id="reactToggleBlockDevBtn" type="button" class="btn btn-danger-sm btn-sm hidden" style="flex:1;">🚫 إلغاء / حظر جهازه</button>
+        </div>
       </div>
     </div>
   </div>
@@ -5139,6 +5221,12 @@
         </label>
       </div>
 
+      <!-- شريط إعادة التنشيط السريع بمدة (يظهر داخل تبويب المنتهية) -->
+      <div id="qhEndedBulkBar" class="qh-ended-bulk-bar hidden">
+        <span>⚡ أعد تنشيط امتحان منتهٍ أو أكثر لمدة محددة (1، 2، 3، 4 ساعات...) بضغطة واحدة!</span>
+        <button type="button" id="qhOpenTimedReactivateAllBtn" class="btn btn-primary btn-sm">⚡ اختيار امتحانات وتنشيطها بمدة</button>
+      </div>
+
       <!-- فلتر الصفوف (سنة كام؟) -->
       <div id="qhGradePillsWrap" class="qh-grade-pills"></div>
 
@@ -5277,6 +5365,89 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 32: TIMED REACTIVATION FOR ENDED EXAMS (1h / 2h / 3h / 4h...)    -->
+  <!-- ===================================================================== -->
+  <div id="timedReactivateModal" class="modal-backdrop hidden" style="z-index:1775;">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">⚡ إعادة تنشيط الامتحانات المنتهية بمدة محددة</h3>
+          <div id="trModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">اختر الامتحان والمدة المطلوبة فيُفتح فوراً ويُغلق تلقائياً بانتهاء الوقت</div>
+        </div>
+        <button id="closeTimedReactivateBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+        <strong style="font-size:0.82rem; color:#0f172a;">1) حدّد الامتحان (أو الامتحانات) المراد إعادة تنشيطها:</strong>
+        <span id="trSelectedCountBadge" class="badge b-react">المحدد: 0</span>
+      </div>
+      <div id="trExamsChecklist" class="db-exam-checklist" style="max-height:175px; margin-bottom:10px;"></div>
+
+      <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:10px;">
+        <label style="color:#0f766e;">2) اختر مدة فتح الامتحان الآن:</label>
+        <div class="tr-dur-grid" id="trDurGrid">
+          <button type="button" class="tr-dur-btn" data-hours="1">⏱️ 1 ساعة</button>
+          <button type="button" class="tr-dur-btn active" data-hours="2">⏱️ 2 ساعتان</button>
+          <button type="button" class="tr-dur-btn" data-hours="3">⏱️ 3 ساعات</button>
+          <button type="button" class="tr-dur-btn" data-hours="4">⏱️ 4 ساعات</button>
+          <button type="button" class="tr-dur-btn" data-hours="6">⏱️ 6 ساعات</button>
+          <button type="button" class="tr-dur-btn" data-hours="12">⏱️ 12 ساعة</button>
+          <button type="button" class="tr-dur-btn" data-hours="24">📅 24 ساعة</button>
+          <button type="button" class="tr-dur-btn" data-hours="0">♾️ مفتوح بدون موعد</button>
+        </div>
+        <div class="cp-inline" style="margin-top:4px;">
+          <span style="font-size:0.78rem; font-weight:800; color:#334155;">أو مدة مخصصة:</span>
+          <input type="number" id="trCustomDurVal" class="input cp-num" min="1" max="720" value="90" />
+          <select id="trCustomDurUnit" class="nav-select" style="width:auto;">
+            <option value="minutes">دقيقة</option>
+            <option value="hours" selected>ساعة</option>
+          </select>
+          <button type="button" id="trApplyCustomDurBtn" class="btn btn-soft btn-sm">✓ استخدام المخصص</button>
+        </div>
+        <div id="trClosingPreviewPill" class="greeting-status-pill" style="margin-top:4px;">⏰ سيُغلق تلقائياً عند: —</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:11px;">
+        <label class="chk-row" style="margin:0; background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">
+          <input type="checkbox" id="trBumpAttemptsChk" />
+          <span>🔢 رفع المحاولات المسموحة (+1 محاولة إضافية) لمن دخل سابقاً ويريد الإعادة</span>
+        </label>
+        <label class="chk-row" style="margin:0; background:#fffbeb; border-color:#fcd34d; color:#92400e;">
+          <input type="checkbox" id="trPinActiveChk" checked />
+          <span>📌 تثبيت الامتحان في قائمة «🟢 القائمة الآن» لسهولة المتابعة الفورية</span>
+        </label>
+      </div>
+
+      <button id="trExecuteBtn" type="button" class="btn btn-success" style="width:100%; padding:11px;">⚡ تنشيط وفتح الامتحان الآن</button>
+
+      <div id="trDoneWaBox" class="hidden" style="margin-top:12px; background:#f0fdf4; border:2px solid #86efac; border-radius:14px; padding:11px;">
+        <div style="font-weight:900; font-size:0.86rem; color:#15803d; margin-bottom:6px;">✅ تم التنشيط بنجاح! رسالة واتساب جاهزة لإرسالها للطلاب:</div>
+        <textarea id="trDoneWaText" style="min-height:85px; margin-bottom:8px; font-size:0.82rem;"></textarea>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button id="trCopyWaBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">📲 نسخ رسالة الواتس</button>
+          <button id="trOpenFirstExamBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">📋 فتح سجل الامتحان الآن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 33: BLOCKED DEVICES MANAGER                                      -->
+  <!-- ===================================================================== -->
+  <div id="blockedDevicesModal" class="modal-backdrop hidden" style="z-index:1775;">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#b91c1c;">🚫 إدارة الأجهزة المحظورة (الملغى دخولها)</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">أي جهاز في هذه القائمة يُمنع تلقائياً من فتح الامتحانات حتى ترفع الحظر عنه</div>
+        </div>
+        <button id="closeBlockedDevicesBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+      <div id="bdListBody" style="display:flex; flex-direction:column; gap:7px; max-height:55vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <script>
     const CFG = window.FAYROZ_EXAM_CONFIG || {};
     const COLS = CFG.collections || {
@@ -5370,6 +5541,45 @@
     let db = null;
     let catalogById = {};
     let customCertTemplatesMap = {};
+    let blockedDevicesState = { devices: {}, unlockedStudents: {} };
+    const TRUSTED_TEACHER_KEY = "fayroz_trusted_teacher_v1";
+    function hashNormStudentNameDash(name) {
+      const s = normalizeArabic(name || "");
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return "NL_" + (h >>> 0).toString(36).toUpperCase();
+    }
+    function isThisDeviceTrustedTeacher() {
+      try {
+        const raw = localStorage.getItem(TRUSTED_TEACHER_KEY);
+        if (!raw) return false;
+        const tok = (JSON.parse(raw).token || "").trim();
+        return !!tok && tok === makeTeacherPreviewToken(activeTeacherPassword);
+      } catch (e) { return false; }
+    }
+    function setTrustedTeacherOnThisDevice(enabled, silent) {
+      try {
+        if (enabled) {
+          localStorage.setItem(TRUSTED_TEACHER_KEY, JSON.stringify({
+            token: makeTeacherPreviewToken(activeTeacherPassword),
+            setAtMs: Date.now()
+          }));
+        } else {
+          localStorage.removeItem(TRUSTED_TEACHER_KEY);
+        }
+      } catch (e) {}
+      updateTrustedTeacherPill();
+      if (!silent) {
+        showToast(enabled ? "👑 تم اعتماد هذا الجهاز بصلاحية الأستاذ الحرة (دخول وخروج بلا حدود في أي امتحان)!" : "🔒 تم إلغاء صلاحية جهاز المعلم المعتمد على هذا الهاتف.", enabled ? "success" : "info");
+      }
+    }
+    function updateTrustedTeacherPill() {
+      const pill = document.getElementById("trustedTeacherStatePill");
+      if (!pill) return;
+      const ok = isThisDeviceTrustedTeacher();
+      pill.textContent = ok ? "معتمد ✓" : "غير معتمد";
+      pill.className = "badge " + (ok ? "b-done" : "b-soft");
+    }
     let siblingRequestsList = [];
     let siblingOtpsList = [];
     let shortLinksByExamId = {};
@@ -6020,15 +6230,17 @@
       if (!rank || rank < 1) return "";
       const cls = rank === 1 ? "r-gold" : (rank === 2 ? "r-silver" : (rank === 3 ? "r-bronze" : "r-norm"));
       const icon = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : "🏅"));
-      const txt = rank <= 3 ? `المركز ${getRankOrdinalShort(rank)}` : `المركز ${rank}`;
-      const titleTxt = isTied ? `${txt} (مكرر لتساوي الدرجة)` : txt;
+      const baseTxt = rank <= 3 ? `المركز ${getRankOrdinalShort(rank)}` : `المركز ${rank}`;
+      const txt = isTied ? `${baseTxt} مكرر` : baseTxt;
+      const titleTxt = isTied ? `${baseTxt} (مكرر لتساوي الدرجة)` : baseTxt;
       return `<span class="rank-inline-pill ${cls}" title="${escapeHtml(titleTxt)}">${icon} ${txt}</span>`;
     }
 
-    function formatRankTextPrefix(rank) {
+    function formatRankTextPrefix(rank, isTied) {
       if (!rank || rank < 1) return "";
       const icon = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : "🏅"));
-      return `${icon} المركز ${getRankOrdinalShort(rank)}`;
+      const base = `${icon} المركز ${getRankOrdinalShort(rank)}`;
+      return isTied ? `${base} (مكرر)` : base;
     }
 
     function buildScopeTiedRankMap(scopeRows) {
@@ -6291,7 +6503,26 @@
       db.collection(COLS.settings).doc("security_v1").onSnapshot((doc) => {
         if (doc.exists && doc.data().teacherPassword && String(doc.data().teacherPassword).trim().length >= 4) {
           activeTeacherPassword = String(doc.data().teacherPassword).trim();
+          if (localStorage.getItem(TRUSTED_TEACHER_KEY)) setTrustedTeacherOnThisDevice(true, true);
+          updateTrustedTeacherPill();
           renderExamCards();
+        }
+      }, () => {});
+
+      db.collection(COLS.settings).doc("blocked_devices_v1").onSnapshot((doc) => {
+        const d = doc.exists ? (doc.data() || {}) : {};
+        blockedDevicesState = {
+          devices: (d.devices && typeof d.devices === "object") ? d.devices : {},
+          unlockedStudents: (d.unlockedStudents && typeof d.unlockedStudents === "object") ? d.unlockedStudents : {}
+        };
+        const bdCnt = Object.keys(blockedDevicesState.devices).length;
+        const bBadge = document.getElementById("blockedDevicesMenuBadge");
+        if (bBadge) {
+          bBadge.textContent = String(bdCnt);
+          bBadge.className = "badge " + (bdCnt > 0 ? "b-closed" : "b-soft");
+        }
+        if (typeof renderBlockedDevicesModal === "function" && !document.getElementById("blockedDevicesModal").classList.contains("hidden")) {
+          renderBlockedDevicesModal();
         }
       }, () => {});
 
@@ -6869,6 +7100,8 @@
       if (blChk) blChk.checked = (ex.balancedByLesson !== false);
       const wmChk = document.getElementById("cpWatermarkChk");
       if (wmChk) wmChk.checked = (ex.watermarkEnabled !== false);
+      const wmOp = document.getElementById("cpWatermarkOpacitySel");
+      if (wmOp) wmOp.value = (ex.watermarkOpacity && /^(light|medium|strong)$/.test(ex.watermarkOpacity)) ? ex.watermarkOpacity : "medium";
 
       const pinInp = document.getElementById("cpExamPinInput");
       const pinBadge = document.getElementById("cpPinStatusBadge");
@@ -7422,7 +7655,8 @@
     function renderKPIsAndTable() {
       const scopeRows = getRowsByCurrentScope();
       const doneRows = scopeRows.filter(r => r.status === "completed");
-      const scoredRows = scopeRows.filter(r => getEffectiveRowResult(r).hasResult);
+      const realScoredRows = scopeRows.filter(r => getEffectiveRowResult(r).hasResult && !isTeacherTestRow(r));
+      const scoredRows = realScoredRows.length ? realScoredRows : scopeRows.filter(r => getEffectiveRowResult(r).hasResult);
       const scopeRankMap = buildScopeTiedRankMap(scopeRows);
       document.getElementById("kpiTotal").textContent = scopeRows.length;
       document.getElementById("kpiDone").textContent = doneRows.length;
@@ -8033,6 +8267,21 @@
       `;
       document.getElementById("reactCustomMaxInput").value = Math.max(used + 1, maxA + 1);
       document.getElementById("reactUnlockStuckWrap").classList.toggle("hidden", r.status !== "in_progress");
+      const devIdR = String(r.deviceId || "").trim();
+      const devModR = String(r.deviceModel || r.deviceLabel || "").trim();
+      const isBlkR = !!(devIdR && blockedDevicesState.devices && blockedDevicesState.devices[devIdR]);
+      const dInfoEl = document.getElementById("reactDeviceInfoTxt");
+      if (dInfoEl) {
+        dInfoEl.innerHTML = devModR
+          ? `📱 الجهاز المسجّل: <strong>${escapeHtml(devModR)}</strong>${isBlkR ? ` <span class="badge b-closed">🚫 محظور</span>` : ""}`
+          : "📱 يمكنك كسر قفل التليفون الواحد للسماح للطالب بالدخول من جهاز آخر:";
+      }
+      const blkBtnR = document.getElementById("reactToggleBlockDevBtn");
+      if (blkBtnR) {
+        blkBtnR.classList.toggle("hidden", !devIdR);
+        blkBtnR.textContent = isBlkR ? "✅ رفع الحظر عن جهازه" : "🚫 إلغاء / حظر جهازه";
+        blkBtnR.className = "btn btn-sm " + (isBlkR ? "btn-wa-sm" : "btn-danger-sm");
+      }
       reactivateModal.classList.remove("hidden");
     }
     async function applyReactivation(newMax, clearStuck) {
@@ -8284,10 +8533,45 @@
         ].filter(Boolean).join(" ");
         return `<div class="sp-exam-card" ${exCi.totalCheats > 0 ? 'style="border-color:#f87171; background:#fff5f5;"' : ""}><div class="sp-exam-top"><strong>${idx + 1}) ${escapeHtml(ex.examTitle)}</strong><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${exCi.redBadgeHtml}${exCi.fastBadgeHtml}${ex.latestPct !== null ? `<button type="button" class="btn btn-sm btn-profile-sm sp-open-rank-btn" data-examid="${escapeHtml(ex.examId)}" title="شهادة ترتيب وتطور الطالب في هذا الامتحان تحديداً">🏆 شهادة الترتيب</button>` : ""}<button type="button" class="btn btn-sm btn-paper-sm sp-open-paper-btn" data-exidx="${idx}">📝 إجابات الاختبار</button><span class="badge b-react">${ex.attemptsUsed}/${ex.maxAttempts}</span></div></div>${exMetaDevHtml ? `<div style="margin-bottom:5px;display:flex;flex-wrap:wrap;gap:5px;">${exMetaDevHtml}</div>` : ""}${atts}</div>`;
       }).join("");
-      const allDevs = [...new Set(p.exams.map(e => String((e.rawRow && (e.rawRow.deviceModel || e.rawRow.deviceLabel)) || "").trim()).filter(Boolean))];
-      const devSummaryBoxHtml = allDevs.length
-        ? `<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:11px;padding:8px 11px;margin-bottom:10px;font-size:0.8rem;font-weight:800;color:#334155;">📱 <strong>الأجهزة المسجّلة للطالب (${allDevs.length}):</strong> ${allDevs.map(d => `<span class="device-model-pill" style="margin-right:4px;">${escapeHtml(d)}</span>`).join(" ")}</div>`
-        : "";
+      const devEntriesMap = {};
+      p.exams.forEach((e) => {
+        const rr = e.rawRow || {};
+        const dId = String(rr.deviceId || "").trim();
+        const dMod = String(rr.deviceModel || rr.deviceLabel || "").trim();
+        const dFp = String(rr.deviceFingerprint || "").trim();
+        if (dId || dMod) {
+          const mapK = dId || dMod;
+          if (!devEntriesMap[mapK]) devEntriesMap[mapK] = { deviceId: dId, deviceModel: dMod || dId, deviceFingerprint: dFp };
+        }
+      });
+      const devEntries = Object.values(devEntriesMap);
+      const devRowsHtml = devEntries.length
+        ? devEntries.map((dv) => {
+            const isBlk = !!(dv.deviceId && blockedDevicesState.devices && blockedDevicesState.devices[dv.deviceId]);
+            return `
+              <div class="sp-dev-row${isBlk ? " is-blocked" : ""}">
+                <div style="min-width:0; flex:1;">
+                  <span>📱 ${escapeHtml(dv.deviceModel)}</span>
+                  ${dv.deviceId ? `<span class="sub-txt" dir="ltr" style="margin-right:6px;">(${escapeHtml(dv.deviceId)})</span>` : ""}
+                  ${isBlk ? `<span class="badge b-closed" style="margin-right:4px;">🚫 محظور</span>` : ""}
+                </div>
+                ${dv.deviceId
+                  ? (isBlk
+                      ? `<button type="button" class="btn btn-sm btn-wa-sm sp-unblock-dev-btn" data-devid="${escapeHtml(dv.deviceId)}">✅ رفع الحظر</button>`
+                      : `<button type="button" class="btn btn-sm btn-danger-sm sp-block-dev-btn" data-devid="${escapeHtml(dv.deviceId)}" data-devmod="${escapeHtml(dv.deviceModel)}" data-devfp="${escapeHtml(dv.deviceFingerprint)}">🚫 إلغاء دخول الجهاز</button>`)
+                  : ""}
+              </div>`;
+          }).join("")
+        : `<div class="sub-txt">لم يُسجّل معرّف جهاز بعد (سيظهر تلقائياً مع أول دخول جديد).</div>`;
+
+      const devSummaryBoxHtml = `
+        <div class="sp-dev-panel">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+            <strong style="font-size:0.82rem; color:#0f766e;">📱 إدارة أجهزة الطالب وقفل التليفون الواحد (${devEntries.length}):</strong>
+            <button type="button" id="spBreakSingleDeviceBtn" class="btn btn-sm btn-amber" title="يسمح للطالب بفتح امتحاناته من تليفون آخر دون حظره أو حذف درجاته">🔓 كسر قفل التليفون الواحد للطالب</button>
+          </div>
+          ${devRowsHtml}
+        </div>`;
       const rkInfo = computeStudentRankInfo(p, "cumulative");
       const rankPillHtml = rkInfo.groupRank
         ? `<div class="sp-rank-pill">🏆 المركز ${rkInfo.groupRank} من ${rkInfo.groupTotal}${rkInfo.groupName ? ` (${escapeHtml(rkInfo.groupName)})` : ""}</div>`
@@ -8322,6 +8606,29 @@
           openStudentRankCertModal(p, targetEid);
         });
       });
+      document.querySelectorAll("#spModalBody .sp-block-dev-btn").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const dId = b.getAttribute("data-devid");
+          const dMod = b.getAttribute("data-devmod");
+          const dFp = b.getAttribute("data-devfp");
+          const done = await blockDeviceForStudent(dId, dMod, dFp, p.studentName);
+          if (done) openStudentPortfolioModal(p, contextExamId);
+        });
+      });
+      document.querySelectorAll("#spModalBody .sp-unblock-dev-btn").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const dId = b.getAttribute("data-devid");
+          const done = await unblockDeviceById(dId);
+          if (done) openStudentPortfolioModal(p, contextExamId);
+        });
+      });
+      const brkBtn = document.getElementById("spBreakSingleDeviceBtn");
+      if (brkBtn) {
+        brkBtn.addEventListener("click", async () => {
+          const rowsForStudent = p.exams.map(e => e.rawRow).filter(Boolean);
+          await breakStudentSingleDeviceLock(p.studentName, p.phonesList, rowsForStudent, "all");
+        });
+      }
       studentModal.classList.remove("hidden");
     }
     document.getElementById("closeStudentModalBtn").addEventListener("click", () => studentModal.classList.add("hidden"));
@@ -8408,14 +8715,14 @@
 
     document.getElementById("copySummaryBtn").addEventListener("click", () => {
       closeAllDropdowns();
-      const scored = getFilteredRows().filter(r => getEffectiveRowResult(r).hasResult).sort(compareRowsByEffectiveScoreDesc);
+      const scored = getFilteredRows().filter(r => !isTeacherTestRow(r) && getEffectiveRowResult(r).hasResult).sort(compareRowsByEffectiveScoreDesc);
       if (!scored.length) { showToast("لا توجد نتائج مكتملة أو جزئية بعد.", "warn"); return; }
       const ranked = assignTiedRanks(scored, (r) => { const e = getEffectiveRowResult(r); return `${e.percentage}__${e.score}`; });
       const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
       const lines = [`🏆 *لوحة شرف ${gName} (${activeGroup === "all" ? "كل المجموعات" : activeGroup})*`, `${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()})`, "——————————————"];
-      ranked.slice(0, 15).forEach(({ item: r, rank }) => {
+      ranked.filter(x => x.rank <= 10).slice(0, 20).forEach(({ item: r, rank, isTied }) => {
         const e = getEffectiveRowResult(r);
-        lines.push(`${formatRankTextPrefix(rank)} — ${r.studentName} — *${e.score}/${e.total}* (${e.percentage}%)${e.isExpiredPartial ? " ⏱️" : ""}`);
+        lines.push(`${formatRankTextPrefix(rank, isTied)} — ${r.studentName} — *${e.score}/${e.total}* (${e.percentage}%)${e.isExpiredPartial ? " ⏱️" : ""}`);
       });
       navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("🏆 تم نسخ لوحة الشرف بالترتيب المشترك للواتساب!", "success"));
     });
@@ -8894,6 +9201,7 @@
       try {
         await db.collection(COLS.settings).doc("security_v1").set({ teacherPassword: newP, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         activeTeacherPassword = newP;
+        if (localStorage.getItem(TRUSTED_TEACHER_KEY)) setTrustedTeacherOnThisDevice(true, true);
         try {
           if (localStorage.getItem("fayroz_auto_login_enabled_v1") === "1") {
             localStorage.setItem("fayroz_auto_login_cred_v1", btoa(unescape(encodeURIComponent(newP))));
@@ -9869,6 +10177,7 @@
     function unlockDashboard() {
       sessionStorage.setItem("fayroz_exam_admin_v7", "1");
       sessionStorage.removeItem(IDLE_LOCK_ONCE_KEY);
+      setTrustedTeacherOnThisDevice(true, true);
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("dashboardView").classList.remove("hidden");
       startRealtimeListeners();
@@ -10477,6 +10786,7 @@
         if (s.gradeId !== activeGradeId) return false;
         if (activeExamId && s.examId !== activeExamId) return false;
         if (grp !== "all" && !rowMatchesSelectedGroup(s, grp, activeGradeId)) return false;
+        if (isTeacherTestRow(s)) return false;
         if (!getEffectiveRowResult(s).hasResult) return false;
         if (exclCheat && getStudentCheatInfo(s).isLocked) return false;
         return true;
@@ -10501,7 +10811,7 @@
           <div class="gr-stu-rich-row${chk ? "" : " is-hidden-stu"}">
             <label class="gr-stu-rich-top">
               <input type="checkbox" class="gr-stu-chk" data-id="${escapeHtml(r._docId)}" ${chk ? "checked" : ""} />
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${formatRankTextPrefix(r._grRank || (i + 1))} — ${escapeHtml(r.studentName)} <span style="color:#64748b;">(${getEffectiveRowResult(r).percentage}%${getEffectiveRowResult(r).isExpiredPartial ? " • انتهى الوقت" : ""})</span></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${formatRankTextPrefix(r._grRank || (i + 1), r._grTied)} — ${escapeHtml(r.studentName)} <span style="color:#64748b;">(${getEffectiveRowResult(r).percentage}%${getEffectiveRowResult(r).isExpiredPartial ? " • انتهى الوقت" : ""})</span></span>
             </label>
             <div class="gr-stu-rich-ctrls">
               <label class="gr-hide-pct-lbl" title="إخفاء الدرجة والنسبة % عن هذا الطالب وإبقاء اسمه والتقييم فقط">
@@ -10583,7 +10893,7 @@
         const pct = eff.percentage;
         const hidePct = grHidePctDocIds.has(r._docId);
         const stInfo = getGrRowDisplayStatus(r);
-        const rkTxt = formatRankTextPrefix(r._grVisRank || (i + 1));
+        const rkTxt = formatRankTextPrefix(r._grVisRank || (i + 1), r._grVisTied);
         if (hidePct) {
           txtLines.push(`${rkTxt} — ${r.studentName} — ${stInfo.text}`);
         } else {
@@ -10688,7 +10998,9 @@
           ctx.fillRect(44, ty, W - 88, 48); ctx.strokeStyle = rank === 1 ? "#fde047" : "#e2e8f0"; ctx.lineWidth = 1; ctx.strokeRect(44, ty, W - 88, 48);
 
           ctx.textAlign = "center"; ctx.fillStyle = rank <= 3 ? "#b45309" : "#475569"; ctx.font = "900 18px Cairo, Tahoma, Arial";
-          const rankCellTxt = rank === 1 ? "🥇 1" : (rank === 2 ? "🥈 2" : (rank === 3 ? "🥉 3" : String(rank)));
+          const baseRankCell = rank === 1 ? "🥇 1" : (rank === 2 ? "🥈 2" : (rank === 3 ? "🥉 3" : String(rank)));
+          const rankCellTxt = r._grVisTied ? `${baseRankCell} مكرر` : baseRankCell;
+          if (r._grVisTied) ctx.font = "900 14px Cairo, Tahoma, Arial";
           ctx.fillText(rankCellTxt, W - 76, ty + 31);
           ctx.textAlign = "right"; ctx.fillStyle = "#0f172a"; ctx.font = "800 21px Cairo, Tahoma, Arial";
           ctx.fillText(String(r.studentName || "—").slice(0, 34), W - 120, ty + 31);
@@ -10853,8 +11165,9 @@
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
+      const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled },
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity },
         enabled ? `🛡️ تم حفظ الحماية (القفل عند الخروج رقم ${maxW}${preventDup ? " + منع تكرار الكود" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
@@ -10877,6 +11190,7 @@
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
+      const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
 
       const allExIds = Object.keys(catalogById);
       if (!allExIds.length) { showToast("لا توجد امتحانات مسجّلة في القاعدة حالياً.", "warn"); return; }
@@ -10902,6 +11216,7 @@
           preventDuplicateCode: preventDup,
           deviceLockEnabled: deviceLock,
           watermarkEnabled,
+          watermarkOpacity,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         for (let i = 0; i < allExIds.length; i += 400) {
@@ -11808,6 +12123,7 @@
 
       const exclCheatTc = !!(document.getElementById("tcExcludeCheatedChk") && document.getElementById("tcExcludeCheatedChk").checked);
       const doneRows = allSubmissions.filter((s) => {
+        if (isTeacherTestRow(s)) return false;
         if (s.gradeId !== activeGradeId) return false;
         if (activeExamId && s.examId !== activeExamId) return false;
         if (!getEffectiveRowResult(s).hasResult) return false;
@@ -11847,9 +12163,9 @@
       ];
       groupsArr.forEach((g, gi) => {
         txtLines.push(`${gi === 0 ? "👑" : "📌"} *مجموعة ${g.grpName}* (المتوسط: ${g.avg}%):`);
-        g.top.forEach(({ item: r, rank }) => {
+        g.top.forEach(({ item: r, rank, isTied }) => {
           const e = getEffectiveRowResult(r);
-          txtLines.push(`   ${formatRankTextPrefix(rank)} — ${r.studentName} — *${e.score}/${e.total}* (${e.percentage}%)${e.isExpiredPartial ? " ⏱️" : ""}`);
+          txtLines.push(`   ${formatRankTextPrefix(rank, isTied)} — ${r.studentName} — *${e.score}/${e.total}* (${e.percentage}%)${e.isExpiredPartial ? " ⏱️" : ""}`);
         });
       });
       txtLines.push("", `— ${getTeacherName()} (${getTeacherPhone()})`);
@@ -11921,12 +12237,13 @@
         ctx.fillText(`المتوسط ${g.avg}%`, cx + 16, cy + 42);
 
         // Top Students Rows (الترتيب المشترك قبل الاسم)
-        g.top.forEach(({ item: r, rank }, ri) => {
+        g.top.forEach(({ item: r, rank, isTied }, ri) => {
           const eff = getEffectiveRowResult(r);
           const ry = cy + 78 + ri * 52;
           ctx.fillStyle = rank === 1 ? "#fefce8" : (ri % 2 === 0 ? "#f8fafc" : "#ffffff");
           ctx.fillRect(cx + 12, ry, cardW - 24, 44);
-          const rkLbl = rank === 1 ? "🥇 الأول" : (rank === 2 ? "🥈 الثاني" : (rank === 3 ? "🥉 الثالث" : `🏅 ${rank}`));
+          const rkBase = rank === 1 ? "🥇 الأول" : (rank === 2 ? "🥈 الثاني" : (rank === 3 ? "🥉 الثالث" : `🏅 ${rank}`));
+          const rkLbl = isTied ? `${rkBase} مكرر` : rkBase;
           ctx.textAlign = "right";
           ctx.fillStyle = "#0f172a"; ctx.font = "800 18px Cairo, Tahoma, Arial";
           ctx.fillText(`${rkLbl} — ${String(r.studentName || "—").slice(0, cols === 1 ? 34 : 18)}`, cx + cardW - 18, ry + 29);
@@ -13393,18 +13710,20 @@
 
       const filtered = allP.filter((p) => {
         if (gVal !== "all" && p.gradeId !== gVal) return false;
-        if (grpVal !== "all" && !p.groupsList.includes(grpVal)) return false;
+        if (grpVal !== "all" && !(p.groupsList || []).some(g => findCanonicalOfficialGroup(p.gradeId, g) === grpVal || g === grpVal)) return false;
         const doneCnt = p.exams.filter(e => e.latestPct !== null).length;
         return p.avgPct !== null && doneCnt >= minEx;
       }).sort((a, b) => (b.avgPct - a.avgPct) || (b.examsCount - a.examsCount) || a.studentName.localeCompare(b.studentName, "ar"));
 
-      return { topList: filtered.slice(0, topN), totalQualified: filtered.length, gVal, grpVal };
+      const rankedAll = assignTiedRanks(filtered, (p) => String(p.avgPct));
+      const topRanked = rankedAll.filter(x => x.rank <= topN).slice(0, topN + 6);
+      return { topList: topRanked.map(x => x.item), rankedTopList: topRanked, totalQualified: filtered.length, gVal, grpVal };
     }
 
     async function generateCumulativeHonorImage() {
       if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
       const th = resolveCardTheme(activeChTheme, 'royal');
-      const { topList, totalQualified, gVal, grpVal } = getCumulativeHonorCandidates();
+      const { topList, rankedTopList, totalQualified, gVal, grpVal } = getCumulativeHonorCandidates();
       const stage = document.getElementById("chPreviewStage");
 
       if (!topList.length) {
@@ -13426,9 +13745,8 @@
         `${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()})`,
         "——————————————"
       ];
-      const rankedTopList = assignTiedRanks(topList, (p) => String(p.avgPct));
-      rankedTopList.forEach(({ item: p, rank }) => {
-        lines.push(`${formatRankTextPrefix(rank)} — ${p.studentName} (${p.groupsList.join("/")}) — متوسط *${p.avgPct}%* (${p.examsCount} اختبار)`);
+      rankedTopList.forEach(({ item: p, rank, isTied }) => {
+        lines.push(`${formatRankTextPrefix(rank, isTied)} — ${p.studentName} (${p.groupsList.join("/")}) — متوسط *${p.avgPct}%* (${p.examsCount} اختبار)`);
       });
       lastChText = lines.join("\n");
 
@@ -13479,15 +13797,16 @@
       ctx.fillText("المتوسط", 135, ty + 31);
       ty += 48;
 
-      rankedTopList.forEach(({ item: p, rank }, idx) => {
+      rankedTopList.forEach(({ item: p, rank, isTied }, idx) => {
         const isTop3 = rank <= 3;
         ctx.fillStyle = isTop3 ? (rank === 1 ? "#fef9c3" : (rank === 2 ? "#f1f5f9" : "#fff7ed")) : (idx % 2 === 0 ? "#ffffff" : "#f8fafc");
         ctx.fillRect(46, ty, W - 92, rowH);
         ctx.strokeStyle = isTop3 ? "#eab308" : "#e2e8f0"; ctx.lineWidth = isTop3 ? 1.8 : 1;
         ctx.strokeRect(46, ty, W - 92, rowH);
 
-        ctx.textAlign = "center"; ctx.fillStyle = isTop3 ? "#b45309" : "#475569"; ctx.font = "900 20px Cairo, Tahoma, Arial";
-        ctx.fillText(rank === 1 ? "🥇 1" : (rank === 2 ? "🥈 2" : (rank === 3 ? "🥉 3" : String(rank))), W - 86, ty + 36);
+        ctx.textAlign = "center"; ctx.fillStyle = isTop3 ? "#b45309" : "#475569"; ctx.font = isTied ? "900 14px Cairo, Tahoma, Arial" : "900 20px Cairo, Tahoma, Arial";
+        const chRkBase = rank === 1 ? "🥇 1" : (rank === 2 ? "🥈 2" : (rank === 3 ? "🥉 3" : String(rank)));
+        ctx.fillText(isTied ? `${chRkBase} مكرر` : chRkBase, W - 86, ty + 36);
 
         ctx.textAlign = "right"; ctx.fillStyle = "#0f172a"; ctx.font = isTop3 ? "900 22px Cairo, Tahoma, Arial" : "800 20px Cairo, Tahoma, Arial";
         ctx.fillText(String(p.studentName || "—").slice(0, 32), W - 142, ty + 36);
@@ -15782,6 +16101,8 @@
 
       const busyWrap = document.getElementById("qhActiveOnlyBusyWrap");
       if (busyWrap) busyWrap.classList.toggle("hidden", qhCurrentTab !== "active");
+      const endedBulkBar = document.getElementById("qhEndedBulkBar");
+      if (endedBulkBar) endedBulkBar.classList.toggle("hidden", qhCurrentTab !== "ended");
 
       const q = normalizeArabic(document.getElementById("qhSearchInput").value);
       const includeEmptyOpen = document.getElementById("qhActiveOnlyBusyChk") && document.getElementById("qhActiveOnlyBusyChk").checked;
@@ -15943,17 +16264,31 @@
           </div>
           <div class="qh-card-actions">
             <button type="button" class="btn btn-primary btn-sm qh-open-btn">📋 فتح السجل والأسماء</button>
-            <button type="button" class="btn btn-outline btn-sm qh-sched-btn">⏰ موعد الإغلاق</button>
+            ${it.ended
+              ? `<button type="button" class="btn btn-amber btn-sm qh-timed-react-btn">⚡ تنشيط بمدة</button>`
+              : `<button type="button" class="btn btn-outline btn-sm qh-sched-btn">⏰ موعد الإغلاق</button>`}
+            ${it.ended ? `<button type="button" class="btn btn-profile-sm btn-sm qh-report-btn">📊 تقرير المجموعة</button>` : ""}
             ${!it.ended ? `<button type="button" class="btn btn-soft btn-sm qh-pin-btn">${it.pinned ? "📌 إلغاء التثبيت" : "📌 تثبيت"}</button>` : ""}
             ${!it.ended
               ? `<button type="button" class="btn btn-danger-sm btn-sm qh-toggle-close-btn">🔒 إنهاء</button>`
-              : `<button type="button" class="btn btn-wa-sm btn-sm qh-toggle-close-btn">🔓 إعادة فتح</button>`}
+              : `<button type="button" class="btn btn-wa-sm btn-sm qh-toggle-close-btn">🔓 فتح مفتوح</button>`}
             ${href ? `<button type="button" class="btn btn-outline btn-sm qh-copy-link-btn">📋 الرابط</button>` : ""}
           </div>
         `;
         card.querySelector(".qh-card-title").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
         card.querySelector(".qh-open-btn").addEventListener("click", () => jumpDirectlyToExam(it.examId, it.gradeId));
-        card.querySelector(".qh-sched-btn").addEventListener("click", () => openExamScheduleQuick(it.examId, it.gradeId));
+        const scBtn = card.querySelector(".qh-sched-btn");
+        if (scBtn) scBtn.addEventListener("click", () => openExamScheduleQuick(it.examId, it.gradeId));
+        const trBtn = card.querySelector(".qh-timed-react-btn");
+        if (trBtn) trBtn.addEventListener("click", () => openTimedReactivateModal([it.examId]));
+        const rpBtn = card.querySelector(".qh-report-btn");
+        if (rpBtn) rpBtn.addEventListener("click", () => {
+          jumpDirectlyToExam(it.examId, it.gradeId);
+          setTimeout(() => {
+            const gBtn = document.getElementById("openGroupReportBtn");
+            if (gBtn) gBtn.click();
+          }, 160);
+        });
         const attBtn = card.querySelector(".qh-att-btn");
         if (attBtn) attBtn.addEventListener("click", () => openExamAttemptsModal(it.ex, "all"));
         const pinBtn = card.querySelector(".qh-pin-btn");
@@ -16557,6 +16892,366 @@
     document.getElementById("rcDownloadBtn").addEventListener("click", () => {
       if (!lastRcUrl) return;
       const a = document.createElement("a"); a.download = lastRcFile; a.href = lastRcUrl; a.click();
+    });
+
+    // =========================================================================
+    // V17: TRUSTED TEACHER DEVICE + BLOCKED DEVICES + BREAK SINGLE-DEVICE LOCK
+    //      + TIMED REACTIVATION MODAL FOR ENDED EXAMS (1h / 2h / 3h / 4h...)
+    // =========================================================================
+    updateTrustedTeacherPill();
+    document.getElementById("toggleTrustedTeacherBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const next = !isThisDeviceTrustedTeacher();
+      setTrustedTeacherOnThisDevice(next, false);
+    });
+
+    async function blockDeviceForStudent(deviceId, deviceModel, deviceFingerprint, studentName) {
+      if (!db || !deviceId) { showToast("⚠️ لا يوجد معرّف جهاز لحظر هذا الهاتف.", "warn"); return false; }
+      const ok = await showConfirm({
+        title: "إلغاء وحظر دخول هذا الجهاز",
+        message: `سيتم حظر الجهاز (${deviceModel || deviceId}) المسجّل باسم «${studentName || "طالب"}» فوراً ومنعه من فتح أي امتحان حتى ترفع الحظر عنه. هل تريد المتابعة؟`,
+        confirmText: "🚫 نعم، احظر الجهاز",
+        danger: true
+      });
+      if (!ok) return false;
+      try {
+        const entry = {
+          deviceId: String(deviceId).trim(),
+          deviceModel: String(deviceModel || deviceId).trim(),
+          deviceFingerprint: String(deviceFingerprint || "").trim(),
+          studentName: String(studentName || "").trim(),
+          reason: `تم إلغاء دخول هذا الجهاز بواسطة المعلم (${studentName || ""})`,
+          blockedAtMs: Date.now()
+        };
+        await db.collection(COLS.settings).doc("blocked_devices_v1").set({
+          devices: { [entry.deviceId]: entry },
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(`🚫 تم إلغاء وحظر دخول الجهاز (${entry.deviceModel}) بنجاح!`, "success");
+        return true;
+      } catch (err) {
+        showToast("⚠️ تعذر حظر الجهاز: " + err.message, "error");
+        return false;
+      }
+    }
+
+    async function unblockDeviceById(deviceId) {
+      if (!db || !deviceId) return false;
+      try {
+        await db.collection(COLS.settings).doc("blocked_devices_v1").set({
+          devices: { [String(deviceId).trim()]: firebase.firestore.FieldValue.delete() },
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast("✅ تم رفع الحظر عن الجهاز بنجاح!", "success");
+        return true;
+      } catch (err) {
+        showToast("⚠️ تعذر رفع الحظر: " + err.message, "error");
+        return false;
+      }
+    }
+
+    async function breakStudentSingleDeviceLock(studentName, studentKeysArr, submissionRows, examIdOrAll) {
+      if (!db) return;
+      const scopeTxt = (examIdOrAll && examIdOrAll !== "all") ? "في هذا الامتحان" : "في جميع امتحاناته";
+      const ok = await showConfirm({
+        title: "كسر قفل التليفون الواحد للطالب",
+        message: `سيتم فك ربط الطالب «${studentName || "طالب"}» بجهازه السابق ${scopeTxt}، ليتمكن من الدخول من تليفون آخر بحرية دون حذف أي درجة سابقة. هل تريد المتابعة؟`,
+        confirmText: "🔓 نعم، اكسر قفل الجهاز",
+        icon: "🔓"
+      });
+      if (!ok) return;
+      try {
+        const nowMs = Date.now();
+        const unlockPatch = {};
+        if (studentName) {
+          unlockPatch[hashNormStudentNameDash(studentName)] = {
+            studentName,
+            examId: examIdOrAll || "all",
+            unlockedAtMs: nowMs
+          };
+        }
+        (studentKeysArr || []).forEach((k) => {
+          const ck = normalizeCodeKey(k);
+          if (ck) {
+            unlockPatch["KEY_" + ck] = {
+              studentName: studentName || "",
+              examId: examIdOrAll || "all",
+              unlockedAtMs: nowMs
+            };
+          }
+        });
+        await db.collection(COLS.settings).doc("blocked_devices_v1").set({
+          unlockedStudents: unlockPatch,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        const targetRows = (submissionRows || []).filter(r => !examIdOrAll || examIdOrAll === "all" || r.examId === examIdOrAll);
+        for (let i = 0; i < targetRows.length; i += 200) {
+          const batch = db.batch();
+          targetRows.slice(i, i + 200).forEach((r) => {
+            batch.set(db.collection(r._col || COLS.submissions).doc(r._docId), {
+              deviceId: "",
+              concurrentDeviceAlert: firebase.firestore.FieldValue.delete(),
+              deviceLockBrokenAtMs: nowMs,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            if (r.examId && (r.studentName || studentName)) {
+              const nlId = `nlock_${r.examId}__${hashNormStudentNameDash(r.studentName || studentName)}`;
+              batch.set(db.collection(COLS.settings).doc(nlId), {
+                unlocked: true,
+                unlockedAtMs: nowMs
+              }, { merge: true });
+            }
+          });
+          await batch.commit();
+        }
+        showToast(`🔓 تم كسر قفل التليفون الواحد للطالب «${studentName}» بنجاح! يمكنه الدخول الآن من أي تليفون جديد.`, "success", 4500);
+      } catch (err) {
+        showToast("⚠️ تعذر فك قفل الجهاز: " + err.message, "error");
+      }
+    }
+
+    document.getElementById("reactBreakDeviceLockBtn").addEventListener("click", async () => {
+      if (!reactivateTarget) return;
+      const r = reactivateTarget;
+      await breakStudentSingleDeviceLock(r.studentName || "", [r.studentKey, r.studentPhone].filter(Boolean), [r], r.examId);
+    });
+    document.getElementById("reactToggleBlockDevBtn").addEventListener("click", async () => {
+      if (!reactivateTarget) return;
+      const r = reactivateTarget;
+      const dId = String(r.deviceId || "").trim();
+      if (!dId) return;
+      const isBlk = !!(blockedDevicesState.devices && blockedDevicesState.devices[dId]);
+      const ok = isBlk
+        ? await unblockDeviceById(dId)
+        : await blockDeviceForStudent(dId, r.deviceModel || r.deviceLabel || dId, r.deviceFingerprint || "", r.studentName || "");
+      if (ok) openReactivateModal(r);
+    });
+
+    // نافذة إدارة الأجهزة المحظورة
+    const blockedDevicesModal = document.getElementById("blockedDevicesModal");
+    function renderBlockedDevicesModal() {
+      const body = document.getElementById("bdListBody");
+      const list = Object.values((blockedDevicesState && blockedDevicesState.devices) || {})
+        .sort((a, b) => (Number(b.blockedAtMs) || 0) - (Number(a.blockedAtMs) || 0));
+      if (!list.length) {
+        body.innerHTML = `<div class="empty-state" style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:13px;">✅ لا توجد أجهزة محظورة حالياً.</div>`;
+        return;
+      }
+      body.innerHTML = list.map((d) => {
+        const dt = d.blockedAtMs ? new Date(d.blockedAtMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+        return `
+          <div class="sp-dev-row is-blocked">
+            <div style="min-width:0; flex:1;">
+              <div><strong>👤 ${escapeHtml(d.studentName || "طالب")}</strong> — 📱 ${escapeHtml(d.deviceModel || d.deviceId)}</div>
+              <div class="sub-txt" dir="ltr">${escapeHtml(d.deviceId)}${dt ? ` • ${escapeHtml(dt)}` : ""}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-wa-sm bd-unblock-btn" data-devid="${escapeHtml(d.deviceId)}">✅ رفع الحظر</button>
+          </div>`;
+      }).join("");
+      body.querySelectorAll(".bd-unblock-btn").forEach((b) => {
+        b.addEventListener("click", () => unblockDeviceById(b.getAttribute("data-devid")));
+      });
+    }
+    document.getElementById("openBlockedDevicesBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      renderBlockedDevicesModal();
+      blockedDevicesModal.classList.remove("hidden");
+    });
+    document.getElementById("closeBlockedDevicesBtn").addEventListener("click", () => blockedDevicesModal.classList.add("hidden"));
+
+    // =========================================================================
+    // MODAL 32: TIMED REACTIVATION FOR ENDED EXAMS (1h / 2h / 3h / 4h / Custom)
+    // =========================================================================
+    const timedReactivateModal = document.getElementById("timedReactivateModal");
+    let trSelectedExamIds = new Set();
+    let trDurationMinutes = 120;
+    let trLastActivatedFirstId = "";
+    let trLastActivatedFirstGrade = "";
+
+    function toLocalDateTimeInputString(ms) {
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function updateTrClosingPreview() {
+      const pill = document.getElementById("trClosingPreviewPill");
+      if (!pill) return;
+      if (trDurationMinutes <= 0) {
+        pill.textContent = "♾️ سيُفتح الامتحان بشكل مفتوح بدون موعد إغلاق تلقائي";
+        return;
+      }
+      const endMs = Date.now() + trDurationMinutes * 60 * 1000;
+      const endStr = new Date(endMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const durLbl = trDurationMinutes >= 60
+        ? (trDurationMinutes % 60 === 0 ? `${trDurationMinutes / 60} ساعة` : `${Math.floor(trDurationMinutes / 60)} س و ${trDurationMinutes % 60} د`)
+        : `${trDurationMinutes} دقيقة`;
+      pill.textContent = `⏰ لمدة (${durLbl}) — سيُغلق تلقائياً عند: ${endStr}`;
+    }
+
+    function renderTrChecklist() {
+      const wrap = document.getElementById("trExamsChecklist");
+      const allEnded = buildQuickExamStatsList().filter(it => it.ended || trSelectedExamIds.has(it.examId));
+      document.getElementById("trSelectedCountBadge").textContent = `المحدد: ${trSelectedExamIds.size}`;
+      document.getElementById("trExecuteBtn").disabled = trSelectedExamIds.size === 0;
+      if (!allEnded.length) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:12px;">لا توجد امتحانات منتهية حالياً.</div>`;
+        return;
+      }
+      wrap.innerHTML = allEnded.map((it) => {
+        const chk = trSelectedExamIds.has(it.examId);
+        return `
+          <label class="db-exam-chk-row">
+            <div class="db-exam-chk-left">
+              <input type="checkbox" class="row-chk tr-ex-chk" value="${escapeHtml(it.examId)}" ${chk ? "checked" : ""} />
+              <div style="min-width:0;">
+                <div class="db-exam-chk-title">${escapeHtml(it.ex.examTitle || it.examId)}</div>
+                <div class="sub-txt">${escapeHtml(it.gradeShort)} • ${escapeHtml(it.unitId)} • دخلوا: ${it.totalCount}</div>
+              </div>
+            </div>
+          </label>`;
+      }).join("");
+      wrap.querySelectorAll(".tr-ex-chk").forEach((c) => {
+        c.addEventListener("change", () => {
+          if (c.checked) trSelectedExamIds.add(c.value); else trSelectedExamIds.delete(c.value);
+          document.getElementById("trSelectedCountBadge").textContent = `المحدد: ${trSelectedExamIds.size}`;
+          document.getElementById("trExecuteBtn").disabled = trSelectedExamIds.size === 0;
+        });
+      });
+    }
+
+    function openTimedReactivateModal(preselectIds) {
+      trSelectedExamIds.clear();
+      (preselectIds || []).forEach(id => { if (id) trSelectedExamIds.add(id); });
+      trDurationMinutes = 120;
+      trLastActivatedFirstId = "";
+      trLastActivatedFirstGrade = "";
+      document.querySelectorAll("#trDurGrid .tr-dur-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-hours") === "2"));
+      document.getElementById("trBumpAttemptsChk").checked = false;
+      document.getElementById("trPinActiveChk").checked = true;
+      document.getElementById("trDoneWaBox").classList.add("hidden");
+      renderTrChecklist();
+      updateTrClosingPreview();
+      timedReactivateModal.classList.remove("hidden");
+    }
+
+    document.getElementById("qhOpenTimedReactivateAllBtn").addEventListener("click", () => {
+      const endedItems = buildQuickExamStatsList().filter(it => it.ended && (qhSelectedGrade === "all" || it.gradeId === qhSelectedGrade));
+      openTimedReactivateModal(endedItems.length === 1 ? [endedItems[0].examId] : []);
+    });
+    document.getElementById("closeTimedReactivateBtn").addEventListener("click", () => timedReactivateModal.classList.add("hidden"));
+
+    document.querySelectorAll("#trDurGrid .tr-dur-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#trDurGrid .tr-dur-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        const hrs = parseFloat(b.getAttribute("data-hours")) || 0;
+        trDurationMinutes = Math.round(hrs * 60);
+        updateTrClosingPreview();
+      });
+    });
+
+    document.getElementById("trApplyCustomDurBtn").addEventListener("click", () => {
+      const val = Math.max(1, parseInt(document.getElementById("trCustomDurVal").value, 10) || 60);
+      const unit = document.getElementById("trCustomDurUnit").value;
+      trDurationMinutes = unit === "hours" ? val * 60 : val;
+      document.querySelectorAll("#trDurGrid .tr-dur-btn").forEach(x => x.classList.remove("active"));
+      updateTrClosingPreview();
+      showToast("⏱️ تم ضبط المدة المخصصة بنجاح", "info");
+    });
+
+    document.getElementById("trExecuteBtn").addEventListener("click", async () => {
+      if (!db || !trSelectedExamIds.size) return;
+      const ids = [...trSelectedExamIds];
+      const bumpAttempts = document.getElementById("trBumpAttemptsChk").checked;
+      const pinActive = document.getElementById("trPinActiveChk").checked;
+      const nowMs = Date.now();
+      const endMs = trDurationMinutes > 0 ? (nowMs + trDurationMinutes * 60 * 1000) : 0;
+      const schedEndVal = endMs > 0 ? toLocalDateTimeInputString(endMs) : "";
+
+      const btn = document.getElementById("trExecuteBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري التنشيط وفتح الامتحان...";
+      try {
+        const waBlocks = [];
+        const durTxt = trDurationMinutes <= 0
+          ? "مفتوح حالياً"
+          : (trDurationMinutes >= 60 && trDurationMinutes % 60 === 0
+              ? `لمدة ${trDurationMinutes / 60} ساعة (حتى ${new Date(endMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })})`
+              : `لمدة ${trDurationMinutes} دقيقة (حتى ${new Date(endMs).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })})`);
+
+        for (const eid of ids) {
+          const ex = catalogById[eid] || getAllCatalogExamsFlat().find(x => x.examId === eid) || { examId: eid };
+          const curMax = Math.max(1, Number(ex.defaultMaxAttempts) || 1);
+          const nextMax = bumpAttempts ? Math.min(20, curMax + 1) : curMax;
+          const patch = {
+            examId: eid,
+            gradeId: ex.gradeId || activeGradeId,
+            isClosed: false,
+            scheduleEnd: schedEndVal,
+            pinnedActive: pinActive,
+            defaultMaxAttempts: nextMax,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          if (ex.scheduleStart && !isNaN(Date.parse(ex.scheduleStart)) && Date.parse(ex.scheduleStart) > nowMs) {
+            patch.scheduleStart = "";
+          }
+          await db.collection(COLS.catalog).doc(eid).set(patch, { merge: true });
+
+          if (bumpAttempts) {
+            const subs = allSubmissions.filter(s => s.examId === eid);
+            for (let i = 0; i < subs.length; i += 400) {
+              const sb = db.batch();
+              subs.slice(i, i + 400).forEach((r) => {
+                const prevEffMax = Math.max(curMax, Number(r.maxAttempts) || 1, 1);
+                const newRowMax = Math.min(20, Math.max(prevEffMax + 1, nextMax));
+                sb.set(db.collection(r._col || COLS.submissions).doc(r._docId), {
+                  maxAttempts: newRowMax,
+                  reactivatedAtMs: nowMs,
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+              });
+              await sb.commit();
+            }
+          }
+
+          const slRec = shortLinksByExamId[eid];
+          const linkStr = (slRec && slRec.code)
+            ? `${window.location.href.replace(/[^/]*$/, "")}e.html?c=${encodeURIComponent(slRec.code)}`
+            : resolveExamHref(ex);
+          waBlocks.push(`📋 *${ex.examTitle || eid}*\n🔗 ${linkStr || ""}`);
+          if (!trLastActivatedFirstId) {
+            trLastActivatedFirstId = eid;
+            trLastActivatedFirstGrade = ex.gradeId || "";
+          }
+        }
+
+        const waMsg = [
+          `🔔 *تنبيه هام من ${getBrandName()}*`,
+          `تم إعادة فتح الاختبار استثنائياً *${durTxt}*${bumpAttempts ? " مع إتاحة محاولة إضافية" : ""}:`,
+          "",
+          waBlocks.join("\n\n"),
+          "",
+          `بالتوفيق يا أبطال 🌟 — ${getTeacherName()} (${getTeacherPhone()})`
+        ].join("\n");
+        document.getElementById("trDoneWaText").value = waMsg;
+        document.getElementById("trDoneWaBox").classList.remove("hidden");
+        showToast(`✅ تم تنشيط (${ids.length}) امتحان بنجاح (${durTxt})!`, "success", 4500);
+        renderQuickExamsHubModal();
+      } catch (err) {
+        showToast("⚠️ تعذر التنشيط: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "⚡ تنشيط وفتح الامتحان الآن";
+      }
+    });
+
+    document.getElementById("trCopyWaBtn").addEventListener("click", () => {
+      const txt = document.getElementById("trDoneWaText").value || "";
+      navigator.clipboard.writeText(txt).then(() => showToast("📲 تم نسخ رسالة التنشيط للواتساب!", "success")).catch(() => showToast("تعذر النسخ", "error"));
+    });
+    document.getElementById("trOpenFirstExamBtn").addEventListener("click", () => {
+      timedReactivateModal.classList.add("hidden");
+      if (trLastActivatedFirstId) jumpDirectlyToExam(trLastActivatedFirstId, trLastActivatedFirstGrade);
     });
 
     // سلاسة إغلاق النوافذ بالضغط خارج النافذة أو زر Escape (ما عدا نوافذ التأكيد الحساسة)
