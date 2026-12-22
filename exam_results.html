@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=9"></script>
+  <script src="exam-config.js?v=10"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -2644,6 +2644,22 @@
       font-weight: 900;
       margin-top: 4px;
     }
+    .rank-inline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 900;
+      white-space: nowrap;
+      vertical-align: middle;
+      margin-left: 5px;
+    }
+    .rank-inline-pill.r-gold   { background: linear-gradient(135deg, #fef08a, #fde047); color: #854d0e; border: 1.5px solid #eab308; }
+    .rank-inline-pill.r-silver { background: linear-gradient(135deg, #f1f5f9, #e2e8f0); color: #334155; border: 1.5px solid #94a3b8; }
+    .rank-inline-pill.r-bronze { background: linear-gradient(135deg, #ffedd5, #fed7aa); color: #9a3412; border: 1.5px solid #fb923c; }
+    .rank-inline-pill.r-norm   { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
   </style>
 </head>
 <body>
@@ -3290,7 +3306,7 @@
             <select id="cpAntiCheatMaxSel" class="input" style="width:auto; padding:5px 9px; font-size:0.8rem;">
               <option value="1">1 (قفل من أول خروج)</option>
               <option value="2">2 (إنذار ثم قفل)</option>
-              <option value="3">3 (إنذاران ثم قفل)</option>
+              <option value="3" selected>3 (إنذاران ثم قفل — الافتراضي)</option>
               <option value="custom">✏️ مخصص...</option>
             </select>
             <input type="number" id="cpAntiCheatCustomNum" class="input cp-num hidden" min="1" max="50" value="4" />
@@ -3309,7 +3325,7 @@
             <span style="font-size:0.73rem; color:#64748b; font-weight:700;">إذا رجع قبل انتهاء المهلة تظهر له رسالة تحذير خفيفة فقط بدون قفل، وبعد المهلة تُحتسب محاولة غش وتُسجَّل مدة غيابه بالثانية.</span>
           </div>
           <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#991b1b; background:#fff; padding:6px 9px; border-radius:9px; border:1px solid #fca5a5;">
-            <input type="checkbox" id="cpAntiCheatLockOnCopyChk" style="width:17px;height:17px;accent-color:#dc2626;" />
+            <input type="checkbox" id="cpAntiCheatLockOnCopyChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
             <span>🚨 احتساب محاولات النسخ والضغط المطوّل ضمن عدّاد الإغلاق التلقائي (بخلاف تسجيلها بالمربع الأحمر)</span>
           </label>
           <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#1e3a8a; background:#eff6ff; padding:7px 9px; border-radius:9px; border:1px solid #bfdbfe;">
@@ -3326,7 +3342,10 @@
           </label>
           <input type="text" id="cpAntiCheatWarnMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة التحذير عند الخروج (اختياري — {count} {max} {rem})" />
           <input type="text" id="cpAntiCheatLockMsg" class="input" style="font-size:0.81rem;" placeholder="رسالة القفل التلقائي (اختياري)" />
-          <button id="saveAntiCheatBtn" type="button" class="btn btn-danger btn-sm" style="align-self:flex-start;">💾 حفظ إعدادات الحماية</button>
+          <div class="cp-inline">
+            <button id="saveAntiCheatBtn" type="button" class="btn btn-danger btn-sm">💾 حفظ إعدادات الحماية</button>
+            <button id="applyAntiCheatAllExamsBtn" type="button" class="btn btn-amber btn-sm" title="تعميم عدد محاولات الغش (3) واحتساب النسخ وإعدادات الحماية الحالية على جميع امتحانات القاعدة دفعة واحدة">🌍 تعميم الحماية على كل الامتحانات القديمة</button>
+          </div>
         </div>
 
         <div class="cp-box" style="background:#fffbeb; border-color:#fde68a;">
@@ -4153,6 +4172,10 @@
         <input type="checkbox" id="grIncludeAbsentChk" checked />
         <span>تضمين أسماء الغائبين (إن كانت قائمة المجموعة محفوظة)</span>
       </label>
+      <label class="chk-row" style="margin:4px 0 6px; background:#fef2f2; border-color:#fca5a5; color:#991b1b;">
+        <input type="checkbox" id="grExcludeCheatedChk" />
+        <span>🚫 استبعاد المغلقين بسبب الغش من الترتيب وتقرير المجموعة</span>
+      </label>
       <div class="card-theme-bar" id="grThemeBar">
         <span style="font-size:0.75rem;font-weight:900;color:#475569;align-self:center;">🎨 لون التقرير:</span>
         <button type="button" class="card-theme-pill active" data-ct="turquoise">💎 فيروزي</button>
@@ -4435,6 +4458,10 @@
         </select>
         <button id="tcRefreshBtn" type="button" class="btn btn-primary btn-sm">🎨 تحديث الصورة</button>
       </div>
+      <label class="chk-row" style="margin:4px 0 6px; background:#fef2f2; border-color:#fca5a5; color:#991b1b;">
+        <input type="checkbox" id="tcExcludeCheatedChk" />
+        <span>🚫 استبعاد المغلقين بسبب الغش من قائمة الأوائل</span>
+      </label>
       <div class="card-theme-bar" id="tcThemeBar">
         <span style="font-size:0.75rem;font-weight:900;color:#475569;align-self:center;">🎨 لون التصميم:</span>
         <button type="button" class="card-theme-pill active" data-ct="turquoise">💎 فيروزي</button>
@@ -5918,6 +5945,108 @@
       return [];
     }
 
+    // ================= الدرجة الفعلية (تشمل المنتهي وقتهم) + الترتيب المشترك للدرجات المتساوية =================
+    function getEffectiveRowResult(r) {
+      if (!r) return { hasResult: false, isExpiredPartial: false, score: 0, total: 30, percentage: 0, grade: "" };
+      const total = Number(r.total) || 30;
+      const hist = getAttemptsHistory(r);
+      if (r.status === "completed" || hist.length > 0) {
+        const latest = hist.length > 0 ? hist[hist.length - 1] : null;
+        const sc = latest ? (Number(latest.score) || 0) : (Number(r.score) || 0);
+        const tot = latest ? (Number(latest.total) || total) : total;
+        const pct = latest && latest.percentage !== undefined && latest.percentage !== null
+          ? Number(latest.percentage)
+          : (r.percentage !== undefined && r.percentage !== null ? Number(r.percentage) : (tot > 0 ? Math.round((sc / tot) * 100) : 0));
+        return {
+          hasResult: true,
+          isExpiredPartial: false,
+          score: sc,
+          total: tot,
+          percentage: pct,
+          grade: (latest && latest.grade) || r.grade || getGradeLabelDash(pct)
+        };
+      }
+      if (isRowExpired(r)) {
+        const hasPart = (typeof r.partialScore === "number") || (typeof r.score === "number") || (Number(r.answeredCount) > 0);
+        if (hasPart) {
+          const sc = (typeof r.partialScore === "number") ? r.partialScore : (Number(r.score) || 0);
+          const pct = total > 0 ? Math.round((sc / total) * 100) : 0;
+          return {
+            hasResult: true,
+            isExpiredPartial: true,
+            score: sc,
+            total,
+            percentage: pct,
+            grade: getGradeLabelDash(pct)
+          };
+        }
+      }
+      return { hasResult: false, isExpiredPartial: false, score: 0, total, percentage: 0, grade: "" };
+    }
+
+    function compareRowsByEffectiveScoreDesc(a, b) {
+      const ea = getEffectiveRowResult(a);
+      const eb = getEffectiveRowResult(b);
+      if (ea.hasResult !== eb.hasResult) return eb.hasResult ? 1 : -1;
+      if (eb.percentage !== ea.percentage) return eb.percentage - ea.percentage;
+      return eb.score - ea.score;
+    }
+
+    // ترتيب مشترك ذكي (Dense Ranking): نفس الدرجة والنسبة = نفس المركز بالضبط (30/30 و 30/30 = كلاهما المركز الأول!)
+    function assignTiedRanks(sortedItems, getKeyFn) {
+      let curRank = 0;
+      let prevKey = null;
+      const keyCounts = {};
+      sortedItems.forEach((item) => {
+        const k = String(getKeyFn(item));
+        keyCounts[k] = (keyCounts[k] || 0) + 1;
+      });
+      return sortedItems.map((item) => {
+        const k = String(getKeyFn(item));
+        if (k !== prevKey) {
+          curRank += 1;
+          prevKey = k;
+        }
+        return { item, rank: curRank, isTied: (keyCounts[k] || 0) > 1 };
+      });
+    }
+
+    function getRankOrdinalShort(rank) {
+      const map = { 1: "الأول", 2: "الثاني", 3: "الثالث", 4: "الرابع", 5: "الخامس", 6: "السادس", 7: "السابع", 8: "الثامن", 9: "التاسع", 10: "العاشر" };
+      return map[rank] || `#${rank}`;
+    }
+
+    function formatRankBadgeHtml(rank, isTied) {
+      if (!rank || rank < 1) return "";
+      const cls = rank === 1 ? "r-gold" : (rank === 2 ? "r-silver" : (rank === 3 ? "r-bronze" : "r-norm"));
+      const icon = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : "🏅"));
+      const txt = rank <= 3 ? `المركز ${getRankOrdinalShort(rank)}` : `المركز ${rank}`;
+      const titleTxt = isTied ? `${txt} (مكرر لتساوي الدرجة)` : txt;
+      return `<span class="rank-inline-pill ${cls}" title="${escapeHtml(titleTxt)}">${icon} ${txt}</span>`;
+    }
+
+    function formatRankTextPrefix(rank) {
+      if (!rank || rank < 1) return "";
+      const icon = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : "🏅"));
+      return `${icon} المركز ${getRankOrdinalShort(rank)}`;
+    }
+
+    function buildScopeTiedRankMap(scopeRows) {
+      const scored = (scopeRows || [])
+        .filter(r => getEffectiveRowResult(r).hasResult && !isTeacherTestRow(r))
+        .slice()
+        .sort(compareRowsByEffectiveScoreDesc);
+      const ranked = assignTiedRanks(scored, (r) => {
+        const e = getEffectiveRowResult(r);
+        return `${e.percentage}__${e.score}`;
+      });
+      const map = {};
+      ranked.forEach(({ item, rank, isTied }) => {
+        map[getRowUniqueKey(item)] = { rank, isTied };
+      });
+      return map;
+    }
+
     function getEffectiveMaxForRow(r) {
       const cat = catalogById[r.examId] || {};
       return Math.max(Number(cat.defaultMaxAttempts) || 1, Number(r.maxAttempts) || 1, 1);
@@ -6701,7 +6830,7 @@
       const acCust = document.getElementById("cpAntiCheatCustomNum");
       const acWMsg = document.getElementById("cpAntiCheatWarnMsg");
       const acLMsg = document.getElementById("cpAntiCheatLockMsg");
-      const acVal = Math.max(1, Number(ex.antiCheatMaxWarnings) || 2);
+      const acVal = Math.max(1, Number(ex.antiCheatMaxWarnings) || 3);
       if (acChk) acChk.checked = (ex.antiCheatEnabled !== false);
       if (acSel && acCust) {
         if (acVal <= 3) { acSel.value = String(acVal); acCust.classList.add("hidden"); }
@@ -6711,7 +6840,7 @@
       if (acLMsg) acLMsg.value = ex.antiCheatLockMsg || "";
 
       const locChk = document.getElementById("cpAntiCheatLockOnCopyChk");
-      if (locChk) locChk.checked = (ex.antiCheatLockOnCopy === true);
+      if (locChk) locChk.checked = (ex.antiCheatLockOnCopy !== false);
       const dupChk = document.getElementById("cpPreventDupCodeChk");
       if (dupChk) dupChk.checked = (ex.preventDuplicateCode !== false);
       const dlChk = document.getElementById("cpDeviceLockChk");
@@ -7199,8 +7328,9 @@
         if (status === "teacher_test" && !isTeacherTestRow(r)) return false;
         if (status === "real_only" && isTeacherTestRow(r)) return false;
         if (tier !== "all") {
-          if (r.status !== "completed") return false;
-          if (getTierInfo(Number(r.percentage) || 0).key !== tier) return false;
+          const effT = getEffectiveRowResult(r);
+          if (!effT.hasResult) return false;
+          if (getTierInfo(effT.percentage).key !== tier) return false;
         }
         if (q) {
           const hay = normalizeArabic(`${r.studentName || ""} ${r.studentPhone || ""} ${r.studentKey || ""} ${r.studentGroup || ""} ${r.deviceModel || ""} ${r.deviceLabel || ""}`);
@@ -7210,8 +7340,13 @@
       });
 
       rows.sort((a, b) => {
-        if (sort === "score_desc") return (Number(b.score) || -1) - (Number(a.score) || -1);
-        if (sort === "score_asc") return (Number(a.score) || 999) - (Number(b.score) || 999);
+        if (sort === "score_desc") return compareRowsByEffectiveScoreDesc(a, b);
+        if (sort === "score_asc") {
+          const ea = getEffectiveRowResult(a), eb = getEffectiveRowResult(b);
+          if (ea.hasResult !== eb.hasResult) return ea.hasResult ? -1 : 1;
+          if (ea.percentage !== eb.percentage) return ea.percentage - eb.percentage;
+          return ea.score - eb.score;
+        }
         if (sort === "name") return String(a.studentName || "").localeCompare(String(b.studentName || ""), "ar");
         return Number(b.finishedAtMs || b.startedAtMs || 0) - Number(a.finishedAtMs || a.startedAtMs || 0);
       });
@@ -7219,16 +7354,18 @@
     }
 
     function buildParentWhatsappLink(r) {
-      const total = r.total || 30;
+      const eff = getEffectiveRowResult(r);
+      const total = eff.total || r.total || 30;
       const hist = getAttemptsHistory(r);
       const histLine = hist.length > 1 ? `📜 *المحاولات:* ${hist.map((h, i) => `م${h.attemptNumber || (i + 1)}: ${h.score}/${h.total}`).join(" | ")}` : "";
+      const expNote = eff.isExpiredPartial ? " (انتهى الوقت قبل التسليم)" : "";
       const msg = [
         `🌟 *نتيجة ${r.examTitle || "الاختبار"} — ${getBrandName()}*`,
         `🎓 *الصف:* ${r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || ""}`,
         `👤 *الطالب:* ${r.studentName} (${r.studentGroup || ""})`,
-        `🎯 *الدرجة:* ${r.score} / ${total} (${r.percentage}%)`,
+        `🎯 *الدرجة:* ${eff.score} / ${total} (${eff.percentage}%)${expNote}`,
         histLine,
-        `🏅 *التقدير:* ${r.grade}`,
+        `🏅 *التقدير:* ${eff.grade}`,
         `— ${getTeacherName()} (${getTeacherPhone()})`
       ].filter(Boolean).join("\n");
       const digits = normalizeDigitsOnly(r.studentPhone || r.studentKey);
@@ -7285,10 +7422,12 @@
     function renderKPIsAndTable() {
       const scopeRows = getRowsByCurrentScope();
       const doneRows = scopeRows.filter(r => r.status === "completed");
+      const scoredRows = scopeRows.filter(r => getEffectiveRowResult(r).hasResult);
+      const scopeRankMap = buildScopeTiedRankMap(scopeRows);
       document.getElementById("kpiTotal").textContent = scopeRows.length;
       document.getElementById("kpiDone").textContent = doneRows.length;
-      document.getElementById("kpiAvg").textContent = doneRows.length > 0
-        ? `${Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length)}%`
+      document.getElementById("kpiAvg").textContent = scoredRows.length > 0
+        ? `${Math.round(scoredRows.reduce((s, r) => s + getEffectiveRowResult(r).percentage, 0) / scoredRows.length)}%`
         : "—";
 
       const savedRoster = getSavedRosterFor(activeGradeId, activeGroup);
@@ -7300,9 +7439,10 @@
         k4Card.className = "kpi-mini red"; k4Val.textContent = absent.length; k4Lbl.textContent = "غائبون";
       } else {
         k4Card.className = "kpi-mini green";
-        if (doneRows.length > 0) {
-          const maxRow = doneRows.reduce((best, r) => ((Number(r.score) || 0) > (Number(best.score) || 0) ? r : best), doneRows[0]);
-          k4Val.textContent = `${maxRow.score}/${maxRow.total || 30}`;
+        if (scoredRows.length > 0) {
+          const maxRow = scoredRows.slice().sort(compareRowsByEffectiveScoreDesc)[0];
+          const maxEff = getEffectiveRowResult(maxRow);
+          k4Val.textContent = `${maxEff.score}/${maxEff.total}`;
         } else { k4Val.textContent = "—"; }
         k4Lbl.textContent = "أعلى درجة";
       }
@@ -7362,10 +7502,12 @@
         const isDone = r.status === "completed";
         const expired = isRowExpired(r);
         const isInProg = r.status === "in_progress" && !expired;
-        const pct = Number(r.percentage) || 0;
-        const total = r.total || 30;
+        const effRes = getEffectiveRowResult(r);
+        const pct = effRes.percentage;
+        const total = effRes.total;
         const tier = getTierInfo(pct);
         const hist = getAttemptsHistory(r);
+        const hasScoredResult = effRes.hasResult;
         const used = getAttemptsUsed(r);
         const maxA = getEffectiveMaxForRow(r);
         const isReactivated = r.status !== "in_progress" && used < maxA;
@@ -7432,8 +7574,8 @@
           const mainScoreRow = `<div class="sc-score-main"><strong style="color:#0f766e; font-size:0.95rem;">${latest.score}/${latest.total}</strong> <span class="badge ${tier.cls}">${latest.percentage}%</span></div>`;
           scoreHtmlDesktop = `${mainScoreRow}${chipsDesktop}`;
           scoreHtmlMobile = `${mainScoreRow}${chipsMobile}`;
-        } else if (expired && partial !== null) {
-          const partHtml = `<div><strong style="color:#b91c1c; font-size:0.86rem;">جزئي: ${partial}/${total}</strong></div>`;
+        } else if (expired && effRes.hasResult) {
+          const partHtml = `<div class="sc-score-main"><strong style="color:#b91c1c; font-size:0.86rem;">جزئي: ${effRes.score}/${total}</strong> <span class="badge ${tier.cls}">${effRes.percentage}%</span></div>`;
           scoreHtmlDesktop = partHtml;
           scoreHtmlMobile = partHtml;
         }
@@ -7446,6 +7588,8 @@
 
         const rowKey = getRowUniqueKey(r);
         const isSelected = selectionMode && selectedDocKeys.has(rowKey);
+        const rkObj = scopeRankMap[rowKey] || null;
+        const rankBeforeNameHtml = rkObj ? formatRankBadgeHtml(rkObj.rank, rkObj.isTied) : "";
         const canViewPaper = isDone || hist.length > 0 || expired || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0) || (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) || (Array.isArray(r.lessonsBreakdown) && r.lessonsBreakdown.length > 0);
         const rowExObj = catalogById[r.examId] || null;
         const rowExTitle = (rowExObj && rowExObj.examTitle) || r.examTitle || r.examId || "";
@@ -7465,7 +7609,7 @@
           ${selectionMode ? `<td class="sel-col"><input type="checkbox" class="row-chk row-sel-chk" ${isSelected ? "checked" : ""} /></td>` : ""}
           <td>${idx + 1}</td>
           <td>
-            <div style="font-weight:900; color:#0f172a;">${escapeHtml(r.studentName || "—")}</div>
+            <div style="font-weight:900; color:#0f172a; display:flex; align-items:center; flex-wrap:wrap; gap:4px;">${rankBeforeNameHtml}<span>${escapeHtml(r.studentName || "—")}</span></div>
             ${rowExamBadgeHtml}
             <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
             ${teacherNoteHtml}
@@ -7479,18 +7623,18 @@
             <div style="display:flex; align-items:center; gap:5px;">
               ${hasEssays ? `<button type="button" class="btn btn-sm btn-amber essay-btn" style="background:#fef3c7;color:#92400e;" title="مراجعة المقالي">✍️</button>` : ""}
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-btn" title="كراسة إجابة الطالب (الصح والغلط)">📝</button>` : ""}
-              ${(isDone || hist.length > 0) ? `<button type="button" class="btn btn-sm btn-card-sm card-img-btn" title="بطاقة النتيجة والأخطاء (صورة للواتس)">🖼️</button>` : ""}
+              ${hasScoredResult ? `<button type="button" class="btn btn-sm btn-card-sm card-img-btn" title="بطاقة النتيجة والأخطاء (صورة للواتس)">🖼️</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-btn" title="إعادة تنشيط">🔄</button>
               <div class="menu-wrap">
                 <button type="button" class="btn btn-sm btn-soft row-more-btn">•••</button>
                 <div class="dropdown-panel hidden" style="min-width:190px;">
                   ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
-                  ${(isDone || hist.length > 0) ? `<button type="button" class="dd-item card-img-dd-btn"><span>🖼️ بطاقة النتيجة والأخطاء (صورة)</span></button>` : ""}
-                  ${(isDone || hist.length > 0) ? `<button type="button" class="dd-item rank-cert-dd-btn"><span>🏆 شهادة الترتيب والتطور (هذا الامتحان)</span></button>` : ""}
+                  ${hasScoredResult ? `<button type="button" class="dd-item card-img-dd-btn"><span>🖼️ بطاقة النتيجة والأخطاء (صورة)</span></button>` : ""}
+                  ${hasScoredResult ? `<button type="button" class="dd-item rank-cert-dd-btn"><span>🏆 شهادة الترتيب والتطور (هذا الامتحان)</span></button>` : ""}
                   ${expired ? `<button type="button" class="dd-item fin-btn"><span>🔒 تثبيت النتيجة الجزئية</span></button>` : ""}
                   <button type="button" class="dd-item edit-stu-btn"><span>✏️ تعديل الاسم / المجموعة</span></button>
                   <button type="button" class="dd-item prof-btn"><span>👤 ملف الطالب الشامل</span></button>
-                  ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="dd-item"><span>📲 إرسال لولي الأمر</span></a>` : ""}
+                  ${hasScoredResult ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="dd-item"><span>📲 إرسال لولي الأمر</span></a>` : ""}
                   <div class="dd-sep"></div>
                   <button type="button" class="dd-item danger del-btn"><span>🗑️ حذف المحاولة</span></button>
                 </div>
@@ -7525,7 +7669,7 @@
               ${selectionMode ? `<input type="checkbox" class="row-chk card-sel-chk" ${isSelected ? "checked" : ""} />` : ""}
               <span class="sc-idx">${idx + 1}</span>
               <div class="sc-name-info">
-                <div class="sc-name">${escapeHtml(r.studentName || "—")}</div>
+                <div class="sc-name" style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">${rankBeforeNameHtml}<span>${escapeHtml(r.studentName || "—")}</span></div>
                 <div class="sub-txt">${escapeHtml(r.studentGroup || "")} • <span dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</span></div>
                 ${teacherNoteHtml}
               </div>
@@ -7542,13 +7686,13 @@
             <span class="sub-txt">${expired ? "انتهى الوقت قبل التسليم" : escapeHtml(r.timeSpent || "—")} • ${escapeHtml(r.dateStr || "")}</span>
             <div class="sc-actions">
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-m-btn">📝 إجابته</button>` : ""}
-              ${(isDone || hist.length > 0) ? `<button type="button" class="btn btn-sm btn-card-sm card-img-m-btn">🖼️ الشهادة</button>` : ""}
+              ${hasScoredResult ? `<button type="button" class="btn btn-sm btn-card-sm card-img-m-btn">🖼️ الشهادة</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
               <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤 ملفه</button>
               ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn span-2" style="background:#fef3c7;color:#92400e;">✍️ تصحيح المقالي</button>` : ""}
               ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn span-2">🔒 تثبيت النتيجة</button>` : ""}
               <button type="button" class="btn btn-sm btn-edit-sm edit-stu-m-btn">✏️ تعديل</button>
-              ${(isDone || hist.length > 0) ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm span-2">📲 واتس ولي الأمر</a>` : ""}
+              ${hasScoredResult ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm span-2">📲 واتس ولي الأمر</a>` : ""}
               <button type="button" class="btn btn-sm btn-danger-sm del-m-btn">🗑️ حذف</button>
             </div>
           </div>
@@ -7951,12 +8095,15 @@
         if (r.studentGroup) p.groups.add(r.studentGroup);
         const hist = getAttemptsHistory(r);
         const latest = hist.length > 0 ? hist[hist.length - 1] : null;
+        const effP = getEffectiveRowResult(r);
         p.exams.push({
           examId: r.examId,
           examTitle: r.examTitle || (catalogById[r.examId] && catalogById[r.examId].examTitle) || r.examId,
-          status: r.status, expired: isRowExpired(r),
+          status: r.status, expired: isRowExpired(r), isExpiredPartial: effP.isExpiredPartial,
           attemptsUsed: hist.length, maxAttempts: getEffectiveMaxForRow(r), attemptsHistory: hist,
-          latestScore: latest ? latest.score : null, latestTotal: latest ? latest.total : (r.total || 30), latestPct: latest ? latest.percentage : null,
+          latestScore: latest ? latest.score : (effP.hasResult ? effP.score : null),
+          latestTotal: latest ? latest.total : effP.total,
+          latestPct: latest ? latest.percentage : (effP.hasResult ? effP.percentage : null),
           lastTs: Number(r.finishedAtMs || r.startedAtMs || 0),
           rawRow: r
         });
@@ -8126,7 +8273,7 @@
       const examsHtml = p.exams.map((ex, idx) => {
         const atts = ex.attemptsHistory.length
           ? ex.attemptsHistory.map((h, i) => `<div class="sp-attempt-row ${i === ex.attemptsHistory.length - 1 ? "latest" : ""}"><span>م#${h.attemptNumber || (i + 1)}</span><strong style="color:#0f766e;">${h.score}/${h.total} (${h.percentage}%)</strong><span style="color:#64748b;">${escapeHtml(h.dateStr || "")}</span></div>`).join("")
-          : `<div class="sp-attempt-row">${ex.expired ? "⏱️ انتهى الوقت بدون تسليم" : "⏳ جاري الحل"}</div>`;
+          : `<div class="sp-attempt-row">${ex.expired ? (ex.latestScore !== null ? `<span>⏱️ انتهى الوقت (جزئي)</span><strong style="color:#b91c1c;">${ex.latestScore}/${ex.latestTotal} (${ex.latestPct}%)</strong>` : "⏱️ انتهى الوقت بدون تسليم") : "⏳ جاري الحل"}</div>`;
         const exCi = getStudentCheatInfo(ex.rawRow);
         const rr = ex.rawRow || {};
         const exDev = String(rr.deviceModel || rr.deviceLabel || "").trim();
@@ -8226,7 +8373,8 @@
         const dupTxt = dupArr.length ? `محاولات دخول بكوده (${dupArr.length}×): ${dupArr.map(d => `${d.enteredName || ""} [${d.deviceModel || ""}]`).join(" / ")}` : "";
         const devTxt = String(r.deviceModel || r.deviceLabel || "");
         const cheatDetails = [ci.summaryText, ci.isFastSuspect ? `حل سريع مشبوه (${ci.avgSecPerQ.toFixed(1)}ث/س)` : "", dupTxt].filter(Boolean).join(" | ");
-        aoa.push([i + 1, r.gradeName || "", r.examTitle || "", r.studentGroup || "", r.studentName || "", String(r.studentPhone || r.studentKey || ""), devTxt, stTxt, `${getAttemptsUsed(r)}/${getEffectiveMaxForRow(r)}`, hist.length ? r.score : (r.partialScore ?? ""), r.total || 30, hist.length ? `${r.percentage}%` : "", cheatLabel, cheatDetails, hStr, r.timeSpent || "", r.dateStr || ""]);
+        const effC = getEffectiveRowResult(r);
+        aoa.push([i + 1, r.gradeName || "", r.examTitle || "", r.studentGroup || "", r.studentName || "", String(r.studentPhone || r.studentKey || ""), devTxt, stTxt, `${getAttemptsUsed(r)}/${getEffectiveMaxForRow(r)}`, effC.hasResult ? effC.score : "", effC.total, effC.hasResult ? `${effC.percentage}%` : "", cheatLabel, cheatDetails, hStr, r.timeSpent || "", r.dateStr || ""]);
       });
       exportGenericExcelSheet(aoa, "درجات الطلاب", filename.replace(/\.csv$/i, ".xlsx"), [5, 18, 30, 12, 26, 16, 26, 12, 10, 8, 6, 10, 16, 30, 20, 16, 20]);
     }
@@ -8260,12 +8408,16 @@
 
     document.getElementById("copySummaryBtn").addEventListener("click", () => {
       closeAllDropdowns();
-      const done = getFilteredRows().filter(r => r.status === "completed").sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
-      if (!done.length) { showToast("لا توجد نتائج مكتملة بعد.", "warn"); return; }
+      const scored = getFilteredRows().filter(r => getEffectiveRowResult(r).hasResult).sort(compareRowsByEffectiveScoreDesc);
+      if (!scored.length) { showToast("لا توجد نتائج مكتملة أو جزئية بعد.", "warn"); return; }
+      const ranked = assignTiedRanks(scored, (r) => { const e = getEffectiveRowResult(r); return `${e.percentage}__${e.score}`; });
       const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
       const lines = [`🏆 *لوحة شرف ${gName} (${activeGroup === "all" ? "كل المجموعات" : activeGroup})*`, `${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()})`, "——————————————"];
-      done.slice(0, 10).forEach((r, i) => lines.push(`${i + 1}) ${r.studentName} — *${r.score}/${r.total || 30}* (${r.percentage}%)`));
-      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("🏆 تم نسخ لوحة الشرف للواتساب!", "success"));
+      ranked.slice(0, 15).forEach(({ item: r, rank }) => {
+        const e = getEffectiveRowResult(r);
+        lines.push(`${formatRankTextPrefix(rank)} — ${r.studentName} — *${e.score}/${e.total}* (${e.percentage}%)${e.isExpiredPartial ? " ⏱️" : ""}`);
+      });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("🏆 تم نسخ لوحة الشرف بالترتيب المشترك للواتساب!", "success"));
     });
 
     document.getElementById("copyResetLinkBtn").addEventListener("click", () => {
@@ -9993,17 +10145,19 @@
       const nameNorm = normalizeArabic(r.studentName || "");
       const keyNorm = normalizeCodeKey(r.studentKey || r.studentPhone);
       const curTs = Number(r.finishedAtMs || r.startedAtMs || 0);
+      const curEff = getEffectiveRowResult(r);
       const prevs = allSubmissions.filter((s) => {
-        if (s._docId === r._docId || s.status !== "completed" || s.gradeId !== r.gradeId) return false;
+        if (s._docId === r._docId || !getEffectiveRowResult(s).hasResult || s.gradeId !== r.gradeId) return false;
         const ts = Number(s.finishedAtMs || s.startedAtMs || 0);
         if (curTs && ts && ts >= curTs) return false;
         const sKey = normalizeCodeKey(s.studentKey || s.studentPhone);
         const sName = normalizeArabic(s.studentName || "");
         return (keyNorm && sKey && keyNorm === sKey) || (nameNorm.length >= 4 && sName === nameNorm);
-      }).sort((a, b) => Number(b.finishedAtMs || 0) - Number(a.finishedAtMs || 0));
+      }).sort((a, b) => Number(b.finishedAtMs || b.startedAtMs || 0) - Number(a.finishedAtMs || a.startedAtMs || 0));
       if (!prevs.length) return null;
-      const diff = Math.round((Number(r.percentage) || 0) - (Number(prevs[0].percentage) || 0));
-      return { diff, prevPct: Number(prevs[0].percentage) || 0 };
+      const prevEff = getEffectiveRowResult(prevs[0]);
+      const diff = Math.round(curEff.percentage - prevEff.percentage);
+      return { diff, prevPct: prevEff.percentage };
     }
 
     async function generateStudentCardPng(r) {
@@ -10013,9 +10167,10 @@
       const items = built.items || [];
       const mistakes = items.filter(it => it.status === "bad" || it.status === "partial");
       const hasPerQ = (built.mode === "full" || built.mode === "reconstructed");
-      const total = Number(r.total) || 30;
-      const score = Number(r.score) || 0;
-      const pct = Number(r.percentage) || 0;
+      const effCard = getEffectiveRowResult(r);
+      const total = effCard.total;
+      const score = effCard.score;
+      const pct = effCard.percentage;
       const okCount = hasPerQ ? items.filter(it => it.status === "ok").length : score;
       const badCount = hasPerQ ? mistakes.length : Math.max(0, Math.round((total - score) * 10) / 10);
       const delta = findStudentProgressDelta(r);
@@ -10257,7 +10412,7 @@
       currentScRow = r;
       const exObj = catalogById[r.examId] || {};
       const inp = document.getElementById("scCustomFooterInput");
-      if (inp) inp.value = exObj.certFooterNote || getTierEncouragementMsgForPct(r.percentage) || brandingConfig.certFooterNote || "";
+      if (inp) inp.value = exObj.certFooterNote || getTierEncouragementMsgForPct(getEffectiveRowResult(r).percentage) || brandingConfig.certFooterNote || "";
       const ci = getStudentCheatInfo(r);
       const wrap = document.getElementById("scShowCheatWrap");
       const chk = document.getElementById("scShowCheatChk");
@@ -10298,7 +10453,8 @@
 
     function getGrRowDisplayStatus(r) {
       const customTxt = (grCustomStatusById[r._docId] || "").trim();
-      const pct = Number(r.percentage) || 0;
+      const eff = getEffectiveRowResult(r);
+      const pct = eff.percentage;
       const hidePct = grHidePctDocIds.has(r._docId);
       if (customTxt) {
         const col = /متفوق|ممتاز|عبقري|بطل|أول/.test(customTxt) ? "#15803d"
@@ -10308,19 +10464,25 @@
       if (hidePct) {
         return { text: getGrDefaultHiddenPctLabel(), color: "#b45309" };
       }
-      if (pct >= 80) return { text: "🏆 متفوق", color: "#15803d" };
-      if (pct >= 60) return { text: "👍 جيد", color: "#1d4ed8" };
-      return { text: "⚠️ يحتاج تحسين", color: "#dc2626" };
+      const suf = eff.isExpiredPartial ? " ⏱️" : "";
+      if (pct >= 80) return { text: `🏆 متفوق${suf}`, color: "#15803d" };
+      if (pct >= 60) return { text: `👍 جيد${suf}`, color: "#1d4ed8" };
+      return { text: `⚠️ يحتاج تحسين${suf}`, color: "#dc2626" };
     }
 
     function getGroupReportAllDoneRows() {
       const grp = document.getElementById("grGroupSelect").value || "all";
-      return allSubmissions.filter((s) =>
-        s.gradeId === activeGradeId &&
-        (!activeExamId || s.examId === activeExamId) &&
-        (grp === "all" || rowMatchesSelectedGroup(s, grp, activeGradeId)) &&
-        s.status === "completed"
-      ).sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      const exclCheat = !!(document.getElementById("grExcludeCheatedChk") && document.getElementById("grExcludeCheatedChk").checked);
+      const list = allSubmissions.filter((s) => {
+        if (s.gradeId !== activeGradeId) return false;
+        if (activeExamId && s.examId !== activeExamId) return false;
+        if (grp !== "all" && !rowMatchesSelectedGroup(s, grp, activeGradeId)) return false;
+        if (!getEffectiveRowResult(s).hasResult) return false;
+        if (exclCheat && getStudentCheatInfo(s).isLocked) return false;
+        return true;
+      }).sort(compareRowsByEffectiveScoreDesc);
+      const ranked = assignTiedRanks(list, (r) => { const e = getEffectiveRowResult(r); return `${e.percentage}__${e.score}`; });
+      return ranked.map(({ item, rank, isTied }) => { item._grRank = rank; item._grTied = isTied; return item; });
     }
 
     let grStatusDebounce = null;
@@ -10339,7 +10501,7 @@
           <div class="gr-stu-rich-row${chk ? "" : " is-hidden-stu"}">
             <label class="gr-stu-rich-top">
               <input type="checkbox" class="gr-stu-chk" data-id="${escapeHtml(r._docId)}" ${chk ? "checked" : ""} />
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${i + 1}) ${escapeHtml(r.studentName)} <span style="color:#64748b;">(${r.percentage}%)</span></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${formatRankTextPrefix(r._grRank || (i + 1))} — ${escapeHtml(r.studentName)} <span style="color:#64748b;">(${getEffectiveRowResult(r).percentage}%${getEffectiveRowResult(r).isExpiredPartial ? " • انتهى الوقت" : ""})</span></span>
             </label>
             <div class="gr-stu-rich-ctrls">
               <label class="gr-hide-pct-lbl" title="إخفاء الدرجة والنسبة % عن هذا الطالب وإبقاء اسمه والتقييم فقط">
@@ -10390,7 +10552,9 @@
         (!activeExamId || s.examId === activeExamId) &&
         (grp === "all" || rowMatchesSelectedGroup(s, grp, activeGradeId))
       );
-      const doneRows = getGroupReportAllDoneRows().filter(r => !grHiddenDocIds.has(r._docId));
+      const rawVisible = getGroupReportAllDoneRows().filter(r => !grHiddenDocIds.has(r._docId));
+      const rankedVisible = assignTiedRanks(rawVisible, (r) => { const e = getEffectiveRowResult(r); return `${e.percentage}__${e.score}`; });
+      const doneRows = rankedVisible.map(({ item, rank, isTied }) => { item._grVisRank = rank; item._grVisTied = isTied; return item; });
       const roster = grp !== "all" ? getSavedRosterFor(activeGradeId, grp) : [];
       const absentList = (includeAbsent && roster.length) ? computeRosterMatches(roster, scopeRows).absent : [];
 
@@ -10404,24 +10568,26 @@
 
       stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري تصميم التقرير بجودة HD...</div>`;
 
-      const avgPct = doneRows.length ? Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length) : 0;
+      const avgPct = doneRows.length ? Math.round(doneRows.reduce((s, r) => s + getEffectiveRowResult(r).percentage, 0) / doneRows.length) : 0;
       const txtLines = [
         `📊 *تقرير نتائج ${ex.examTitle || "الاختبار"}*`,
         `🎓 *الصف:* ${gName} — *المجموعة:* ${grpLabel}`,
-        `👥 *أنهوا الاختبار:* ${doneRows.length} | 📈 *المتوسط:* ${avgPct}%`,
+        `👥 *عدد الطلاب:* ${doneRows.length} | 📈 *المتوسط:* ${avgPct}%`,
         "——————————————"
       ];
       const customNoteTxt = (document.getElementById("grCustomNoteInput") && document.getElementById("grCustomNoteInput").value.trim()) || "";
       const customNotePos = (document.getElementById("grCustomNotePosSel") && document.getElementById("grCustomNotePosSel").value) || "bottom";
       if (customNoteTxt && customNotePos === "top") txtLines.push(`💬 ${customNoteTxt}`, "——————————————");
       doneRows.forEach((r, i) => {
-        const pct = Number(r.percentage) || 0;
+        const eff = getEffectiveRowResult(r);
+        const pct = eff.percentage;
         const hidePct = grHidePctDocIds.has(r._docId);
         const stInfo = getGrRowDisplayStatus(r);
+        const rkTxt = formatRankTextPrefix(r._grVisRank || (i + 1));
         if (hidePct) {
-          txtLines.push(`${i + 1}) ${r.studentName} — ${stInfo.text}`);
+          txtLines.push(`${rkTxt} — ${r.studentName} — ${stInfo.text}`);
         } else {
-          txtLines.push(`${i + 1}) ${r.studentName} — *${r.score}/${r.total || 30}* (${pct}%) ${stInfo.text}`);
+          txtLines.push(`${rkTxt} — ${r.studentName} — *${eff.score}/${eff.total}* (${pct}%) ${stInfo.text}`);
         }
       });
       if (absentList.length) {
@@ -10481,9 +10647,9 @@
         ctx.fillStyle = th.sub; ctx.font = "700 19px Cairo, Tahoma, Arial";
         ctx.fillText(String(ex.examTitle || "").slice(0, 62), W / 2 - 15, 158);
 
-        const maxScoreTxt = doneRows.length ? `${doneRows[0].score}/${doneRows[0].total || 30}` : "—";
+        const maxScoreTxt = doneRows.length ? `${getEffectiveRowResult(doneRows[0]).score}/${getEffectiveRowResult(doneRows[0]).total}` : "—";
         const kpis = [
-          { k: "👥 أنهوا الاختبار", v: String(doneRows.length), c: th.border },
+          { k: "👥 عدد الطلاب", v: String(doneRows.length), c: th.border },
           { k: "📈 المتوسط العام", v: `${avgPct}%`, c: "#0284c7" },
           { k: "🏆 أعلى درجة", v: maxScoreTxt, c: "#16a34a" },
           { k: "❌ الغائبون", v: String(absentList.length), c: "#dc2626" }
@@ -10514,14 +10680,16 @@
         ty += 44;
 
         chunk.forEach((r, idx) => {
-          const rank = pIdx * PER_PAGE + idx + 1;
-          const pct = Number(r.percentage) || 0;
-          const total = r.total || 30;
-          ctx.fillStyle = idx % 2 === 0 ? "#ffffff" : "#f1f5f9";
-          ctx.fillRect(44, ty, W - 88, 48); ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.strokeRect(44, ty, W - 88, 48);
+          const rank = r._grVisRank || (pIdx * PER_PAGE + idx + 1);
+          const eff = getEffectiveRowResult(r);
+          const pct = eff.percentage;
+          const total = eff.total;
+          ctx.fillStyle = rank === 1 ? "#fefce8" : (idx % 2 === 0 ? "#ffffff" : "#f1f5f9");
+          ctx.fillRect(44, ty, W - 88, 48); ctx.strokeStyle = rank === 1 ? "#fde047" : "#e2e8f0"; ctx.lineWidth = 1; ctx.strokeRect(44, ty, W - 88, 48);
 
-          ctx.textAlign = "center"; ctx.fillStyle = rank <= 3 ? "#b45309" : "#475569"; ctx.font = "900 20px Cairo, Tahoma, Arial";
-          ctx.fillText(rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : String(rank))), W - 76, ty + 31);
+          ctx.textAlign = "center"; ctx.fillStyle = rank <= 3 ? "#b45309" : "#475569"; ctx.font = "900 18px Cairo, Tahoma, Arial";
+          const rankCellTxt = rank === 1 ? "🥇 1" : (rank === 2 ? "🥈 2" : (rank === 3 ? "🥉 3" : String(rank)));
+          ctx.fillText(rankCellTxt, W - 76, ty + 31);
           ctx.textAlign = "right"; ctx.fillStyle = "#0f172a"; ctx.font = "800 21px Cairo, Tahoma, Arial";
           ctx.fillText(String(r.studentName || "—").slice(0, 34), W - 120, ty + 31);
           const hidePct = grHidePctDocIds.has(r._docId);
@@ -10532,8 +10700,8 @@
             ctx.fillText("—", 415, ty + 31);
             ctx.fillText("—", 290, ty + 31);
           } else {
-            ctx.fillStyle = th.border; ctx.font = "900 21px Cairo, Tahoma, Arial";
-            ctx.fillText(`${r.score}/${total}`, 415, ty + 31);
+            ctx.fillStyle = eff.isExpiredPartial ? "#b45309" : th.border; ctx.font = "900 21px Cairo, Tahoma, Arial";
+            ctx.fillText(`${eff.score}/${total}`, 415, ty + 31);
             ctx.fillStyle = "#0f172a"; ctx.fillText(`${pct}%`, 290, ty + 31);
           }
           ctx.fillStyle = stInfo.color;
@@ -10605,7 +10773,7 @@
       });
     });
     document.getElementById("grHideWeakPctBtn").addEventListener("click", () => {
-      getGroupReportAllDoneRows().forEach(r => { if ((Number(r.percentage) || 0) < 60) grHidePctDocIds.add(r._docId); });
+      getGroupReportAllDoneRows().forEach(r => { if (getEffectiveRowResult(r).percentage < 60) grHidePctDocIds.add(r._docId); });
       renderGrStudentChecklist();
       generateGroupReportImages();
       showToast("🙈 تم إخفاء نسب ودرجات الطلبة أقل من 60% مع إبقاء أسمائهم والتقييم!", "info");
@@ -10633,13 +10801,14 @@
     });
     document.getElementById("grSelTopBtn").addEventListener("click", () => {
       grHiddenDocIds.clear();
-      getGroupReportAllDoneRows().forEach(r => { if ((Number(r.percentage) || 0) < 80) grHiddenDocIds.add(r._docId); });
+      getGroupReportAllDoneRows().forEach(r => { if (getEffectiveRowResult(r).percentage < 80) grHiddenDocIds.add(r._docId); });
       renderGrStudentChecklist(); generateGroupReportImages();
     });
     document.getElementById("closeGroupReportBtn").addEventListener("click", () => groupReportModal.classList.add("hidden"));
     document.getElementById("grGenerateBtn").addEventListener("click", generateGroupReportImages);
     document.getElementById("grGroupSelect").addEventListener("change", () => { grHiddenDocIds.clear(); renderGrStudentChecklist(); generateGroupReportImages(); });
     document.getElementById("grIncludeAbsentChk").addEventListener("change", generateGroupReportImages);
+    document.getElementById("grExcludeCheatedChk").addEventListener("change", () => { renderGrStudentChecklist(); generateGroupReportImages(); });
     document.getElementById("grShareBtn").addEventListener("click", () => {
       if (!lastGroupReportUrls.length) return;
       shareOrDownloadCanvasPng(lastGroupReportUrls[0], `تقرير_المجموعة_${new Date().toISOString().slice(0,10)}.png`);
@@ -10672,7 +10841,7 @@
       const selVal = document.getElementById("cpAntiCheatMaxSel").value;
       const maxW = selVal === "custom"
         ? Math.max(1, Math.min(50, parseInt(document.getElementById("cpAntiCheatCustomNum").value, 10) || 4))
-        : Math.max(1, parseInt(selVal, 10) || 2);
+        : Math.max(1, parseInt(selVal, 10) || 3);
       const grSelEl = document.getElementById("cpAntiCheatGraceSel");
       const grCustEl = document.getElementById("cpAntiCheatGraceCustomNum");
       const graceSec = (grSelEl && grSelEl.value === "custom")
@@ -10682,12 +10851,77 @@
       const lockMsg = document.getElementById("cpAntiCheatLockMsg").value.trim();
       const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
-      const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : false;
+      const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
       updateSelectedExamCatalog(
         { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled },
         enabled ? `🛡️ تم حفظ الحماية (القفل عند الخروج رقم ${maxW}${preventDup ? " + منع تكرار الكود" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
+    });
+
+    document.getElementById("applyAntiCheatAllExamsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const enabled = document.getElementById("cpAntiCheatChk").checked;
+      const selVal = document.getElementById("cpAntiCheatMaxSel").value;
+      const maxW = selVal === "custom"
+        ? Math.max(1, Math.min(50, parseInt(document.getElementById("cpAntiCheatCustomNum").value, 10) || 4))
+        : Math.max(1, parseInt(selVal, 10) || 3);
+      const grSelEl = document.getElementById("cpAntiCheatGraceSel");
+      const grCustEl = document.getElementById("cpAntiCheatGraceCustomNum");
+      const graceSec = (grSelEl && grSelEl.value === "custom")
+        ? Math.max(0, Math.min(120, parseInt(grCustEl.value, 10) || 0))
+        : Math.max(0, parseInt((grSelEl && grSelEl.value) || "3", 10) || 0);
+      const warnMsg = document.getElementById("cpAntiCheatWarnMsg").value.trim();
+      const lockMsg = document.getElementById("cpAntiCheatLockMsg").value.trim();
+      const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
+      const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
+      const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
+      const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
+
+      const allExIds = Object.keys(catalogById);
+      if (!allExIds.length) { showToast("لا توجد امتحانات مسجّلة في القاعدة حالياً.", "warn"); return; }
+
+      const ok = await showConfirm({
+        title: "تعميم إعدادات الحماية على كل الامتحانات",
+        message: `سيتم تحديث (${allExIds.length}) امتحان في القاعدة بالإعدادات الحالية: القفل عند (${maxW} محاولات) • مهلة (${graceSec}ث) • احتساب النسخ ضمن الغش (${lockOnCopy ? "مفعّل ✓" : "غير مفعّل"}) • منع تكرار الكود (${preventDup ? "مفعّل" : "لا"}). هل تريد المتابعة؟`,
+        confirmText: "🌍 نعم، عمّم على الكل",
+        icon: "🛡️"
+      });
+      if (!ok) return;
+
+      const btn = document.getElementById("applyAntiCheatAllExamsBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري التعميم...";
+      try {
+        const patch = {
+          antiCheatEnabled: enabled,
+          antiCheatMaxWarnings: maxW,
+          antiCheatGraceSeconds: graceSec,
+          antiCheatLockOnCopy: lockOnCopy,
+          antiCheatWarningMsg: warnMsg,
+          antiCheatLockMsg: lockMsg,
+          preventDuplicateCode: preventDup,
+          deviceLockEnabled: deviceLock,
+          watermarkEnabled,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        for (let i = 0; i < allExIds.length; i += 400) {
+          const batch = db.batch();
+          allExIds.slice(i, i + 400).forEach((eid) => {
+            batch.set(db.collection(COLS.catalog).doc(eid), patch, { merge: true });
+          });
+          await batch.commit();
+        }
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          globalAntiCheatEnabled: enabled,
+          globalAntiCheatMaxWarnings: maxW,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(`✅ تم تعميم الحماية (${maxW} محاولات${lockOnCopy ? " + النسخ ضمن الغش" : ""}) على (${allExIds.length}) امتحان بنجاح!`, "success", 4500);
+      } catch (err) {
+        showToast("⚠️ تعذر التعميم: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "🌍 تعميم الحماية على كل الامتحانات القديمة";
+      }
     });
 
     // ---------- 4) EXAM QUESTIONS EDITOR (MCQ / TRUE-FALSE / SMART ESSAY / RE-GRADE) ----------
@@ -11572,35 +11806,40 @@
       const ex = catalogById[activeExamId] || {};
       const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
 
-      const doneRows = allSubmissions.filter((s) =>
-        s.gradeId === activeGradeId &&
-        (!activeExamId || s.examId === activeExamId) &&
-        s.status === "completed"
-      );
+      const exclCheatTc = !!(document.getElementById("tcExcludeCheatedChk") && document.getElementById("tcExcludeCheatedChk").checked);
+      const doneRows = allSubmissions.filter((s) => {
+        if (s.gradeId !== activeGradeId) return false;
+        if (activeExamId && s.examId !== activeExamId) return false;
+        if (!getEffectiveRowResult(s).hasResult) return false;
+        if (exclCheatTc && getStudentCheatInfo(s).isLocked) return false;
+        return true;
+      });
 
       const stage = document.getElementById("tcPreviewStage");
       if (!doneRows.length) {
-        stage.innerHTML = `<div style="color:#fef08a; padding:24px; font-weight:800;">لا توجد نتائج مكتملة لهذا الصف في هذا الاختبار بعد.</div>`;
+        stage.innerHTML = `<div style="color:#fef08a; padding:24px; font-weight:800;">لا توجد نتائج لهذا الصف في هذا الاختبار بعد.</div>`;
         lastTcUrl = ""; lastTcText = "";
         return;
       }
 
       stage.innerHTML = `<div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري تصميم لوحة مقارنة الأوائل بجودة HD...</div>`;
 
-      // تجميع حسب المجموعة
+      // تجميع حسب المجموعة الرسمية
       const grpMap = {};
       doneRows.forEach((r) => {
-        const g = (r.studentGroup || "بدون مجموعة").trim();
+        const g = findCanonicalOfficialGroup(activeGradeId, (r.studentGroup || "بدون مجموعة").trim()) || "بدون مجموعة";
         (grpMap[g] = grpMap[g] || []).push(r);
       });
 
       const groupsArr = Object.entries(grpMap).map(([grpName, rows]) => {
-        rows.sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
-        const avg = Math.round(rows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / rows.length);
-        return { grpName, totalCount: rows.length, avg, top: rows.slice(0, topN) };
+        rows.sort(compareRowsByEffectiveScoreDesc);
+        const ranked = assignTiedRanks(rows, (r) => { const e = getEffectiveRowResult(r); return `${e.percentage}__${e.score}`; });
+        const avg = Math.round(rows.reduce((s, r) => s + getEffectiveRowResult(r).percentage, 0) / rows.length);
+        const topRanked = ranked.filter(x => x.rank <= topN).slice(0, topN + 5);
+        return { grpName, totalCount: rows.length, avg, top: topRanked };
       }).sort((a, b) => b.avg - a.avg || b.totalCount - a.totalCount);
 
-      // بناء نص الواتساب
+      // بناء نص الواتساب بالترتيب المشترك قبل الأسماء
       const txtLines = [
         `🏆 *منافسة الأوائل بين المجموعات — ${gName}*`,
         `📋 *الاختبار:* ${ex.examTitle || ""}`,
@@ -11608,9 +11847,9 @@
       ];
       groupsArr.forEach((g, gi) => {
         txtLines.push(`${gi === 0 ? "👑" : "📌"} *مجموعة ${g.grpName}* (المتوسط: ${g.avg}%):`);
-        g.top.forEach((r, ri) => {
-          const med = ri === 0 ? "🥇" : (ri === 1 ? "🥈" : (ri === 2 ? "🥉" : `${ri + 1})`));
-          txtLines.push(`   ${med} ${r.studentName} — *${r.score}/${r.total || 30}* (${r.percentage}%)`);
+        g.top.forEach(({ item: r, rank }) => {
+          const e = getEffectiveRowResult(r);
+          txtLines.push(`   ${formatRankTextPrefix(rank)} — ${r.studentName} — *${e.score}/${e.total}* (${e.percentage}%)${e.isExpiredPartial ? " ⏱️" : ""}`);
         });
       });
       txtLines.push("", `— ${getTeacherName()} (${getTeacherPhone()})`);
@@ -11621,7 +11860,8 @@
       const SCALE = 2;
       const cols = groupsArr.length === 1 ? 1 : 2;
       const cardW = cols === 1 ? (W - 96) : ((W - 114) / 2);
-      const cardH = 82 + topN * 52 + 18;
+      const maxTopRows = Math.max(topN, ...groupsArr.map(g => g.top.length));
+      const cardH = 82 + maxTopRows * 52 + 18;
       const numRows = Math.ceil(groupsArr.length / cols);
       const H = Math.max(760, 235 + numRows * (cardH + 18) + 150);
 
@@ -11680,19 +11920,20 @@
         ctx.fillStyle = th.border; ctx.font = "900 22px Cairo, Tahoma, Arial";
         ctx.fillText(`المتوسط ${g.avg}%`, cx + 16, cy + 42);
 
-        // Top Students Rows
-        g.top.forEach((r, ri) => {
+        // Top Students Rows (الترتيب المشترك قبل الاسم)
+        g.top.forEach(({ item: r, rank }, ri) => {
+          const eff = getEffectiveRowResult(r);
           const ry = cy + 78 + ri * 52;
-          ctx.fillStyle = ri % 2 === 0 ? "#f8fafc" : "#ffffff";
+          ctx.fillStyle = rank === 1 ? "#fefce8" : (ri % 2 === 0 ? "#f8fafc" : "#ffffff");
           ctx.fillRect(cx + 12, ry, cardW - 24, 44);
-          const med = ri === 0 ? "🥇" : (ri === 1 ? "🥈" : (ri === 2 ? "🥉" : `${ri + 1}`));
+          const rkLbl = rank === 1 ? "🥇 الأول" : (rank === 2 ? "🥈 الثاني" : (rank === 3 ? "🥉 الثالث" : `🏅 ${rank}`));
           ctx.textAlign = "right";
-          ctx.fillStyle = "#0f172a"; ctx.font = "800 19px Cairo, Tahoma, Arial";
-          ctx.fillText(`${med} ${String(r.studentName || "—").slice(0, cols === 1 ? 38 : 22)}`, cx + cardW - 22, ry + 29);
+          ctx.fillStyle = "#0f172a"; ctx.font = "800 18px Cairo, Tahoma, Arial";
+          ctx.fillText(`${rkLbl} — ${String(r.studentName || "—").slice(0, cols === 1 ? 34 : 18)}`, cx + cardW - 18, ry + 29);
 
           ctx.textAlign = "left";
-          ctx.fillStyle = "#15803d"; ctx.font = "900 18px Cairo, Tahoma, Arial";
-          ctx.fillText(`${r.score}/${r.total || 30} (${r.percentage}%)`, cx + 22, ry + 29);
+          ctx.fillStyle = eff.isExpiredPartial ? "#b45309" : "#15803d"; ctx.font = "900 17px Cairo, Tahoma, Arial";
+          ctx.fillText(`${eff.score}/${eff.total} (${eff.percentage}%)`, cx + 18, ry + 29);
         });
       });
 
@@ -11714,6 +11955,7 @@
     document.getElementById("closeTopCompareBtn").addEventListener("click", () => topCompareModal.classList.add("hidden"));
     document.getElementById("tcRefreshBtn").addEventListener("click", generateTopComparisonImage);
     document.getElementById("tcTopCountSel").addEventListener("change", generateTopComparisonImage);
+    document.getElementById("tcExcludeCheatedChk").addEventListener("change", generateTopComparisonImage);
     document.querySelectorAll("#tcThemeBar .card-theme-pill").forEach((b) => {
       b.addEventListener("click", () => {
         activeTcTheme = b.getAttribute("data-ct") || "turquoise";
@@ -12519,20 +12761,23 @@
         });
       });
 
-      // 2) الضعاف (أقل من 60%)
+      // 2) الضعاف (أقل من 60% — يشمل المنتهي وقتهم)
       const weaks = scopeRows
-        .filter(r => r.status === "completed" && (Number(r.percentage) || 0) < 60)
-        .sort((a, b) => (Number(a.percentage) || 0) - (Number(b.percentage) || 0))
-        .map((r) => ({
-          key: `weak_${r._docId}`,
-          name: r.studentName || "—",
-          phone: normalizeDigitsOnly(r.studentPhone || r.studentKey),
-          code: r.studentPhone || r.studentKey || "",
-          group: r.studentGroup || "",
-          score: `${r.score}/${r.total || 30}`,
-          pct: `${r.percentage}%`,
-          info: `الدرجة: ${r.score}/${r.total || 30} (${r.percentage}%)`
-        }));
+        .filter(r => { const e = getEffectiveRowResult(r); return e.hasResult && e.percentage < 60; })
+        .sort((a, b) => getEffectiveRowResult(a).percentage - getEffectiveRowResult(b).percentage)
+        .map((r) => {
+          const e = getEffectiveRowResult(r);
+          return {
+            key: `weak_${r._docId}`,
+            name: r.studentName || "—",
+            phone: normalizeDigitsOnly(r.studentPhone || r.studentKey),
+            code: r.studentPhone || r.studentKey || "",
+            group: r.studentGroup || "",
+            score: `${e.score}/${e.total}`,
+            pct: `${e.percentage}%`,
+            info: `الدرجة: ${e.score}/${e.total} (${e.percentage}%)${e.isExpiredPartial ? " ⏱️" : ""}`
+          };
+        });
 
       return { absents, weaks, exTitle };
     }
@@ -12796,9 +13041,9 @@
       shuffleQuestions: false,
       shuffleOptions: false,
       antiCheatEnabled: true,
-      antiCheatMaxWarnings: 2,
+      antiCheatMaxWarnings: 3,
       antiCheatGraceSeconds: 3,
-      antiCheatLockOnCopy: false,
+      antiCheatLockOnCopy: true,
       preventDuplicateCode: true,
       deviceLockEnabled: true,
       antiCheatWarningMsg: "",
@@ -12855,8 +13100,8 @@
         shuffleQuestions: ex.shuffleQuestions === true,
         shuffleOptions: ex.shuffleOptions === true,
         antiCheatEnabled: ex.antiCheatEnabled !== false,
-        antiCheatMaxWarnings: Math.max(1, Number(ex.antiCheatMaxWarnings) || 2),
-        antiCheatLockOnCopy: ex.antiCheatLockOnCopy === true,
+        antiCheatMaxWarnings: Math.max(1, Number(ex.antiCheatMaxWarnings) || 3),
+        antiCheatLockOnCopy: ex.antiCheatLockOnCopy !== false,
         preventDuplicateCode: ex.preventDuplicateCode !== false,
         antiCheatWarningMsg: ex.antiCheatWarningMsg || "",
         antiCheatLockMsg: ex.antiCheatLockMsg || ""
@@ -12962,9 +13207,9 @@
       if (document.getElementById("clOptSecurityChk").checked) {
         Object.assign(patch, {
           antiCheatEnabled: srcEx.antiCheatEnabled !== false,
-          antiCheatMaxWarnings: Math.max(1, Number(srcEx.antiCheatMaxWarnings) || 2),
+          antiCheatMaxWarnings: Math.max(1, Number(srcEx.antiCheatMaxWarnings) || 3),
           antiCheatGraceSeconds: (srcEx.antiCheatGraceSeconds !== undefined && !isNaN(Number(srcEx.antiCheatGraceSeconds))) ? Math.max(0, Number(srcEx.antiCheatGraceSeconds)) : 3,
-          antiCheatLockOnCopy: srcEx.antiCheatLockOnCopy === true,
+          antiCheatLockOnCopy: srcEx.antiCheatLockOnCopy !== false,
           preventDuplicateCode: srcEx.preventDuplicateCode !== false,
           deviceLockEnabled: srcEx.deviceLockEnabled !== false,
           watermarkEnabled: srcEx.watermarkEnabled !== false,
@@ -13181,9 +13426,9 @@
         `${getBrandName()} — ${getTeacherName()} (${getTeacherPhone()})`,
         "——————————————"
       ];
-      topList.forEach((p, i) => {
-        const med = i === 0 ? "🥇" : (i === 1 ? "🥈" : (i === 2 ? "🥉" : `${i + 1})`));
-        lines.push(`${med} ${p.studentName} (${p.groupsList.join("/")}) — متوسط *${p.avgPct}%* (${p.examsCount} اختبار)`);
+      const rankedTopList = assignTiedRanks(topList, (p) => String(p.avgPct));
+      rankedTopList.forEach(({ item: p, rank }) => {
+        lines.push(`${formatRankTextPrefix(rank)} — ${p.studentName} (${p.groupsList.join("/")}) — متوسط *${p.avgPct}%* (${p.examsCount} اختبار)`);
       });
       lastChText = lines.join("\n");
 
@@ -13234,15 +13479,15 @@
       ctx.fillText("المتوسط", 135, ty + 31);
       ty += 48;
 
-      topList.forEach((p, idx) => {
-        const isTop3 = idx < 3;
-        ctx.fillStyle = isTop3 ? (idx === 0 ? "#fef9c3" : (idx === 1 ? "#f1f5f9" : "#fff7ed")) : (idx % 2 === 0 ? "#ffffff" : "#f8fafc");
+      rankedTopList.forEach(({ item: p, rank }, idx) => {
+        const isTop3 = rank <= 3;
+        ctx.fillStyle = isTop3 ? (rank === 1 ? "#fef9c3" : (rank === 2 ? "#f1f5f9" : "#fff7ed")) : (idx % 2 === 0 ? "#ffffff" : "#f8fafc");
         ctx.fillRect(46, ty, W - 92, rowH);
         ctx.strokeStyle = isTop3 ? "#eab308" : "#e2e8f0"; ctx.lineWidth = isTop3 ? 1.8 : 1;
         ctx.strokeRect(46, ty, W - 92, rowH);
 
-        ctx.textAlign = "center"; ctx.fillStyle = isTop3 ? "#b45309" : "#475569"; ctx.font = "900 22px Cairo, Tahoma, Arial";
-        ctx.fillText(idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : String(idx + 1))), W - 86, ty + 36);
+        ctx.textAlign = "center"; ctx.fillStyle = isTop3 ? "#b45309" : "#475569"; ctx.font = "900 20px Cairo, Tahoma, Arial";
+        ctx.fillText(rank === 1 ? "🥇 1" : (rank === 2 ? "🥈 2" : (rank === 3 ? "🥉 3" : String(rank))), W - 86, ty + 36);
 
         ctx.textAlign = "right"; ctx.fillStyle = "#0f172a"; ctx.font = isTop3 ? "900 22px Cairo, Tahoma, Arial" : "800 20px Cairo, Tahoma, Arial";
         ctx.fillText(String(p.studentName || "—").slice(0, 32), W - 142, ty + 36);
@@ -13471,9 +13716,10 @@
       const sampleExamInp = document.getElementById("csSampleExamInput");
       const sampleNoteInp = document.getElementById("csSampleNoteInput");
       const stuName = (rowOrSample && rowOrSample.studentName) || (sampleInp && sampleInp.value.trim()) || "أحمد محمد علي الزيادي";
-      const score = (rowOrSample && typeof rowOrSample.score === "number") ? rowOrSample.score : 29;
-      const total = (rowOrSample && Number(rowOrSample.total)) || 30;
-      const pct = (rowOrSample && typeof rowOrSample.percentage === "number") ? rowOrSample.percentage : Math.round((score / total) * 100);
+      const effTpl = (!isManualFree && rowOrSample) ? getEffectiveRowResult(rowOrSample) : null;
+      const score = (effTpl && effTpl.hasResult) ? effTpl.score : ((rowOrSample && typeof rowOrSample.score === "number") ? rowOrSample.score : 29);
+      const total = (effTpl && effTpl.hasResult) ? effTpl.total : ((rowOrSample && Number(rowOrSample.total)) || 30);
+      const pct = (effTpl && effTpl.hasResult) ? effTpl.percentage : ((rowOrSample && typeof rowOrSample.percentage === "number") ? rowOrSample.percentage : Math.round((score / total) * 100));
       const scoreDisplayText = isManualFree
         ? ((sampleScoreInp && sampleScoreInp.value.trim()) || `الدرجة: ${score} / ${total} (${pct}%)`)
         : `الدرجة: ${score} / ${total} (${pct}%)`;
@@ -15340,8 +15586,9 @@
           const ci = getStudentCheatInfo(r);
           return ci.totalCheats > 0 || ci.isLocked;
         }).length;
-        const avgPct = doneRows.length
-          ? Math.round(doneRows.reduce((s, r) => s + (Number(r.percentage) || 0), 0) / doneRows.length)
+        const scoredForAvg = rows.filter(r => getEffectiveRowResult(r).hasResult);
+        const avgPct = scoredForAvg.length
+          ? Math.round(scoredForAvg.reduce((s, r) => s + getEffectiveRowResult(r).percentage, 0) / scoredForAvg.length)
           : null;
         const latestActivityMs = Math.max(
           ...rows.map(r => Number(r.finishedAtMs || r.startedAtMs || 0)),
@@ -15982,12 +16229,14 @@
       if (!scopeVal || scopeVal === "cumulative") {
         const allP = buildStudentPortfolios().filter(x => x.gradeId === p.gradeId && x.avgPct !== null && !x.exams.every(e => isTeacherTestRow(e.rawRow)));
         const gradeSorted = allP.slice().sort((a, b) => (b.avgPct - a.avgPct) || (b.examsCount - a.examsCount));
-        const gi = gradeSorted.findIndex(x => x.profileId === p.profileId || x.nameNorm === p.nameNorm);
-        if (gi >= 0) { res.gradeRank = gi + 1; res.gradeTotal = gradeSorted.length; }
+        const gradeRanked = assignTiedRanks(gradeSorted, x => String(x.avgPct));
+        const gFound = gradeRanked.find(r => r.item.profileId === p.profileId || r.item.nameNorm === p.nameNorm);
+        if (gFound) { res.gradeRank = gFound.rank; res.gradeTotal = gradeSorted.length; }
         if (res.groupName) {
           const grpSorted = gradeSorted.filter(x => (x.groupsList || []).some(g => findCanonicalOfficialGroup(x.gradeId, g) === res.groupName));
-          const ri = grpSorted.findIndex(x => x.profileId === p.profileId || x.nameNorm === p.nameNorm);
-          if (ri >= 0) { res.groupRank = ri + 1; res.groupTotal = grpSorted.length; }
+          const grpRanked = assignTiedRanks(grpSorted, x => String(x.avgPct));
+          const rFound = grpRanked.find(r => r.item.profileId === p.profileId || r.item.nameNorm === p.nameNorm);
+          if (rFound) { res.groupRank = rFound.rank; res.groupTotal = grpSorted.length; }
         }
         if (doneChronoDesc.length >= 2) {
           res.prevPct = Number(doneChronoDesc[1].latestPct);
@@ -16019,15 +16268,17 @@
       }
 
       const exSubs = allSubmissions
-        .filter(s => s.examId === scopeVal && s.gradeId === p.gradeId && s.status === "completed" && !isTeacherTestRow(s))
-        .sort((a, b) => (Number(b.percentage) || 0) - (Number(a.percentage) || 0) || (Number(b.score) || 0) - (Number(a.score) || 0));
+        .filter(s => s.examId === scopeVal && s.gradeId === p.gradeId && getEffectiveRowResult(s).hasResult && !isTeacherTestRow(s))
+        .sort(compareRowsByEffectiveScoreDesc);
+      const exRanked = assignTiedRanks(exSubs, (s) => { const e = getEffectiveRowResult(s); return `${e.percentage}__${e.score}`; });
       const pKey = exObj.rawRow ? exObj.rawRow._docId : "";
-      const gi = exSubs.findIndex(s => s._docId === pKey || normalizeArabic(s.studentName) === p.nameNorm);
-      if (gi >= 0) { res.gradeRank = gi + 1; res.gradeTotal = exSubs.length; }
+      const gFound = exRanked.find(r => r.item._docId === pKey || normalizeArabic(r.item.studentName) === p.nameNorm);
+      if (gFound) { res.gradeRank = gFound.rank; res.gradeTotal = exSubs.length; }
       if (res.groupName) {
         const grpSubs = exSubs.filter(s => rowMatchesSelectedGroup(s, res.groupName, p.gradeId));
-        const ri = grpSubs.findIndex(s => s._docId === pKey || normalizeArabic(s.studentName) === p.nameNorm);
-        if (ri >= 0) { res.groupRank = ri + 1; res.groupTotal = grpSubs.length; }
+        const grpRanked = assignTiedRanks(grpSubs, (s) => { const e = getEffectiveRowResult(s); return `${e.percentage}__${e.score}`; });
+        const rFound = grpRanked.find(r => r.item._docId === pKey || normalizeArabic(r.item.studentName) === p.nameNorm);
+        if (rFound) { res.groupRank = rFound.rank; res.groupTotal = grpSubs.length; }
       }
       return res;
     }

@@ -1,5 +1,5 @@
 // =========================================================================
-// ملف الإعدادات المركزي الموحد + محرك التحديث والحماية الشامل لجميع الامتحانات (V7)
+// ملف الإعدادات المركزي الموحد + محرك التحديث والحماية الشامل لجميع الامتحانات (V8)
 // الفيروز في العلوم والكيمياء — الأستاذ يحيى علي الزيادي | 01004999884
 // =========================================================================
 // يُرفع هذا الملف مرة واحدة فقط على GitHub، ويخدم جميع الامتحانات (القديمة والجديدة) ولوحة النتائج
@@ -37,8 +37,8 @@ window.FAYROZ_EXAM_CONFIG = {
   // إعدادات مكافحة الغش والحماية الافتراضية لكل الامتحانات (تُعدّل من لوحة التحكم)
   antiCheatDefaults: {
     enabled: true,
-    maxWarnings: 2,             // 1 = إنذار أول، 2 = إغلاق تلقائي فوري
-    lockOnCopy: false,          // هل تُحتسب محاولة النسخ ضمن عدّاد الإغلاق الفوري (أم تُسجّل في المربع الأحمر فقط)
+    maxWarnings: 3,             // 3 محاولات (إنذاران ثم إغلاق تلقائي فوري)
+    lockOnCopy: true,           // احتساب محاولة النسخ والضغط المطوّل تلقائياً ضمن عدّاد الغش والإغلاق
     preventDuplicateCode: true, // منع دخول طالب بكود مستخدم لزميل آخر
     deviceLockEnabled: true,    // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
     graceSeconds: 3,            // تايمر مهلة الخروج وسحب الإشعارات بالثواني (0 = فوري)
@@ -97,7 +97,7 @@ window.FAYROZ_EXAM_CONFIG = {
 };
 
 // =========================================================================
-// محرك التحديث والحماية الشامل لجميع الامتحانات (V7)
+// محرك التحديث والحماية الشامل لجميع الامتحانات (V8)
 // 1) دعم النسخ الحقيقي للامتحان بالرابط (?eid=...) بدون رفع ملفات HTML مكررة
 // 2) إلزام قائمة المجموعات السحابية الرسمية ومنع ظهور مجموعات غير موجودة
 // 3) الحماية الذكية من تكرار الكود بين طالبين مختلفين قبل فتح الامتحان
@@ -247,9 +247,9 @@ window.FAYROZ_EXAM_CONFIG = {
 
     var antiCheat = {
       enabled: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.enabled !== false),
-      maxWarnings: Math.max(1, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.maxWarnings) || 2),
+      maxWarnings: Math.max(1, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.maxWarnings) || 3),
       graceSeconds: Math.max(0, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.graceSeconds !== undefined ? cfg.antiCheatDefaults.graceSeconds : 3)),
-      lockOnCopy: !!(cfg.antiCheatDefaults && cfg.antiCheatDefaults.lockOnCopy === true),
+      lockOnCopy: !(cfg.antiCheatDefaults && cfg.antiCheatDefaults.lockOnCopy === false),
       warningMsg: "",
       lockMsg: "",
       count: 0,           // عدد مخالفات الخروج/القفل
