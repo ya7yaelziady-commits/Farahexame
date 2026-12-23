@@ -16,6 +16,24 @@ window.FAYROZ_EXAM_CONFIG = {
     measurementId: "G-SVTJCQ0FVX"
   },
 
+  // قاعدة بيانات منظومة السنتر (للربط الموحّد بأكواد الطلاب وبوابة ولي الأمر)
+  centerFirebaseConfig: {
+    apiKey: "AIzaSyCPFOwLEjtPWl89wZTbAqQoNVUmIVTkzEI",
+    authDomain: "smart-center-saas-53d3e.firebaseapp.com",
+    projectId: "smart-center-saas-53d3e",
+    storageBucket: "smart-center-saas-53d3e.firebasestorage.app",
+    messagingSenderId: "59706619521",
+    appId: "1:59706619521:web:aba7722ddf2073fceebf80"
+  },
+
+  // إعدادات الربط المرنة مع السنتر (يمكن تعديلها من لوحة التحكم عاماً ولكل امتحان)
+  centerIntegration: {
+    enabled: true,
+    defaultCenterId: "Y",
+    defaultEntryMode: "flexible", // "open" | "flexible" | "center_only"
+    portalBaseUrl: "https://yahyaelziady-oss.github.io/Fayroz/"
+  },
+
   collections: {
     settings: "fayroz_exam_settings",
     catalog: "fayroz_exams_catalog",
@@ -368,6 +386,36 @@ window.FAYROZ_EXAM_CONFIG = {
 
     var smartTicket = parseAndConsumeSmartTicket(examId);
 
+    // قراءة بيانات الدخول المباشر من بوابة الطالب (report.html) وتنظيف الرابط
+    function parseAndStorePortalContext(curExamId) {
+      var ssKey = "fz_portal_ctx_v1_" + (curExamId || "default");
+      var pC = "", pCode = "";
+      try {
+        var spP = new URLSearchParams(window.location.search);
+        pC = String(spP.get("portal_c") || "").trim();
+        pCode = normCodeKey(spP.get("portal_code") || "");
+        if (pC && pCode) {
+          spP.delete("portal_c");
+          spP.delete("portal_code");
+          var qs = spP.toString();
+          var cleaned = window.location.pathname + (qs ? ("?" + qs) : "") + window.location.hash;
+          try { window.history.replaceState({}, document.title, cleaned); } catch (eH) {}
+          var objNew = { centerId: pC, code: pCode, fromPortal: true, ts: Date.now() };
+          try { sessionStorage.setItem(ssKey, JSON.stringify(objNew)); } catch (eS) {}
+          return objNew;
+        }
+      } catch (e) {}
+      try {
+        var saved = sessionStorage.getItem(ssKey);
+        if (saved) {
+          var parsed = JSON.parse(saved);
+          if (parsed && parsed.centerId && parsed.code) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+    var portalCtx = parseAndStorePortalContext(examId);
+
     var runtimeState = {
       brandingDoc: null,
       catalogDoc: null,
@@ -396,7 +444,11 @@ window.FAYROZ_EXAM_CONFIG = {
       catalogApplied: false,
       smartTicket: smartTicket,
       lockedGroup: (smartTicket && smartTicket.valid && smartTicket.lockedGroup) ? smartTicket.lockedGroup : "",
-      smartLinkBlocked: false
+      smartLinkBlocked: false,
+      portalCtx: portalCtx,
+      centerStudent: null,
+      centerLookupCache: {},
+      centerAuthorizedPortal: false
     };
     if (smartTicket && smartTicket.valid && smartTicket.requireRegisteredCodeOnly) {
       runtimeState.requireRegisteredCode = true;
@@ -1346,6 +1398,349 @@ window.FAYROZ_EXAM_CONFIG = {
       });
     }
 
+    // =========================================================================
+    // 3.0) جسر الربط الذكي والمرن مع قاعدة بيانات السنتر (smart-center-saas)
+    //      يدعم 3 أوضاع: مفتوح (open) | مرن (flexible) | أكواد السنتر فقط (center_only)
+    //      + الدخول المباشر بضغطة واحدة من بوابة الطالب (report.html) + دعم تغيير الكود
+    // =========================================================================
+    function getCenterFirestore() {
+      try {
+        if (typeof firebase === "undefined" || !cfg.centerFirebaseConfig || !cfg.centerFirebaseConfig.apiKey) return null;
+        var appName = "fayroz_center_bridge_app";
+        var existing = firebase.apps.find(function (a) { return a.name === appName; });
+        var cApp = existing || firebase.initializeApp(cfg.centerFirebaseConfig, appName);
+        return cApp.firestore();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function resolveEffectiveCenterId() {
+      if (runtimeState.portalCtx && runtimeState.portalCtx.centerId) return String(runtimeState.portalCtx.centerId).trim();
+      var c = runtimeState.catalogDoc || {};
+      if (c.portalCenterId && String(c.portalCenterId).trim()) return String(c.portalCenterId).trim();
+      var b = runtimeState.brandingDoc || {};
+      if (b.centerId && String(b.centerId).trim()) return String(b.centerId).trim();
+      return (cfg.centerIntegration && cfg.centerIntegration.defaultCenterId) || "Y";
+    }
+
+    function resolveEffectiveCenterEntryMode() {
+      var c = runtimeState.catalogDoc || {};
+      var b = runtimeState.brandingDoc || {};
+      var exMode = String(c.centerEntryMode || "inherit").trim();
+      if (exMode === "open" || exMode === "flexible" || exMode === "center_only") return exMode;
+      if (b.centerIntegrationEnabled === false) return "open";
+      var gMode = String(b.centerEntryMode || (cfg.centerIntegration && cfg.centerIntegration.defaultEntryMode) || "flexible").trim();
+      if (gMode === "open" || gMode === "flexible" || gMode === "center_only") return gMode;
+      return "flexible";
+    }
+
+    function resolveCenterPortalBaseUrl() {
+      var b = runtimeState.brandingDoc || {};
+      var u = String(b.centerPortalBaseUrl || (cfg.centerIntegration && cfg.centerIntegration.portalBaseUrl) || "https://yahyaelziady-oss.github.io/Fayroz/").trim();
+      if (u && u.charAt(u.length - 1) !== "/") u += "/";
+      return u;
+    }
+
+    function lookupStudentInCenterDb(rawCode, explicitCenterId) {
+      var codeKey = normCodeKey(rawCode);
+      var cId = String(explicitCenterId || resolveEffectiveCenterId() || "").trim();
+      if (!codeKey || codeKey.length < 3 || !cId) return Promise.resolve(null);
+      var cacheKey = cId + "::" + codeKey;
+      if (Object.prototype.hasOwnProperty.call(runtimeState.centerLookupCache, cacheKey)) {
+        return Promise.resolve(runtimeState.centerLookupCache[cacheKey]);
+      }
+      var cdb = getCenterFirestore();
+      if (!cdb) return Promise.resolve(null);
+
+      function packStudent(docId, data, resolvedViaOldCode) {
+        var bc = normCodeKey((data && data.barcode) || docId);
+        var prevs = Array.isArray(data && data.previousCodes) ? data.previousCodes.map(normCodeKey).filter(Boolean) : [];
+        if (resolvedViaOldCode && prevs.indexOf(resolvedViaOldCode) === -1 && resolvedViaOldCode !== bc) prevs.push(resolvedViaOldCode);
+        var res = {
+          found: true,
+          centerId: cId,
+          barcode: bc,
+          studentName: String((data && data.student_name) || "").trim(),
+          gender: String((data && data.gender) || "").trim(),
+          groupId: String((data && data.group_id) || "").trim(),
+          groupName: String((data && data.group_name) || "").trim(),
+          centerUid: String((data && data.centerUid) || ("UID_" + cId + "_" + bc)),
+          previousCodes: prevs,
+          isSuspended: !!(data && data.is_suspended),
+          resolvedFromOldCode: resolvedViaOldCode || ""
+        };
+        runtimeState.centerLookupCache[cacheKey] = res;
+        runtimeState.centerLookupCache[cId + "::" + bc] = res;
+        return res;
+      }
+
+      return cdb.collection("centers").doc(cId).collection("students").doc(codeKey).get().then(function (snap) {
+        if (snap.exists) return packStudent(snap.id, snap.data() || {}, "");
+        // محاولة البحث في تحويلات الأكواد القديمة (بعد تغيير الكود من students.html)
+        return cdb.collection("centers").doc(cId).collection("code_redirects").doc(codeKey).get().then(function (rSnap) {
+          if (!rSnap.exists) {
+            runtimeState.centerLookupCache[cacheKey] = null;
+            return null;
+          }
+          var rd = rSnap.data() || {};
+          var nextCode = normCodeKey(rd.newCode || "");
+          if (!nextCode) {
+            runtimeState.centerLookupCache[cacheKey] = null;
+            return null;
+          }
+          return cdb.collection("centers").doc(cId).collection("students").doc(nextCode).get().then(function (snap2) {
+            if (snap2.exists) return packStudent(snap2.id, snap2.data() || {}, codeKey);
+            runtimeState.centerLookupCache[cacheKey] = null;
+            return null;
+          });
+        });
+      }).catch(function () {
+        return null;
+      });
+    }
+
+    function autoSelectExamGroupFromCenterStudent(cs) {
+      if (!cs) return;
+      var gSel = findGroupSelectEl();
+      if (!gSel || !gSel.options || gSel.options.length < 2) return;
+      if (runtimeState.lockedGroup) return;
+
+      var gNameNorm = normAr(cs.groupName || "");
+      var isFemale = cs.gender === "أنثى" || /بنات|انثي|انثى/.test(gNameNorm);
+      var isMale = cs.gender === "ذكر" || /اولاد|بنين|ذكر/.test(gNameNorm);
+
+      // 1) مطابقة بالاسم المباشر لو متطابق مع مجموعة في الامتحان
+      for (var i = 0; i < gSel.options.length; i++) {
+        var ov = gSel.options[i].value;
+        if (!ov || ov === "__other__") continue;
+        if (normAr(ov) === gNameNorm && gNameNorm) {
+          gSel.value = ov;
+          gSel.dispatchEvent(new Event("change", { bubbles: true }));
+          return;
+        }
+      }
+      // 2) مطابقة ذكية (بنات / أولاد)
+      for (var j = 0; j < gSel.options.length; j++) {
+        var ov2 = gSel.options[j].value;
+        if (!ov2 || ov2 === "__other__") continue;
+        var n2 = normAr(ov2);
+        if (isFemale && /بنات/.test(n2)) { gSel.value = ov2; gSel.dispatchEvent(new Event("change", { bubbles: true })); return; }
+        if (isMale && /اولاد|بنين/.test(n2)) { gSel.value = ov2; gSel.dispatchEvent(new Event("change", { bubbles: true })); return; }
+      }
+    }
+
+    function applyCenterStudentToForm(cs, lockFields) {
+      if (!cs || !cs.found) return;
+      runtimeState.centerStudent = cs;
+      var inputs = findStudentInputs();
+      if (inputs.nameEl && cs.studentName) {
+        inputs.nameEl.value = cs.studentName;
+        if (lockFields) {
+          inputs.nameEl.readOnly = true;
+          inputs.nameEl.classList.add("fz-locked-field");
+        }
+        inputs.nameEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (inputs.codeEl && cs.barcode) {
+        inputs.codeEl.value = cs.barcode;
+        inputs.codeEl.classList.remove("fz-code-error-ring");
+        if (lockFields) {
+          inputs.codeEl.readOnly = true;
+          inputs.codeEl.classList.add("fz-locked-field");
+        }
+        inputs.codeEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      runtimeState.activeStudentKey = cs.barcode;
+      runtimeState.activeStudentName = cs.studentName;
+      autoSelectExamGroupFromCenterStudent(cs);
+      setTimeout(function () { autoSelectExamGroupFromCenterStudent(cs); }, 650);
+      setTimeout(function () { autoSelectExamGroupFromCenterStudent(cs); }, 1400);
+    }
+
+    function renderCenterLookupPill(type, htmlText) {
+      var inputs = findStudentInputs();
+      var anchor = (inputs.codeEl && inputs.codeEl.parentNode) || (inputs.nameEl && inputs.nameEl.parentNode);
+      if (!anchor) return;
+      var el = document.getElementById("fzCenterLookupPill");
+      if (!htmlText) {
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        return;
+      }
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "fzCenterLookupPill";
+        anchor.appendChild(el);
+      }
+      el.className = type === "err" ? "fz-roster-err-pill" : "fz-roster-ok-pill";
+      if (type === "info") {
+        el.style.cssText = "background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;";
+      } else {
+        el.style.cssText = "";
+      }
+      el.innerHTML = htmlText;
+    }
+
+    function pushCenterMetaToSubmission() {
+      var cs = runtimeState.centerStudent;
+      if (!cs || !cs.found || !examId) return;
+      if (isTeacherStudentSim || (teacherMaster.active && teacherMaster.mode === "silent")) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      var resScr = document.getElementById("resultScreen");
+      var resVisible = !!(resScr && !resScr.classList.contains("hidden"));
+      if (!isExamActiveNow() && !resVisible) return;
+      if (typeof firebase === "undefined" || !firebase.apps.length) return;
+
+      captureActiveStudentIdentity();
+      var sKey = runtimeState.activeStudentKey || cs.barcode;
+      if (!sKey) return;
+      var fdb = firebase.firestore();
+      var docId = examId + "__" + sKey;
+      fdb.collection(cols.submissions).doc(docId).set({
+        centerId: cs.centerId,
+        centerUid: cs.centerUid,
+        centerStudentCode: cs.barcode,
+        centerPreviousCodes: cs.previousCodes || [],
+        centerGroupId: cs.groupId || "",
+        centerGroupName: cs.groupName || ""
+      }, { merge: true }).catch(function () {});
+    }
+
+    function mountBackToPortalButtonOnResult() {
+      var resScr = document.getElementById("resultScreen");
+      if (!resScr || resScr.classList.contains("hidden")) return;
+      var cs = runtimeState.centerStudent;
+      if (!cs || !cs.found) return;
+      if (document.getElementById("fzBackToPortalWrap")) return;
+      var base = resolveCenterPortalBaseUrl();
+      var backHref = base + "report.html?code=" + encodeURIComponent(cs.barcode) + "&c=" + encodeURIComponent(cs.centerId);
+      var wrap = document.createElement("div");
+      wrap.id = "fzBackToPortalWrap";
+      wrap.style.cssText = "margin:12px auto 6px;text-align:center;";
+      wrap.innerHTML = '<a href="' + escapeSafe(backHref) + '" style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;text-decoration:none;padding:10px 18px;border-radius:13px;font-weight:900;font-size:0.88rem;box-shadow:0 6px 16px rgba(37,99,235,0.28);">🏠 العودة إلى بوابة الطالب وولي الأمر</a>';
+      var anchor = document.getElementById("fzSafeExitBar");
+      if (anchor && anchor.parentNode === resScr) resScr.insertBefore(wrap, anchor);
+      else resScr.appendChild(wrap);
+    }
+
+    function setupCenterCodeBridgeUI() {
+      if (isTeacherStudentSim || teacherMaster.active) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+
+      var mode = resolveEffectiveCenterEntryMode();
+      var inputs = findStudentInputs();
+      if (!inputs.codeEl || !inputs.nameEl) return;
+
+      // 1) الدخول المباشر من بوابة الطالب (report.html)
+      if (runtimeState.portalCtx && runtimeState.portalCtx.code && !runtimeState.__fzPortalHydrated) {
+        runtimeState.__fzPortalHydrated = true;
+        renderCenterLookupPill("info", "⏳ جاري التحقق من بيانات الطالب من بوابة السنتر...");
+        lookupStudentInCenterDb(runtimeState.portalCtx.code, runtimeState.portalCtx.centerId).then(function (cs) {
+          if (!cs || !cs.found) {
+            renderCenterLookupPill("err", "⚠️ تعذّر قراءة بيانات الكود من السنتر — يمكنك كتابة بياناتك يدوياً.");
+            return;
+          }
+          if (cs.isSuspended) {
+            renderCenterLookupPill("err", "❄️ حساب الطالب مجمّد حالياً بالسنتر — يرجى التواصل مع الأستاذ.");
+            return;
+          }
+          runtimeState.centerAuthorizedPortal = true;
+          applyCenterStudentToForm(cs, true);
+          var base = resolveCenterPortalBaseUrl();
+          var backHref = base + "report.html?code=" + encodeURIComponent(cs.barcode) + "&c=" + encodeURIComponent(cs.centerId);
+          var oldNote = cs.resolvedFromOldCode ? (' <span style="opacity:0.85;">(تم تحديث الكود القديم تلقائياً)</span>') : "";
+          renderCenterLookupPill("ok",
+            '🎓 <strong>دخول مباشر من بوابة السنتر:</strong> ' + escapeSafe(cs.studentName) +
+            (cs.groupName ? (' — ' + escapeSafe(cs.groupName)) : '') + oldNote +
+            ' &nbsp;<a href="' + escapeSafe(backHref) + '" style="color:#0369a1;text-decoration:underline;">↩️ رجوع للبوابة</a>'
+          );
+          // إزالة حظر الرابط الذكي إن كان قد ظهر قبل اكتمال التحقق من البوابة
+          var slBlk = document.getElementById("fzSmartLinkBlockOverlay");
+          if (slBlk && slBlk.parentNode && runtimeState.catalogDoc && runtimeState.catalogDoc.portalVisibility && runtimeState.catalogDoc.portalVisibility !== "hidden") {
+            slBlk.parentNode.removeChild(slBlk);
+            runtimeState.smartLinkBlocked = false;
+          }
+        });
+        return;
+      }
+
+      // 2) الدخول اليدوي على رابط الامتحان (بحسب الوضع المرن: open / flexible / center_only)
+      if (mode === "open") {
+        if (!runtimeState.requireRegisteredCode && inputs.nameEl && inputs.nameEl.classList.contains("fz-locked-field") && !getApprovedSiblingPass()) {
+          inputs.nameEl.readOnly = false;
+          inputs.nameEl.classList.remove("fz-locked-field");
+        }
+        renderCenterLookupPill("", "");
+        return;
+      }
+
+      if (mode === "center_only" && !inputs.nameEl.value.trim()) {
+        inputs.nameEl.readOnly = true;
+        inputs.nameEl.placeholder = "اكتب كودك في السنتر أولاً ليظهر اسمك تلقائياً...";
+      }
+
+      var debounceId = null;
+      function triggerCenterLookupNow() {
+        var curMode = resolveEffectiveCenterEntryMode();
+        if (curMode === "open") return;
+        var raw = (inputs.codeEl.value || "").trim();
+        var clean = normCodeKey(raw);
+        if (clean.length < 4) {
+          runtimeState.centerStudent = null;
+          if (curMode === "center_only") {
+            inputs.nameEl.readOnly = true;
+            inputs.nameEl.classList.remove("fz-locked-field");
+            renderCenterLookupPill("info", "🔐 أدخل كودك المسجّل في السنتر (4 أو 6 خانات) ليظهر اسمك تلقائياً.");
+          } else {
+            inputs.nameEl.readOnly = false;
+            inputs.nameEl.classList.remove("fz-locked-field");
+            renderCenterLookupPill("", "");
+          }
+          return;
+        }
+        lookupStudentInCenterDb(clean).then(function (cs) {
+          if (normCodeKey(inputs.codeEl.value) !== clean) return;
+          if (cs && cs.found) {
+            if (cs.isSuspended) {
+              runtimeState.centerStudent = cs;
+              renderCenterLookupPill("err", "❄️ حساب الطالب (" + escapeSafe(cs.studentName) + ") مجمّد حالياً بالسنتر.");
+              return;
+            }
+            applyCenterStudentToForm(cs, curMode === "center_only");
+            var upMsg = cs.resolvedFromOldCode ? (" (كودك المحدّث: " + escapeSafe(cs.barcode) + ")") : "";
+            renderCenterLookupPill("ok", "✅ تم التعرف على طالب السنتر: <strong>" + escapeSafe(cs.studentName) + "</strong>" + (cs.groupName ? (" (" + escapeSafe(cs.groupName) + ")") : "") + upMsg + " — ستُربط درجتك بصفحتك تلقائياً.");
+          } else {
+            runtimeState.centerStudent = null;
+            if (curMode === "center_only") {
+              inputs.nameEl.value = "";
+              inputs.nameEl.readOnly = true;
+              inputs.nameEl.classList.remove("fz-locked-field");
+              renderCenterLookupPill("err", "🔐 هذا الكود غير مسجّل في منظومة السنتر! أدخل كودك الصحيح من الكارنيه.");
+            } else {
+              // الوضع المرن: لا يمنع الطالب الخارجي!
+              inputs.nameEl.readOnly = false;
+              inputs.nameEl.classList.remove("fz-locked-field");
+              renderCenterLookupPill("", "");
+            }
+          }
+        });
+      }
+
+      if (!inputs.codeEl.__fzCenterBridgeWired) {
+        inputs.codeEl.__fzCenterBridgeWired = true;
+        inputs.codeEl.addEventListener("input", function () {
+          clearTimeout(debounceId);
+          debounceId = setTimeout(triggerCenterLookupNow, 420);
+        });
+        inputs.codeEl.addEventListener("blur", triggerCenterLookupNow);
+      }
+      if ((inputs.codeEl.value || "").trim().length >= 4) {
+        triggerCenterLookupNow();
+      } else if (mode === "center_only") {
+        renderCenterLookupPill("info", "🔐 هذا الاختبار مخصّص لطلاب السنتر — اكتب كودك من الكارنيه ليظهر اسمك تلقائياً.");
+      }
+    }
+
     function attachDuplicateCodeGuard() {
       var startBtn = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');
       if (!startBtn || startBtn.__fzDupGuarded) return;
@@ -1404,6 +1799,73 @@ window.FAYROZ_EXAM_CONFIG = {
             showAlertModal("⚠️ اختر مجموعتك الرسمية أولاً", "من فضلك اختر مجموعتك من القائمة (<strong>" + escapeSafe(runtimeState.officialGroups.join(" / ")) + "</strong>) قبل بدء الاختبار.", "حسناً — اختيار المجموعة", true, function () { try { gSel.focus(); } catch (ex) {} });
             return;
           }
+        }
+
+        // 0.5) التحقق من كود السنتر (في وضع center_only إلزامي، وفي وضع flexible ربط ذكي بدون منع الخارجيين)
+        var activeCenterMode = resolveEffectiveCenterEntryMode();
+        if (activeCenterMode === "center_only") {
+          var enteredCodeForCenter = normCodeKey(inputs.codeEl.value);
+          var cachedCenterStu = runtimeState.centerStudent && (
+            runtimeState.centerStudent.barcode === enteredCodeForCenter ||
+            (Array.isArray(runtimeState.centerStudent.previousCodes) && runtimeState.centerStudent.previousCodes.indexOf(enteredCodeForCenter) !== -1)
+          ) ? runtimeState.centerStudent : null;
+
+          if (!enteredCodeForCenter || enteredCodeForCenter.length < 3) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            inputs.codeEl.classList.add("fz-code-error-ring");
+            playWarningBeep();
+            showAlertModal(
+              "🔐 كود السنتر مطلوب للدخول!",
+              "هذا الاختبار مفعّل بوضع <strong>«أكواد السنتر فقط»</strong>.<br/>يرجى كتابة كودك الشخصي المسجّل في الكارنيه (4 أو 6 خانات) ليظهر اسمك تلقائياً.",
+              "✏️ إدخال الكود",
+              true,
+              function () { inputs.codeEl.focus(); }
+            );
+            return;
+          }
+
+          if (!cachedCenterStu) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            var origBtnTxtC = startBtn.textContent;
+            startBtn.disabled = true;
+            startBtn.textContent = "⏳ جاري التحقق من كود السنتر...";
+            lookupStudentInCenterDb(enteredCodeForCenter).then(function (csRes) {
+              startBtn.disabled = false;
+              startBtn.textContent = origBtnTxtC;
+              if (csRes && csRes.found) {
+                if (csRes.isSuspended) {
+                  playWarningBeep();
+                  showAlertModal("❄️ حساب مجمّد", "حساب الطالب (<strong>" + escapeSafe(csRes.studentName) + "</strong>) مجمّد حالياً في السنتر. يرجى التواصل مع الأستاذ.", "حسناً", true);
+                  return;
+                }
+                applyCenterStudentToForm(csRes, true);
+                renderCenterLookupPill("ok", "✅ تم التحقق من طالب السنتر: <strong>" + escapeSafe(csRes.studentName) + "</strong>");
+                setTimeout(function () { startBtn.click(); }, 60);
+              } else {
+                inputs.codeEl.classList.add("fz-code-error-ring");
+                playWarningBeep();
+                showAlertModal(
+                  "🔐 الكود غير مسجّل في السنتر!",
+                  "الكود (<strong>" + escapeSafe(inputs.codeEl.value.trim()) + "</strong>) غير موجود في قاعدة بيانات السنتر.<br/>تأكد من الكود المكتوب على الكارنيه الخاص بك أو تواصل مع الأستاذ.",
+                  "✏️ تصحيح الكود",
+                  true,
+                  function () { inputs.codeEl.focus(); }
+                );
+              }
+            });
+            return;
+          }
+
+          if (cachedCenterStu.isSuspended) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            playWarningBeep();
+            showAlertModal("❄️ حساب مجمّد", "حساب الطالب (<strong>" + escapeSafe(cachedCenterStu.studentName) + "</strong>) مجمّد حالياً في السنتر. يرجى التواصل مع الأستاذ.", "حسناً", true);
+            return;
+          }
+          applyCenterStudentToForm(cachedCenterStu, true);
         }
 
         // 1) التحقق من وضع «الكود المسجّل فقط» وجلب الاسم تلقائياً
@@ -4124,6 +4586,8 @@ window.FAYROZ_EXAM_CONFIG = {
           } catch (e) {}
           setTimeout(pushDeviceTelemetryToCloud, 1500);
           setTimeout(pushDeviceTelemetryToCloud, 4000);
+          setTimeout(pushCenterMetaToSubmission, 1600);
+          setTimeout(pushCenterMetaToSubmission, 4200);
         });
       }
 
@@ -4397,8 +4861,11 @@ window.FAYROZ_EXAM_CONFIG = {
       renderTierEncouragementBanner(resScr, resInfoForLock);
       setTimeout(attachStudentPhotoBtnToDefaultCert, 600);
 
-      // تحديث بصمة الجهاز بعد التسليم
+      // تحديث بصمة الجهاز وبيانات ربط السنتر بعد التسليم
       setTimeout(pushDeviceTelemetryToCloud, 1200);
+      setTimeout(pushCenterMetaToSubmission, 900);
+      setTimeout(pushCenterMetaToSubmission, 2600);
+      setTimeout(mountBackToPortalButtonOnResult, 500);
 
       var b = runtimeState.brandingDoc || {};
       var activeId = (b.activeCustomCertId && String(b.activeCustomCertId).trim()) || "";
@@ -5112,7 +5579,8 @@ window.FAYROZ_EXAM_CONFIG = {
             var resShowingNow = !!(resScrCheck && !resScrCheck.classList.contains("hidden"));
             if (!resShowingNow) {
               var tkt = runtimeState.smartTicket;
-              if (d.requireSmartLink === true) {
+              var allowedViaPortal = !!(runtimeState.portalCtx && runtimeState.portalCtx.code && d.portalVisibility && d.portalVisibility !== "hidden");
+              if (d.requireSmartLink === true && !allowedViaPortal) {
                 if (!tkt || tkt.expired) {
                   showSmartLinkBlockOverlay({ kind: (tkt && tkt.expired) ? "expired" : "direct", msg: (tkt && tkt.expired) ? "" : (d.smartLinkBlockMsg || "") });
                 } else if (tkt.examId && examId && tkt.examId !== examId) {
@@ -5158,6 +5626,7 @@ window.FAYROZ_EXAM_CONFIG = {
 
           runtimeState.catalogReady = true;
           loadOfficialGroupsForGrade(gradeId);
+          setupCenterCodeBridgeUI();
           tryUnlockStartBtn(false);
         }
 
@@ -5246,6 +5715,7 @@ window.FAYROZ_EXAM_CONFIG = {
           }
           applyExamColorTheme();
           applyScopedAnnouncement();
+          setupCenterCodeBridgeUI();
           setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 500);
           applyStudentWaButtonPolicy();
           setTimeout(renderCustomCertificateForStudentOnResult, 700);

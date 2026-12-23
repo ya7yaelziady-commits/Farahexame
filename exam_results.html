@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=14"></script>
+  <script src="exam-config.js?v=15"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3293,7 +3293,7 @@
         <button type="button" class="cp-tab-btn active" data-cptab="basic">⚡ الحالة والوقت</button>
         <button type="button" class="cp-tab-btn" data-cptab="msgcert">📢 الرسالة والشهادة</button>
         <button type="button" class="cp-tab-btn" data-cptab="security">🛡️ الحماية والجدولة</button>
-        <button type="button" class="cp-tab-btn" data-cptab="category">📂 التصنيف والنقل</button>
+        <button type="button" class="cp-tab-btn" data-cptab="category">🏫 البوابة والتصنيف</button>
       </div>
 
       <!-- تبويب 1: الحالة والوقت والأسئلة والخلط العشوائي -->
@@ -3573,8 +3573,60 @@
         </div>
       </div>
 
-      <!-- تبويب 4: التصنيف والنقل والنسخ -->
+      <!-- تبويب 4: بوابة الطالب والربط بالسنتر والتصنيف -->
       <div id="cpTab_category" class="cp-tab-panel hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="cp-box" style="background:#f0fdfa; border-color:#5eead4;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <label style="color:#0f766e;">🏫 الظهور في صفحة الطالب ونظام الدخول بالأكواد (مرونة كاملة):</label>
+            <span id="cpPortalVisBadge" class="badge b-soft">🙈 مخفي عن البوابة</span>
+          </div>
+
+          <div>
+            <div style="font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:3px;">1) نظام الدخول بالأكواد لهذا الامتحان:</div>
+            <select id="cpCenterEntryModeSel" class="input" style="padding:7px 10px; font-size:0.83rem;">
+              <option value="inherit">🔄 اتباع الإعداد العام للنظام (من بيانات المعلم)</option>
+              <option value="flexible">✨ مرن (أكواد السنتر + مفتوح لغير المسجّلين معاً)</option>
+              <option value="open">🌐 مفتوح للجميع (بدون أكواد السنتر — يكتب اسمه فقط)</option>
+              <option value="center_only">🔐 أكواد السنتر فقط (إلزامي — يمنع أي دخول بدون كود سنتر)</option>
+            </select>
+          </div>
+
+          <div>
+            <div style="font-size:0.75rem; font-weight:800; color:#334155; margin-bottom:3px;">2) 🌐 الظهور في بوابة الطالب وولي الأمر (report.html):</div>
+            <select id="cpPortalVisSel" class="input" style="padding:7px 10px; font-size:0.83rem;">
+              <option value="hidden">🙈 مخفي عن صفحة الطالب (الدخول بالرابط المباشر فقط)</option>
+              <option value="grade">🎓 ظاهر لكل طلاب هذا الصف الدراسي في السنتر</option>
+              <option value="groups">👥 ظاهر لمجموعة أو مجموعات محددة من مجموعاتك الفعلية</option>
+              <option value="students">🎯 ظاهر لطالب أو طلاب محددين بالأكواد فقط</option>
+            </select>
+          </div>
+
+          <div id="cpPortalGroupsWrap" class="hidden" style="background:#fff; border:1.5px solid #99f6e4; border-radius:11px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:0.76rem; font-weight:900; color:#0f766e;">اختر المجموعات من قاعدة بيانات السنتر (مربوطة بالمعرّف الثابت حتى لو غيّرت اسم المجموعة):</span>
+              <button type="button" id="cpRefreshCenterGroupsBtn" class="btn btn-soft btn-sm" style="padding:3px 8px; font-size:0.72rem;">🔄 تحديث المجموعات</button>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.74rem; font-weight:800; color:#475569; cursor:pointer;">
+              <input type="checkbox" id="cpPortalShowAllCenterGroupsChk" style="width:14px;height:14px;accent-color:#0f766e;" />
+              <span>عرض جميع مجموعات السنتر (وليس مجموعات هذا الصف فقط)</span>
+            </label>
+            <div id="cpPortalGroupsChecklist" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); gap:5px; max-height:155px; overflow-y:auto;"></div>
+          </div>
+
+          <div id="cpPortalStudentsWrap" class="hidden" style="background:#fff; border:1.5px solid #99f6e4; border-radius:11px; padding:8px 10px; display:flex; flex-direction:column; gap:5px;">
+            <div style="font-size:0.76rem; font-weight:900; color:#0f766e;">🎯 أكواد الطلاب المستهدفين (اكتب كل كود في سطر أو افصل بينهم بفاصلة):</div>
+            <textarea id="cpPortalStudentsInput" style="min-height:64px; margin-bottom:0; font-size:0.82rem; direction:ltr; text-align:left;" placeholder="48K19M, 12A34B&#10;أو كل كود في سطر"></textarea>
+          </div>
+
+          <div class="cp-inline" style="justify-content:space-between; padding-top:4px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:0.74rem; font-weight:800; color:#475569;">معرّف السنتر (اختياري):</span>
+              <input type="text" id="cpPortalCenterIdInput" class="input" dir="ltr" style="width:86px; text-align:center; padding:4px 8px; font-size:0.8rem;" placeholder="الافتراضي" title="اتركه فارغاً لاستخدام السنتر المربوط في الإعدادات العامة" />
+            </div>
+            <button id="saveExamPortalSettingsBtn" type="button" class="btn btn-success btn-sm">💾 حفظ إعدادات البوابة والأكواد</button>
+          </div>
+        </div>
+
         <div class="cp-box">
           <label>📂 نقل سريع للترم والوحدة داخل نفس الصف:</label>
           <div class="sched-grid">
@@ -4296,6 +4348,32 @@
             <option value="legacy_with_score">📝 إرسال رسالة بالدرجة (الوضع القديم — قابل للتعديل)</option>
           </select>
           <div style="font-size:0.73rem; color:#475569; font-weight:700; margin-top:4px;">يُطبّق تلقائياً على جميع امتحاناتك القديمة والجديدة لمنع الطلاب من تعديل الدرجة في رسالة الواتس.</div>
+        </div>
+
+        <div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:12px; padding:10px 11px; display:flex; flex-direction:column; gap:7px;">
+          <div style="font-size:0.83rem; font-weight:900; color:#1e3a8a;">🏫 ربط منظومة السنتر وبوابة الطالب (يدعم تعدد السناتر):</div>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:800; color:#1e3a8a; cursor:pointer;">
+            <input type="checkbox" id="idCenterEnabledChk" checked style="width:16px;height:16px;accent-color:#2563eb;" />
+            <span>تفعيل الربط المباشر بأكواد السنتر وبوابة الطالب (report.html)</span>
+          </label>
+          <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px;">
+            <div>
+              <label for="idCenterIdInput" style="display:block; font-size:0.73rem; font-weight:800; color:#334155; margin-bottom:2px;">معرّف السنتر (ID):</label>
+              <input type="text" id="idCenterIdInput" class="input" dir="ltr" style="text-align:center; padding:6px 8px; font-size:0.84rem;" placeholder="Y" />
+            </div>
+            <div>
+              <label for="idCenterPortalUrlInput" style="display:block; font-size:0.73rem; font-weight:800; color:#334155; margin-bottom:2px;">رابط بوابة السنتر:</label>
+              <input type="url" id="idCenterPortalUrlInput" class="input" dir="ltr" style="text-align:left; padding:6px 8px; font-size:0.78rem;" placeholder="https://yahyaelziady-oss.github.io/Fayroz/" />
+            </div>
+          </div>
+          <div>
+            <label for="idCenterEntryModeSelect" style="display:block; font-size:0.75rem; font-weight:900; color:#1e3a8a; margin-bottom:3px;">🎛️ نظام الدخول الافتراضي للطلاب (ويمكن تخصيص كل امتحان مستقلاً):</label>
+            <select id="idCenterEntryModeSelect" class="input" style="padding:7px 9px; font-size:0.81rem;">
+              <option value="flexible">✨ مرن: أكواد السنتر + مفتوح للخارجيين معاً (موصى به)</option>
+              <option value="open">🌐 مفتوح للجميع (بدون إلزام كود السنتر)</option>
+              <option value="center_only">🔐 أكواد السنتر فقط (إلزامي على الجميع)</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -7274,7 +7352,8 @@
         const st = getExamLiveStatus(selectedEx);
         const qBadge = document.getElementById("quickStatusBadge");
         qBadge.className = "badge " + st.cls;
-        qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}`;
+        const pVisTxt = (selectedEx.portalVisibility && selectedEx.portalVisibility !== "hidden") ? " • 🏫 على البوابة" : "";
+        qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}${pVisTxt}`;
         qBadge.classList.remove("hidden");
         quickBar.classList.remove("hidden");
         if (examControlModal.classList.contains("hidden")) {
@@ -7463,6 +7542,7 @@
         cpTermEl.value = cat.termId;
         populateCpUnitSelect(ex.gradeId || activeGradeId, cat.termId, cat.unitId);
       }
+      if (typeof syncExamPortalControlFields === "function") syncExamPortalControlFields(ex);
     }
 
     const examControlModal = document.getElementById("examControlModal");
@@ -7555,6 +7635,177 @@
       updateSelectedExamCatalog(
         { termId, termName, unitId, unitName: uObj ? uObj.label : unitId },
         `📂 تم نقل الاختبار إلى (${termName} — ${unitId}) بنجاح!`
+      );
+    });
+
+    // ================= جسر بوابة الطالب ومجموعات السنتر الحقيقية =================
+    let centerGroupsCache = [];
+    let centerGroupsLoadedForId = "";
+
+    function getCenterDbCompat() {
+      try {
+        if (typeof firebase === "undefined" || !CFG.centerFirebaseConfig || !CFG.centerFirebaseConfig.apiKey) return null;
+        const appName = "fayroz_center_bridge_app";
+        const existing = firebase.apps.find(a => a.name === appName);
+        const cApp = existing || firebase.initializeApp(CFG.centerFirebaseConfig, appName);
+        return cApp.firestore();
+      } catch (e) { return null; }
+    }
+
+    function detectGradeIdFromCenterGroupName(rawName) {
+      const arNums = "٠١٢٣٤٥٦٧٨٩";
+      const s = String(rawName || "")
+        .replace(/[٠-٩]/g, d => String(arNums.indexOf(d)))
+        .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+        .replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (!s) return "";
+      if (/\bprim4\b|(?:4|رابع|رابعه)\s*(?:ابتدائي|ب\b)/.test(s)) return "prim4";
+      if (/\bprim5\b|(?:5|خامس|خامسه)\s*(?:ابتدائي|ب\b)/.test(s)) return "prim5";
+      if (/\bprim6\b|(?:6|سادس|سادسه)\s*(?:ابتدائي|ب\b)/.test(s)) return "prim6";
+      if (/\bprep1\b|(?:1|اول|اولي)\s*(?:ع(?:\b|\s|$)|اعدادي)/.test(s)) return "prep1";
+      if (/\bprep2\b|(?:2|ثاني|ثانيه|تاني|تانيه)\s*(?:ع(?:\b|\s|$)|اعدادي)/.test(s)) return "prep2";
+      if (/\bprep3\b|(?:3|ثالث|ثالثه|تالت|تالته)\s*(?:ع(?:\b|\s|$)|اعدادي)/.test(s)) return "prep3";
+      if (/\bsec1\b|(?:1|اول|اولي)\s*(?:ث(?:\b|\s|$)|ثانوي)/.test(s)) return "sec1";
+      if (/\bsec2\b|(?:2|ثاني|ثانيه|تاني|تانيه)\s*(?:ث(?:\b|\s|$)|ثانوي)/.test(s)) return "sec2";
+      if (/\bsec3\b|(?:3|ثالث|ثالثه|تالت|تالته)\s*(?:ث(?:\b|\s|$)|ثانوي)/.test(s)) return "sec3";
+      return "";
+    }
+
+    function getActiveLinkedCenterId(ex) {
+      if (ex && ex.portalCenterId && String(ex.portalCenterId).trim()) return String(ex.portalCenterId).trim();
+      return (brandingConfig.centerId && String(brandingConfig.centerId).trim()) ||
+             (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "Y";
+    }
+
+    async function loadCenterGroupsForPortal(force = false, explicitCenterId = "") {
+      const cId = String(explicitCenterId || getActiveLinkedCenterId(catalogById[activeExamId])).trim();
+      if (!cId) return [];
+      if (!force && centerGroupsLoadedForId === cId && centerGroupsCache.length) return centerGroupsCache;
+      const cdb = getCenterDbCompat();
+      if (!cdb) return [];
+      try {
+        const snap = await cdb.collection("centers").doc(cId).collection("groups").get();
+        const list = [];
+        snap.forEach((d) => {
+          const gd = d.data() || {};
+          const gName = gd.group_name || gd.name || d.id;
+          const resolvedGrade = (gd.exam_grade_id && GRADES_MAP[gd.exam_grade_id])
+            ? gd.exam_grade_id
+            : detectGradeIdFromCenterGroupName(gName);
+          list.push({ id: d.id, name: gName, gradeId: resolvedGrade });
+        });
+        list.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+        centerGroupsCache = list;
+        centerGroupsLoadedForId = cId;
+        renderPortalGroupsChecklist(catalogById[activeExamId]);
+        return list;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderPortalGroupsChecklist(ex) {
+      const box = document.getElementById("cpPortalGroupsChecklist");
+      if (!box) return;
+      const showAll = document.getElementById("cpPortalShowAllCenterGroupsChk")?.checked;
+      const targetGid = (ex && ex.gradeId) || activeGradeId || "";
+      const selectedIds = new Set(Array.isArray(ex && ex.portalTargetGroupIds) ? ex.portalTargetGroupIds : []);
+
+      let list = centerGroupsCache.slice();
+      if (!showAll && targetGid) {
+        const matched = list.filter(g => !g.gradeId || g.gradeId === targetGid || selectedIds.has(g.id));
+        if (matched.length) list = matched;
+      }
+      if (!list.length) {
+        box.innerHTML = `<div style="grid-column:1/-1;font-size:0.76rem;color:#64748b;font-weight:700;padding:6px;text-align:center;">لا توجد مجموعات محمّلة من السنتر (${escapeHtml(getActiveLinkedCenterId(ex))}) — اضغط «🔄 تحديث المجموعات».</div>`;
+        return;
+      }
+      box.innerHTML = list.map((g) => {
+        const chk = selectedIds.has(g.id) ? "checked" : "";
+        const grTag = g.gradeId && GRADES_MAP[g.gradeId] ? ` <span style="color:#0284c7;font-size:0.68rem;">(${escapeHtml(GRADES_MAP[g.gradeId].shortName || g.gradeId)})</span>` : "";
+        return `<label class="gr-stu-chk-item"><input type="checkbox" class="cp-portal-grp-chk" value="${escapeHtml(g.id)}" data-gname="${escapeHtml(g.name)}" ${chk} /><span>${escapeHtml(g.name)}${grTag}</span></label>`;
+      }).join("");
+    }
+
+    function updatePortalVisSubUI() {
+      const v = document.getElementById("cpPortalVisSel")?.value || "hidden";
+      document.getElementById("cpPortalGroupsWrap")?.classList.toggle("hidden", v !== "groups");
+      document.getElementById("cpPortalStudentsWrap")?.classList.toggle("hidden", v !== "students");
+      const badge = document.getElementById("cpPortalVisBadge");
+      if (badge) {
+        const map = {
+          hidden: { t: "🙈 مخفي عن البوابة", c: "b-soft" },
+          grade: { t: "🎓 ظاهر لكل الصف", c: "b-open" },
+          groups: { t: "👥 ظاهر لمجموعات محددة", c: "b-react" },
+          students: { t: "🎯 ظاهر لطلاب محددين", c: "b-sched" }
+        };
+        const info = map[v] || map.hidden;
+        badge.textContent = info.t;
+        badge.className = "badge " + info.c;
+      }
+      if (v === "groups") loadCenterGroupsForPortal(false, document.getElementById("cpPortalCenterIdInput")?.value.trim());
+    }
+
+    function syncExamPortalControlFields(ex) {
+      if (!ex) return;
+      const modeSel = document.getElementById("cpCenterEntryModeSel");
+      const visSel = document.getElementById("cpPortalVisSel");
+      const stuInp = document.getElementById("cpPortalStudentsInput");
+      const cidInp = document.getElementById("cpPortalCenterIdInput");
+      if (modeSel) modeSel.value = ex.centerEntryMode || "inherit";
+      if (visSel) visSel.value = ex.portalVisibility || "hidden";
+      if (stuInp) stuInp.value = Array.isArray(ex.portalTargetStudentCodes) ? ex.portalTargetStudentCodes.join(", ") : "";
+      if (cidInp) {
+        cidInp.value = ex.portalCenterId || "";
+        cidInp.placeholder = (brandingConfig.centerId || "Y");
+      }
+      updatePortalVisSubUI();
+      renderPortalGroupsChecklist(ex);
+    }
+
+    document.getElementById("cpPortalVisSel")?.addEventListener("change", updatePortalVisSubUI);
+    document.getElementById("cpPortalShowAllCenterGroupsChk")?.addEventListener("change", () => renderPortalGroupsChecklist(catalogById[activeExamId]));
+    document.getElementById("cpRefreshCenterGroupsBtn")?.addEventListener("click", async () => {
+      const cId = (document.getElementById("cpPortalCenterIdInput")?.value || "").trim() || getActiveLinkedCenterId(catalogById[activeExamId]);
+      const list = await loadCenterGroupsForPortal(true, cId);
+      showToast(list.length ? `✅ تم تحديث ${list.length} مجموعة من السنتر (${cId})` : `⚠️ لم يتم العثور على مجموعات في السنتر (${cId})`, list.length ? "success" : "warn");
+    });
+
+    document.getElementById("saveExamPortalSettingsBtn")?.addEventListener("click", () => {
+      const centerEntryMode = document.getElementById("cpCenterEntryModeSel")?.value || "inherit";
+      const portalVisibility = document.getElementById("cpPortalVisSel")?.value || "hidden";
+      const portalCenterId = (document.getElementById("cpPortalCenterIdInput")?.value || "").trim();
+
+      const grpChks = Array.from(document.querySelectorAll(".cp-portal-grp-chk:checked"));
+      const portalTargetGroupIds = grpChks.map(el => el.value).filter(Boolean);
+      const portalTargetGroupNames = grpChks.map(el => el.getAttribute("data-gname") || "").filter(Boolean);
+
+      const rawCodes = (document.getElementById("cpPortalStudentsInput")?.value || "")
+        .split(/[\n,،;\s]+/)
+        .map(c => normalizeCodeKey(c))
+        .filter(Boolean);
+      const portalTargetStudentCodes = Array.from(new Set(rawCodes));
+
+      if (portalVisibility === "groups" && !portalTargetGroupIds.length) {
+        showToast("⚠️ اختر مجموعة واحدة على الأقل من مجموعات السنتر أولاً!", "warn");
+        return;
+      }
+      if (portalVisibility === "students" && !portalTargetStudentCodes.length) {
+        showToast("⚠️ اكتب كود طالب واحد على الأقل أولاً!", "warn");
+        return;
+      }
+
+      const modeLabels = { inherit: "الافتراضي العام", flexible: "مرن (سنتر + مفتوح)", open: "مفتوح للجميع", center_only: "أكواد السنتر فقط" };
+      updateSelectedExamCatalog(
+        {
+          centerEntryMode,
+          portalVisibility,
+          portalTargetGroupIds,
+          portalTargetGroupNames,
+          portalTargetStudentCodes,
+          portalCenterId
+        },
+        `🏫 تم حفظ إعدادات البوابة (${portalVisibility === "hidden" ? "مخفي" : "منشور"}) ونظام الدخول (${modeLabels[centerEntryMode] || centerEntryMode}) بنجاح!`
       );
     });
 
@@ -10417,6 +10668,10 @@
       document.getElementById("idTeacherPhoneInput").value = getTeacherPhone();
       document.getElementById("idHeroSubtitleInput").value = brandingConfig.heroSubtitle || "";
       document.getElementById("idStudentWaModeSelect").value = brandingConfig.studentWaButtonMode || "confirm_no_score";
+      document.getElementById("idCenterEnabledChk").checked = (brandingConfig.centerIntegrationEnabled !== false);
+      document.getElementById("idCenterIdInput").value = brandingConfig.centerId || (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "Y";
+      document.getElementById("idCenterPortalUrlInput").value = brandingConfig.centerPortalBaseUrl || (CFG.centerIntegration && CFG.centerIntegration.portalBaseUrl) || "https://yahyaelziady-oss.github.io/Fayroz/";
+      document.getElementById("idCenterEntryModeSelect").value = brandingConfig.centerEntryMode || (CFG.centerIntegration && CFG.centerIntegration.defaultEntryMode) || "flexible";
       identityModal.classList.remove("hidden");
     });
     document.getElementById("closeIdentityBtn").addEventListener("click", () => identityModal.classList.add("hidden"));
@@ -10426,6 +10681,10 @@
       document.getElementById("idTeacherPhoneInput").value = CFG.teacherPhoneDisplay || "01004999884";
       document.getElementById("idHeroSubtitleInput").value = "";
       document.getElementById("idStudentWaModeSelect").value = "confirm_no_score";
+      document.getElementById("idCenterEnabledChk").checked = true;
+      document.getElementById("idCenterIdInput").value = (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "Y";
+      document.getElementById("idCenterPortalUrlInput").value = (CFG.centerIntegration && CFG.centerIntegration.portalBaseUrl) || "https://yahyaelziady-oss.github.io/Fayroz/";
+      document.getElementById("idCenterEntryModeSelect").value = "flexible";
       showToast("↩️ تم تعبئة البيانات الافتراضية — اضغط «حفظ» لتطبيقها", "info");
     });
     document.getElementById("saveIdentityBtn").addEventListener("click", async () => {
@@ -10435,6 +10694,10 @@
       const phoneVal = document.getElementById("idTeacherPhoneInput").value.trim();
       const heroVal = document.getElementById("idHeroSubtitleInput").value.trim();
       const waModeVal = document.getElementById("idStudentWaModeSelect").value || "confirm_no_score";
+      const centerEnabledVal = document.getElementById("idCenterEnabledChk").checked;
+      const centerIdVal = (document.getElementById("idCenterIdInput").value || "").trim() || "Y";
+      const centerPortalUrlVal = (document.getElementById("idCenterPortalUrlInput").value || "").trim() || "https://yahyaelziady-oss.github.io/Fayroz/";
+      const centerEntryModeVal = document.getElementById("idCenterEntryModeSelect").value || "flexible";
       if (brandVal.length < 2 || teacherVal.length < 2) {
         showToast("⚠️ يرجى كتابة اسم المنظومة واسم المعلم بشكل صحيح.", "warn");
         return;
@@ -10448,10 +10711,15 @@
           teacherPhone: phoneVal,
           heroSubtitle: heroVal,
           studentWaButtonMode: waModeVal,
+          centerIntegrationEnabled: centerEnabledVal,
+          centerId: centerIdVal,
+          centerPortalBaseUrl: centerPortalUrlVal,
+          centerEntryMode: centerEntryModeVal,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         await db.collection(COLS.settings).doc("branding_v1").set(patch, { merge: true });
-        brandingConfig = { ...brandingConfig, brandName: brandVal, teacherName: teacherVal, teacherPhone: phoneVal, heroSubtitle: heroVal, studentWaButtonMode: waModeVal };
+        brandingConfig = { ...brandingConfig, brandName: brandVal, teacherName: teacherVal, teacherPhone: phoneVal, heroSubtitle: heroVal, studentWaButtonMode: waModeVal, centerIntegrationEnabled: centerEnabledVal, centerId: centerIdVal, centerPortalBaseUrl: centerPortalUrlVal, centerEntryMode: centerEntryModeVal };
+        loadCenterGroupsForPortal(true);
         applyDashboardIdentity();
         showToast("✅ تم حفظ وتحديث بيانات المعلم والواجهة على كل الامتحانات!", "success");
         identityModal.classList.add("hidden");
