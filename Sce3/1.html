@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الامتحان الشامل المتدرج — الباب الرابع (الكيمياء الكهربية) | الصف الثالث الثانوي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../exam-config.js?v=21" onerror="(function(){var s=document.createElement('script');s.src='exam-config.js?v=21';document.head.appendChild(s);})()"></script>
+  <style>
+    :root {
+      --primary: #6d28d9;
+      --primary-dark: #4c1d95;
+      --primary-light: #ede9fe;
+      --accent: #7c3aed;
+      --bg: #f5f3ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg) 0%, #f1f5f9 320px, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 44px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 880px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* ================= HERO HEADER ================= */
+    header.hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 58%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .hero-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 2.5px solid #fef08a; background: rgba(255,255,255,0.18);
+      object-fit: cover; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem; overflow: hidden;
+    }
+    .hero-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-titles { min-width: 0; }
+    .hero-titles h1 { font-size: 1.12rem; font-weight: 900; line-height: 1.35; }
+    .hero-titles .teacher-sub { font-size: 0.82rem; font-weight: 700; opacity: 0.94; }
+    .hero-pill {
+      background: rgba(255,255,255,0.18);
+      border: 1.5px solid rgba(255,255,255,0.38);
+      border-radius: 999px;
+      padding: 4px 13px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    /* ================= CARDS ================= */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px 16px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+    .start-title {
+      font-size: 1.16rem; font-weight: 900; color: var(--primary-dark);
+      text-align: center; margin-bottom: 6px; line-height: 1.5;
+    }
+    .start-sub {
+      font-size: 0.88rem; font-weight: 700; color: var(--muted);
+      text-align: center; margin-bottom: 14px;
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) { .meta-strip { grid-template-columns: 1fr; } }
+    .meta-item {
+      background: var(--primary-light);
+      border: 1.5px solid rgba(109, 40, 217, 0.2);
+      border-radius: 13px;
+      padding: 9px 10px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: var(--primary-dark);
+    }
+    .meta-item .mk { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .levels-preview {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-bottom: 14px;
+    }
+    .lv-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 900;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    }
+    .lv-chip.easy { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .lv-chip.med  { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .lv-chip.hard { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+    .lv-chip.hots { background: #f5f3ff; border-color: #c4b5fd; color: #6d28d9; }
+
+    .rules-box {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 15px;
+    }
+    .rules-box h3 { font-size: 0.9rem; font-weight: 900; color: #92400e; margin-bottom: 6px; }
+    .rules-box ul { padding-right: 18px; font-size: 0.83rem; font-weight: 700; color: #78350f; display: flex; flex-direction: column; gap: 4px; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 11px; margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 900; color: #1e293b; margin-bottom: 4px; }
+    .input, select.input {
+      width: 100%; padding: 11px 13px; border: 1.5px solid #cbd5e1; border-radius: 13px;
+      font-family: inherit; font-size: 0.94rem; font-weight: 700; outline: none; background: #fff; color: #0f172a;
+      transition: 0.15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 12px 18px; border: none; border-radius: 14px;
+      font-family: inherit; font-size: 0.95rem; font-weight: 900;
+      cursor: pointer; transition: 0.15s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25); }
+    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; }
+    .btn-amber   { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+    .btn-outline { background: #fff; color: #0f172a; border: 1.5px solid #cbd5e1; }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .error-box {
+      background: #fef2f2; border: 1.5px solid #fca5a5; color: #b91c1c;
+      border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; font-weight: 800;
+      margin-bottom: 10px; text-align: center;
+    }
+    .closed-box {
+      background: linear-gradient(135deg, #fef2f2, #fff1f2);
+      border: 2px solid #f87171; color: #991b1b; border-radius: 16px;
+      padding: 18px 14px; text-align: center; font-weight: 900; font-size: 0.94rem;
+      margin-bottom: 12px; line-height: 1.7;
+    }
+
+    /* ================= EXAM SCREEN ================= */
+    .exam-topbar {
+      position: sticky; top: 6px; z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .et-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .q-counter { font-size: 0.88rem; font-weight: 900; color: var(--primary-dark); }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.86rem; font-weight: 900;
+      background: #f0fdfa; color: #0f766e; border: 1.5px solid #99f6e4; direction: ltr;
+    }
+    .timer-pill.warn   { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .timer-pill.danger { background: #fee2e2; color: #b91c1c; border-color: #f87171; animation: pulseT 1s infinite; }
+    @keyframes pulseT { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+
+    .progress-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 2%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; transition: width 0.25s; }
+
+    .q-map-toggle {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      border-radius: 9px; padding: 4px 10px; font-family: inherit;
+      font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .q-map-grid {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px;
+      padding-top: 7px; border-top: 1px dashed #cbd5e1;
+      max-height: 170px; overflow-y: auto;
+    }
+    @media (max-width: 520px) { .q-map-grid { grid-template-columns: repeat(7, 1fr); } }
+    .q-dot {
+      border: 1.5px solid #cbd5e1; background: #fff; color: #475569;
+      border-radius: 8px; padding: 4px 0; font-family: inherit;
+      font-size: 0.74rem; font-weight: 900; cursor: pointer; text-align: center;
+    }
+    .q-dot.answered { background: #dcfce7; border-color: #4ade80; color: #166534; }
+    .q-dot.current  { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 2px 7px rgba(109,40,217,0.3); }
+
+    .q-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 18px 16px; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+    }
+    .q-badges-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+    .lesson-tag {
+      background: var(--primary-light); color: var(--primary-dark);
+      border: 1px solid rgba(109, 40, 217, 0.25);
+      padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 900;
+    }
+    .question-text {
+      font-size: 1.04rem; font-weight: 900; color: #0f172a;
+      line-height: 1.75; margin-bottom: 15px;
+    }
+    .options-grid { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      width: 100%; text-align: right; font-family: inherit;
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 13px; border-radius: 14px;
+      border: 2px solid #e2e8f0; background: #f8fafc; color: #0f172a;
+      font-size: 0.94rem; font-weight: 800; line-height: 1.6; cursor: pointer;
+      transition: 0.14s;
+    }
+    .opt-btn:hover { border-color: var(--accent); background: #fff; }
+    .opt-btn.selected {
+      border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.14);
+    }
+    .opt-letter {
+      min-width: 30px; height: 30px; border-radius: 10px;
+      background: #e2e8f0; color: #334155;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 900; flex-shrink: 0; margin-top: 1px;
+    }
+    .opt-btn.selected .opt-letter { background: var(--primary); color: #fff; }
+
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-bar .btn { flex: 1; min-width: 120px; }
+
+    /* ================= RESULT SCREEN ================= */
+    .res-hero {
+      text-align: center; padding: 14px 10px;
+      background: linear-gradient(135deg, #f5f3ff, #ecfdf5);
+      border: 2px solid #c4b5fd; border-radius: 18px; margin-bottom: 14px;
+    }
+    .score-big { font-size: 2.2rem; font-weight: 900; color: var(--primary-dark); line-height: 1.2; margin: 4px 0; }
+    .res-pct-pill {
+      display: inline-block; background: var(--primary); color: #fff;
+      padding: 4px 16px; border-radius: 999px; font-size: 0.94rem; font-weight: 900; margin: 5px 0;
+    }
+    .res-meta-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+    }
+    @media (max-width: 520px) { .res-meta-grid { grid-template-columns: 1fr; } }
+    .res-stat {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      padding: 8px; text-align: center; font-weight: 800; font-size: 0.82rem;
+    }
+    .res-stat .v { font-size: 1rem; font-weight: 900; color: var(--primary); }
+
+    .breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 620px) { .breakdown-grid { grid-template-columns: 1fr; } }
+    .bd-card {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 15px; padding: 12px;
+    }
+    .bd-card h4 { font-size: 0.88rem; font-weight: 900; color: var(--primary-dark); margin-bottom: 8px; }
+    .bd-row { margin-bottom: 8px; }
+    .bd-row-top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; margin-bottom: 3px; }
+    .bd-bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bd-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #16a34a); border-radius: 999px; }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin: 12px 0; }
+    .action-row .btn { flex: 1; min-width: 190px; }
+
+    .review-wrap { margin-top: 16px; border-top: 2px dashed #cbd5e1; padding-top: 14px; }
+    .rev-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .rev-pill {
+      padding: 5px 12px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    }
+    .rev-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .rev-item {
+      border-radius: 14px; padding: 12px 13px; margin-bottom: 9px;
+      border: 1.5px solid #e2e8f0; background: #f8fafc;
+    }
+    .rev-item.ok  { background: #f0fdf4; border-color: #86efac; }
+    .rev-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .rev-q { font-weight: 900; font-size: 0.9rem; color: #0f172a; margin-bottom: 6px; line-height: 1.55; }
+    .rev-ans { font-size: 0.83rem; font-weight: 800; padding: 4px 9px; border-radius: 8px; margin-top: 4px; }
+    .rev-ans.u-ok  { background: #dcfce7; color: #166534; }
+    .rev-ans.u-bad { background: #fee2e2; color: #991b1b; }
+    .rev-ans.m-ok  { background: #fff; border: 1px solid #86efac; color: #15803d; }
+    .rev-exp { font-size: 0.8rem; font-weight: 700; color: #334155; background: rgba(255,255,255,0.85); border-right: 3px solid var(--primary); padding: 6px 9px; border-radius: 7px; margin-top: 6px; line-height: 1.6; }
+
+    /* Dark Mode compatibility */
+    body.fz-dark .q-card, body.fz-dark .exam-topbar, body.fz-dark .bd-card, body.fz-dark .res-stat { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    body.fz-dark .question-text, body.fz-dark .start-title { color: #f8fafc !important; }
+    body.fz-dark .opt-btn { background: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    body.fz-dark .opt-btn.selected { background: #3b0764 !important; border-color: #a78bfa !important; color: #fff !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ================= HEADER ================= -->
+    <header class="hero">
+      <div class="hero-brand">
+        <div id="heroAvatarWrap" class="hero-avatar">⚗️</div>
+        <div class="hero-titles">
+          <h1 id="brandTitleEl">الفيروز في العلوم والكيمياء</h1>
+          <div id="teacherSubEl" class="teacher-sub">الأستاذ يحيى علي الزيادي • 01004999884</div>
+        </div>
+      </div>
+      <div class="hero-pill">⚡ الصف الثالث الثانوي — الباب الرابع</div>
+    </header>
+
+    <!-- ================= START SCREEN ================= -->
+    <section id="startScreen" class="card">
+      <h2 id="heroSubtitleEl" class="start-title">الامتحان الشامل المتدرج — الباب الرابع (الكيمياء الكهربية)</h2>
+      <p id="startInstructionText" class="start-sub">أدخل بياناتك بدقة لبدء الامتحان التفاعلي (50 سؤالاً متدرجاً من السهل إلى المتميز)</p>
+
+      <div id="closedBanner" class="closed-box hidden"></div>
+
+      <div class="meta-strip">
+        <div class="meta-item"><span class="mk">عدد الأسئلة</span><span id="metaCount">50 سؤالاً (50 درجة)</span></div>
+        <div class="meta-item"><span class="mk">الوقت المحدد</span><span id="metaTime">60 دقيقة</span></div>
+        <div class="meta-item auto-grade-box" id="autoGradeBox"><span class="mk">الصف والباب</span><span>3 ثانوي — الكيمياء الكهربية</span></div>
+      </div>
+
+      <div class="levels-preview">
+        <span class="lv-chip easy">⭐ سهل: 12</span>
+        <span class="lv-chip med">⭐⭐ متوسط: 15</span>
+        <span class="lv-chip hard">🔥 صعب: 13</span>
+        <span class="lv-chip hots">💎 متميز: 10</span>
+      </div>
+
+      <div class="rules-box">
+        <h3>⚠️ تعليمات هامة قبل بدء الاختبار:</h3>
+        <ul>
+          <li>الامتحان مكوّن من <strong>50 سؤالاً متدرجاً</strong> تشمل الدروس الأربعة للباب الرابع (الخلايا الجلفانية، سلسلة الجهود والصدأ، البطاريات، الخلايا التحليلية وقوانين فاراداي).</li>
+          <li>ممنوع الخروج من صفحة الاختبار أو تقسيم الشاشة أو النسخ أثناء الحل؛ يتم تسجيل أي محاولة غش تلقائياً في لوحة المعلم.</li>
+          <li>بعد إنهاء الاختبار تظهر درجتك فوراً وتحليل مستواك في كل درس، مع إمكانية استخراج <strong>شهادة تقدير معتمدة بصورتك</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="studentName">👤 اسم الطالب (ثلاثياً):</label>
+          <input type="text" id="studentName" class="input" placeholder="اكتب اسمك الثلاثي بشكل صحيح..." autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="studentPhone">🆔 كود الطالب (أو رقم الموبايل):</label>
+          <input type="text" id="studentPhone" class="input" dir="ltr" style="text-align:right;" placeholder="اكتب كودك الشخصي أو رقم الموبايل..." />
+        </div>
+        <div class="field">
+          <label for="studentGroup">👥 المجموعة:</label>
+          <select id="studentGroup" class="input">
+            <option value="">— اختر مجموعتك —</option>
+            <option value="أولاد">أولاد</option>
+            <option value="بنات">بنات</option>
+          </select>
+        </div>
+        <div class="field hidden" id="manualGroupWrap">
+          <label for="manualGroupInput">✍️ اكتب اسم مجموعتك:</label>
+          <input type="text" id="manualGroupInput" class="input" placeholder="اسم المجموعة..." />
+        </div>
+      </div>
+
+      <div id="startError" class="error-box hidden"></div>
+      <button id="startBtn" type="button" class="btn btn-primary" style="width:100%; font-size:1.02rem; padding:13px;">🚀 ابدأ الاختبار الآن</button>
+    </section>
+
+    <!-- ================= EXAM SCREEN ================= -->
+    <section id="examScreen" class="hidden">
+      <div class="exam-topbar">
+        <div class="et-row">
+          <div id="qCounter" class="q-counter">السؤال 1 من 50</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" id="toggleQMapBtn" class="q-map-toggle">🗺️ الخريطة (0/50)</button>
+            <div id="timerDisplay" class="timer-pill">⏱️ 60:00</div>
+          </div>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="qMapGrid" class="q-map-grid hidden"></div>
+      </div>
+
+      <div class="q-card">
+        <div class="q-badges-row">
+          <span id="qLessonTag" class="lesson-tag">الدرس الأول</span>
+          <span id="qLevelBadge" class="lv-chip easy">⭐ سهل</span>
+        </div>
+        <div id="questionText" class="question-text"></div>
+        <div id="optionsContainer" class="options-grid"></div>
+      </div>
+
+      <div class="nav-bar">
+        <button id="prevBtn" type="button" class="btn btn-outline">➡️ السابق</button>
+        <button id="nextBtn" type="button" class="btn btn-primary">السؤال التالي ⬅️</button>
+        <button id="submitBtn" type="button" class="btn btn-success hidden">✅ تسليم وإنهاء الاختبار</button>
+      </div>
+    </section>
+
+    <!-- ================= RESULT SCREEN ================= -->
+    <section id="resultScreen" class="card hidden">
+      <div class="res-hero">
+        <div style="font-size:0.86rem; font-weight:800; color:#475569;">نتيجة الطالب:</div>
+        <div id="resStudentName" class="student-name-res" style="font-size:1.22rem; font-weight:900; color:#0f172a;"></div>
+        <div id="finalScore" class="score-big">0 / 50</div>
+        <div id="resPctPill" class="res-pct-pill">0%</div>
+        <div id="resGradeText" style="font-size:0.96rem; font-weight:900; color:#0f766e; margin-top:4px;"></div>
+      </div>
+
+      <div class="res-meta-grid">
+        <div class="res-stat"><div>⏱️ الوقت المستغرق</div><div id="resTimeSpent" class="v">—</div></div>
+        <div class="res-stat"><div>✅ الإجابات الصحيحة</div><div id="resRightCount" class="v" style="color:#16a34a;">0</div></div>
+        <div class="res-stat"><div>❌ الأخطاء / غير محلول</div><div id="resWrongCount" class="v" style="color:#dc2626;">0</div></div>
+      </div>
+
+      <div id="resReasonNote" style="font-size:0.82rem; font-weight:800; color:#475569; text-align:center; margin-bottom:10px;"></div>
+
+      <div class="breakdown-grid">
+        <div class="bd-card">
+          <h4>📚 تحليلك في دروس الباب الرابع</h4>
+          <div id="lessonsBreakdownBox"></div>
+        </div>
+        <div class="bd-card">
+          <h4>🎯 تحليلك حسب مستوى الصعوبة</h4>
+          <div id="levelsBreakdownBox"></div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="certBtn" type="button" class="btn btn-primary">🏅 معاينة وتحميل شهادة التقدير</button>
+        <a id="waTeacherBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 إرسال تأكيد التسليم للأستاذ</a>
+      </div>
+
+      <div id="reviewSection" class="review-wrap hidden">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px;">
+          <h3 style="font-size:1rem; font-weight:900; color:var(--primary-dark);">🔍 مراجعة إجاباتك مع الشرح العلمي:</h3>
+          <div class="rev-pills" id="revFilterPills">
+            <button type="button" class="rev-pill active" data-rf="all">الكل (50)</button>
+            <button type="button" class="rev-pill" data-rf="wrong">❌ أخطائي فقط</button>
+            <button type="button" class="rev-pill" data-rf="right">✅ الصحيحة</button>
+          </div>
+        </div>
+        <div id="reviewList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // بيانات الاختبار القياسية (متوافقة 100% مع exam-config.js v21 و exam_results.html)
+    // =========================================================================
+    var EXAM_META = {
+      examId: "sec3_ch4_electrochem_2027",
+      gradeId: "sec3",
+      gradeName: "الصف الثالث الثانوي",
+      stageId: "sec",
+      termId: "term2",
+      termName: "الترم الثاني",
+      unitId: "U4",
+      unitName: "الباب الرابع: الكيمياء الكهربية",
+      examTitle: "الامتحان الشامل المتدرج — الباب الرابع (الكيمياء الكهربية)",
+      totalQuestions: 50,
+      durationMinutes: 60,
+      filePath: "Sec3/U4/exam1.html",
+      fileName: "exam1.html"
+    };
+
+    var RAW_QUESTIONS = [
+  {
+    "id": 1,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "في الخلية الجلفانية، القطب الذي تحدث عنده عملية الأكسدة ويحمل شحنة سالبة يُسمى ........",
+    "options": [
+      "الأنود (المصعد)",
+      "الكاثود (المهبط)",
+      "القنطرة الملحية",
+      "الإلكتروليت"
+    ],
+    "correct": 0,
+    "explain": "في الخلايا الجلفانية يكون الأنود هو القطب السالب وتحدث عنده عملية الأكسدة (فقد إلكترونات)."
+  },
+  {
+    "id": 2,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "في خلية دانيال (Zn / Cu)، تتحرك الإلكترونات في السلك الخارجي من ........",
+    "options": [
+      "قطب النحاس إلى قطب الخارصين",
+      "قطب الخارصين إلى قطب النحاس",
+      "محلول كبريتات النحاس إلى القنطرة الملحية",
+      "القنطرة الملحية إلى قطب الخارصين"
+    ],
+    "correct": 1,
+    "explain": "الخارصين أكثر نشاطاً من النحاس فيعمل كأنود ويفقد إلكترونات تسري في السلك الخارجي نحو كاثود النحاس."
+  },
+  {
+    "id": 3,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "يُقدّر جهد قطب الهيدروجين القياسي (SHE) عند ضغط 1 atm وتركيز أيونات H⁺ يساوي 1 M بقيمة ........",
+    "options": [
+      "+1.10 V",
+      "-0.76 V",
+      "صفر فولت",
+      "+0.34 V"
+    ],
+    "correct": 2,
+    "explain": "اصطلح العلماء على أن جهد قطب الهيدروجين القياسي يساوي صفراً عند الظروف القياسية (1 atm، 1 M، 25°C)."
+  },
+  {
+    "id": 4,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "إذا كان جهد أكسدة الخارصين (+0.76 V) وجهد اختزال النحاس (+0.34 V)، فإن القوة الدافعة الكهربية (emf) لخلية دانيال تساوي ........",
+    "options": [
+      "0.42 V",
+      "0.34 V",
+      "-1.10 V",
+      "1.10 V"
+    ],
+    "correct": 3,
+    "explain": "emf = جهد أكسدة الأنود + جهد اختزال الكاثود = 0.76 + 0.34 = 1.10 V."
+  },
+  {
+    "id": 5,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "العناصر التي تقع في قمة سلسلة الجهود الكهربية (ذات أعلى جهد أكسدة موجب) تُعد ........",
+    "options": [
+      "أقوى العوامل المؤكسدة",
+      "أضعف العوامل المختزلة",
+      "أقوى العوامل المختزلة",
+      "عناصر خاملة لا تتأكسد"
+    ],
+    "correct": 2,
+    "explain": "كلما زاد جهد الأكسدة زادت سهولة فقد الإلكترونات فأصبح الفلز عاملاً مختزلاً قوياً."
+  },
+  {
+    "id": 6,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "عند طلاء الحديد بطبقة من الخارصين (الجلفنة) لحمايته من الصدأ، فإن هذا النوع من الحماية يُعرف بـ ........",
+    "options": [
+      "الحماية الأنودية (الغطاء الأنودي)",
+      "الحماية الكاثودية",
+      "التحليل الكهربي",
+      "التنقية الكهربية"
+    ],
+    "correct": 0,
+    "explain": "الخارصين أكثر نشاطاً من الحديد، فيغطى به الحديد كغطاء أنودي يتآكل أولاً لحماية الحديد."
+  },
+  {
+    "id": 7,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "في عملية صدأ الحديد (الخلية الجلفانية الموضعية)، يعمل الحديد كـ ........",
+    "options": [
+      "كاثود وتحدث له عملية اختزال",
+      "عامل مؤكسد قوي",
+      "إلكتروليت موصل للتيار",
+      "أنود وتحدث له عملية أكسدة"
+    ],
+    "correct": 3,
+    "explain": "قطعة الحديد تمثل الأنود وتتأكسد ذرات Fe إلى أيونات Fe²⁺ ثم تتحول في النهاية إلى Fe(OH)₃."
+  },
+  {
+    "id": 8,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "أي من الخلايا الآتية تُعد خلية جلفانية أولية غير قابلة لإعادة الشحن وتنتج ماءً صالحاً للشرب لرواد الفضاء؟",
+    "options": [
+      "خلية الزئبق",
+      "بطارية الرصاص الحامضية",
+      "خلية الوقود",
+      "بطارية أيون الليثيوم"
+    ],
+    "correct": 2,
+    "explain": "خلية الوقود خلية أولية يتحد فيها الهيدروجين والأكسجين منتجةً طاقة كهربية وبخار ماء يُكثف ليشربه رواد الفضاء."
+  },
+  {
+    "id": 9,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "الإلكتروليت المستخدم في بطارية الرصاص الحامضية (مركم الرصاص) هو ........",
+    "options": [
+      "محلول هيدروكسيد البوتاسيوم KOH",
+      "حمض الكبريتيك المخفف H₂SO₄",
+      "سداسي فلوروفوسفيد الليثيوم LiPF₆",
+      "محلول كلوريد الصوديوم NaCl"
+    ],
+    "correct": 1,
+    "explain": "تحتوي بطارية السيارة (المركم الرصاصي) على حمض كبريتيك مخفف كثافته عند اكتمال الشحن 1.28 إلى 1.3 g/cm³."
+  },
+  {
+    "id": 10,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "في بطارية أيون الليثيوم، يتكوّن الأنود (القطب السالب) من ........",
+    "options": [
+      "جرافيت الليثيوم LiC₆",
+      "أكسيد الليثيوم كوبلت LiCoO₂",
+      "ثاني أكسيد الرصاص PbO₂",
+      "أكسيد الزئبق HgO"
+    ],
+    "correct": 0,
+    "explain": "في بطارية أيون الليثيوم الأنود هو جرافيت الليثيوم LiC₆ والكاثود هو LiCoO₂ والإلكتروليت لا مائي من LiPF₆."
+  },
+  {
+    "id": 11,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "في الخلايا التحليلية (الإلكتروليتية)، القطب المتصل بالقطب الموجب للبطارية الخارجية هو ........",
+    "options": [
+      "الكاثود وتحدث عنده عملية الاختزال",
+      "الأنود وتحدث عنده عملية الاختزال",
+      "الكاثود وتحدث عنده عملية الأكسدة",
+      "الأنود وتحدث عنده عملية الأكسدة"
+    ],
+    "correct": 3,
+    "explain": "في الخلية التحليلية: الأنود هو القطب الموجب وتحدث عنده الأكسدة، والكاثود هو القطب السالب وتحدث عنده الاختزال."
+  },
+  {
+    "id": 12,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "easy",
+    "levelLabel": "⭐ سهل",
+    "text": "كمية الكهربية اللازمة لترسيب 1 مول من ذرات الألومنيوم (Al³⁺ + 3e⁻ → Al) بالتحليل الكهربي تساوي ........",
+    "options": [
+      "1 فاراداي",
+      "2 فاراداي",
+      "3 فاراداي",
+      "96500 كولوم"
+    ],
+    "correct": 2,
+    "explain": "ترسيب 1 مول ذرة يحتاج عدداً من الفاراداي يساوي تكافؤ العنصر (z = 3 للألومنيوم) أي 3 F = 289,500 C."
+  },
+  {
+    "id": 13,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "إذا رُفعت القنطرة الملحية من خلية دانيال أثناء عملها، فإن ما يحدث مباشرة هو ........",
+    "options": [
+      "تزداد القوة الدافعة الكهربية للخلية",
+      "يتوقف مرور التيار الكهربي وتتوقف تفاعلات الأكسدة والاختزال",
+      "ينعكس اتجاه سريان الإلكترونات في السلك الخارجي",
+      "يزداد تركيز أيونات النحاس في نصف خلية الكاثود"
+    ],
+    "correct": 1,
+    "explain": "رفع القنطرة الملحية يفتح الدائرة الداخلية ويمنع معادلة الشحنات الزائدة في نصفي الخلية فيتوقف التفاعل والتيار فوراً."
+  },
+  {
+    "id": 14,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "أي من المحاليل الإلكتروليتية الآتية لا يصلح للاستخدام داخل القنطرة الملحية في خلية جلفانية تحتوي على نصف خلية الرصاص (Pb / Pb²⁺)؟",
+    "options": [
+      "NaNO₃",
+      "KNO₃",
+      "Na₂SO₄",
+      "NH₄NO₃"
+    ],
+    "correct": 2,
+    "explain": "أيونات الكبريتات SO₄²⁻ تتفاعل مع أيونات الرصاص Pb²⁺ مكونةً راسباً أبيض من PbSO₄، بينما شرط محلول القنطرة ألا يتفاعل مع محلولي نصفي الخلية."
+  },
+  {
+    "id": 15,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "إذا كان جهد الاختزال القياسي للماغنسيوم (-2.37 V) وللفضة (+0.80 V)، فإن القوة الدافعة الكهربية (emf) للخلية الجلفانية المكوّنة منهما تساوي ........",
+    "options": [
+      "+3.17 V",
+      "+1.57 V",
+      "-3.17 V",
+      "+3.97 V"
+    ],
+    "correct": 0,
+    "explain": "الماغنسيوم أنود (E_ox = +2.37 V) والفضة كاثود (E_red = +0.80 V)، إذن emf = 2.37 + 0.80 = +3.17 V."
+  },
+  {
+    "id": 16,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "الرمز الاصطلاحي الصحيح لخلية جلفانية تفاعلها الكلي هو:  Mg(s) + 2Ag⁺(aq) → Mg²⁺(aq) + 2Ag(s)  هو ........",
+    "options": [
+      "2Ag⁺ / 2Ag || Mg / Mg²⁺",
+      "Mg / Mg²⁺ || Ag / Ag⁺",
+      "Mg²⁺ / Mg || 2Ag / 2Ag⁺",
+      "Mg / Mg²⁺ || 2Ag⁺ / 2Ag"
+    ],
+    "correct": 3,
+    "explain": "يُكتب نصف تفاعل الأكسدة (الأنود) على اليسار ثم القنطرة || ثم نصف تفاعل الاختزال (الكاثود) على اليمين مع تساوي عدد الإلكترونات."
+  },
+  {
+    "id": 17,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "أربعة فلزات (A, B, C, D) جهود اختزالها القياسية هي: A = -1.66 V، B = +0.34 V، C = -0.76 V، D = +0.80 V. أيّها يُعد أقوى عامل مختزل؟",
+    "options": [
+      "الفلز A",
+      "الفلز B",
+      "الفلز C",
+      "الفلز D"
+    ],
+    "correct": 0,
+    "explain": "أقل جهد اختزال (-1.66 V) يعني أعلى جهد أكسدة (+1.66 V)، وبالتالي الفلز A هو الأقوى كعامل مختزل."
+  },
+  {
+    "id": 18,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "باستخدام جهود الاختزال القياسية: (A = -1.66 V، B = +0.34 V، C = -0.76 V، D = +0.80 V)، أي وعاء يمكن حفظ محلول كبريتات الفلز C فيه بأمان دون حدوث تفاعل؟",
+    "options": [
+      "وعاء مصنوع من الفلز A فقط",
+      "وعاء مصنوع من الفلز B أو الفلز D",
+      "وعاء مصنوع من الفلز A أو الفلز B",
+      "لا يمكن حفظه في أي وعاء فلزي"
+    ],
+    "correct": 1,
+    "explain": "لحفظ محلول أيونات C يجب استخدام وعاء أقل نشاطاً من C (جهد اختزاله أكبر من -0.76 V) فلا يحل محله، وهما B (+0.34) و D (+0.80)."
+  },
+  {
+    "id": 19,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "عند حدوث خدش في علبة مأكولات معدنية مصنوعة من الحديد المطلي بالقصدير (الصفيح)، فإن الذي يتآكل أولاً هو ........",
+    "options": [
+      "القصدير؛ لأنه أكثر نشاطاً من الحديد",
+      "لا يحدث تآكل لأن القصدير غطاء أنودي",
+      "كلاهما بنفس السرعة في نفس اللحظة",
+      "الحديد؛ لأنه أكثر نشاطاً من القصدير فيعمل كأنود"
+    ],
+    "correct": 3,
+    "explain": "القصدير غطاء كاثودي للحديد (أقل منه نشاطاً)، وعند الخدش تتكون خلية جلفانية يكون فيها الحديد هو الأنود فيصدأ أسرع."
+  },
+  {
+    "id": 20,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "لحماية هياكل السفن الفولاذية الملامسة لماء البحر المالح، تُثبّت عليها ألواح من الماغنسيوم تعمل كـ ........",
+    "options": [
+      "كاثود مضحٍ يُختزل بدلاً من الحديد",
+      "طبقة عازلة تمنع وصول الماء فقط",
+      "قطب مضحٍ (أنود) يتأكسد بدلاً من الحديد",
+      "عامل مؤكسد يمنع تأكسد الحديد"
+    ],
+    "correct": 2,
+    "explain": "الماغنسيوم أعلى نشاطاً من الحديد فيتصل به كقطب مضحٍ (أنود) يتأكسد ويُستهلك بدلاً من هيكل السفينة (حماية أنودية)."
+  },
+  {
+    "id": 21,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "تختلف خلية الوقود عن باقي الخلايا الجلفانية الأولية في أنها ........",
+    "options": [
+      "لا تُستهلك مكوناتها وتستمر في العمل طالما يُضخ إليها الوقود والمؤكسد",
+      "تُختزن الطاقة الكهربية بداخلها لفترة طويلة",
+      "تُشحن بتيار كهربي خارجي",
+      "تنتج قوة دافعة كهربية تساوي 12 فولت"
+    ],
+    "correct": 0,
+    "explain": "خلية الوقود لا تختزن الطاقة بل تحتاج لإمداد مستمر بغازي H₂ و O₂ وإزالة مستمرة للنواتج (H₂O)."
+  },
+  {
+    "id": 22,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "عند قياس كثافة حمض الكبريتيك في بطارية سيارة بواسطة الهيدرومتر وُجدت تساوي 1.15 g/cm³، فهذا يدل على أن البطارية ........",
+    "options": [
+      "كاملة الشحن ولا تحتاج لإعادة شحن",
+      "زاد تركيز أيونات الهيدروجين H⁺ بداخلها",
+      "تالفة تماماً ولا يمكن شحنها",
+      "تحتاج إلى إعادة شحن لتخفّف الحمض وتكوّن الماء"
+    ],
+    "correct": 3,
+    "explain": "إذا قلت كثافة الحمض عن 1.2 g/cm³ فهذا يعني استهلاك الحمض وتكوّن الماء أثناء التفريغ فتحتاج البطارية إلى إعادة شحن."
+  },
+  {
+    "id": 23,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "أثناء عملية شحن بطارية الرصاص الحامضية، ما التغير الصحيح الذي يحدث لقيمة الأس الهيدروجيني (pH) لمحلول الإلكتروليت؟",
+    "options": [
+      "تزداد قيمة pH لنقص تركيز الحمض",
+      "تقل قيمة pH لزيادة تركيز حمض الكبريتيك H₂SO₄",
+      "تظل قيمة pH ثابتة لا تتغير",
+      "تصل قيمة pH إلى 14"
+    ],
+    "correct": 1,
+    "explain": "أثناء الشحن ينعكس التفاعل فيتكون حمض H₂SO₄ من جديد، فيزداد تركيز [H⁺] وتقل قيمة pH."
+  },
+  {
+    "id": 24,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "عند التحليل الكهربي لمحلول كلوريد النحاس (II) (CuCl₂) باستخدام أقطاب خاملة من الجرافيت، فإن النواتج عند الكاثود والأنود على الترتيب هي ........",
+    "options": [
+      "غاز الكلور عند الكاثود، والنحاس عند الأنود",
+      "غاز الهيدروجين عند الكاثود، وغاز الأكسجين عند الأنود",
+      "فلز النحاس عند الكاثود، وغاز الكلور عند الأنود",
+      "فلز النحاس عند الكاثود، وغاز الأكسجين عند الأنود"
+    ],
+    "correct": 2,
+    "explain": "تُختزل أيونات Cu²⁺ عند الكاثود (القطب السالب) مكونةً فلز النحاس، وتتأكسد أيونات Cl⁻ عند الأنود (القطب الموجب) متصاعداً غاز Cl₂."
+  },
+  {
+    "id": 25,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "أُمرّ تيار كهربي شدته 9.65 أمبير لمدة 1000 ثانية في محلول كبريتات النحاس (II) (CuSO₄). فإن كتلة النحاس المترسبة على الكاثود تساوي ........ (علماً بأن Cu = 63.5)",
+    "options": [
+      "3.175 g",
+      "6.35 g",
+      "1.587 g",
+      "12.70 g"
+    ],
+    "correct": 0,
+    "explain": "Q = I × t = 9.65 × 1000 = 9650 C = 0.1 F. الكتلة المكافئة للنحاس = 63.5 ÷ 2 = 31.75 g، إذن الكتلة المترسبة = 0.1 × 31.75 = 3.175 g."
+  },
+  {
+    "id": 26,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "في خليتين تحليليتين متصلتين على التوالي، الأولى بها محلول نترات الفضة (AgNO₃) والثانية بها محلول كبريتات النحاس (II) (CuSO₄)، إذا ترسّب 10.8 g من الفضة في الخلية الأولى، فإن كتلة النحاس المترسبة في الخلية الثانية تساوي ........ (Ag = 108 , Cu = 63.5)",
+    "options": [
+      "6.35 g",
+      "1.587 g",
+      "10.8 g",
+      "3.175 g"
+    ],
+    "correct": 3,
+    "explain": "طبقاً لقانون فاراداي الثاني: عدد الفاراداي = 10.8 ÷ 108 = 0.1 F. فتكون كتلة النحاس = 0.1 × (63.5 ÷ 2) = 3.175 g."
+  },
+  {
+    "id": 27,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "medium",
+    "levelLabel": "⭐⭐ متوسط",
+    "text": "لطلاء ملعقة من الحديد بطبقة من الفضة بالتحليل الكهربي، يجب توصيل الملعقة بالقطب ........ ووضعها في محلول إلكتروليتي يحتوي على ........",
+    "options": [
+      "الموجب (الأنود) — كبريتات الحديد",
+      "السالب (الكاثود) — نترات الفضة AgNO₃",
+      "السالب (الكاثود) — كلوريد الحديد FeCl₃",
+      "الموجب (الأنود) — نترات الفضة AgNO₃"
+    ],
+    "correct": 1,
+    "explain": "في الطلاء بالكهرباء: الجسم المراد طلاؤه (الملعقة) يُوصل ككاثود (سالب)، وفلز الطلاء (الفضة) كأنود (موجب)، والمحلول يحتوي على أيونات فلز الطلاء Ag⁺."
+  },
+  {
+    "id": 28,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "في خلية جلفانية مكوّنة من الألومنيوم (جهد أكسدته +1.67 V) والنحاس (جهد اختزاله +0.34 V)، أي العبارات الآتية صحيحة تماماً؟",
+    "options": [
+      "الرمز الاصطلاحي 2Al / 2Al³⁺ || 3Cu²⁺ / 3Cu وقيمة emf = 4.36 V",
+      "الرمز الاصطلاحي 3Cu / 3Cu²⁺ || 2Al³⁺ / 2Al وقيمة emf = 2.01 V",
+      "الرمز الاصطلاحي 2Al / 2Al³⁺ || 3Cu²⁺ / 3Cu وقيمة emf = 2.01 V",
+      "الرمز الاصطلاحي Al / Al³⁺ || Cu²⁺ / Cu وقيمة emf = 1.33 V"
+    ],
+    "correct": 2,
+    "explain": "لتساوي عدد الإلكترونات (6e⁻) يصبح الرمز 2Al/2Al³⁺ || 3Cu²⁺/3Cu، وجهود الأقطاب خاصية مكثفة لا تُضرب في المعاملات! إذن emf = 1.67 + 0.34 = 2.01 V."
+  },
+  {
+    "id": 29,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "في خلية دانيال، إذا نقصت كتلة لوح الخارصين (الأنود) بمقدار 6.5 g أثناء تشغيل الخلية، فإن كتلة لوح النحاس (الكاثود) تزداد بمقدار ........ (Zn = 65 , Cu = 63.5)",
+    "options": [
+      "6.35 g",
+      "6.50 g",
+      "3.175 g",
+      "12.70 g"
+    ],
+    "correct": 0,
+    "explain": "عدد مولات Zn المتأكسدة = 6.5 ÷ 65 = 0.1 mol. ونظراً لتساوي التكافؤ (Zn + Cu²⁺ → Zn²⁺ + Cu) يترسب 0.1 mol من Cu = 0.1 × 63.5 = 6.35 g."
+  },
+  {
+    "id": 30,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "إذا علمت أن جهد قطب الهيدروجين القياسي (SHE) قد تغيرت قيمته عن الصفر في تجربة ما، فإن السبب المحتمل لذلك هو ........",
+    "options": [
+      "زيادة مساحة صفيحة البلاتين الأسفنجي فقط",
+      "تغيير نوع القنطرة الملحية فقط",
+      "استخدام وعاء زجاجي أكبر حجماً مع بقاء التركيز 1 M والضغط 1 atm",
+      "استخدام حمض HCl تركيزه 0.1 M بدلاً من 1 M أو تغيّر ضغط غاز H₂ عن 1 atm"
+    ],
+    "correct": 3,
+    "explain": "جهد SHE يساوي صفراً فقط عند تركيز [H⁺] = 1 M وضغط غاز الهيدروجين = 1 atm ودرجة حرارة 25°C، وتغير التركيز أو الضغط يغيّر جهده."
+  },
+  {
+    "id": 31,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "لديك ثلاثة فلزات (X, Y, Z). عند وضع الفلز Y في محلول أملاح X و Z لم يتأثر محلول X بينما ترسب الفلز Z. وعند توصيل X و Y في خلية جلفانية انتقلت الإلكترونات من X إلى Y. فإن الترتيب الصحيح لجهود الاختزال القياسية تصاعدياً هو ........",
+    "options": [
+      "Z < Y < X",
+      "X < Y < Z",
+      "Y < X < Z",
+      "X < Z < Y"
+    ],
+    "correct": 1,
+    "explain": "Y يختزل Z ولا يختزل X، والإلكترونات تتحرك من X إلى Y، إذن النشاط (جهد الأكسدة): X > Y > Z. وبالتالي جهود الاختزال تصاعدياً: X < Y < Z."
+  },
+  {
+    "id": 32,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "إذا كانت جهود الاختزال القياسية هي: (Fe²⁺/Fe = -0.44 V) و (Sn²⁺/Sn = -0.14 V) و (Cu²⁺/Cu = +0.34 V) و (Mg²⁺/Mg = -2.37 V). أي التفاعلات الآتية يحدث بشكل غير تلقائي؟",
+    "options": [
+      "Mg + Fe²⁺ → Mg²⁺ + Fe",
+      "Fe + Cu²⁺ → Fe²⁺ + Cu",
+      "Sn + Fe²⁺ → Sn²⁺ + Fe",
+      "Fe + Sn²⁺ → Fe²⁺ + Sn"
+    ],
+    "correct": 2,
+    "explain": "في التفاعل Sn + Fe²⁺: جهد أكسدة Sn = +0.14 V وجهد اختزال Fe²⁺ = -0.44 V، إذن emf = 0.14 + (-0.44) = -0.30 V (قيمة سالبة = تفاعل غير تلقائي)."
+  },
+  {
+    "id": 33,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "في ميكانيكية صدأ الحديد، ما التفاعل الحادث عند الكاثود (الشوائب الكربونية في الحديد)؟",
+    "options": [
+      "2H₂O(l) + O₂(g) + 4e⁻ → 4OH⁻(aq)",
+      "2Fe(s) → 2Fe²⁺(aq) + 4e⁻",
+      "4OH⁻(aq) → 2H₂O(l) + O₂(g) + 4e⁻",
+      "Fe²⁺(aq) + 2e⁻ → Fe(s)"
+    ],
+    "correct": 0,
+    "explain": "عند كاثود خلية الصدأ يُختزل الأكسجين الذائب في الماء إلى أيونات الهيدروكسيد: 2H₂O + O₂ + 4e⁻ → 4OH⁻."
+  },
+  {
+    "id": 34,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "أثناء تفريغ بطارية الرصاص الحامضية، يتغير عدد تأكسد الرصاص عند الأنود من ........، بينما يتغير عند الكاثود من ........",
+    "options": [
+      "(+4 إلى +2) عند الأنود، ومن (0 إلى +2) عند الكاثود",
+      "(+2 إلى 0) عند الأنود، ومن (+2 إلى +4) عند الكاثود",
+      "(0 إلى +4) عند الأنود، ومن (+4 إلى 0) عند الكاثود",
+      "(0 إلى +2) عند الأنود، ومن (+4 إلى +2) عند الكاثود"
+    ],
+    "correct": 3,
+    "explain": "أثناء التفريغ: يتأكسد Pb(0) عند الأنود إلى PbSO₄(+2)، ويُختزل PbO₂(+4) عند الكاثود إلى PbSO₄(+2)."
+  },
+  {
+    "id": 35,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "في بطارية أيون الليثيوم، أثناء عملية الشحن تتحرك أيونات الليثيوم (Li⁺) عبر الإلكتروليت من ........",
+    "options": [
+      "قطب الجرافيت (الأنود السالب) إلى قطب أكسيد الليثيوم كوبلت",
+      "قطب أكسيد الليثيوم كوبلت (الموجب) إلى قطب الجرافيت (السالب)",
+      "السلك الخارجي نحو القطب الموجب",
+      "لا تتحرك أيونات الليثيوم أثناء الشحن"
+    ],
+    "correct": 1,
+    "explain": "أثناء التفريغ تنتقل Li⁺ من الجرافيت إلى LiCoO₂، وأثناء الشحن تنعكس حركتها من القطب الموجب (LiCoO₂) عائدةً إلى الجرافيت (السالب)."
+  },
+  {
+    "id": 36,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "أُمرّ تيار كهربي شدته 19.3 أمبير لمدة 5000 ثانية في مصهور كلوريد الماغنسيوم (MgCl₂). فإن حجم غاز الكلور (Cl₂) المتصاعد عند الأنود في الظروف القياسية (STP) يساوي ........",
+    "options": [
+      "22.4 L",
+      "5.6 L",
+      "11.2 L",
+      "44.8 L"
+    ],
+    "correct": 2,
+    "explain": "Q = 19.3 × 5000 = 96500 C = 1 F. تصاعد 1 مول من Cl₂ (22.4 L) يحتاج 2 F (لأن 2Cl⁻ → Cl₂ + 2e⁻)، إذن 1 F يُصعّد 0.5 mol = 11.2 L."
+  },
+  {
+    "id": 37,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "عند إمرار كمية من الكهربية مقدارها 0.6 فاراداي في مصهور أحد كلوريدات الفلز (M) (كتلته الذرية 52 g/mol)، ترسّب 10.4 g من الفلز عند الكاثود. فإن الصيغة الكيميائية لكلوريد هذا الفلز هي ........",
+    "options": [
+      "MCl₃",
+      "MCl₂",
+      "MCl",
+      "MCl₄"
+    ],
+    "correct": 0,
+    "explain": "عدد مولات الفلز = 10.4 ÷ 52 = 0.2 mol. عدد الفاراداي لكل 1 مول ذرة = 0.6 ÷ 0.2 = 3 F، إذن تكافؤ الفلز ثلاثي (M³⁺) والصيغة MCl₃."
+  },
+  {
+    "id": 38,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "احسب الزمن اللازم بالدقائق لترسيب 19.7 g من الذهب بالتحليل الكهربي لمحلول كلوريد الذهب (III) (AuCl₃) باستخدام تيار كهربي شدته 5 أمبير (علماً بأن Au = 197).",
+    "options": [
+      "32.17 دقيقة",
+      "64.33 دقيقة",
+      "193 دقيقة",
+      "96.5 دقيقة"
+    ],
+    "correct": 3,
+    "explain": "عدد مولات Au = 19.7 ÷ 197 = 0.1 mol. التكافؤ = 3 ⇒ F = 0.3 F ⇒ Q = 0.3 × 96500 = 28950 C. الزمن بالثواني = 28950 ÷ 5 = 5790 s = 96.5 دقيقة."
+  },
+  {
+    "id": 39,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "في خلية تنقية النحاس بالتحليل الكهربي (أنود نحاس غير نقي يحتوي على شوائب Fe, Zn, Ag, Au في محلول CuSO₄)، أي العبارات الآتية صحيحة؟",
+    "options": [
+      "تتأكسد ذرات الذهب والفضة وتترسب على الكاثود مع النحاس",
+      "تتأكسد شوائب الحديد والخارصين وتذوب في المحلول ولا تترسب على الكاثود، بينما تسقط شوائب الفضة والذهب أسفل الأنود",
+      "تترسب شوائب الحديد والخارصين أسفل الأنود لأن جهد اختزالها أكبر من النحاس",
+      "يظل تركيز أيونات Cu²⁺ ثابتاً تماماً طوال العملية بدون أي نقص طفيف"
+    ],
+    "correct": 1,
+    "explain": "Fe و Zn أنشط من Cu فتتأكسد وتبقى ذائبة لصعوبة اختزالها مقارنةً بـ Cu²⁺، أما Ag و Au فأقل نشاطاً فلا تتأكسد وتسقط أسفل الأنود."
+  },
+  {
+    "id": 40,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hard",
+    "levelLabel": "🔥 صعب",
+    "text": "عند استخلاص الألومنيوم كهربياً من خام البوكسيت (Al₂O₃)، تُضاف كمية قليلة من الفلورسبار (CaF₂) إلى مصهور الكريوليت بغرض ........",
+    "options": [
+      "منع تآكل أقطاب الجرافيت تماماً",
+      "زيادة كثافة مصهور الألومنيوم ليطفو على السطح",
+      "خفض درجة انصهار المخلوط من 2045°C إلى نحو 950°C",
+      "تحويل الألومنيوم إلى أكسيد أكثر ثباتاً"
+    ],
+    "correct": 2,
+    "explain": "الكريوليت مذيب للبوكسيت، والفلورسبار (CaF₂) مادة صهارة تخفض درجة انصهار المخلوط من 2045°C إلى 950°C لتوفير الطاقة."
+  },
+  {
+    "id": 41,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "في خلية استخلاص الألومنيوم من البوكسيت (2Al₂O₃ → 4Al + 3O₂ ثم 4C + 3O₂ → 2CO + 2CO₂)، عند إنتاج 27 g من الألومنيوم (Al = 27 , C = 12)، فإن كتلة أقطاب الكربون المتآكلة والحجم الكلي لخليط غازي (CO + CO₂) عند STP على الترتيب هما ........",
+    "options": [
+      "12 g كربون — و 22.4 L غاز",
+      "6 g كربون — و 11.2 L غاز",
+      "24 g كربون — و 44.8 L غاز",
+      "12 g كربون — و 16.8 L غاز"
+    ],
+    "correct": 0,
+    "explain": "من المعادلتين: 4 mol Al يقابلها 4 mol C و 4 mol من خليط (CO + CO₂). إذن 1 mol Al (27 g) يُستهلك معه 1 mol C (12 g) وينتج 1 mol غاز (0.5 mol CO + 0.5 mol CO₂) حجمه 22.4 L."
+  },
+  {
+    "id": 42,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "عينة غير نقية من النحاس كتلتها 12.7 g تحتوي على شوائب من الفضة والذهب، استُخدمت كأنود في خلية تنقية النحاس (محلول CuSO₄). فإذا لزم إمرار 0.32 فاراداي لذوبان كل النحاس الموجود في العينة تماماً، فإن النسبة المئوية لنقاء النحاس في العينة تساوي ........ (Cu = 63.5)",
+    "options": [
+      "64%",
+      "75%",
+      "80%",
+      "90%"
+    ],
+    "correct": 2,
+    "explain": "الفضة والذهب لا يتأكسدان؛ كل الكهربية (0.32 F) استُهلكت في أكسدة Cu فقط: كتلة Cu = 0.32 × (63.5 ÷ 2) = 10.16 g. النسبة المئوية = (10.16 ÷ 12.7) × 100 = 80%."
+  },
+  {
+    "id": 43,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "عند سحب كمية من الكهربية مقدارها 1 فاراداي من بطارية الرصاص الحامضية أثناء تفريغها، ما التغير الدقيق الذي يحدث لكتلتي لوح الأنود (Pb) ولوح الكاثود (PbO₂)؟ (S = 32 , O = 16)",
+    "options": [
+      "تقل كتلة الأنود وتزداد كتلة الكاثود",
+      "تزداد كتلة الأنود بمقدار 48 g، وتزداد كتلة الكاثود بمقدار 32 g",
+      "تزداد كتلة الأنود بمقدار 32 g، وتقل كتلة الكاثود بمقدار 48 g",
+      "تزداد كتلة كل من الأنود والكاثود بنفس المقدار (48 g)"
+    ],
+    "correct": 1,
+    "explain": "لكل 1 F يتفاعل 0.5 mol من Pb إلى PbSO₄ فيكتسب 0.5 mol من SO₄²⁻ (+48 g)، ويتفاعل 0.5 mol من PbO₂ إلى PbSO₄ فيستبدل O₂ بـ SO₄ فيكتسب 0.5 × (96 − 32) = +32 g. كلا اللوحين تزداد كتلته!"
+  },
+  {
+    "id": 44,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "أُمرّت كمية من الكهربية مقدارها 0.05 فاراداي في 500 mL من محلول مركز لكلوريد الصوديوم (NaCl) باستخدام أقطاب بلاتين خاملة. فإن قيمة الأس الهيدروجيني (pH) للمحلول الناتج تساوي ........ (بإهمال تغير الحجم)",
+    "options": [
+      "1",
+      "7",
+      "12",
+      "13"
+    ],
+    "correct": 3,
+    "explain": "عند الكاثود: 2H₂O + 2e⁻ → H₂ + 2OH⁻، إذن 0.05 F ينتج 0.05 mol من OH⁻. التركيز [OH⁻] = 0.05 ÷ 0.5 L = 0.1 M ⇒ pOH = 1 ⇒ pH = 14 − 1 = 13."
+  },
+  {
+    "id": 45,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "خليتان تحليليتان متصلتان على التوالي: الأولى بها محلول CuSO₄ والثانية بها ماء محمّض بحمض كبريتيك مخفف (أقطاب بلاتين). إذا ترسّب 12.7 g من النحاس في الخلية الأولى، فإن الحجم الكلي للغازين المتصاعدين (H₂ + O₂) معاً في الخلية الثانية عند STP يساوي ........ (Cu = 63.5)",
+    "options": [
+      "6.72 L",
+      "4.48 L",
+      "8.96 L",
+      "2.24 L"
+    ],
+    "correct": 0,
+    "explain": "عدد الفاراداي = (12.7 ÷ 63.5) × 2 = 0.4 F. في الخلية الثانية: حجم H₂ = (0.4 ÷ 2) × 22.4 = 4.48 L، وحجم O₂ = (0.4 ÷ 4) × 22.4 = 2.24 L ⇒ الحجم الكلي = 6.72 L."
+  },
+  {
+    "id": 46,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "عند إمرار كمية من الكهربية مقدارها 0.5 فاراداي في محلول كبريتات النحاس (II)، فإن عدد ذرات النحاس المترسبة على الكاثود يساوي ........ (عدد أفوجادرو = 6.02 × 10²³)",
+    "options": [
+      "3.01 × 10²³ ذرة",
+      "6.02 × 10²³ ذرة",
+      "1.505 × 10²³ ذرة",
+      "1.204 × 10²⁴ ذرة"
+    ],
+    "correct": 2,
+    "explain": "ترسيب 1 mol من ذرات Cu يحتاج 2 F، إذن 0.5 F يُرسّب 0.25 mol ذرة ⇒ عدد الذرات = 0.25 × 6.02 × 10²³ = 1.505 × 10²³ ذرة."
+  },
+  {
+    "id": 47,
+    "lesson": 1,
+    "lessonName": "الدرس الأول: الخلايا الجلفانية",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "إذا أُعطيت الجهود القياسية الآتية: (Fe²⁺/Fe = -0.44 V) و (Fe³⁺/Fe²⁺ = +0.77 V) و (Cu²⁺/Cu = +0.34 V). أي التفاعلات الآتية يحدث تلقائياً؟",
+    "options": [
+      "2Fe²⁺ + Cu²⁺ → 2Fe³⁺ + Cu",
+      "2Fe³⁺ + Cu → 2Fe²⁺ + Cu²⁺",
+      "Fe²⁺ + Cu → Fe + Cu²⁺",
+      "لا يحدث أي تفاعل تلقائي بين النحاس وأيونات الحديد"
+    ],
+    "correct": 1,
+    "explain": "للتفاعل 2Fe³⁺ + Cu → 2Fe²⁺ + Cu²⁺: جهد أكسدة Cu = -0.34 V وجهد اختزال Fe³⁺→Fe²⁺ = +0.77 V ⇒ emf = -0.34 + 0.77 = +0.43 V (موجب = تلقائي، وهو نفس مبدأ حفر الدوائر الإلكترونية النحاسية بمحلول FeCl₃)."
+  },
+  {
+    "id": 48,
+    "lesson": 2,
+    "lessonName": "الدرس الثاني: سلسلة الجهود وتآكل المعادن",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "أُجريت ثلاث تجارب لفلزات (A, B, C, D) مع أحماض ومحاليل أملاح: الفلز A يحل محل هيدروجين الحمض المخفف ببطء ولا يحل محل B، والفلز C لا يتفاعل مع الحمض المخفف ولكنه يختزل أيونات D⁺. فإن أقوى عامل مؤكسد بين أيونات هذه الفلزات هو ........",
+    "options": [
+      "أيونات B⁺",
+      "أيونات A⁺",
+      "أيونات C⁺",
+      "أيونات D⁺"
+    ],
+    "correct": 3,
+    "explain": "ترتيب النشاط (جهد الأكسدة): B > A > H > C > D. إذن D أقلها نشاطاً وأعلاها جهد اختزال، وبالتالي أيوناته D⁺ هي أقوى عامل مؤكسد."
+  },
+  {
+    "id": 49,
+    "lesson": 3,
+    "lessonName": "الدرس الثالث: الخلايا الأولية والثانوية",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "لماذا لا يمكن شحن بطارية الرصاص الحامضية بمصدر تيار مستمر جهده 11.5 فولت، ويُشترط أن يكون جهده أكبر قليلاً من 12 فولت (حوالي 12.6 – 14 فولت)؟",
+    "options": [
+      "لأنه لابد أن يتغلب الجهد الخارجي على القوة الدافعة الكهربية للبطارية (≈12 V) لعكس التفاعلات تلقائياً عند القطبين",
+      "لأن جهد 11.5 فولت يتسبب في تبخر حمض الكبريتيك فوراً",
+      "لأن بطارية السيارة تعمل بالتيار المتردد فقط",
+      "لأن جهد الخلية الواحدة في البطارية يساوي 12 فولت"
+    ],
+    "correct": 0,
+    "explain": "لتحويل الخلية الجلفانية الثانوية إلى خلية تحليلية وعكس تفاعلات الأنود والكاثود يجب توصيل مصدر تيار مستمر جهده أكبر قليلاً من الجهد الانعكاسي للبطارية (≈ 12 V)."
+  },
+  {
+    "id": 50,
+    "lesson": 4,
+    "lessonName": "الدرس الرابع: الخلايا التحليلية وفاراداي",
+    "level": "hots",
+    "levelLabel": "💎 متميز",
+    "text": "عند التحليل الكهربي لمحلول كبريتات النحاس (II) (CuSO₄) لفترة كافية باستخدام أقطاب من النحاس (أقطاب نشطة) بدلاً من أقطاب البلاتين (أقطاب خاملة)، فإن ما يحدث لدرجة لون المحلول الأزرق ولقيمة pH للمحلول في حالة أقطاب النحاس هو ........",
+    "options": [
+      "يبهت اللون الأزرق وتقل قيمة pH لتكوّن حمض الكبريتيك",
+      "يتصاعد غاز الأكسجين عند أنود النحاس ويترسب الهيدروجين عند الكاثود",
+      "يختفي اللون الأزرق وتزداد قيمة pH لتكوّن هيدروكسيد النحاس",
+      "يظل اللون الأزرق ثابتاً وتظل قيمة pH ثابتة؛ لأن ما يترسب من Cu²⁺ عند الكاثود يُعوّض بذوبان مثله من أنود النحاس"
+    ],
+    "correct": 3,
+    "explain": "مع أقطاب النحاس النشطة يتأكسد أنود النحاس (Cu → Cu²⁺ + 2e⁻) بنفس معدل اختزال Cu²⁺ عند الكاثود، فيثبت تركيز CuSO₄ ولونه وقيمة pH، بخلاف أقطاب البلاتين التي يتصاعد عندها O₂ ويبهت اللون ويتكون H₂SO₄ فتقل pH."
+  }
+];
+    var QUESTIONS = RAW_QUESTIONS;
+
+    var isTeacherPreview = false;
+    var liveCatalog = {};
+    var examPolicy = {
+      durationMinutes: EXAM_META.durationMinutes,
+      timerMode: "total",
+      questionTimeSeconds: 60,
+      defaultMaxAttempts: 1,
+      isClosed: false,
+      showReviewToStudents: false,
+      scheduleStart: "",
+      scheduleEnd: ""
+    };
+    var examClosed = false;
+
+    var CFG = window.FAYROZ_EXAM_CONFIG || {};
+    var COLS = CFG.collections || {
+      settings: "fayroz_exam_settings",
+      catalog: "fayroz_exams_catalog",
+      submissions: "fayroz_exam_submissions"
+    };
+    var db = null;
+    var brandingDoc = {};
+
+    var state = {
+      started: false,
+      finished: false,
+      currentIdx: 0,
+      answers: {},
+      studentName: "",
+      studentPhone: "",
+      studentKey: "",
+      studentGroup: "",
+      startedAtMs: 0,
+      remainingSec: EXAM_META.durationMinutes * 60,
+      qRemainingSec: 60,
+      timerId: null,
+      attemptsUsedBefore: 0,
+      maxAttempts: 1,
+      prevAttemptsHistory: [],
+      lastPartialSyncTs: 0,
+      lastResultObj: null
+    };
+
+    var LETTERS = ["أ", "ب", "جـ", "د"];
+
+    function normCodeKey(raw) {
+      var ar = "٠١٢٣٤٥٦٧٨٩";
+      return String(raw || "").trim()
+        .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+        .replace(/[\s\-_\/\\.#$[\]]+/g, "").toUpperCase();
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+      });
+    }
+
+    function getGradeLabel(pct) {
+      if (pct >= 90) return "🏆 عبقري متفوق (امتياز)";
+      if (pct >= 80) return "🌟 ممتاز جداً";
+      if (pct >= 70) return "👍 جيد جداً";
+      if (pct >= 60) return "📘 جيد";
+      return "💪 يحتاج لمراجعة الباب الرابع والأفكار العليا";
+    }
+
+    function formatMMSS(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function formatTimeSpentArabic(sec) {
+      var s = Math.max(1, Math.round(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      if (m === 0) return r + " ثانية";
+      return m + " دقيقة و " + r + " ثانية";
+    }
+
+    function getLocalStateKey() {
+      return "fayroz_exam_state_" + EXAM_META.examId;
+    }
+
+    function saveLocalState() {
+      if (isTeacherPreview) return;
+      try {
+        localStorage.setItem(getLocalStateKey(), JSON.stringify({
+          started: state.started,
+          finished: state.finished,
+          currentIdx: state.currentIdx,
+          answers: state.answers,
+          studentName: state.studentName,
+          studentPhone: state.studentPhone,
+          studentKey: state.studentKey,
+          studentGroup: state.studentGroup,
+          startedAtMs: state.startedAtMs,
+          remainingSec: state.remainingSec,
+          lastResultObj: state.lastResultObj
+        }));
+      } catch (e) {}
+    }
+
+    function refreshStartMetaDisplay() {
+      var totalQ = RAW_QUESTIONS.length;
+      var mc = document.getElementById("metaCount");
+      if (mc) mc.textContent = totalQ + " سؤالاً (" + totalQ + " درجة)";
+      var mt = document.getElementById("metaTime");
+      if (mt) {
+        if (examPolicy.timerMode === "per_question") {
+          mt.textContent = (examPolicy.questionTimeSeconds || 60) + " ثانية / سؤال";
+        } else {
+          mt.textContent = (examPolicy.durationMinutes || 60) + " دقيقة";
+        }
+      }
+    }
+
+    function evaluateClosedBanner() {
+      var banner = document.getElementById("closedBanner");
+      var sb = document.getElementById("startBtn");
+      if (!banner || !sb) return;
+      if (isTeacherPreview) {
+        examClosed = false;
+        banner.classList.add("hidden");
+        sb.disabled = false;
+        return;
+      }
+      var msg = "";
+      var now = Date.now();
+      if (examPolicy.isClosed === true) {
+        msg = "🔒 هذا الاختبار مغلق حالياً من قِبل المعلم. يرجى متابعة الجروب لمعرفة موعد فتحه.";
+      } else if (examPolicy.scheduleStart && !isNaN(Date.parse(examPolicy.scheduleStart)) && now < Date.parse(examPolicy.scheduleStart)) {
+        msg = "⏰ لم يبدأ موعد هذا الاختبار بعد — يفتح تلقائياً في: " + new Date(Date.parse(examPolicy.scheduleStart)).toLocaleString("ar-EG");
+      } else if (examPolicy.scheduleEnd && !isNaN(Date.parse(examPolicy.scheduleEnd)) && now > Date.parse(examPolicy.scheduleEnd)) {
+        msg = "🔴 انتهى الموعد المحدد لهذا الاختبار وأُغلق تلقائياً.";
+      }
+      if (msg) {
+        examClosed = true;
+        banner.textContent = msg;
+        banner.classList.remove("hidden");
+        sb.disabled = true;
+      } else {
+        examClosed = false;
+        banner.classList.add("hidden");
+        sb.disabled = false;
+      }
+    }
+
+    function applyBrandingUI() {
+      var brand = (brandingDoc.brandName && brandingDoc.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء";
+      var teacher = (brandingDoc.teacherName && brandingDoc.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي";
+      var phone = (brandingDoc.teacherPhone && brandingDoc.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884";
+      document.getElementById("brandTitleEl").textContent = brand;
+      document.getElementById("teacherSubEl").textContent = teacher + " • " + phone;
+      if (brandingDoc.teacherAvatar) {
+        document.getElementById("heroAvatarWrap").innerHTML = '<img src="' + brandingDoc.teacherAvatar + '" alt="صورة الأستاذ" />';
+      }
+      if (brandingDoc.heroSubtitle && brandingDoc.heroSubtitle.trim() && !(liveCatalog.uiOverrides && liveCatalog.uiOverrides.heroSubtitle)) {
+        document.getElementById("heroSubtitleEl").textContent = brandingDoc.heroSubtitle.trim();
+      }
+    }
+
+    function initFirebaseAndSync() {
+      // Handle ?reset=fayroz
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get("reset") === "fayroz") {
+          localStorage.removeItem(getLocalStateKey());
+        }
+        if (sp.get("eid") && sp.get("eid").trim()) {
+          EXAM_META.examId = sp.get("eid").trim();
+        }
+      } catch (e) {}
+
+      if (typeof firebase === "undefined" || !CFG.firebaseConfig || !CFG.firebaseConfig.apiKey) return;
+      if (!firebase.apps.length) firebase.initializeApp(CFG.firebaseConfig);
+      db = firebase.firestore();
+      try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
+
+      // 1) Branding
+      db.collection(COLS.settings).doc("branding_v1").get().then(function (doc) {
+        if (doc.exists) {
+          brandingDoc = doc.data() || {};
+          applyBrandingUI();
+        }
+      }).catch(function () {});
+
+      // 2) Groups
+      db.collection(COLS.settings).doc("groups_v1").get().then(function (doc) {
+        if (!doc.exists) return;
+        var d = doc.data() || {};
+        var list = (d.byGrade && Array.isArray(d.byGrade[EXAM_META.gradeId]) && d.byGrade[EXAM_META.gradeId].length)
+          ? d.byGrade[EXAM_META.gradeId] : ["أولاد", "بنات"];
+        var sel = document.getElementById("studentGroup");
+        var prev = sel.value;
+        sel.innerHTML = '<option value="">— اختر مجموعتك —</option>' +
+          list.map(function (g) { return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>'; }).join('') +
+          (d.allowManualGroup === true ? '<option value="__other__">➕ مجموعة أخرى (كتابة يدوية)</option>' : '');
+        if (prev) sel.value = prev;
+      }).catch(function () {});
+
+      // 3) Catalog sync + auto-registration (preserves teacher settings if doc already exists)
+      var catRef = db.collection(COLS.catalog).doc(EXAM_META.examId);
+      var answerKeyArr = RAW_QUESTIONS.map(function (q) {
+        return {
+          id: q.id,
+          lesson: q.lesson,
+          lessonName: q.lessonName,
+          level: q.level,
+          text: q.text,
+          options: q.options,
+          correct: q.correct,
+          correctText: q.options[q.correct] || "",
+          explain: q.explain || ""
+        };
+      });
+      var curHrefClean = window.location.href.split("?")[0].split("#")[0];
+
+      catRef.get().then(function (doc) {
+        if (doc.exists) {
+          var d = doc.data() || {};
+          liveCatalog = d;
+          examPolicy.durationMinutes = Number(d.durationMinutes) || EXAM_META.durationMinutes;
+          examPolicy.timerMode = d.timerMode === "per_question" ? "per_question" : "total";
+          examPolicy.questionTimeSeconds = Number(d.questionTimeSeconds) || 60;
+          examPolicy.defaultMaxAttempts = Math.max(1, Number(d.defaultMaxAttempts) || 1);
+          examPolicy.isClosed = d.isClosed === true;
+          examPolicy.showReviewToStudents = d.showReviewToStudents === true;
+          examPolicy.scheduleStart = d.scheduleStart || "";
+          examPolicy.scheduleEnd = d.scheduleEnd || "";
+          if (d.examTitle) {
+            EXAM_META.examTitle = d.examTitle;
+            document.getElementById("heroSubtitleEl").textContent = d.examTitle;
+          }
+          // تحديث answerKey فقط لو كان ناقصاً أو فارغاً
+          if (!Array.isArray(d.answerKey) || d.answerKey.length !== RAW_QUESTIONS.length) {
+            catRef.set({
+              answerKey: answerKeyArr,
+              totalQuestions: RAW_QUESTIONS.length,
+              examUrl: curHrefClean
+            }, { merge: true }).catch(function () {});
+          }
+        } else {
+          // تسجيل أولي تلقائي للامتحان داخل لوحة التحكم
+          var initDoc = {
+            examId: EXAM_META.examId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            stageId: EXAM_META.stageId,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: EXAM_META.examTitle,
+            totalQuestions: RAW_QUESTIONS.length,
+            durationMinutes: EXAM_META.durationMinutes,
+            timerMode: "total",
+            questionTimeSeconds: 60,
+            defaultMaxAttempts: 1,
+            isClosed: false,
+            showReviewToStudents: false,
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: curHrefClean,
+            answerKey: answerKeyArr,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          liveCatalog = initDoc;
+          catRef.set(initDoc, { merge: true }).catch(function () {});
+        }
+        refreshStartMetaDisplay();
+        evaluateClosedBanner();
+      }).catch(function () {
+        refreshStartMetaDisplay();
+      });
+    }
+
+    // Group manual option listener
+    document.getElementById("studentGroup").addEventListener("change", function (e) {
+      var mw = document.getElementById("manualGroupWrap");
+      if (mw) mw.classList.toggle("hidden", e.target.value !== "__other__");
+    });
+
+    function showStartError(msg) {
+      var el = document.getElementById("startError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function hideStartError() {
+      document.getElementById("startError").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // START EXAM HANDLER
+    // =========================================================================
+    document.getElementById("startBtn").addEventListener("click", function () {
+      hideStartError();
+      if (examClosed && !isTeacherPreview) {
+        showStartError("🔒 الاختبار مغلق حالياً.");
+        return;
+      }
+      var nameVal = (document.getElementById("studentName").value || "").trim();
+      var phoneVal = (document.getElementById("studentPhone").value || "").trim();
+      var grpSel = document.getElementById("studentGroup").value;
+      var grpVal = grpSel === "__other__" ? (document.getElementById("manualGroupInput").value || "").trim() : grpSel;
+
+      if (!isTeacherPreview) {
+        if (nameVal.length < 3) { showStartError("⚠️ من فضلك اكتب اسمك ثلاثياً بشكل صحيح."); return; }
+        if (normCodeKey(phoneVal).length < 1) { showStartError("⚠️ من فضلك اكتب كودك الشخصي أو رقم الموبايل."); return; }
+        if (!grpVal) { showStartError("⚠️ من فضلك اختر مجموعتك أولاً."); return; }
+      } else {
+        if (!nameVal) nameVal = "تجربة الأستاذ";
+        if (!phoneVal) phoneVal = "ADMIN";
+        if (!grpVal) grpVal = "أولاد";
+      }
+
+      var sKey = normCodeKey(phoneVal);
+      var btn = document.getElementById("startBtn");
+      var origTxt = btn.textContent;
+
+      function launchExamNow(attemptsUsedBefore, maxAtt, prevHist) {
+        state.studentName = nameVal;
+        state.studentPhone = phoneVal;
+        state.studentKey = sKey;
+        state.studentGroup = grpVal;
+        state.attemptsUsedBefore = attemptsUsedBefore;
+        state.maxAttempts = maxAtt;
+        state.prevAttemptsHistory = prevHist || [];
+        state.started = true;
+        state.finished = false;
+        state.currentIdx = 0;
+        state.answers = {};
+        state.startedAtMs = Date.now();
+        state.remainingSec = (examPolicy.durationMinutes || 60) * 60;
+        state.qRemainingSec = examPolicy.questionTimeSeconds || 60;
+
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.remove("hidden");
+
+        // إخفاء خريطة القفز لو وضع المؤقت لكل سؤال
+        document.getElementById("toggleQMapBtn").classList.toggle("hidden", examPolicy.timerMode === "per_question");
+        document.getElementById("prevBtn").classList.toggle("hidden", examPolicy.timerMode === "per_question");
+
+        if (!isTeacherPreview && db) {
+          db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + sKey).set({
+            examId: EXAM_META.examId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            stageId: EXAM_META.stageId,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: EXAM_META.examTitle,
+            studentName: nameVal,
+            studentPhone: phoneVal,
+            studentKey: sKey,
+            studentGroup: grpVal,
+            status: "in_progress",
+            total: RAW_QUESTIONS.length,
+            partialScore: 0,
+            answeredCount: 0,
+            attemptsUsed: attemptsUsedBefore,
+            maxAttempts: maxAtt,
+            startedAtMs: state.startedAtMs,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+
+        saveLocalState();
+        renderQuestion();
+        startTimer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      if (isTeacherPreview || !db) {
+        launchExamNow(0, 99, []);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري التحقق من المحاولات...";
+      var subRef = db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + sKey);
+      subRef.get().then(function (doc) {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        var defaultMax = Math.max(1, Number(examPolicy.defaultMaxAttempts) || 1);
+        if (!doc.exists) {
+          launchExamNow(0, defaultMax, []);
+          return;
+        }
+        var d = doc.data() || {};
+        var hist = Array.isArray(d.attemptsHistory) ? d.attemptsHistory : [];
+        var used = typeof d.attemptsUsed === "number" ? d.attemptsUsed : (d.status === "completed" ? Math.max(1, hist.length) : hist.length);
+        var maxA = Math.max(defaultMax, Number(d.maxAttempts) || 1);
+
+        if (d.status === "completed" && used >= maxA) {
+          // عرض النتيجة السابقة للطالب مباشرةً بدون محاولة جديدة
+          state.studentName = d.studentName || nameVal;
+          state.studentPhone = d.studentPhone || phoneVal;
+          state.studentKey = sKey;
+          state.studentGroup = d.studentGroup || grpVal;
+          showExistingResultFromCloud(d);
+          return;
+        }
+        launchExamNow(used, maxA, hist);
+      }).catch(function () {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+        launchExamNow(0, Math.max(1, Number(examPolicy.defaultMaxAttempts) || 1), []);
+      });
+    });
+
+    // =========================================================================
+    // QUESTION RENDERING & NAVIGATION
+    // =========================================================================
+    function renderQMap() {
+      var grid = document.getElementById("qMapGrid");
+      var answeredCnt = Object.keys(state.answers).length;
+      document.getElementById("toggleQMapBtn").textContent = "🗺️ الخريطة (" + answeredCnt + "/" + RAW_QUESTIONS.length + ")";
+      if (grid.classList.contains("hidden")) return;
+      grid.innerHTML = RAW_QUESTIONS.map(function (q, idx) {
+        var cls = "q-dot" + (state.answers[q.id] !== undefined ? " answered" : "") + (idx === state.currentIdx ? " current" : "");
+        return '<button type="button" class="' + cls + '" data-qidx="' + idx + '">' + (idx + 1) + '</button>';
+      }).join("");
+      grid.querySelectorAll(".q-dot").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.currentIdx = parseInt(b.getAttribute("data-qidx"), 10) || 0;
+          renderQuestion();
+        });
+      });
+    }
+
+    document.getElementById("toggleQMapBtn").addEventListener("click", function () {
+      document.getElementById("qMapGrid").classList.toggle("hidden");
+      renderQMap();
+    });
+
+    function syncPartialProgressDebounced() {
+      if (isTeacherPreview || !db || !state.studentKey) return;
+      var now = Date.now();
+      if (now - state.lastPartialSyncTs < 9000) return;
+      state.lastPartialSyncTs = now;
+      var pScore = 0;
+      var ansCnt = 0;
+      RAW_QUESTIONS.forEach(function (q) {
+        if (state.answers[q.id] !== undefined) {
+          ansCnt++;
+          if (state.answers[q.id] === q.correct) pScore++;
+        }
+      });
+      db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + state.studentKey).set({
+        partialScore: pScore,
+        answeredCount: ansCnt,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(function () {});
+    }
+
+    function renderQuestion() {
+      var total = RAW_QUESTIONS.length;
+      if (!total) return;
+      if (state.currentIdx < 0) state.currentIdx = 0;
+      if (state.currentIdx >= total) state.currentIdx = total - 1;
+
+      var q = RAW_QUESTIONS[state.currentIdx];
+      document.getElementById("qCounter").textContent = "السؤال " + (state.currentIdx + 1) + " من " + total;
+      document.getElementById("progressFill").style.width = Math.round(((state.currentIdx + 1) / total) * 100) + "%";
+      document.getElementById("qLessonTag").textContent = q.lessonName || ("الدرس " + (q.lesson || 1));
+
+      var lvEl = document.getElementById("qLevelBadge");
+      var lvClass = q.level === "easy" ? "easy" : (q.level === "medium" ? "med" : (q.level === "hard" ? "hard" : "hots"));
+      lvEl.className = "lv-chip " + lvClass;
+      lvEl.textContent = q.levelLabel || "⭐ متدرج";
+
+      document.getElementById("questionText").textContent = (state.currentIdx + 1) + ") " + q.text;
+
+      var optsBox = document.getElementById("optionsContainer");
+      var curAns = state.answers[q.id];
+      optsBox.innerHTML = (q.options || []).map(function (opt, idx) {
+        var selCls = (curAns === idx) ? " selected" : "";
+        return '<button type="button" class="opt-btn' + selCls + '" data-oidx="' + idx + '">' +
+          '<span class="opt-letter">' + (LETTERS[idx] || (idx + 1)) + '</span>' +
+          '<span>' + escapeHtml(opt) + '</span>' +
+        '</button>';
+      }).join("");
+
+      optsBox.querySelectorAll(".opt-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var chosen = parseInt(btn.getAttribute("data-oidx"), 10);
+          state.answers[q.id] = chosen;
+          optsBox.querySelectorAll(".opt-btn").forEach(function (b) {
+            b.classList.toggle("selected", parseInt(b.getAttribute("data-oidx"), 10) === chosen);
+          });
+          saveLocalState();
+          renderQMap();
+          syncPartialProgressDebounced();
+        });
+      });
+
+      var isFirst = state.currentIdx === 0;
+      var isLast = state.currentIdx === total - 1;
+      document.getElementById("prevBtn").disabled = isFirst;
+      document.getElementById("nextBtn").classList.toggle("hidden", isLast);
+      document.getElementById("submitBtn").classList.toggle("hidden", !isLast);
+      renderQMap();
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", function () {
+      if (examPolicy.timerMode === "per_question") return;
+      if (state.currentIdx > 0) {
+        state.currentIdx--;
+        saveLocalState();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", function () {
+      if (state.currentIdx < RAW_QUESTIONS.length - 1) {
+        state.currentIdx++;
+        if (examPolicy.timerMode === "per_question") {
+          state.qRemainingSec = examPolicy.questionTimeSeconds || 60;
+        }
+        saveLocalState();
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", function () {
+      var unanswered = RAW_QUESTIONS.length - Object.keys(state.answers).length;
+      if (unanswered > 0) {
+        var ok = window.confirm("لديك " + unanswered + " سؤالاً لم تُجب عنه بعد! هل أنت متأكد من تسليم الاختبار الآن؟");
+        if (!ok) return;
+      }
+      finishExam("إتمام الاختبار");
+    });
+
+    // =========================================================================
+    // TIMER ENGINE (TOTAL + PER-QUESTION)
+    // =========================================================================
+    function startTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      var tEl = document.getElementById("timerDisplay");
+      function updateClockUI(secLeft, totalRef) {
+        tEl.textContent = "⏱️ " + formatMMSS(secLeft);
+        tEl.className = "timer-pill" + (secLeft <= Math.min(60, totalRef * 0.1) ? " danger" : (secLeft <= totalRef * 0.25 ? " warn" : ""));
+      }
+
+      if (examPolicy.timerMode === "per_question") {
+        var qMax = examPolicy.questionTimeSeconds || 60;
+        updateClockUI(state.qRemainingSec, qMax);
+        state.timerId = setInterval(function () {
+          if (state.finished) { clearInterval(state.timerId); return; }
+          state.qRemainingSec--;
+          updateClockUI(state.qRemainingSec, qMax);
+          if (state.qRemainingSec <= 0) {
+            if (state.currentIdx < RAW_QUESTIONS.length - 1) {
+              state.currentIdx++;
+              state.qRemainingSec = qMax;
+              renderQuestion();
+            } else {
+              finishExam("⏱️ انتهاء الوقت المحدد للاختبار");
+            }
+          }
+        }, 1000);
+      } else {
+        var totMax = (examPolicy.durationMinutes || 60) * 60;
+        updateClockUI(state.remainingSec, totMax);
+        state.timerId = setInterval(function () {
+          if (state.finished) { clearInterval(state.timerId); return; }
+          state.remainingSec--;
+          updateClockUI(state.remainingSec, totMax);
+          if (state.remainingSec % 15 === 0) saveLocalState();
+          if (state.remainingSec <= 0) {
+            finishExam("⏱️ انتهاء الوقت المحدد للاختبار");
+          }
+        }, 1000);
+      }
+    }
+
+    // =========================================================================
+    // FINISH EXAM + FULL GRADING + CLOUD SAVE + ANALYTICS + REVIEW
+    // =========================================================================
+    function finishExam(reason) {
+      if (state.finished) return;
+      state.finished = true;
+      if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+
+      var total = RAW_QUESTIONS.length;
+      var score = 0;
+      var wrongIds = [];
+      var reviewItems = [];
+      var lessonMap = {};
+      var levelMap = {
+        easy: { name: "⭐ سهل", got: 0, max: 0 },
+        medium: { name: "⭐⭐ متوسط", got: 0, max: 0 },
+        hard: { name: "🔥 صعب", got: 0, max: 0 },
+        hots: { name: "💎 متميز", got: 0, max: 0 }
+      };
+
+      RAW_QUESTIONS.forEach(function (q) {
+        var chosenIdx = state.answers[q.id];
+        var isRight = (chosenIdx === q.correct);
+        if (isRight) score++;
+        else wrongIds.push(q.id);
+
+        var lid = q.lesson || 1;
+        if (!lessonMap[lid]) lessonMap[lid] = { id: lid, name: q.lessonName || ("الدرس " + lid), got: 0, max: 0 };
+        lessonMap[lid].max++;
+        if (isRight) lessonMap[lid].got++;
+
+        var lvKey = levelMap[q.level] ? q.level : "medium";
+        levelMap[lvKey].max++;
+        if (isRight) levelMap[lvKey].got++;
+
+        reviewItems.push({
+          id: q.id,
+          type: "mcq",
+          lessonName: q.lessonName || "",
+          levelLabel: q.levelLabel || "",
+          text: q.text,
+          userAnswer: (chosenIdx !== undefined && q.options[chosenIdx]) ? q.options[chosenIdx] : "لم يُجب",
+          correctAnswer: q.options[q.correct] || "",
+          isCorrect: isRight,
+          explain: q.explain || ""
+        });
+      });
+
+      var pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      var gradeLbl = getGradeLabel(pct);
+      var spentSec = Math.max(1, Math.round((Date.now() - (state.startedAtMs || Date.now())) / 1000));
+      var timeSpentStr = formatTimeSpentArabic(spentSec);
+      var finishReason = reason || "إتمام الاختبار";
+      var dateStr = new Date().toLocaleString("ar-EG", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      var lessonsBreakdown = Object.keys(lessonMap).sort(function (a, b) { return Number(a) - Number(b); }).map(function (k) { return lessonMap[k]; });
+      var levelsBreakdown = ["easy", "medium", "hard", "hots"].map(function (k) { return levelMap[k]; }).filter(function (x) { return x.max > 0; });
+
+      var newAttemptNum = state.attemptsUsedBefore + 1;
+      var attemptEntry = {
+        attemptNumber: newAttemptNum,
+        score: score,
+        total: total,
+        percentage: pct,
+        grade: gradeLbl,
+        timeSpent: timeSpentStr,
+        reason: finishReason,
+        dateStr: dateStr,
+        finishedAtMs: Date.now()
+      };
+      var newHistory = (state.prevAttemptsHistory || []).concat([attemptEntry]);
+
+      var resObj = {
+        studentName: state.studentName,
+        studentPhone: state.studentPhone,
+        studentKey: state.studentKey,
+        studentGroup: state.studentGroup,
+        score: score,
+        total: total,
+        percentage: pct,
+        grade: gradeLbl,
+        timeSpent: timeSpentStr,
+        reason: finishReason,
+        dateStr: dateStr,
+        lessonsBreakdown: lessonsBreakdown,
+        levelsBreakdown: levelsBreakdown,
+        reviewItems: reviewItems
+      };
+      state.lastResultObj = resObj;
+      saveLocalState();
+
+      if (!isTeacherPreview && db && state.studentKey) {
+        db.collection(COLS.submissions).doc(EXAM_META.examId + "__" + state.studentKey).set({
+          examId: EXAM_META.examId,
+          gradeId: EXAM_META.gradeId,
+          gradeName: EXAM_META.gradeName,
+          stageId: EXAM_META.stageId,
+          termId: EXAM_META.termId,
+          termName: EXAM_META.termName,
+          unitId: EXAM_META.unitId,
+          unitName: EXAM_META.unitName,
+          examTitle: EXAM_META.examTitle,
+          studentName: state.studentName,
+          studentPhone: state.studentPhone,
+          studentKey: state.studentKey,
+          studentGroup: state.studentGroup,
+          status: "completed",
+          score: score,
+          total: total,
+          percentage: pct,
+          grade: gradeLbl,
+          timeSpent: timeSpentStr,
+          reason: finishReason,
+          dateStr: dateStr,
+          startedAtMs: state.startedAtMs,
+          finishedAtMs: Date.now(),
+          attemptsUsed: newHistory.length,
+          maxAttempts: Math.max(state.maxAttempts, 1),
+          attemptsHistory: newHistory,
+          lessonsBreakdown: lessonsBreakdown,
+          wrongQuestionIds: wrongIds,
+          reviewItems: reviewItems,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function () {});
+      }
+
+      renderResultScreen(resObj);
+    }
+    window.finishExam = finishExam;
+
+    function showExistingResultFromCloud(d) {
+      var resObj = {
+        studentName: d.studentName || state.studentName,
+        studentPhone: d.studentPhone || state.studentPhone,
+        studentKey: d.studentKey || state.studentKey,
+        studentGroup: d.studentGroup || state.studentGroup,
+        score: Number(d.score) || 0,
+        total: Number(d.total) || RAW_QUESTIONS.length,
+        percentage: Number(d.percentage) || 0,
+        grade: d.grade || getGradeLabel(Number(d.percentage) || 0),
+        timeSpent: d.timeSpent || "—",
+        reason: "📌 نتيجتك المسجّلة مسبقاً (" + (d.dateStr || "") + ")",
+        dateStr: d.dateStr || "",
+        lessonsBreakdown: Array.isArray(d.lessonsBreakdown) ? d.lessonsBreakdown : [],
+        levelsBreakdown: [],
+        reviewItems: Array.isArray(d.reviewItems) ? d.reviewItems : []
+      };
+      state.lastResultObj = resObj;
+      renderResultScreen(resObj);
+    }
+
+    function renderResultScreen(res) {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("examScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      document.getElementById("resStudentName").textContent = res.studentName || "الطالب";
+      document.getElementById("finalScore").textContent = res.score + " / " + res.total;
+      document.getElementById("resPctPill").textContent = res.percentage + "%";
+      document.getElementById("resGradeText").textContent = res.grade || "";
+      document.getElementById("resTimeSpent").textContent = res.timeSpent || "—";
+      document.getElementById("resRightCount").textContent = String(res.score);
+      document.getElementById("resWrongCount").textContent = String(Math.max(0, res.total - res.score));
+      document.getElementById("resReasonNote").textContent = res.reason || "";
+
+      function buildBarsHtml(list) {
+        if (!list || !list.length) return '<div style="font-size:0.8rem;color:#64748b;font-weight:700;">—</div>';
+        return list.map(function (it) {
+          var p = it.max > 0 ? Math.round((it.got / it.max) * 100) : 0;
+          return '<div class="bd-row">' +
+            '<div class="bd-row-top"><span>' + escapeHtml(it.name) + '</span><span>' + it.got + '/' + it.max + ' (' + p + '%)</span></div>' +
+            '<div class="bd-bar"><div class="bd-fill" style="width:' + p + '%;"></div></div>' +
+          '</div>';
+        }).join("");
+      }
+      document.getElementById("lessonsBreakdownBox").innerHTML = buildBarsHtml(res.lessonsBreakdown);
+      document.getElementById("levelsBreakdownBox").innerHTML = buildBarsHtml(res.levelsBreakdown);
+
+      // WhatsApp default href (exam-config.js v21 automatically overrides to no-score confirmation or hides it per teacher setting)
+      var waPhone = String((brandingDoc.teacherPhone || CFG.teacherWhatsapp || "201004999884")).replace(/\D+/g, "");
+      if (/^01\d{9}$/.test(waPhone)) waPhone = "2" + waPhone;
+      var waMsg = "✅ تأكيد تسليم اختبار: " + EXAM_META.examTitle + "\n👤 الطالب: " + res.studentName + " (" + res.studentGroup + ")\n🎯 الدرجة: " + res.score + "/" + res.total + " (" + res.percentage + "%)";
+      document.getElementById("waTeacherBtn").href = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(waMsg);
+
+      // Review section
+      var showRev = examPolicy.showReviewToStudents === true || isTeacherPreview;
+      var revSec = document.getElementById("reviewSection");
+      if (showRev && Array.isArray(res.reviewItems) && res.reviewItems.length) {
+        revSec.classList.remove("hidden");
+        renderReviewItems(res.reviewItems, "all");
+        document.getElementById("revFilterPills").querySelectorAll(".rev-pill").forEach(function (pill) {
+          pill.onclick = function () {
+            document.getElementById("revFilterPills").querySelectorAll(".rev-pill").forEach(function (p) { p.classList.remove("active"); });
+            pill.classList.add("active");
+            renderReviewItems(res.reviewItems, pill.getAttribute("data-rf"));
+          };
+        });
+      } else {
+        revSec.classList.add("hidden");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReviewItems(items, filter) {
+      var list = items.filter(function (it) {
+        if (filter === "wrong") return !it.isCorrect;
+        if (filter === "right") return it.isCorrect;
+        return true;
+      });
+      var box = document.getElementById("reviewList");
+      if (!list.length) {
+        box.innerHTML = '<div style="text-align:center;padding:16px;font-weight:800;color:#16a34a;">🎉 لا توجد عناصر في هذا الفلتر!</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (it) {
+        return '<div class="rev-item ' + (it.isCorrect ? "ok" : "bad") + '">' +
+          '<div class="rev-q">' + (it.isCorrect ? "✅ " : "❌ ") + 'س' + it.id + ': ' + escapeHtml(it.text) + '</div>' +
+          '<div class="rev-ans ' + (it.isCorrect ? "u-ok" : "u-bad") + '">إجابتك: ' + escapeHtml(it.userAnswer) + '</div>' +
+          (!it.isCorrect ? '<div class="rev-ans m-ok">الإجابة الصحيحة: ' + escapeHtml(it.correctAnswer) + '</div>' : '') +
+          (it.explain ? '<div class="rev-exp">💡 <strong>التفسير:</strong> ' + escapeHtml(it.explain) + '</div>' : '') +
+        '</div>';
+      }).join("");
+    }
+
+    // =========================================================================
+    // HD CERTIFICATE GENERATOR (intercepted by exam-config.js v21 for preview + student photo + print!)
+    // =========================================================================
+    document.getElementById("certBtn").addEventListener("click", function () {
+      var res = state.lastResultObj;
+      if (!res) return;
+      var W = 1400, H = 990;
+      var canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      // Background
+      var grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, "#fdfcff");
+      grad.addColorStop(0.5, "#f5f3ff");
+      grad.addColorStop(1, "#ecfdf5");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ornate Double Border
+      ctx.strokeStyle = "#4c1d95";
+      ctx.lineWidth = 14;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(48, 48, W - 96, H - 96);
+
+      // Top Ribbon
+      var ribGrad = ctx.createLinearGradient(160, 0, W - 160, 0);
+      ribGrad.addColorStop(0, "#4c1d95");
+      ribGrad.addColorStop(0.5, "#6d28d9");
+      ribGrad.addColorStop(1, "#0f766e");
+      ctx.fillStyle = ribGrad;
+      ctx.beginPath();
+      ctx.roundRect(220, 82, W - 440, 86, 43);
+      ctx.fill();
+
+      var brand = (brandingDoc.brandName && brandingDoc.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء";
+      var teacher = (brandingDoc.teacherName && brandingDoc.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي";
+      var phone = (brandingDoc.teacherPhone && brandingDoc.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884";
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 34px Cairo, Tahoma, Arial";
+      ctx.fillText(brand, W / 2, 125);
+
+      // Main Title
+      ctx.fillStyle = "#b45309";
+      ctx.font = "900 58px Cairo, Tahoma, Arial";
+      ctx.fillText("شهادة تقدير وتفوق", W / 2, 240);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "800 28px Cairo, Tahoma, Arial";
+      ctx.fillText("تُمنح بكل فخر واعتزاز للطالب / الطالبة", W / 2, 312);
+
+      // Student Name
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 54px Cairo, Tahoma, Arial";
+      ctx.fillText(res.studentName || "الطالب المتفوق", W / 2, 395);
+
+      // Gold underline
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 260, 442);
+      ctx.lineTo(W / 2 + 260, 442);
+      ctx.stroke();
+
+      // Exam Title (exact prefix "لإتمامه:" patched automatically by exam-config.js!)
+      ctx.fillStyle = "#4c1d95";
+      ctx.font = "900 28px Cairo, Tahoma, Arial";
+      ctx.fillText("لإتمامه: " + EXAM_META.examTitle, W / 2, 505);
+
+      // Score Box
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#7c3aed";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 340, 558, 680, 112, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "900 40px Cairo, Tahoma, Arial";
+      ctx.fillText("الدرجة: " + res.score + " / " + res.total + "   (" + res.percentage + "%)", W / 2, 598);
+      ctx.fillStyle = "#6d28d9";
+      ctx.font = "800 24px Cairo, Tahoma, Arial";
+      ctx.fillText(res.grade || "", W / 2, 645);
+
+      // Encouragement footer (exact phrase patched automatically by exam-config.js!)
+      ctx.fillStyle = "#334155";
+      ctx.font = "800 24px Cairo, Tahoma, Arial";
+      ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", W / 2, 745);
+
+      // Footer Teacher & Date
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 25px Cairo, Tahoma, Arial";
+      ctx.fillText("إشراف / " + teacher, W - 300, 845);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "800 20px Cairo, Tahoma, Arial";
+      ctx.fillText("📞 " + phone, W - 300, 882);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "800 22px Cairo, Tahoma, Arial";
+      ctx.fillText("التاريخ: " + new Date().toLocaleDateString("ar-EG"), 280, 862);
+
+      function triggerExport() {
+        var dataUrl = canvas.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.download = "شهادة_" + (res.studentName || "الطالب").replace(/\s+/g, "_") + "_الباب_الرابع.png";
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }
+
+      if (brandingDoc.teacherSignature) {
+        var sig = new Image();
+        sig.crossOrigin = "anonymous";
+        sig.onload = function () {
+          var ratio = Math.min(180 / sig.width, 90 / sig.height, 1.4);
+          var sw = sig.width * ratio, sh = sig.height * ratio;
+          ctx.drawImage(sig, W - 300 - sw / 2, 775 - sh / 2, sw, sh);
+          triggerExport();
+        };
+        sig.onerror = triggerExport;
+        sig.src = brandingDoc.teacherSignature;
+      } else {
+        triggerExport();
+      }
+    });
+
+    // Boot
+    refreshStartMetaDisplay();
+    initFirebaseAndSync();
+  </script>
+</body>
+</html>
