@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js"></script>
+  <script src="exam-config.js?v=12"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -24,7 +24,7 @@
     }
     .card {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: #ffffff;
       border-radius: 24px;
       padding: 28px 22px;
@@ -43,6 +43,17 @@
       font-weight: 900;
       margin-bottom: 12px;
     }
+    .group-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
     .spinner {
       width: 52px;
       height: 52px;
@@ -54,7 +65,7 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     h1 { font-size: 1.15rem; font-weight: 900; color: #0f172a; margin-bottom: 6px; line-height: 1.5; }
-    p { font-size: 0.88rem; font-weight: 700; color: #475569; line-height: 1.65; margin-bottom: 14px; }
+    p { font-size: 0.89rem; font-weight: 700; color: #475569; line-height: 1.75; margin-bottom: 14px; white-space: pre-line; }
     .btn {
       display: inline-block;
       width: 100%;
@@ -71,45 +82,98 @@
     }
     .btn.wa { background: linear-gradient(135deg, #15803d, #16a34a); margin-top: 8px; }
     .hidden { display: none !important; }
-    .err-ico { font-size: 2.4rem; margin-bottom: 8px; }
+    .err-ico { font-size: 2.6rem; margin-bottom: 8px; }
+    .code-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      direction: ltr;
+    }
     .foot { margin-top: 14px; font-size: 0.77rem; font-weight: 800; color: #64748b; }
   </style>
 </head>
 <body>
   <div class="card">
     <div id="brandBadge" class="badge">الفيروز في العلوم والكيمياء</div>
+
     <div id="loadingBox">
       <div class="spinner"></div>
       <h1 id="statusTitle">جاري فتح الاختبار...</h1>
+      <div id="statusGroupPill" class="group-pill hidden"></div>
       <p id="statusSub">لحظة واحدة ويتم تحويلك تلقائياً إلى صفحة الاختبار.</p>
       <a id="manualOpenBtn" href="#" class="btn hidden">🚀 اضغط هنا لفتح الاختبار الآن</a>
     </div>
+
     <div id="errorBox" class="hidden">
-      <div class="err-ico">🔗</div>
-      <h1 style="color:#b91c1c;">الرابط المختصر غير صالح أو تم حذفه</h1>
-      <p id="errorDesc">تأكد من الرابط المختصر أو تواصل مع الأستاذ للحصول على رابط الاختبار الصحيح.</p>
-      <a id="waTeacherBtn" href="#" target="_blank" class="btn wa">📲 تواصل مع الأستاذ عبر واتساب</a>
+      <div id="errIco" class="err-ico">🔗</div>
+      <h1 id="errTitle" style="color:#b91c1c;">هذا الرابط لم يعد صالحاً</h1>
+      <div id="errCodeTag" class="code-tag hidden"></div>
+      <p id="errorDesc">تأكد من الرابط أو تواصل مع الأستاذ للحصول على رابط الاختبار الصحيح.</p>
+      <a id="actionBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn wa">📲 تواصل مع الأستاذ عبر واتساب</a>
     </div>
+
     <div id="teacherFoot" class="foot">الأستاذ يحيى علي الزيادي • 01004999884</div>
   </div>
 
   <script>
     (function () {
+      var SMART_TICKET_SALT = "FZ_SL_V1_2026";
       var cfg = window.FAYROZ_EXAM_CONFIG || {};
       var cols = cfg.collections || { settings: "fayroz_exam_settings", catalog: "fayroz_exams_catalog" };
       var brandName = cfg.brandName || "الفيروز في العلوم والكيمياء";
       var teacherName = cfg.teacherName || "الأستاذ يحيى علي الزيادي";
       var teacherPhone = cfg.teacherPhoneDisplay || "01004999884";
-      var waNum = (cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      var waNum = String(cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      var cfgDefaults = cfg.smartLinkDefaults || {};
 
       document.getElementById("brandBadge").textContent = brandName;
       document.getElementById("teacherFoot").textContent = teacherName + " • " + teacherPhone;
-      document.getElementById("waTeacherBtn").href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent("السلام عليكم يا أستاذ، الرابط المختصر للاختبار لا يعمل عندي.");
 
-      function showErr(msg) {
-        document.getElementById("loadingBox").classList.add("hidden");
-        document.getElementById("errorBox").classList.remove("hidden");
-        if (msg) document.getElementById("errorDesc").textContent = msg;
+      function fnvHash36(str) {
+        var s = String(str || "");
+        var h = 2166136261;
+        for (var i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36).toUpperCase();
+      }
+
+      function makeSmartExpSig(code, expB36) {
+        return fnvHash36(SMART_TICKET_SALT + "::EXP::" + String(code || "").toUpperCase() + "::" + String(expB36 || "").toUpperCase()).slice(0, 6);
+      }
+
+      function makeSmartTicketSig(code, expB36, examId, lockedGroup, reqReg) {
+        var raw = [
+          SMART_TICKET_SALT,
+          "TKT",
+          String(code || "").toUpperCase(),
+          String(expB36 || "0").toUpperCase(),
+          String(examId || ""),
+          String(lockedGroup || ""),
+          reqReg ? "1" : "0"
+        ].join("::");
+        return fnvHash36(raw);
+      }
+
+      function encodeBase64UrlUtf8(str) {
+        var b64 = btoa(unescape(encodeURIComponent(String(str || ""))));
+        return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+      }
+
+      function sanitizeHttpUrl(rawUrl) {
+        var u = String(rawUrl || "").trim();
+        if (!u) return "";
+        if (/^javascript:/i.test(u) || /^data:/i.test(u)) return "";
+        if (/^https?:\/\//i.test(u)) return u;
+        if (/^(www\.|youtu\.be|youtube\.com|wa\.me|t\.me|[a-z0-9-]+\.[a-z]{2,})/i.test(u)) return "https://" + u;
+        return "";
       }
 
       function normalizeShortCode(raw) {
@@ -120,24 +184,94 @@
           .toLowerCase();
       }
 
-      var sp = new URLSearchParams(window.location.search);
-      var rawCode = sp.get("c") || sp.get("code") || (window.location.hash ? window.location.hash.slice(1) : "");
-      var code = normalizeShortCode(rawCode);
-
-      if (!code) {
-        showErr("لم يتم العثور على كود الاختبار داخل الرابط.");
-        return;
+      function normalizeSmartCode(raw) {
+        var ar = "٠١٢٣٤٥٦٧٨٩";
+        return String(raw || "").trim()
+          .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+          .replace(/[^a-zA-Z0-9]/g, "")
+          .toUpperCase();
       }
 
-      if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
-        showErr("تعذر تحميل إعدادات النظام. تأكد من وجود ملف exam-config.js بجانب e.html.");
-        return;
+      function getCachedDefaults() {
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem("fz_sl_defaults_cache_v1") || "null"); } catch (e) {}
+        return {
+          expiredMsg: (cached && cached.expiredMsg) || cfgDefaults.expiredMsg || ("عذراً، انتهت صلاحية هذا الرابط ولم يعد متاحاً — يرجى التواصل مع " + teacherName + " للحصول على رابط الاختبار."),
+          revokedMsg: (cached && cached.revokedMsg) || cfgDefaults.revokedMsg || ("تم إيقاف هذا الرابط من قِبل المعلم ولم يعد صالحاً للاستخدام."),
+          directBlockedMsg: (cached && cached.directBlockedMsg) || cfgDefaults.directBlockedMsg || ("هذا الاختبار متاح فقط عبر الرابط الذكي الرسمي المرسل على جروب الأستاذ — لا يمكن فتحه بالنسخ المباشر."),
+          deviceLimitMsg: (cached && cached.deviceLimitMsg) || cfgDefaults.deviceLimitMsg || ("عذراً، تم استخدام هذا الرابط على الحد الأقصى المسموح من الأجهزة ولم يعد صالحاً للدخول من جهاز جديد."),
+          btnVisible: (cached && typeof cached.btnVisible === "boolean") ? cached.btnVisible : (cfgDefaults.btnVisible !== false),
+          btnLabel: (cached && cached.btnLabel) || cfgDefaults.btnLabel || "📲 تواصل مع الأستاذ عبر واتساب",
+          btnUrl: (cached && cached.btnUrl) || cfgDefaults.btnUrl || ""
+        };
       }
 
-      if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
-      var db = firebase.firestore();
+      function saveCachedDefaults(defObj) {
+        if (!defObj || typeof defObj !== "object") return;
+        try { localStorage.setItem("fz_sl_defaults_cache_v1", JSON.stringify(defObj)); } catch (e) {}
+      }
 
-      function resolveFinalUrl(d) {
+      function getOrCreateDeviceInfo() {
+        var devId = "";
+        try {
+          devId = localStorage.getItem("fayroz_device_id_v1") || "";
+          if (!devId) {
+            devId = "DEV_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 7).toUpperCase();
+            localStorage.setItem("fayroz_device_id_v1", devId);
+          }
+        } catch (e) { devId = "DEV_TMP_" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+
+        var gpu = "";
+        try {
+          var cv = document.createElement("canvas");
+          var gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
+          if (gl) {
+            var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+            gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+          }
+        } catch (e) {}
+        var scr = (window.screen ? (Math.min(screen.width || 0, screen.height || 0) + "x" + Math.max(screen.width || 0, screen.height || 0) + "@" + (window.devicePixelRatio || 1)) : "");
+        var modelCore = "";
+        try { modelCore = localStorage.getItem("fayroz_device_model_v1") || ""; } catch (e) {}
+        var raw = [modelCore, scr, navigator.hardwareConcurrency || "", navigator.maxTouchPoints || "", gpu].join("|");
+        return {
+          deviceId: devId,
+          deviceFingerprint: "FP_" + fnvHash36(raw)
+        };
+      }
+
+      function showErr(opts) {
+        var o = opts || {};
+        document.getElementById("loadingBox").classList.add("hidden");
+        document.getElementById("errorBox").classList.remove("hidden");
+        document.getElementById("errIco").textContent = o.icon || "🔗";
+        document.getElementById("errTitle").textContent = o.title || "هذا الرابط لم يعد صالحاً";
+        document.getElementById("errorDesc").textContent = o.msg || getCachedDefaults().expiredMsg;
+
+        var codeTag = document.getElementById("errCodeTag");
+        if (o.codeLabel) {
+          codeTag.textContent = o.codeLabel;
+          codeTag.classList.remove("hidden");
+        } else {
+          codeTag.classList.add("hidden");
+        }
+
+        var btn = document.getElementById("actionBtn");
+        var def = getCachedDefaults();
+        var showBtn = (typeof o.btnVisible === "boolean") ? o.btnVisible : def.btnVisible;
+        if (!showBtn) {
+          btn.classList.add("hidden");
+          return;
+        }
+        var label = (o.btnLabel && String(o.btnLabel).trim()) || def.btnLabel || "📲 تواصل مع الأستاذ عبر واتساب";
+        var customUrl = sanitizeHttpUrl(o.btnUrl !== undefined ? o.btnUrl : def.btnUrl);
+        var waTxt = "السلام عليكم يا أستاذ، الرابط الخاص بالاختبار (" + (o.examTitle || o.codeLabel || "") + ") انتهى أو لا يعمل عندي، برجاء إرسال رابط جديد.";
+        btn.href = customUrl || ("https://wa.me/" + waNum + "?text=" + encodeURIComponent(waTxt));
+        btn.textContent = label;
+        btn.classList.remove("hidden");
+      }
+
+      function resolveFinalUrl(d, extraParams) {
         var baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
         var dest = "";
         if (d.relativePath && String(d.relativePath).trim()) {
@@ -147,41 +281,242 @@
           dest = d.targetUrl;
         }
         if (!dest) return "";
-        // تمرير أي معاملات إضافية مثل reset=fayroz أو teacher_try
         try {
           var destUrl = new URL(dest, window.location.href);
+          if (d.examId && d.isVirtualCopy && !destUrl.searchParams.has("eid")) {
+            destUrl.searchParams.set("eid", d.examId);
+          }
           sp.forEach(function (val, key) {
-            if (key !== "c" && key !== "code" && !destUrl.searchParams.has(key)) {
+            if (["c", "code", "s", "x", "g", "lm"].indexOf(key) === -1 && !destUrl.searchParams.has(key)) {
               destUrl.searchParams.set(key, val);
             }
           });
+          if (extraParams) {
+            Object.keys(extraParams).forEach(function (k) {
+              if (extraParams[k] !== undefined && extraParams[k] !== null && extraParams[k] !== "") {
+                destUrl.searchParams.set(k, String(extraParams[k]));
+              }
+            });
+          }
           return destUrl.toString();
         } catch (e) {
           return dest;
         }
       }
 
-      db.collection(cols.settings).doc("short_link_" + code).get().then(function (doc) {
+      var sp = new URLSearchParams(window.location.search);
+      var rawSmart = sp.get("s") || "";
+      var rawExpB36 = (sp.get("x") || "").trim().toUpperCase();
+      var rawSig = (sp.get("g") || "").trim().toUpperCase();
+      var liveMsgFlag = sp.get("lm") === "1";
+      var rawLegacyCode = sp.get("c") || sp.get("code") || (window.location.hash ? window.location.hash.slice(1) : "");
+
+      // المسار 1: الرابط الذكي المؤقت (?s=CODE&x=EXP_B36&g=SIG)
+      if (rawSmart) {
+        var sCode = normalizeSmartCode(rawSmart);
+        if (!sCode || sCode.length < 4) {
+          showErr({ icon: "⚠️", title: "كود الرابط الذكي غير مكتمل", msg: getCachedDefaults().expiredMsg });
+          return;
+        }
+
+        var expMins = (rawExpB36 && rawExpB36 !== "0") ? parseInt(rawExpB36, 36) : 0;
+        var sigValid = (rawExpB36 && rawSig) ? (rawSig === makeSmartExpSig(sCode, rawExpB36)) : false;
+        var localCustomCache = null;
+        try { localCustomCache = JSON.parse(localStorage.getItem("fz_sl_msg_" + sCode) || "null"); } catch (e) {}
+
+        // فحص محلي فوري للوقت (صفر قراءات من Firebase بعد انتهاء المدة!)
+        if (sigValid && expMins > 0 && Date.now() > (expMins * 60000) && !liveMsgFlag) {
+          var defs0 = getCachedDefaults();
+          showErr({
+            icon: "⏰",
+            title: "انتهت صلاحية هذا الرابط",
+            codeLabel: "كود الرابط: " + sCode,
+            examTitle: localCustomCache && localCustomCache.examTitle,
+            msg: (localCustomCache && localCustomCache.customMsg) || defs0.expiredMsg,
+            btnVisible: (localCustomCache && typeof localCustomCache.btnVisible === "boolean") ? localCustomCache.btnVisible : defs0.btnVisible,
+            btnLabel: (localCustomCache && localCustomCache.btnLabel) || defs0.btnLabel,
+            btnUrl: (localCustomCache && localCustomCache.btnUrl !== undefined) ? localCustomCache.btnUrl : defs0.btnUrl
+          });
+          return;
+        }
+
+        if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
+          showErr({ icon: "⚠️", title: "تعذر تحميل إعدادات النظام", msg: "تأكد من وجود ملف exam-config.js بجانب e.html." });
+          return;
+        }
+        if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
+        var db = firebase.firestore();
+        var sRef = db.collection(cols.settings).doc("smart_link_" + sCode);
+
+        function showSmartErrFromDoc(d, reasonKind) {
+          var defs = (d && d.globalDefaults) ? d.globalDefaults : getCachedDefaults();
+          if (d && d.globalDefaults) saveCachedDefaults(d.globalDefaults);
+          var titleMap = {
+            expired: "انتهت صلاحية هذا الرابط",
+            revoked: "تم إيقاف هذا الرابط",
+            device_limit: "اكتمل عدد الأجهزة المسموح للرابط",
+            not_found: "هذا الرابط غير موجود أو تم حذفه"
+          };
+          var iconMap = { expired: "⏰", revoked: "🚫", device_limit: "📱", not_found: "🔗" };
+          var msgFallback = reasonKind === "revoked" ? defs.revokedMsg
+            : (reasonKind === "device_limit" ? defs.deviceLimitMsg : defs.expiredMsg);
+          showErr({
+            icon: iconMap[reasonKind] || "🔗",
+            title: titleMap[reasonKind] || "هذا الرابط لم يعد صالحاً",
+            codeLabel: "كود الرابط: " + sCode,
+            examTitle: d && d.examTitle,
+            msg: (d && d.customMsg && String(d.customMsg).trim()) || msgFallback,
+            btnVisible: (d && typeof d.btnVisible === "boolean") ? d.btnVisible : defs.btnVisible,
+            btnLabel: (d && d.btnLabel && String(d.btnLabel).trim()) || defs.btnLabel,
+            btnUrl: (d && d.btnUrl !== undefined && String(d.btnUrl).trim() !== "") ? d.btnUrl : defs.btnUrl
+          });
+        }
+
+        var dev = getOrCreateDeviceInfo();
+        var isTeacherBypass = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
+
+        db.runTransaction(function (tx) {
+          return tx.get(sRef).then(function (doc) {
+            if (!doc.exists) return { _err: "not_found", d: null };
+            var d = doc.data() || {};
+            if (d.status === "revoked" || d.status === "deleted") return { _err: "revoked", d: d };
+            var expAt = Number(d.expiresAtMs) || 0;
+            if (expAt > 0 && Date.now() > expAt) return { _err: "expired", d: d };
+
+            var usedIds = Array.isArray(d.usedDeviceIds) ? d.usedDeviceIds.slice() : [];
+            var usedFps = Array.isArray(d.usedFingerprints) ? d.usedFingerprints.slice() : [];
+            var maxDev = Math.max(0, Number(d.maxDevices) || 0);
+
+            if (!isTeacherBypass) {
+              var alreadyIn = (usedIds.indexOf(dev.deviceId) !== -1) ||
+                (dev.deviceFingerprint && usedFps.indexOf(dev.deviceFingerprint) !== -1);
+              if (!alreadyIn) {
+                if (maxDev > 0 && usedIds.length >= maxDev) {
+                  return { _err: "device_limit", d: d };
+                }
+                usedIds.push(dev.deviceId);
+                if (dev.deviceFingerprint && usedFps.indexOf(dev.deviceFingerprint) === -1) {
+                  usedFps.push(dev.deviceFingerprint);
+                }
+                tx.update(sRef, {
+                  usedDeviceIds: usedIds,
+                  usedFingerprints: usedFps,
+                  usedCount: usedIds.length,
+                  lastUsedAtMs: Date.now()
+                });
+              }
+            }
+            return { _ok: true, d: d };
+          });
+        }).then(function (res) {
+          if (!res || !res._ok) {
+            showSmartErrFromDoc(res && res.d, (res && res._err) || "not_found");
+            return;
+          }
+          var d = res.d || {};
+          if (d.globalDefaults) saveCachedDefaults(d.globalDefaults);
+          try {
+            localStorage.setItem("fz_sl_msg_" + sCode, JSON.stringify({
+              examTitle: d.examTitle || "",
+              customMsg: d.customMsg || "",
+              btnVisible: d.btnVisible,
+              btnLabel: d.btnLabel || "",
+              btnUrl: d.btnUrl || ""
+            }));
+          } catch (e) {}
+
+          var finalExpB36 = (Number(d.expiresAtMs) > 0) ? Math.floor(Number(d.expiresAtMs) / 60000).toString(36).toUpperCase() : "0";
+          var lockedGroup = String(d.lockedGroup || "").trim();
+          var reqReg = d.requireRegisteredCodeOnly === true;
+          var ticketObj = {
+            c: sCode,
+            x: finalExpB36,
+            e: String(d.examId || ""),
+            g: lockedGroup,
+            r: reqReg ? 1 : 0,
+            s: makeSmartTicketSig(sCode, finalExpB36, d.examId || "", lockedGroup, reqReg)
+          };
+          var ticketToken = encodeBase64UrlUtf8(JSON.stringify(ticketObj));
+          var finalUrl = resolveFinalUrl(d, { sl_t: ticketToken });
+          if (!finalUrl) {
+            showErr({ icon: "⚠️", title: "رابط الاختبار غير مكتمل", msg: "لا يوجد مسار ملف مرتبط بهذا الرابط الذكي." });
+            return;
+          }
+          if (d.examTitle) {
+            document.getElementById("statusTitle").textContent = d.examTitle;
+            document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "تم التحقق من الرابط، جاري فتح الاختبار...";
+          }
+          if (lockedGroup) {
+            var gp = document.getElementById("statusGroupPill");
+            gp.textContent = "👥 مخصّص لمجموعة: " + lockedGroup;
+            gp.classList.remove("hidden");
+          }
+          var mBtn = document.getElementById("manualOpenBtn");
+          mBtn.href = finalUrl;
+          setTimeout(function () { mBtn.classList.remove("hidden"); }, 1400);
+          window.location.replace(finalUrl);
+        }).catch(function () {
+          showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول فتح الرابط مجدداً." });
+        });
+        return;
+      }
+
+      // المسار 2: الرابط المختصر الدائم (?c=CODE)
+      var code = normalizeShortCode(rawLegacyCode);
+      if (!code) {
+        showErr({ icon: "🔗", title: "لم يتم العثور على رابط اختبار", msg: getCachedDefaults().expiredMsg });
+        return;
+      }
+      if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
+        showErr({ icon: "⚠️", title: "تعذر تحميل إعدادات النظام", msg: "تأكد من وجود ملف exam-config.js بجانب e.html." });
+        return;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
+      var db2 = firebase.firestore();
+
+      db2.collection(cols.settings).doc("short_link_" + code).get().then(function (doc) {
         if (!doc.exists) {
-          showErr("الكود المختصر (" + code + ") غير مسجّل أو تم تغييره.");
+          showErr({ icon: "🔗", title: "الرابط المختصر غير صالح أو تم حذفه", codeLabel: "كود: " + code, msg: getCachedDefaults().expiredMsg });
           return;
         }
         var d = doc.data() || {};
-        var finalUrl = resolveFinalUrl(d);
-        if (!finalUrl) {
-          showErr("رابط الاختبار المرتبط بهذا الكود غير مكتمل.");
-          return;
+        var isTeacherBypass2 = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
+
+        function proceedLegacy() {
+          var finalUrl = resolveFinalUrl(d, null);
+          if (!finalUrl) {
+            showErr({ icon: "⚠️", title: "رابط الاختبار غير مكتمل", msg: "المسار المرتبط بهذا الكود غير مكتمل." });
+            return;
+          }
+          if (d.examTitle) {
+            document.getElementById("statusTitle").textContent = d.examTitle;
+            document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "جاري الدخول للاختبار الآن...";
+          }
+          var mBtn = document.getElementById("manualOpenBtn");
+          mBtn.href = finalUrl;
+          setTimeout(function () { mBtn.classList.remove("hidden"); }, 1400);
+          window.location.replace(finalUrl);
         }
-        if (d.examTitle) {
-          document.getElementById("statusTitle").textContent = d.examTitle;
-          document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "جاري الدخول للاختبار الآن...";
+
+        if (!isTeacherBypass2 && d.examId) {
+          db2.collection(cols.catalog).doc(d.examId).get().then(function (catDoc) {
+            if (catDoc.exists && (catDoc.data() || {}).requireSmartLink === true) {
+              var cd = catDoc.data() || {};
+              showErr({
+                icon: "🔒",
+                title: "الاختبار يتطلب رابطاً ذكياً جديداً",
+                examTitle: d.examTitle,
+                msg: cd.smartLinkBlockMsg || getCachedDefaults().directBlockedMsg
+              });
+              return;
+            }
+            proceedLegacy();
+          }).catch(proceedLegacy);
+        } else {
+          proceedLegacy();
         }
-        var btn = document.getElementById("manualOpenBtn");
-        btn.href = finalUrl;
-        setTimeout(function () { btn.classList.remove("hidden"); }, 1400);
-        window.location.replace(finalUrl);
       }).catch(function () {
-        showErr("تعذر الاتصال بقاعدة البيانات. تأكد من اتصالك بالإنترنت وحاول مجدداً.");
+        showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول مجدداً." });
       });
     })();
   </script>

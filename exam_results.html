@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=11"></script>
+  <script src="exam-config.js?v=12"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -2725,6 +2725,112 @@
       font-weight: 900;
       color: #92400e;
     }
+
+    /* ================= V18 SMART TIMED LINKS + PHOTO SLOT + ENDED RETENTION ================= */
+    .sl-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 11px;
+    }
+    .sl-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 7px 5px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      transition: 0.14s;
+      white-space: nowrap;
+    }
+    .sl-tab-btn.active { background: #fff; color: #0f766e; box-shadow: 0 2px 7px rgba(15, 23, 42, 0.1); }
+    .sl-dur-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin: 6px 0;
+    }
+    @media (max-width: 460px) { .sl-dur-grid { grid-template-columns: repeat(2, 1fr); } }
+    .sl-dur-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 6px 5px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .sl-dur-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .sl-link-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sl-link-card.is-active { border-color: #86efac; background: #f0fdf4; }
+    .sl-link-card.is-revoked { border-color: #fca5a5; background: #fef2f2; opacity: 0.85; }
+    .sl-link-card.is-expired { border-color: #cbd5e1; background: #f8fafc; opacity: 0.82; }
+    .sl-link-url-box {
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #0f766e;
+      background: #ffffff;
+      border: 1px dashed #0d9488;
+      border-radius: 8px;
+      padding: 5px 8px;
+      direction: ltr;
+      text-align: center;
+      word-break: break-all;
+    }
+    .sl-latest-box {
+      background: linear-gradient(135deg, #ecfdf5, #f0fdfa);
+      border: 2px solid #16a34a;
+      border-radius: 14px;
+      padding: 11px;
+      margin-top: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: center;
+    }
+    .cs-drag-item.is-photo-slot {
+      padding: 0 !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.82);
+      border: 3px solid #eab308;
+      color: #475569;
+      text-align: center;
+      overflow: hidden;
+    }
+    .cs-drag-item.is-photo-slot.shape-circle { border-radius: 50%; }
+    .cs-drag-item.is-photo-slot.shape-rounded { border-radius: 14%; }
+    .qh-ret-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #78350f;
+      width: 100%;
+      padding-top: 5px;
+      border-top: 1px dashed #f59e0b;
+    }
   </style>
 </head>
 <body>
@@ -2966,7 +3072,7 @@
               <a id="quickPreviewExamBtn" href="#" target="_blank" class="btn btn-sm btn-profile-sm ql-half hidden" title="معاينة سريعة بدون تسجيل في القاعدة">👑 معاينة</a>
               <a id="quickStudentSimBtn" href="#" target="_blank" class="btn btn-sm btn-sim-sm ql-half hidden" title="دخول كطالب حقيقي بكود تجريبي جديد في كل مرة (يسجّل الدرجة والغش والشهادة فعلياً)">🧪 تجربة كطالب</a>
               <button id="quickCopyLinkBtn" type="button" class="btn btn-soft btn-sm ql-third">📋 نسخ الرابط</button>
-              <button id="quickShortLinkBtn" type="button" class="btn btn-primary btn-sm ql-third" title="إنشاء ونسخ رابط مختصر (e.html?c=...)">🔗 مختصر</button>
+              <button id="quickShortLinkBtn" type="button" class="btn btn-primary btn-sm ql-third" title="توليد رابط ذكي مؤقت بمدة وقفل مجموعة وإبطال فوري">⚡ رابط ذكي</button>
               <button id="quickQrBtn" type="button" class="btn btn-amber btn-sm ql-third" title="بطاقة QR Code والرابط المختصر للطباعة والواتس">📱 QR</button>
             </div>
           </div>
@@ -3419,6 +3525,18 @@
           <div class="cp-inline">
             <button id="saveAntiCheatBtn" type="button" class="btn btn-danger btn-sm">💾 حفظ إعدادات الحماية</button>
             <button id="applyAntiCheatAllExamsBtn" type="button" class="btn btn-amber btn-sm" title="تعميم عدد محاولات الغش (3) واحتساب النسخ وإعدادات الحماية الحالية على جميع امتحانات القاعدة دفعة واحدة">🌍 تعميم الحماية على كل الامتحانات القديمة</button>
+          </div>
+        </div>
+
+        <div class="cp-box" style="background:#f0fdfa; border-color:#5eead4;">
+          <label style="color:#0f766e;">⚡ حماية الرابط الذكي المؤقت ومنع نسخ رابط المتصفح:</label>
+          <label class="chk-row" style="margin:0; background:#fff; border-color:#99f6e4; color:#0f766e;">
+            <input type="checkbox" id="cpRequireSmartLinkChk" />
+            <span>🔒 الدخول عبر الرابط الذكي النشط فقط (يُقفل رابط الملف المباشر ضد النسخ والتسريب)</span>
+          </label>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button id="cpSaveSmartLockOnlyBtn" type="button" class="btn btn-primary btn-sm">💾 حفظ قفل الرابط</button>
+            <button id="cpOpenSmartLinksMgrBtn" type="button" class="btn btn-amber btn-sm">⚡ توليد / إدارة الروابط الذكية</button>
           </div>
         </div>
 
@@ -4951,6 +5069,7 @@
             <div id="csDrag_exam"  class="cs-drag-item" data-el="exam">الشامل الخامس — 2 إعدادي</div>
             <div id="csDrag_note"  class="cs-drag-item" data-el="note">فخور بك يا بطل 🌟 • ٢٠٢٦/١٢/١٨</div>
             <div id="csDrag_stamp" class="cs-drag-item" data-el="stamp">✍️ التوقيع</div>
+            <div id="csDrag_photo" class="cs-drag-item is-photo-slot shape-circle is-hidden-el" data-el="photo">📷<span style="font-size:0.55em;font-weight:900;">صورة الطالب</span></div>
           </div>
         </div>
 
@@ -4961,6 +5080,7 @@
           <button type="button" class="cs-el-pill" data-el="exam">📋 اسم الامتحان</button>
           <button type="button" class="cs-el-pill" data-el="note">💬 الملاحظة والتاريخ</button>
           <button type="button" class="cs-el-pill" data-el="stamp">✍️ التوقيع</button>
+          <button type="button" class="cs-el-pill" data-el="photo">🖼️ صورة الطالب</button>
         </div>
 
         <!-- لوحة ضبط العنصر المحدد (حجم + لون + توسيط + إظهار/إخفاء) -->
@@ -4978,6 +5098,10 @@
                 <input type="checkbox" id="csShowDateChk" checked />
                 <span>📅 التاريخ</span>
               </label>
+              <select id="csPhotoShapeSel" class="nav-select hidden" style="width:auto; padding:3px 8px; font-size:0.75rem;">
+                <option value="circle">⭕ دائري</option>
+                <option value="rounded">⬜ مربع ناعم</option>
+              </select>
             </div>
           </div>
 
@@ -5159,36 +5283,162 @@
   <!-- MODAL 28: SHORT LINK & BRANDED QR CODE CARD (V11)                      -->
   <!-- ===================================================================== -->
   <div id="shortLinkQrModal" class="modal-backdrop hidden" style="z-index:1720;">
-    <div class="modal modal-sm" style="max-width:520px;">
+    <div class="modal" style="max-width:600px;">
       <div class="modal-head">
         <div>
-          <h3 style="color:#0f766e;">🔗 الرابط المختصر وبطاقة QR Code</h3>
+          <h3 style="color:#0f766e;">⚡ استوديو الروابط الذكية والـ QR</h3>
           <div id="slQrExamTitle" style="font-size:0.77rem; color:#64748b; font-weight:800;"></div>
         </div>
         <button id="closeShortLinkQrBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
 
-      <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:10px;">
-        <label style="color:#0f766e;">🔗 الرابط المختصر الدائم (يعمل عبر ملف e.html تلقائياً):</label>
-        <input type="text" id="slShortUrlInput" class="input" dir="ltr" readonly style="text-align:center; font-weight:900; color:#0f766e; background:#fff;" />
-        <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <button id="slCopyShortBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">📋 نسخ الرابط المختصر</button>
-          <button id="slCopyWaShortBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">📲 نسخ رسالة واتس جاهزة</button>
+      <!-- 3 تبويبات منظّمة بدون زحمة -->
+      <div class="sl-tabs" id="slTabsBar">
+        <button type="button" class="sl-tab-btn active" data-sltab="gen">⚡ توليد رابط ذكي</button>
+        <button type="button" class="sl-tab-btn" data-sltab="list">📋 الروابط (<span id="slActiveCntBadge">0</span>)</button>
+        <button type="button" class="sl-tab-btn" data-sltab="perm">🔗 الدائم والرسالة</button>
+      </div>
+
+      <!-- تبويب 1: توليد رابط ذكي مؤقت بكود جديد لا يتكرر أبداً -->
+      <div id="slPane_gen" style="display:flex; flex-direction:column; gap:9px;">
+        <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4;">
+          <label style="color:#0f766e;">1) ⏳ مدة صلاحية الرابط (بعدها ينتهي تلقائياً بصفر قراءات):</label>
+          <div class="sl-dur-grid" id="slDurGrid">
+            <button type="button" class="sl-dur-btn" data-mins="60">1 ساعة</button>
+            <button type="button" class="sl-dur-btn active" data-mins="120">2 ساعتان</button>
+            <button type="button" class="sl-dur-btn" data-mins="360">6 ساعات</button>
+            <button type="button" class="sl-dur-btn" data-mins="1440">يوم (24س)</button>
+            <button type="button" class="sl-dur-btn" data-mins="2880">يومين (48س)</button>
+            <button type="button" class="sl-dur-btn" data-mins="10080">أسبوع</button>
+            <button type="button" class="sl-dur-btn" data-mins="30">30 دقيقة</button>
+            <button type="button" class="sl-dur-btn" data-mins="0">♾️ بدون وقت</button>
+          </div>
+          <div class="cp-inline">
+            <span style="font-size:0.76rem; font-weight:800; color:#334155;">أو مخصص:</span>
+            <input type="number" id="slCustomDurVal" class="input cp-num" min="1" max="720" value="3" />
+            <select id="slCustomDurUnit" class="nav-select" style="width:auto;">
+              <option value="minutes">دقيقة</option>
+              <option value="hours" selected>ساعة</option>
+              <option value="days">يوم</option>
+            </select>
+            <button type="button" id="slApplyCustomDurBtn" class="btn btn-soft btn-sm">✓ تطبيق</button>
+          </div>
+          <div id="slExpPreviewPill" class="greeting-status-pill" style="margin-top:2px;">⏰ ينتهي الرابط تلقائياً عند: —</div>
         </div>
-        <div style="display:flex; gap:6px; align-items:center; margin-top:4px; padding-top:7px; border-top:1px dashed #99f6e4;">
-          <span style="font-size:0.75rem; font-weight:800; color:#334155; white-space:nowrap;">✏️ تخصيص الكود:</span>
-          <input type="text" id="slCustomCodeInput" class="input" dir="ltr" style="flex:1; text-align:center; padding:5px 8px; font-size:0.84rem;" placeholder="مثال: 101 أو p2u5" />
-          <button id="slSaveCustomCodeBtn" type="button" class="btn btn-amber btn-sm">💾 حفظ الكود</button>
+
+        <div class="cp-two-col">
+          <div class="cp-box" style="gap:5px;">
+            <label for="slLockedGroupSel">2) 👥 تخصيص لمجموعة:</label>
+            <select id="slLockedGroupSel" class="nav-select"></select>
+            <div style="font-size:0.71rem; color:#64748b; font-weight:700;">يقفل خانة المجموعة تلقائياً للطالب.</div>
+          </div>
+          <div class="cp-box" style="gap:5px;">
+            <label for="slMaxDevicesSel">3) 📱 حد عدد الأجهزة:</label>
+            <select id="slMaxDevicesSel" class="nav-select">
+              <option value="0" selected>👥 مفتوح للمجموعة</option>
+              <option value="1">🔒 جهاز واحد فقط (فردي)</option>
+              <option value="custom">🔢 عدد محدد...</option>
+            </select>
+            <input type="number" id="slMaxDevicesCustom" class="input hidden" min="1" max="500" value="25" style="text-align:center; padding:5px;" placeholder="مثال: 25" />
+          </div>
+        </div>
+
+        <div class="cp-box" style="gap:6px; background:#f8fafc;">
+          <input type="text" id="slLabelInput" class="input" style="font-size:0.81rem; padding:6px 10px;" placeholder="🏷️ اسم مميّز للرابط (اختياري، مثل: جروب بنات السبت أو إعادة أحمد)..." />
+          <label class="chk-row" style="margin:0; background:#ecfdf5; border-color:#86efac; color:#166534;">
+            <input type="checkbox" id="slRequireSmartOnlyChk" checked />
+            <span>🔒 <strong>منع نسخ الرابط المباشر من المتصفح</strong> (الدخول بالرابط الذكي فقط)</span>
+          </label>
+          <label class="chk-row" style="margin:0; background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">
+            <input type="checkbox" id="slReqRegCodeChk" />
+            <span>🔐 <strong>إلزام الأكواد المسجّلة فقط</strong> لهذا الرابط (يمنع أي غريب حتى لو تم تحويل رسالة الواتس)</span>
+          </label>
+          <label class="chk-row" style="margin:0; background:#fffbeb; border-color:#fcd34d; color:#92400e;">
+            <input type="checkbox" id="slLiveMsgChk" />
+            <span>📡 جلب الرسالة المحدّثة من القاعدة بعد الانتهاء (اختياري — اتركه مغلقاً لصفر قراءات)</span>
+          </label>
+          <input type="text" id="slOneCustomMsgInput" class="input" style="font-size:0.79rem; padding:6px 9px;" placeholder="💬 رسالة خاصة عند انتهاء هذا الرابط فقط (اختياري — اتركه فارغاً للافتراضية)..." />
+        </div>
+
+        <button id="slGenerateSmartBtn" type="button" class="btn btn-success" style="width:100%; padding:11px; font-size:0.92rem;">⚡ توليد رابط ذكي جديد (كود فريد لا يتكرر)</button>
+
+        <div id="slLatestGeneratedBox" class="sl-latest-box hidden">
+          <div style="font-size:0.84rem; font-weight:900; color:#15803d;">✅ تم توليد رابط ذكي جديد وفريد بنجاح!</div>
+          <div id="slLatestUrlTxt" class="sl-link-url-box"></div>
+          <div id="slLatestMetaTxt" style="font-size:0.75rem; font-weight:800; color:#334155;"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
+            <button type="button" id="slLatestCopyBtn" class="btn btn-primary btn-sm" style="flex:1;">📋 نسخ الرابط</button>
+            <button type="button" id="slLatestWaBtn" class="btn btn-success btn-sm" style="flex:1;">📲 نسخ رسالة واتس</button>
+            <button type="button" id="slLatestQrBtn" class="btn btn-amber btn-sm">📱 QR</button>
+          </div>
         </div>
       </div>
 
-      <div id="slQrPreviewStage" class="img-preview-stage" style="margin:8px 0;">
-        <div style="color:#fff; padding:20px; font-weight:800;">⏳ جاري رسم بطاقة الـ QR...</div>
+      <!-- تبويب 2: إدارة الروابط المولّدة والإبطال الفوري -->
+      <div id="slPane_list" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.79rem; font-weight:800; color:#334155; cursor:pointer;">
+            <input type="checkbox" id="slShowAllExamsChk" style="width:15px;height:15px;accent-color:#0f766e;" />
+            <span>🌍 عرض روابط كل الامتحانات</span>
+          </label>
+          <button type="button" id="slClearRevokedUiBtn" class="btn btn-soft btn-sm">🧹 إخفاء المنتهية والموقوفة</button>
+        </div>
+        <div id="slLinksListWrap" style="display:flex; flex-direction:column; gap:7px; max-height:52vh; overflow-y:auto;"></div>
       </div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="slDownloadQrBtn" type="button" class="btn btn-primary" style="flex:1;">💾 تحميل بطاقة QR للطباعة</button>
-        <button id="slShareQrBtn" type="button" class="btn btn-success" style="flex:1;">📤 مشاركة QR على واتساب</button>
+      <!-- تبويب 3: الرابط المختصر الدائم + QR + تخصيص الرسائل المرنة والزر -->
+      <div id="slPane_perm" class="hidden" style="display:flex; flex-direction:column; gap:9px;">
+        <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4;">
+          <label style="color:#0f766e;">🔗 الرابط المختصر الدائم وبطاقة QR:</label>
+          <input type="text" id="slShortUrlInput" class="input" dir="ltr" readonly style="text-align:center; font-weight:900; color:#0f766e; background:#fff;" />
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button id="slCopyShortBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">📋 نسخ الرابط الدائم</button>
+            <button id="slCopyWaShortBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">📲 رسالة واتس</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; margin-top:4px; padding-top:7px; border-top:1px dashed #99f6e4;">
+            <span style="font-size:0.75rem; font-weight:800; color:#334155; white-space:nowrap;">✏️ تخصيص الكود:</span>
+            <input type="text" id="slCustomCodeInput" class="input" dir="ltr" style="flex:1; text-align:center; padding:5px 8px; font-size:0.84rem;" placeholder="مثال: 101 أو p2u5" />
+            <button id="slSaveCustomCodeBtn" type="button" class="btn btn-amber btn-sm">💾 حفظ</button>
+          </div>
+        </div>
+
+        <div id="slQrPreviewStage" class="img-preview-stage" style="margin:2px 0;">
+          <div style="color:#fff; padding:16px; font-weight:800;">⏳ جاري رسم بطاقة الـ QR...</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="slDownloadQrBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">💾 تحميل QR للطباعة</button>
+          <button id="slShareQrBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">📤 مشاركة QR واتساب</button>
+        </div>
+
+        <!-- تخصيص الرسائل المرنة وزر التواصل أسفلها -->
+        <div class="cp-box" style="background:#fffbeb; border-color:#fcd34d; margin-top:4px;">
+          <label style="color:#92400e;">💬 تخصيص الرسائل المرنة وزر التواصل (تظهر للطالب عند انتهاء/غلق الرابط):</label>
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#78350f;">1) رسالة انتهاء صلاحية الرابط:</div>
+            <input type="text" id="slDefExpiredMsg" class="input" style="font-size:0.79rem; padding:6px 9px;" />
+          </div>
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#78350f;">2) رسالة إيقاف/إبطال الرابط يدوياً:</div>
+            <input type="text" id="slDefRevokedMsg" class="input" style="font-size:0.79rem; padding:6px 9px;" />
+          </div>
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#78350f;">3) رسالة منع فتح الرابط الأصلي بالنسخ:</div>
+            <input type="text" id="slDefDirectMsg" class="input" style="font-size:0.79rem; padding:6px 9px;" />
+          </div>
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#78350f;">4) رسالة اكتمال عدد الأجهزة:</div>
+            <input type="text" id="slDefDevLimitMsg" class="input" style="font-size:0.79rem; padding:6px 9px;" />
+          </div>
+          <label class="chk-row" style="margin:2px 0; background:#fff; border-color:#fde68a; color:#92400e;">
+            <input type="checkbox" id="slDefBtnVisibleChk" checked />
+            <span>إظهار زر التواصل أسفل الرسالة</span>
+          </label>
+          <div class="cp-two-col">
+            <input type="text" id="slDefBtnLabel" class="input" style="font-size:0.79rem; padding:6px 9px;" placeholder="نص الزر (مثلاً: 📲 تواصل مع الأستاذ)" />
+            <input type="url" id="slDefBtnUrl" class="input" dir="ltr" style="font-size:0.79rem; padding:6px 9px; text-align:right;" placeholder="رابط مخصص (اتركه فارغاً لواتسابك)" />
+          </div>
+          <button id="slSaveDefaultsBtn" type="button" class="btn btn-amber btn-sm" style="align-self:flex-start;">💾 حفظ الرسائل وزر التواصل</button>
+        </div>
       </div>
     </div>
   </div>
@@ -5223,8 +5473,19 @@
 
       <!-- شريط إعادة التنشيط السريع بمدة (يظهر داخل تبويب المنتهية) -->
       <div id="qhEndedBulkBar" class="qh-ended-bulk-bar hidden">
-        <span>⚡ أعد تنشيط امتحان منتهٍ أو أكثر لمدة محددة (1، 2، 3، 4 ساعات...) بضغطة واحدة!</span>
-        <button type="button" id="qhOpenTimedReactivateAllBtn" class="btn btn-primary btn-sm">⚡ اختيار امتحانات وتنشيطها بمدة</button>
+        <span>⚡ أعد تنشيط امتحان منتهٍ أو أكثر لمدة محددة بضغطة واحدة!</span>
+        <button type="button" id="qhOpenTimedReactivateAllBtn" class="btn btn-primary btn-sm">⚡ اختيار وتنشيط بمدة</button>
+        <div class="qh-ret-row">
+          <label for="qhEndedRetentionSel">🗂️ إخفاء المنتهية الأقدم من:</label>
+          <select id="qhEndedRetentionSel" class="nav-select" style="width:auto; padding:3px 8px; font-size:0.75rem;">
+            <option value="0">يدوي (عرض الكل)</option>
+            <option value="2">يومين</option>
+            <option value="7">أسبوع (7 أيام)</option>
+            <option value="14">أسبوعين (14 يوماً)</option>
+            <option value="30">شهر (30 يوماً)</option>
+          </select>
+          <button type="button" id="qhToggleOldEndedBtn" class="btn btn-soft btn-sm hidden" style="padding:3px 8px; font-size:0.73rem;">👁️ إظهار الأقدم (0)</button>
+        </div>
       </div>
 
       <!-- فلتر الصفوف (سنة كام؟) -->
@@ -5584,6 +5845,11 @@
     let siblingOtpsList = [];
     let shortLinksByExamId = {};
     let shortLinksByCode = {};
+    let smartLinksList = [];
+    let smartLinksByCode = {};
+    let usedSmartCodesSet = new Set();
+    let qhShowOldEnded = false;
+    let qhEndedRetentionDays = parseInt(localStorage.getItem("fayroz_ended_retention_days") || "0", 10) || 0;
     let knownPendingSibReqIds = new Set();
     let sibReqsInitialDone = false;
     let newSubmissions = [];
@@ -5602,7 +5868,17 @@
       teacherSignature: "", showOfficialStamp: true,
       customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
       activeCustomCertId: "", customCertIndex: [],
-      customCertLayout: { nameX: 50, nameY: 46, nameSize: 46, nameColor: "#0f172a", showName: true, scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true, examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true, noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true, stampX: 18, stampY: 82, stampScale: 100, showStamp: true }
+      customCertLayout: { nameX: 50, nameY: 46, nameSize: 46, nameColor: "#0f172a", showName: true, scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true, examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true, noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true, stampX: 18, stampY: 82, stampScale: 100, showStamp: true, photoX: 16, photoY: 34, photoSize: 165, photoColor: "#eab308", photoShape: "circle", showPhoto: false },
+      smartLinkDefaults: {
+        expiredMsg: "عذراً، انتهت صلاحية هذا الرابط ولم يعد متاحاً — يرجى التواصل مع الأستاذ يحيى علي الزيادي للحصول على رابط الاختبار.",
+        revokedMsg: "تم إيقاف هذا الرابط من قِبل المعلم ولم يعد صالحاً للاستخدام.",
+        directBlockedMsg: "هذا الاختبار متاح فقط عبر الرابط الذكي الرسمي المرسل على جروب الأستاذ — لا يمكن فتحه بالنسخ المباشر.",
+        deviceLimitMsg: "عذراً، تم استخدام هذا الرابط على الحد الأقصى المسموح من الأجهزة ولم يعد صالحاً للدخول من جهاز جديد.",
+        btnVisible: true,
+        btnLabel: "📲 تواصل مع الأستاذ عبر واتساب",
+        btnUrl: ""
+      },
+      endedRetentionDays: 0
     };
 
     function getBrandName() { return (brandingConfig.brandName && brandingConfig.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
@@ -6534,6 +6810,11 @@
           if (typeof syncBrandingCertSummary === "function") syncBrandingCertSummary();
           if (typeof renderDbHomeWidget === "function") renderDbHomeWidget();
           if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
+          if (brandingConfig.endedRetentionDays !== undefined && !isNaN(Number(brandingConfig.endedRetentionDays))) {
+            qhEndedRetentionDays = Math.max(0, Number(brandingConfig.endedRetentionDays));
+            try { localStorage.setItem("fayroz_ended_retention_days", String(qhEndedRetentionDays)); } catch (exR) {}
+          }
+          if (typeof renderQuickExamsHubBadges === "function") renderQuickExamsHubBadges();
         }
       }, () => {});
 
@@ -6580,6 +6861,27 @@
           if (data.code) shortLinksByCode[String(data.code).toLowerCase()] = data;
           if (data.examId) shortLinksByExamId[data.examId] = data;
         });
+      }, () => {});
+
+      // مزامنة الروابط الذكية المؤقتة (smart_link) لمنع تكرار الكود ومتابعة عدّاد الأجهزة لحظياً
+      db.collection(COLS.settings).where("type", "==", "smart_link").onSnapshot((snap) => {
+        addTodayLocalReads(snap.size);
+        const list = [];
+        smartLinksByCode = {};
+        snap.forEach((d) => {
+          const data = { id: d.id, ...d.data() };
+          if (data.code) {
+            const up = String(data.code).toUpperCase();
+            smartLinksByCode[up] = data;
+            usedSmartCodesSet.add(up);
+          }
+          list.push(data);
+        });
+        list.sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
+        smartLinksList = list;
+        if (typeof renderSmartLinksListUI === "function" && !shortLinkQrModal.classList.contains("hidden")) {
+          renderSmartLinksListUI();
+        }
       }, () => {});
 
       // مزامنة قوالب الشهادات المرفوعة المنفصلة (cert_tpl_*)
@@ -7076,6 +7378,8 @@
       if (dupChk) dupChk.checked = (ex.preventDuplicateCode !== false);
       const dlChk = document.getElementById("cpDeviceLockChk");
       if (dlChk) dlChk.checked = (ex.deviceLockEnabled !== false);
+      const rslChk = document.getElementById("cpRequireSmartLinkChk");
+      if (rslChk) rslChk.checked = (ex.requireSmartLink === true);
       const grSel = document.getElementById("cpAntiCheatGraceSel");
       const grCust = document.getElementById("cpAntiCheatGraceCustomNum");
       const grVal = (ex.antiCheatGraceSeconds !== undefined && ex.antiCheatGraceSeconds !== null && !isNaN(Number(ex.antiCheatGraceSeconds))) ? Math.max(0, Number(ex.antiCheatGraceSeconds)) : 3;
@@ -11167,7 +11471,7 @@
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
       const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity },
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity, requireSmartLink: !!(document.getElementById("cpRequireSmartLinkChk") && document.getElementById("cpRequireSmartLinkChk").checked) },
         enabled ? `🛡️ تم حفظ الحماية (القفل عند الخروج رقم ${maxW}${preventDup ? " + منع تكرار الكود" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
@@ -13932,7 +14236,8 @@
       scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true,
       examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true,
       noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true,
-      stampX: 18, stampY: 82, stampScale: 100, showStamp: true
+      stampX: 18, stampY: 82, stampScale: 100, showStamp: true,
+      photoX: 16, photoY: 34, photoSize: 165, photoColor: "#eab308", photoShape: "circle", showPhoto: false
     };
 
     const CS_EL_META = {
@@ -13940,7 +14245,8 @@
       score: { label: "🎯 الدرجة والنسبة",     xK: "scoreX", yK: "scoreY", sK: "scoreSize",  cK: "scoreColor", vK: "showScore", minS: 16, maxS: 72 },
       exam:  { label: "📋 اسم الامتحان",       xK: "examX",  yK: "examY",  sK: "examSize",   cK: "examColor",  vK: "showExam",  minS: 14, maxS: 58 },
       note:  { label: "💬 الملاحظة والتاريخ",  xK: "noteX",  yK: "noteY",  sK: "noteSize",   cK: "noteColor",  vK: "showNote",  minS: 12, maxS: 44 },
-      stamp: { label: "✍️ التوقيع / الختم",    xK: "stampX", yK: "stampY", sK: "stampScale", cK: null,         vK: "showStamp", minS: 40, maxS: 200 }
+      stamp: { label: "✍️ التوقيع / الختم",    xK: "stampX", yK: "stampY", sK: "stampScale", cK: null,         vK: "showStamp", minS: 40, maxS: 200 },
+      photo: { label: "🖼️ صورة الطالب (محلي)", xK: "photoX", yK: "photoY", sK: "photoSize",  cK: "photoColor", vK: "showPhoto", minS: 80, maxS: 340 }
     };
 
     const certStudioModal = document.getElementById("certStudioModal");
@@ -14082,6 +14388,37 @@
           drawAtPct(`✍️ ${getTeacherName()}`, lay.stampX, lay.stampY, Math.round(20 * sScale), "#0f766e", "800");
         }
       }
+
+      if (isManualFree && lay.showPhoto === true) {
+        const pxC = (Number(lay.photoX || 16) / 100) * W;
+        const pyC = (Number(lay.photoY || 34) / 100) * H;
+        const pSz = Math.round((Number(lay.photoSize) || 165) * scaleF);
+        const pHalf = pSz / 2;
+        ctx.save();
+        ctx.beginPath();
+        if (lay.photoShape === "rounded") {
+          const r = Math.max(12, pSz * 0.14);
+          ctx.moveTo(pxC - pHalf + r, pyC - pHalf);
+          ctx.arcTo(pxC + pHalf, pyC - pHalf, pxC + pHalf, pyC + pHalf, r);
+          ctx.arcTo(pxC + pHalf, pyC + pHalf, pxC - pHalf, pyC + pHalf, r);
+          ctx.arcTo(pxC - pHalf, pyC + pHalf, pxC - pHalf, pyC - pHalf, r);
+          ctx.arcTo(pxC - pHalf, pyC - pHalf, pxC + pHalf, pyC - pHalf, r);
+          ctx.closePath();
+        } else {
+          ctx.arc(pxC, pyC, pHalf, 0, Math.PI * 2);
+        }
+        ctx.fillStyle = "rgba(241,245,249,0.92)";
+        ctx.fill();
+        ctx.lineWidth = Math.max(4, Math.round(6 * scaleF));
+        ctx.strokeStyle = lay.photoColor || "#eab308";
+        ctx.stroke();
+        ctx.fillStyle = "#475569";
+        ctx.font = `900 ${Math.round(pSz * 0.22)}px Cairo, Tahoma, Arial`;
+        ctx.fillText("📷", pxC, pyC - pSz * 0.08);
+        ctx.font = `800 ${Math.max(11, Math.round(pSz * 0.11))}px Cairo, Tahoma, Arial`;
+        ctx.fillText("مكان الصورة", pxC, pyC + pSz * 0.18);
+        ctx.restore();
+      }
       return canvas.toDataURL("image/png");
     }
 
@@ -14146,6 +14483,20 @@
       }
       elStamp.classList.toggle("is-hidden-el", lay.showStamp === false);
 
+      const elPhoto = document.getElementById("csDrag_photo");
+      if (elPhoto) {
+        const pW = Math.max(36, Math.round((Number(lay.photoSize) || 165) * ratio));
+        elPhoto.style.left = (lay.photoX !== undefined ? lay.photoX : 16) + "%";
+        elPhoto.style.top = (lay.photoY !== undefined ? lay.photoY : 34) + "%";
+        elPhoto.style.width = pW + "px";
+        elPhoto.style.height = pW + "px";
+        elPhoto.style.borderColor = lay.photoColor || "#eab308";
+        elPhoto.style.fontSize = Math.max(10, Math.round(pW * 0.28)) + "px";
+        elPhoto.classList.toggle("shape-circle", lay.photoShape !== "rounded");
+        elPhoto.classList.toggle("shape-rounded", lay.photoShape === "rounded");
+        elPhoto.classList.toggle("is-hidden-el", lay.showPhoto !== true);
+      }
+
       // تحديث حالة الاختيار على العناصر والأزرار
       Object.keys(CS_EL_META).forEach((k) => {
         const meta = CS_EL_META[k];
@@ -14154,7 +14505,7 @@
         const pill = document.querySelector(`#csElPills .cs-el-pill[data-el="${k}"]`);
         if (pill) {
           pill.classList.toggle("active", k === csActiveElKey);
-          const isOff = (k === "note") ? (lay.showNote === false && lay.showDate === false) : (lay[meta.vK] === false);
+          const isOff = (k === "note") ? (lay.showNote === false && lay.showDate === false) : (k === "photo" ? (lay.showPhoto !== true) : (lay[meta.vK] === false));
           pill.classList.toggle("el-off", isOff);
         }
       });
@@ -14173,7 +14524,7 @@
       sr.max = String(meta.maxS);
       sr.value = String(Math.round(Number(lay[meta.sK]) || meta.minS));
       document.getElementById("csSizeVal").textContent = csActiveElKey === "stamp" ? `${sr.value}%` : sr.value;
-      document.getElementById("csSizeLabel").textContent = csActiveElKey === "stamp" ? "حجم التوقيع:" : "حجم الخط:";
+      document.getElementById("csSizeLabel").textContent = csActiveElKey === "stamp" ? "حجم التوقيع:" : (csActiveElKey === "photo" ? "حجم الإطار:" : "حجم الخط:");
 
       const colorWrap = document.getElementById("csColorCtrlWrap");
       if (meta.cK) {
@@ -14183,10 +14534,15 @@
         colorWrap.classList.add("hidden");
       }
 
-      document.getElementById("csElVisibleChk").checked = lay[meta.vK] !== false;
+      document.getElementById("csElVisibleChk").checked = (csActiveElKey === "photo") ? (lay.showPhoto === true) : (lay[meta.vK] !== false);
       const dateWrap = document.getElementById("csDateChkWrap");
       dateWrap.classList.toggle("hidden", csActiveElKey !== "note");
       document.getElementById("csShowDateChk").checked = lay.showDate !== false;
+      const shSel = document.getElementById("csPhotoShapeSel");
+      if (shSel) {
+        shSel.classList.toggle("hidden", csActiveElKey !== "photo");
+        shSel.value = lay.photoShape === "rounded" ? "rounded" : "circle";
+      }
     }
 
     function selectCertTemplateInStudio(tplId) {
@@ -14392,6 +14748,13 @@
       csEditingLayout.showDate = e.target.checked;
       applyLayoutToTouchStage();
     });
+    const csPhShapeEl = document.getElementById("csPhotoShapeSel");
+    if (csPhShapeEl) {
+      csPhShapeEl.addEventListener("change", (e) => {
+        csEditingLayout.photoShape = e.target.value === "rounded" ? "rounded" : "circle";
+        applyLayoutToTouchStage();
+      });
+    }
     ["csSampleNameInput", "csSampleScoreInput", "csSampleExamInput", "csSampleNoteInput"].forEach(id => {
       const el = document.getElementById(id); if (el) el.addEventListener("input", applyLayoutToTouchStage);
     });
@@ -15334,11 +15697,19 @@
       return canvas.toDataURL("image/png");
     }
 
-    async function openShortLinkQrModal(ex) {
+    async function openShortLinkQrModal(ex, initialTab) {
       if (!ex) { showToast("⚠️ اختر اختباراً أولاً.", "warn"); return; }
       closeAllDropdowns();
       activeShortQrExam = ex;
       document.getElementById("slQrExamTitle").textContent = ex.examTitle || ex.examId;
+      document.getElementById("slLatestGeneratedBox").classList.add("hidden");
+      document.getElementById("slLabelInput").value = "";
+      document.getElementById("slOneCustomMsgInput").value = "";
+      populateSlGroupSelect(ex);
+      updateSlExpPreview();
+      syncSlDefaultsForm();
+      renderSmartLinksListUI();
+      switchSlTab(initialTab || "gen");
       document.getElementById("slShortUrlInput").value = "⏳ جاري تجهيز الرابط المختصر...";
       document.getElementById("slQrPreviewStage").innerHTML = `<div style="color:#fff; padding:20px; font-weight:800;">⏳ جاري توليد الرابط المختصر ورسم بطاقة QR...</div>`;
       shortLinkQrModal.classList.remove("hidden");
@@ -15357,24 +15728,18 @@
       }
     }
 
-    document.getElementById("quickShortLinkBtn").addEventListener("click", async () => {
+    document.getElementById("quickShortLinkBtn").addEventListener("click", () => {
       const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
-      if (!ex) return;
-      try {
-        const res = await ensureShortLinkForExam(ex);
-        if (!res) return;
-        await navigator.clipboard.writeText(res.shortUrl);
-        showToast(`🔗 تم نسخ الرابط المختصر فوراً: e.html?c=${res.code}`, "success", 3800);
-      } catch (err) { showToast("⚠️ " + err.message, "error"); }
+      if (ex) openShortLinkQrModal(ex, "gen");
     });
 
     document.getElementById("quickQrBtn").addEventListener("click", () => {
       const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
-      if (ex) openShortLinkQrModal(ex);
+      if (ex) openShortLinkQrModal(ex, "perm");
     });
     document.getElementById("cpShortQrBtn").addEventListener("click", () => {
       const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
-      if (ex) { examControlModal.classList.add("hidden"); openShortLinkQrModal(ex); }
+      if (ex) { examControlModal.classList.add("hidden"); openShortLinkQrModal(ex, "gen"); }
     });
     document.getElementById("closeShortLinkQrBtn").addEventListener("click", () => shortLinkQrModal.classList.add("hidden"));
 
@@ -15424,6 +15789,427 @@
       const code = document.getElementById("slCustomCodeInput").value || "qr";
       await shareOrDownloadCanvasPng(activeShortQrPngUrl, `QR_${code}.png`);
     });
+
+    // =========================================================================
+    // V18: SMART TIMED LINKS STUDIO (UNIQUE CODES + GROUP LOCK + REVOKE + MSGS)
+    // =========================================================================
+    const SMART_TICKET_SALT = "FZ_SL_V1_2026";
+    let slCurrentTab = "gen";
+    let slSelectedDurationMins = 120;
+    let slLatestCreatedObj = null;
+
+    function makeSmartExpSigDash(code, expB36) {
+      const s = `${SMART_TICKET_SALT}::EXP::${String(code || "").toUpperCase()}::${String(expB36 || "").toUpperCase()}`;
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(36).toUpperCase().slice(0, 6);
+    }
+
+    function getSmartLinkDefaults() {
+      const d = (brandingConfig && brandingConfig.smartLinkDefaults) || {};
+      return {
+        expiredMsg: (d.expiredMsg && String(d.expiredMsg).trim()) || `عذراً، انتهت صلاحية هذا الرابط ولم يعد متاحاً — يرجى التواصل مع ${getTeacherName()} للحصول على رابط الاختبار.`,
+        revokedMsg: (d.revokedMsg && String(d.revokedMsg).trim()) || "تم إيقاف هذا الرابط من قِبل المعلم ولم يعد صالحاً للاستخدام.",
+        directBlockedMsg: (d.directBlockedMsg && String(d.directBlockedMsg).trim()) || "هذا الاختبار متاح فقط عبر الرابط الذكي الرسمي المرسل على جروب الأستاذ — لا يمكن فتحه بالنسخ المباشر.",
+        deviceLimitMsg: (d.deviceLimitMsg && String(d.deviceLimitMsg).trim()) || "عذراً، تم استخدام هذا الرابط على الحد الأقصى المسموح من الأجهزة ولم يعد صالحاً للدخول من جهاز جديد.",
+        btnVisible: d.btnVisible !== false,
+        btnLabel: (d.btnLabel && String(d.btnLabel).trim()) || "📲 تواصل مع الأستاذ عبر واتساب",
+        btnUrl: String(d.btnUrl || "").trim()
+      };
+    }
+
+    function generateGuaranteedUniqueSmartCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // بدون أحرف متشابهة (O/0/I/1)
+      let localHist = [];
+      try { localHist = JSON.parse(localStorage.getItem("fayroz_used_smart_codes_v1") || "[]"); } catch (e) {}
+      localHist.forEach(c => usedSmartCodesSet.add(String(c).toUpperCase()));
+
+      for (let attempt = 0; attempt < 200; attempt++) {
+        let code = "";
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        if (!usedSmartCodesSet.has(code) && !smartLinksByCode[code]) {
+          usedSmartCodesSet.add(code);
+          try {
+            const arr = [...usedSmartCodesSet].slice(-2000);
+            localStorage.setItem("fayroz_used_smart_codes_v1", JSON.stringify(arr));
+          } catch (e) {}
+          return code;
+        }
+      }
+      return ("SL" + Date.now().toString(36).toUpperCase()).slice(-8);
+    }
+
+    function buildSmartLinkUrl(code, expiresAtMs, liveMsgAfterExpiry) {
+      const baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+      const expB36 = (Number(expiresAtMs) > 0) ? Math.floor(Number(expiresAtMs) / 60000).toString(36).toUpperCase() : "0";
+      const sig = makeSmartExpSigDash(code, expB36);
+      return `${baseDir}e.html?s=${encodeURIComponent(code)}&x=${encodeURIComponent(expB36)}&g=${encodeURIComponent(sig)}${liveMsgAfterExpiry ? "&lm=1" : ""}`;
+    }
+
+    function switchSlTab(tab) {
+      slCurrentTab = tab || "gen";
+      document.querySelectorAll("#slTabsBar .sl-tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-sltab") === slCurrentTab));
+      document.getElementById("slPane_gen").classList.toggle("hidden", slCurrentTab !== "gen");
+      document.getElementById("slPane_list").classList.toggle("hidden", slCurrentTab !== "list");
+      document.getElementById("slPane_perm").classList.toggle("hidden", slCurrentTab !== "perm");
+      if (slCurrentTab === "list") renderSmartLinksListUI();
+      if (slCurrentTab === "perm") syncSlDefaultsForm();
+    }
+    document.querySelectorAll("#slTabsBar .sl-tab-btn").forEach((b) => {
+      b.addEventListener("click", () => switchSlTab(b.getAttribute("data-sltab")));
+    });
+
+    function updateSlExpPreview() {
+      const pill = document.getElementById("slExpPreviewPill");
+      if (!pill) return;
+      if (slSelectedDurationMins <= 0) {
+        pill.textContent = "♾️ الرابط مفتوح بدون موعد انتهاء (يمكنك إبطاله يدوياً في أي لحظة)";
+        return;
+      }
+      const endMs = Date.now() + slSelectedDurationMins * 60000;
+      const endStr = new Date(endMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const lbl = slSelectedDurationMins >= 1440 && slSelectedDurationMins % 1440 === 0
+        ? `${slSelectedDurationMins / 1440} يوم`
+        : (slSelectedDurationMins >= 60 && slSelectedDurationMins % 60 === 0
+            ? `${slSelectedDurationMins / 60} ساعة`
+            : `${slSelectedDurationMins} دقيقة`);
+      pill.textContent = `⏰ المدة (${lbl}) — ينتهي تلقائياً عند: ${endStr}`;
+    }
+
+    function syncSlDefaultsForm() {
+      const def = getSmartLinkDefaults();
+      document.getElementById("slDefExpiredMsg").value = def.expiredMsg;
+      document.getElementById("slDefRevokedMsg").value = def.revokedMsg;
+      document.getElementById("slDefDirectMsg").value = def.directBlockedMsg;
+      document.getElementById("slDefDevLimitMsg").value = def.deviceLimitMsg;
+      document.getElementById("slDefBtnVisibleChk").checked = def.btnVisible;
+      document.getElementById("slDefBtnLabel").value = def.btnLabel;
+      document.getElementById("slDefBtnUrl").value = def.btnUrl;
+    }
+
+    function populateSlGroupSelect(ex) {
+      const sel = document.getElementById("slLockedGroupSel");
+      if (!sel) return;
+      const gid = (ex && ex.gradeId) || activeGradeId;
+      const groups = (gid && Array.isArray(groupsByGrade[gid]) && groupsByGrade[gid].length) ? groupsByGrade[gid] : ["أولاد", "بنات"];
+      sel.innerHTML = `<option value="">🌍 الكل (كل مجموعات الصف)</option>` +
+        groups.map(g => `<option value="${escapeHtml(g)}">👥 ${escapeHtml(g)} فقط</option>`).join("");
+    }
+
+    function renderSmartLinksListUI() {
+      const showAll = !!(document.getElementById("slShowAllExamsChk") && document.getElementById("slShowAllExamsChk").checked);
+      const wrap = document.getElementById("slLinksListWrap");
+      const now = Date.now();
+      const targetEid = activeShortQrExam ? activeShortQrExam.examId : "";
+      const visible = smartLinksList.filter((d) => {
+        if (!d || d.hiddenInUi === true) return false;
+        if (!showAll && targetEid && d.examId !== targetEid) return false;
+        return true;
+      });
+      const activeCnt = smartLinksList.filter((d) => {
+        if (!d || d.hiddenInUi === true || d.status === "revoked" || d.status === "deleted") return false;
+        if (targetEid && !showAll && d.examId !== targetEid) return false;
+        if (Number(d.expiresAtMs) > 0 && now > Number(d.expiresAtMs)) return false;
+        if (Number(d.maxDevices) > 0 && (Number(d.usedCount) || 0) >= Number(d.maxDevices)) return false;
+        return true;
+      }).length;
+      const badge = document.getElementById("slActiveCntBadge");
+      if (badge) badge.textContent = String(activeCnt);
+
+      if (!wrap) return;
+      if (!visible.length) {
+        wrap.innerHTML = `<div class="empty-state" style="background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:13px;">لا توجد روابط ذكية مولّدة هنا بعد — ابدأ من تبويب «⚡ توليد رابط ذكي».</div>`;
+        return;
+      }
+
+      wrap.innerHTML = visible.map((d) => {
+        const expMs = Number(d.expiresAtMs) || 0;
+        const usedCnt = Number(d.usedCount) || (Array.isArray(d.usedDeviceIds) ? d.usedDeviceIds.length : 0);
+        const maxDev = Number(d.maxDevices) || 0;
+        const isRevoked = d.status === "revoked" || d.status === "deleted";
+        const isExpired = !isRevoked && expMs > 0 && now > expMs;
+        const isFull = !isRevoked && !isExpired && maxDev > 0 && usedCnt >= maxDev;
+        const stCls = isRevoked ? "is-revoked" : ((isExpired || isFull) ? "is-expired" : "is-active");
+        const stBadge = isRevoked ? `<span class="badge b-closed">🚫 موقوف</span>`
+          : (isExpired ? `<span class="badge b-soft">⏰ منتهي</span>`
+          : (isFull ? `<span class="badge b-prog">📱 اكتمل</span>` : `<span class="badge b-done">🟢 نشط</span>`));
+        const expTxt = expMs > 0 ? new Date(expMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "مفتوح";
+        const devTxt = maxDev > 0 ? `${usedCnt} / ${maxDev} جهاز` : `${usedCnt} جهاز`;
+        const linkUrl = d.smartUrl || buildSmartLinkUrl(d.code, expMs, d.liveMsgAfterExpiry === true);
+        return `
+          <div class="sl-link-card ${stCls}">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
+                ${stBadge}
+                <span class="badge b-react" dir="ltr">${escapeHtml(d.code)}</span>
+                ${d.lockedGroup ? `<span class="badge b-prog">👥 ${escapeHtml(d.lockedGroup)} فقط</span>` : ""}
+                ${d.requireRegisteredCodeOnly ? `<span class="badge b-exc">🔐 أكواد فقط</span>` : ""}
+              </div>
+              <span class="sub-txt">📱 فتحه: <strong>${escapeHtml(devTxt)}</strong></span>
+            </div>
+            <div style="font-size:0.8rem; font-weight:900; color:#0f172a;">
+              ${escapeHtml(d.label || d.examTitle || d.examId)}
+              ${showAll ? `<span class="sub-txt"> • ${escapeHtml(d.examTitle || d.examId)}</span>` : ""}
+            </div>
+            <div class="sub-txt">⏰ الانتهاء: ${escapeHtml(expTxt)}</div>
+            <div class="sl-link-url-box">${escapeHtml(linkUrl)}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <button type="button" class="btn btn-primary btn-sm sl-act-copy" data-code="${escapeHtml(d.code)}">📋 نسخ</button>
+              <button type="button" class="btn btn-success btn-sm sl-act-wa" data-code="${escapeHtml(d.code)}">📲 واتس</button>
+              ${!isRevoked ? `<button type="button" class="btn btn-danger btn-sm sl-act-revoke" data-code="${escapeHtml(d.code)}">🔥 إبطال فوري</button>` : ""}
+              <button type="button" class="btn btn-soft btn-sm sl-act-hide" data-code="${escapeHtml(d.code)}">🗑️ إخفاء</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      function makeWaTextForSmartDoc(d) {
+        const u = d.smartUrl || buildSmartLinkUrl(d.code, Number(d.expiresAtMs) || 0, d.liveMsgAfterExpiry === true);
+        const expMs = Number(d.expiresAtMs) || 0;
+        const expLine = expMs > 0 ? `⏰ *متاح حتى:* ${new Date(expMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "";
+        return [
+          `📘 *${d.examTitle || "الاختبار"}*`,
+          d.gradeName ? `🎓 *الصف:* ${d.gradeName}` : "",
+          d.lockedGroup ? `👥 *مخصّص لمجموعة:* ${d.lockedGroup} فقط` : "",
+          expLine,
+          `🔗 *رابط الدخول الذكي:*`,
+          u,
+          `— ${getBrandName()} | ${getTeacherName()} (${getTeacherPhone()})`
+        ].filter(Boolean).join("\n");
+      }
+
+      wrap.querySelectorAll(".sl-act-copy").forEach(b => b.addEventListener("click", () => {
+        const d = smartLinksByCode[b.getAttribute("data-code")]; if (!d) return;
+        const u = d.smartUrl || buildSmartLinkUrl(d.code, Number(d.expiresAtMs) || 0, d.liveMsgAfterExpiry === true);
+        navigator.clipboard.writeText(u).then(() => showToast("📋 تم نسخ الرابط الذكي!", "success"));
+      }));
+      wrap.querySelectorAll(".sl-act-wa").forEach(b => b.addEventListener("click", () => {
+        const d = smartLinksByCode[b.getAttribute("data-code")]; if (!d) return;
+        navigator.clipboard.writeText(makeWaTextForSmartDoc(d)).then(() => showToast("📲 تم نسخ رسالة واتساب جاهزة!", "success"));
+      }));
+      wrap.querySelectorAll(".sl-act-revoke").forEach(b => b.addEventListener("click", async () => {
+        const code = b.getAttribute("data-code");
+        const ok = await showConfirm({
+          title: "إبطال الرابط الذكي فوراً",
+          message: `سيتم إيقاف الرابط (${code}) فوراً ولن يتمكن أي طالب جديد من الدخول منه. هل تريد المتابعة؟`,
+          confirmText: "🔥 إبطال الآن", danger: true
+        });
+        if (!ok || !db) return;
+        try {
+          await db.collection(COLS.settings).doc("smart_link_" + code).set({
+            status: "revoked",
+            revokedAtMs: Date.now(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          showToast(`🚫 تم إبطال الرابط (${code}) فوراً بنجاح!`, "success");
+        } catch (err) { showToast("⚠️ " + err.message, "error"); }
+      }));
+      wrap.querySelectorAll(".sl-act-hide").forEach(b => b.addEventListener("click", async () => {
+        const code = b.getAttribute("data-code");
+        if (!db) return;
+        try {
+          // نُبقي المستند بحالة deleted حتى لا يُعاد استخدام نفس الكود أبداً
+          await db.collection(COLS.settings).doc("smart_link_" + code).set({
+            status: "deleted",
+            hiddenInUi: true,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          showToast(`🗑️ تمت إزالة الرابط (${code}) من القائمة (ولن يتكرر كوده مستقبلاً)`, "info");
+        } catch (err) { showToast("⚠️ " + err.message, "error"); }
+      }));
+    }
+
+    document.querySelectorAll("#slDurGrid .sl-dur-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#slDurGrid .sl-dur-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        slSelectedDurationMins = parseInt(b.getAttribute("data-mins"), 10) || 0;
+        updateSlExpPreview();
+      });
+    });
+    document.getElementById("slApplyCustomDurBtn").addEventListener("click", () => {
+      const val = Math.max(1, parseInt(document.getElementById("slCustomDurVal").value, 10) || 60);
+      const unit = document.getElementById("slCustomDurUnit").value;
+      slSelectedDurationMins = unit === "days" ? val * 1440 : (unit === "hours" ? val * 60 : val);
+      document.querySelectorAll("#slDurGrid .sl-dur-btn").forEach(x => x.classList.remove("active"));
+      updateSlExpPreview();
+      showToast("⏱️ تم ضبط المدة المخصصة للرابط الذكي", "info", 1800);
+    });
+    document.getElementById("slMaxDevicesSel").addEventListener("change", (e) => {
+      document.getElementById("slMaxDevicesCustom").classList.toggle("hidden", e.target.value !== "custom");
+    });
+    document.getElementById("slShowAllExamsChk").addEventListener("change", renderSmartLinksListUI);
+    document.getElementById("slClearRevokedUiBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const now = Date.now();
+      const targetEid = activeShortQrExam ? activeShortQrExam.examId : "";
+      const showAll = document.getElementById("slShowAllExamsChk").checked;
+      const oldDocs = smartLinksList.filter(d => !d.hiddenInUi && (showAll || !targetEid || d.examId === targetEid) &&
+        (d.status === "revoked" || (Number(d.expiresAtMs) > 0 && now > Number(d.expiresAtMs))));
+      if (!oldDocs.length) { showToast("✅ لا توجد روابط منتهية أو موقوفة لإخفائها.", "info"); return; }
+      const batch = db.batch();
+      oldDocs.forEach(d => batch.set(db.collection(COLS.settings).doc("smart_link_" + d.code), { hiddenInUi: true }, { merge: true }));
+      await batch.commit();
+      showToast(`🧹 تم إخفاء (${oldDocs.length}) رابط منتهٍ/موقوف (مع منع تكرار أكوادهم للأبد)`, "success");
+    });
+
+    document.getElementById("slGenerateSmartBtn").addEventListener("click", async () => {
+      if (!db || !activeShortQrExam) return;
+      const ex = activeShortQrExam;
+      const relativePath = buildExamRelativePathForShortLink(ex);
+      const targetUrl = resolveExamHref(ex);
+      if (!relativePath && !targetUrl) { showToast("⚠️ لا يوجد مسار ملف مسجّل لهذا الامتحان.", "error"); return; }
+
+      const btn = document.getElementById("slGenerateSmartBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري التوليد...";
+      try {
+        const code = generateGuaranteedUniqueSmartCode();
+        const nowMs = Date.now();
+        const expiresAtMs = slSelectedDurationMins > 0 ? (nowMs + slSelectedDurationMins * 60000) : 0;
+        const lockedGroup = document.getElementById("slLockedGroupSel").value || "";
+        const maxSelVal = document.getElementById("slMaxDevicesSel").value;
+        const maxDevices = maxSelVal === "custom"
+          ? Math.max(1, parseInt(document.getElementById("slMaxDevicesCustom").value, 10) || 25)
+          : Math.max(0, parseInt(maxSelVal, 10) || 0);
+        const requireSmartOnly = document.getElementById("slRequireSmartOnlyChk").checked;
+        const requireRegisteredCodeOnly = document.getElementById("slReqRegCodeChk").checked;
+        const liveMsgAfterExpiry = document.getElementById("slLiveMsgChk").checked;
+        const label = document.getElementById("slLabelInput").value.trim();
+        const customMsg = document.getElementById("slOneCustomMsgInput").value.trim();
+        const gName = ex.gradeName || (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].name) || "";
+        const smartUrl = buildSmartLinkUrl(code, expiresAtMs, liveMsgAfterExpiry);
+        const defs = getSmartLinkDefaults();
+
+        const docObj = {
+          type: "smart_link",
+          code,
+          examId: ex.examId,
+          examTitle: ex.examTitle || ex.examId,
+          gradeId: ex.gradeId || "",
+          gradeName: gName,
+          isVirtualCopy: !!ex.isVirtualCopy,
+          relativePath,
+          targetUrl,
+          smartUrl,
+          lockedGroup,
+          maxDevices,
+          usedDeviceIds: [],
+          usedFingerprints: [],
+          usedCount: 0,
+          requireRegisteredCodeOnly,
+          liveMsgAfterExpiry,
+          label,
+          customMsg,
+          btnVisible: defs.btnVisible,
+          btnLabel: defs.btnLabel,
+          btnUrl: defs.btnUrl,
+          globalDefaults: defs,
+          status: "active",
+          hiddenInUi: false,
+          createdAtMs: nowMs,
+          expiresAtMs,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        const batch = db.batch();
+        batch.set(db.collection(COLS.settings).doc("smart_link_" + code), docObj);
+        if (requireSmartOnly) {
+          batch.set(db.collection(COLS.catalog).doc(ex.examId), {
+            requireSmartLink: true,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+        await batch.commit();
+
+        slLatestCreatedObj = docObj;
+        document.getElementById("slLatestUrlTxt").textContent = smartUrl;
+        const expLbl = expiresAtMs > 0 ? new Date(expiresAtMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "بدون وقت";
+        const devLbl = maxDevices > 0 ? `${maxDevices} جهاز` : "مفتوح للمجموعة";
+        document.getElementById("slLatestMetaTxt").textContent = `كود: ${code} • ينتهي: ${expLbl} • ${lockedGroup || "الكل"} • ${devLbl}`;
+        document.getElementById("slLatestGeneratedBox").classList.remove("hidden");
+        showToast(`⚡ تم توليد الرابط الذكي (${code}) بنجاح!`, "success", 3800);
+        renderSmartLinksListUI();
+      } catch (err) {
+        showToast("⚠️ تعذر توليد الرابط: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "⚡ توليد رابط ذكي جديد (كود فريد)";
+      }
+    });
+
+    document.getElementById("slLatestCopyBtn").addEventListener("click", () => {
+      if (!slLatestCreatedObj) return;
+      navigator.clipboard.writeText(slLatestCreatedObj.smartUrl).then(() => showToast("📋 تم نسخ الرابط الذكي!", "success"));
+    });
+    document.getElementById("slLatestWaBtn").addEventListener("click", () => {
+      if (!slLatestCreatedObj) return;
+      const d = slLatestCreatedObj;
+      const expLine = d.expiresAtMs > 0 ? `⏰ *متاح حتى:* ${new Date(d.expiresAtMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "";
+      const msg = [
+        `📘 *${d.examTitle || "الاختبار"}*`,
+        d.gradeName ? `🎓 *الصف:* ${d.gradeName}` : "",
+        d.lockedGroup ? `👥 *مخصّص لمجموعة:* ${d.lockedGroup} فقط` : "",
+        expLine,
+        `🔗 *رابط الدخول الذكي:*`,
+        d.smartUrl,
+        `— ${getBrandName()} | ${getTeacherName()} (${getTeacherPhone()})`
+      ].filter(Boolean).join("\n");
+      navigator.clipboard.writeText(msg).then(() => showToast("📲 تم نسخ رسالة واتساب جاهزة!", "success"));
+    });
+    document.getElementById("slLatestQrBtn").addEventListener("click", async () => {
+      if (!slLatestCreatedObj || !activeShortQrExam) return;
+      activeShortQrUrl = slLatestCreatedObj.smartUrl;
+      activeShortQrPngUrl = await renderBrandedQrCardPng(activeShortQrExam, slLatestCreatedObj.smartUrl, slLatestCreatedObj.code);
+      document.getElementById("slQrPreviewStage").innerHTML = `<img src="${activeShortQrPngUrl}" alt="بطاقة QR للرابط الذكي" />`;
+      switchSlTab("perm");
+    });
+
+    document.getElementById("slSaveDefaultsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const defaults = {
+        expiredMsg: document.getElementById("slDefExpiredMsg").value.trim(),
+        revokedMsg: document.getElementById("slDefRevokedMsg").value.trim(),
+        directBlockedMsg: document.getElementById("slDefDirectMsg").value.trim(),
+        deviceLimitMsg: document.getElementById("slDefDevLimitMsg").value.trim(),
+        btnVisible: document.getElementById("slDefBtnVisibleChk").checked,
+        btnLabel: document.getElementById("slDefBtnLabel").value.trim() || "📲 تواصل مع الأستاذ عبر واتساب",
+        btnUrl: document.getElementById("slDefBtnUrl").value.trim()
+      };
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          smartLinkDefaults: defaults,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.smartLinkDefaults = defaults;
+        try { localStorage.setItem("fz_sl_defaults_cache_v1", JSON.stringify(defaults)); } catch (e) {}
+        showToast("💾 تم حفظ الرسائل المرنة وزر التواصل للروابط الذكية!", "success");
+      } catch (err) { showToast("⚠️ " + err.message, "error"); }
+    });
+
+    // أزرار قفل الرابط الذكي داخل إعدادات الامتحان (cpTab_security)
+    document.getElementById("cpSaveSmartLockOnlyBtn").addEventListener("click", () => {
+      const req = document.getElementById("cpRequireSmartLinkChk").checked;
+      updateSelectedExamCatalog({ requireSmartLink: req }, req ? "🔒 تم تفعيل الدخول بالرابط الذكي فقط (ومنع نسخ الرابط المباشر)" : "🔓 تم السماح بالدخول من الرابط العادي مجدداً");
+    });
+    document.getElementById("cpOpenSmartLinksMgrBtn").addEventListener("click", () => {
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      if (ex) { examControlModal.classList.add("hidden"); openShortLinkQrModal(ex, "gen"); }
+    });
+
+    // تحكم مدة بقاء الامتحانات في قائمة المنتهية
+    document.getElementById("qhEndedRetentionSel").addEventListener("change", async (e) => {
+      qhEndedRetentionDays = Math.max(0, parseInt(e.target.value, 10) || 0);
+      qhShowOldEnded = false;
+      try { localStorage.setItem("fayroz_ended_retention_days", String(qhEndedRetentionDays)); } catch (ex) {}
+      if (db) {
+        db.collection(COLS.settings).doc("branding_v1").set({ endedRetentionDays: qhEndedRetentionDays }, { merge: true }).catch(() => {});
+      }
+      renderQuickExamsHubModal();
+      showToast(qhEndedRetentionDays > 0 ? `🗂️ تم ضبط إخفاء المنتهية الأقدم من ${qhEndedRetentionDays} يوماً` : "👁️ يتم عرض جميع الامتحانات المنتهية", "info");
+    });
+    document.getElementById("qhToggleOldEndedBtn").addEventListener("click", () => {
+      qhShowOldEnded = !qhShowOldEnded;
+      renderQuickExamsHubModal();
+    });
+
 
     // ---------- تصدير أرشيف Excel سنوي كامل (ورقة مستقلة لكل صف + ملخص) ----------
     document.getElementById("dbExportYearExcelBtn").addEventListener("click", () => {
@@ -15919,8 +16705,9 @@
         const hasFutureEnd = !!(ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd)) && Date.parse(ex.scheduleEnd) > now);
         const isOpenNow = !ended && !schedFuture;
         const pinned = ex.pinnedActive === true;
-        // الامتحان يُعد «قائماً فعلياً الآن» إذا كان مفتوحاً ودخله طالب واحد على الأقل، أو مثبّت، أو مجدول بوقت انتهاء
         const isReallyActive = isOpenNow && (rows.length > 0 || pinned || hasFutureEnd);
+        const endTs = (ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd))) ? Date.parse(ex.scheduleEnd) : latestActivityMs;
+        const isEndedTooOld = ended && qhEndedRetentionDays > 0 && endTs > 0 && (now - endTs) > (qhEndedRetentionDays * 86400000);
         const cat = classifyExamTermAndUnit(ex, ex.gradeId);
         const gObj = GRADES_MAP[ex.gradeId] || {};
         return {
@@ -15931,6 +16718,7 @@
           unitId: cat.unitId,
           termName: cat.termName,
           ended,
+          isEndedTooOld,
           schedFuture,
           hasFutureEnd,
           isOpenNow,
@@ -15997,7 +16785,7 @@
     function renderQuickExamsHubBadges() {
       const items = buildQuickExamStatsList();
       const activeCnt = items.filter(it => it.isReallyActive).length;
-      const endedCnt = items.filter(it => it.ended).length;
+      const endedCnt = items.filter(it => it.ended && !it.isEndedTooOld).length;
       const liveStudents = getLiveSolvingRowsAcrossAllGrades();
       const liveCnt = liveStudents.length;
 
@@ -16182,7 +16970,16 @@
           ? allItems.filter(it => it.isOpenNow)
           : allItems.filter(it => it.isReallyActive);
       } else if (qhCurrentTab === "ended") {
-        baseItems = allItems.filter(it => it.ended);
+        const allEndedItems = allItems.filter(it => it.ended);
+        const oldEndedCnt = allEndedItems.filter(it => it.isEndedTooOld).length;
+        const retSel = document.getElementById("qhEndedRetentionSel");
+        if (retSel) retSel.value = String(qhEndedRetentionDays || 0);
+        const toggleOldBtn = document.getElementById("qhToggleOldEndedBtn");
+        if (toggleOldBtn) {
+          toggleOldBtn.classList.toggle("hidden", oldEndedCnt === 0);
+          toggleOldBtn.textContent = qhShowOldEnded ? `🙈 إخفاء الأقدم (${oldEndedCnt})` : `👁️ إظهار الأقدم (${oldEndedCnt})`;
+        }
+        baseItems = qhShowOldEnded ? allEndedItems : allEndedItems.filter(it => !it.isEndedTooOld);
       }
 
       // بناء أزرار فلتر الصفوف (سنة كام؟)

@@ -46,6 +46,17 @@ window.FAYROZ_EXAM_CONFIG = {
     watermarkOpacity: "medium"  // وضوح العلامة المائية: light (خفيفة) | medium (متوسطة) | strong (قوية)
   },
 
+  // الإعدادات الافتراضية لرسائل الروابط الذكية المؤقتة (تُعدّل من لوحة التحكم)
+  smartLinkDefaults: {
+    expiredMsg: "عذراً، انتهت صلاحية هذا الرابط ولم يعد متاحاً — يرجى التواصل مع الأستاذ يحيى علي الزيادي للحصول على رابط الاختبار.",
+    revokedMsg: "تم إيقاف هذا الرابط من قِبل المعلم ولم يعد صالحاً للاستخدام.",
+    directBlockedMsg: "هذا الاختبار متاح فقط عبر الرابط الذكي الرسمي المرسل على جروب الأستاذ — لا يمكن فتحه بالنسخ المباشر.",
+    deviceLimitMsg: "عذراً، تم استخدام هذا الرابط على الحد الأقصى المسموح من الأجهزة ولم يعد صالحاً للدخول من جهاز جديد.",
+    btnVisible: true,
+    btnLabel: "📲 تواصل مع الأستاذ عبر واتساب",
+    btnUrl: ""
+  },
+
   // المراحل والصفوف الدراسية (الابتدائية + الإعدادية + الثانوية)
   stages: [
     {
@@ -205,6 +216,77 @@ window.FAYROZ_EXAM_CONFIG = {
     };
 
     var examMeta = (typeof EXAM_META !== "undefined" && EXAM_META) ? EXAM_META : {};
+    var SMART_TICKET_SALT = "FZ_SL_V1_2026";
+    function makeSmartTicketSigLocal(code, expB36, eid, lGrp, reqReg) {
+      var raw = [
+        SMART_TICKET_SALT, "TKT",
+        String(code || "").toUpperCase(),
+        String(expB36 || "0").toUpperCase(),
+        String(eid || ""),
+        String(lGrp || ""),
+        reqReg ? "1" : "0"
+      ].join("::");
+      return fnvHash36(raw);
+    }
+    function decodeBase64UrlUtf8(b64u) {
+      var s = String(b64u || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      return decodeURIComponent(escape(atob(s)));
+    }
+    function sanitizeSmartHttpUrl(rawUrl) {
+      var u = String(rawUrl || "").trim();
+      if (!u) return "";
+      if (/^javascript:/i.test(u) || /^data:/i.test(u)) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      if (/^(www\.|youtu\.be|youtube\.com|wa\.me|t\.me|[a-z0-9-]+\.[a-z]{2,})/i.test(u)) return "https://" + u;
+      return "";
+    }
+    function parseAndConsumeSmartTicket(currentExamId) {
+      var rawT = "";
+      try {
+        var spT = new URLSearchParams(window.location.search);
+        rawT = (spT.get("sl_t") || "").trim();
+        if (rawT) {
+          spT.delete("sl_t");
+          var qStr = spT.toString();
+          var cleanUrl = window.location.pathname + (qStr ? ("?" + qStr) : "") + window.location.hash;
+          try { window.history.replaceState({}, document.title, cleanUrl); } catch (exH) {}
+        }
+      } catch (e) {}
+
+      var ssKey = "fz_sl_ticket_v1_" + (currentExamId || "default");
+      var candidate = rawT;
+      if (!candidate) {
+        try { candidate = sessionStorage.getItem(ssKey) || ""; } catch (e) {}
+      }
+      if (!candidate) return null;
+
+      try {
+        var obj = JSON.parse(decodeBase64UrlUtf8(candidate));
+        if (!obj || !obj.c || !obj.s) return null;
+        var expected = makeSmartTicketSigLocal(obj.c, obj.x || "0", obj.e || "", obj.g || "", obj.r === 1);
+        if (obj.s !== expected) return null;
+        var expMins = (obj.x && obj.x !== "0") ? parseInt(obj.x, 36) : 0;
+        var expMs = expMins > 0 ? (expMins * 60000) : 0;
+        if (expMs > 0 && Date.now() > expMs) {
+          try { sessionStorage.removeItem(ssKey); } catch (e) {}
+          return { expired: true, code: String(obj.c).toUpperCase(), examId: String(obj.e || ""), expMs: expMs };
+        }
+        if (rawT) {
+          try { sessionStorage.setItem(ssKey, rawT); } catch (e) {}
+        }
+        return {
+          valid: true,
+          code: String(obj.c).toUpperCase(),
+          expMs: expMs,
+          examId: String(obj.e || ""),
+          lockedGroup: String(obj.g || "").trim(),
+          requireRegisteredCodeOnly: obj.r === 1
+        };
+      } catch (e) {
+        return null;
+      }
+    }
 
     // دعم النسخ الحقيقي للامتحان (?eid=...) + صلاحية المعلم الحرة (جهاز المعلم المعتمد) + تجربة كطالب
     var urlEid = "";
@@ -281,6 +363,8 @@ window.FAYROZ_EXAM_CONFIG = {
     }
     var gradeId = detectGradeIdSmart(examMeta.gradeId);
 
+    var smartTicket = parseAndConsumeSmartTicket(examId);
+
     var runtimeState = {
       brandingDoc: null,
       catalogDoc: null,
@@ -306,8 +390,14 @@ window.FAYROZ_EXAM_CONFIG = {
       lastOverridesStats: null,
       catalogReady: false,
       groupsReady: false,
-      catalogApplied: false
+      catalogApplied: false,
+      smartTicket: smartTicket,
+      lockedGroup: (smartTicket && smartTicket.valid && smartTicket.lockedGroup) ? smartTicket.lockedGroup : "",
+      smartLinkBlocked: false
     };
+    if (smartTicket && smartTicket.valid && smartTicket.requireRegisteredCodeOnly) {
+      runtimeState.requireRegisteredCode = true;
+    }
 
     var antiCheat = {
       enabled: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.enabled !== false),
@@ -437,6 +527,19 @@ window.FAYROZ_EXAM_CONFIG = {
       "body.fz-dark .fz-watermark-layer { opacity:0.105; }",
       ".fz-privacy-curtain { position:fixed; inset:0; z-index:999999; background:#020617; color:#fef08a; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-weight:900; font-size:1.15rem; line-height:1.8; }",
       "@media print { #examScreen, .q-card, .question-card, .options, .opt, header, .hero { display:none !important; visibility:hidden !important; } body::before { content:'🚫 ممنوع طباعة أو حفظ أسئلة الاختبار — الفيروز في العلوم والكيمياء'; display:block; padding:60px 20px; text-align:center; font-size:22px; font-weight:900; color:#dc2626; } }",
+      ".fz-sl-block-overlay { position:fixed; inset:0; z-index:999997; background:linear-gradient(155deg,#0f766e,#115e59); display:flex; align-items:center; justify-content:center; padding:18px; }",
+      ".fz-sl-block-card { background:#fff; border:3px solid #99f6e4; border-radius:24px; max-width:440px; width:100%; padding:28px 22px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.34); }",
+      ".fz-cert-btn.ph { background:linear-gradient(135deg,#7c3aed,#6d28d9); }",
+      ".fz-ph-backdrop { position:fixed; inset:0; z-index:999996; background:rgba(15,23,42,0.88); backdrop-filter:blur(7px); display:flex; align-items:center; justify-content:center; padding:12px; }",
+      ".fz-ph-modal { background:#fff; border-radius:22px; width:100%; max-width:560px; max-height:92vh; overflow-y:auto; padding:16px; text-align:right; box-shadow:0 24px 60px rgba(0,0,0,0.4); }",
+      ".fz-ph-stage { position:relative; width:100%; background:#0f172a; border-radius:14px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; margin:9px 0; text-align:center; }",
+      ".fz-ph-stage canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }",
+      ".fz-ph-stage canvas:active { cursor:grabbing; }",
+      ".fz-ph-seg { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#e2e8f0; padding:4px; border-radius:11px; margin:7px 0; }",
+      ".fz-ph-seg button { border:none; background:transparent; border-radius:8px; padding:7px 6px; font-family:inherit; font-size:0.79rem; font-weight:900; color:#475569; cursor:pointer; }",
+      ".fz-ph-seg button.active { background:#fff; color:#0f766e; box-shadow:0 2px 6px rgba(0,0,0,0.1); }",
+      ".fz-ph-row { display:flex; align-items:center; gap:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:6px 10px; margin-bottom:6px; font-size:0.79rem; font-weight:800; color:#334155; }",
+      ".fz-ph-row input[type=range] { flex:1; accent-color:#7c3aed; }",
       "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
     ].join("\n");
     document.head.appendChild(style);
@@ -662,7 +765,34 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       }
 
-      if (!runtimeState.allowManualGroup) {
+      // قفل المجموعة تلقائياً عند الدخول عبر رابط ذكي مخصّص (مثل أولاد فقط أو بنات فقط)
+      if (runtimeState.lockedGroup) {
+        var lg = String(runtimeState.lockedGroup).trim();
+        var lgNorm = normAr(lg).replace(/^ال/, "");
+        var lgMatch = official.find(function (g) {
+          return g === lg || normAr(g) === normAr(lg) || normAr(g).replace(/^ال/, "") === lgNorm;
+        }) || lg;
+        var hasLgOpt = Array.prototype.some.call(sel.options, function (o) { return o.value === lgMatch; });
+        if (!hasLgOpt) {
+          var oNew = document.createElement("option");
+          oNew.value = lgMatch;
+          oNew.textContent = lgMatch;
+          sel.appendChild(oNew);
+        }
+        sel.value = lgMatch;
+        sel.disabled = true;
+        sel.classList.add("fz-locked-field");
+        if (sel.parentNode && !document.getElementById("fzSmartGroupLockBadge")) {
+          var gBadge = document.createElement("div");
+          gBadge.id = "fzSmartGroupLockBadge";
+          gBadge.className = "fz-roster-ok-pill";
+          gBadge.style.cssText = "background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;margin-top:5px;";
+          gBadge.textContent = "🔒 هذا الرابط مخصّص لمجموعة: " + lgMatch + " فقط";
+          sel.parentNode.appendChild(gBadge);
+        }
+      }
+
+      if (!runtimeState.allowManualGroup || runtimeState.lockedGroup) {
         ["manualGroupWrap", "otherGroupWrap", "customGroupWrap", "manualGroupInput", "otherGroupInput"].forEach(function (id) {
           var el = document.getElementById(id);
           if (el) {
@@ -1235,6 +1365,12 @@ window.FAYROZ_EXAM_CONFIG = {
           showBlockedDeviceOverlay();
           return;
         }
+        if (runtimeState.smartLinkBlocked) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showSmartLinkBlockOverlay();
+          return;
+        }
 
         var inputs = findStudentInputs();
         var gSel = findGroupSelectEl();
@@ -1248,6 +1384,14 @@ window.FAYROZ_EXAM_CONFIG = {
             var stripAlG = function (s) { return normAr(s).replace(/^ال/, ""); };
             var canonG = runtimeState.officialGroups.find(function (g) { return normAr(g) === normAr(chosenGrp) || stripAlG(g) === stripAlG(chosenGrp); });
             gSel.value = canonG || "";
+          }
+          if (runtimeState.lockedGroup) {
+            var lgForce = String(runtimeState.lockedGroup).trim();
+            var lgFMatch = runtimeState.officialGroups.find(function (g) { return g === lgForce || normAr(g) === normAr(lgForce) || normAr(g).replace(/^ال/, "") === normAr(lgForce).replace(/^ال/, ""); }) || lgForce;
+            var hasFOpt = Array.prototype.some.call(gSel.options, function (o) { return o.value === lgFMatch; });
+            if (!hasFOpt) { var oF = document.createElement("option"); oF.value = lgFMatch; oF.textContent = lgFMatch; gSel.appendChild(oF); }
+            gSel.value = lgFMatch;
+            gSel.disabled = true;
           }
           if (!gSel.value) {
             e.preventDefault();
@@ -1277,7 +1421,18 @@ window.FAYROZ_EXAM_CONFIG = {
           }
           inputs.nameEl.value = regMatch.name;
           inputs.nameEl.readOnly = true;
-          if (gSel && regMatch.group) {
+          if (runtimeState.lockedGroup && regMatch.group) {
+            var rNorm = normAr(regMatch.group).replace(/^ال/, "");
+            var lNorm = normAr(runtimeState.lockedGroup).replace(/^ال/, "");
+            if (rNorm && lNorm && rNorm !== lNorm) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              playWarningBeep();
+              showAlertModal("🚫 هذا الرابط ليس لمجموعتك!", "هذا الرابط مخصّص لمجموعة (<strong>" + escapeSafe(runtimeState.lockedGroup) + "</strong>) فقط، بينما كودك مسجّل في مجموعة (<strong>" + escapeSafe(regMatch.group) + "</strong>).", "حسناً", true);
+              return;
+            }
+          }
+          if (gSel && regMatch.group && !runtimeState.lockedGroup) {
             for (var gi = 0; gi < gSel.options.length; gi++) {
               if (gSel.options[gi].value === regMatch.group || normAr(gSel.options[gi].value) === normAr(regMatch.group)) {
                 gSel.value = gSel.options[gi].value; break;
@@ -3384,6 +3539,47 @@ window.FAYROZ_EXAM_CONFIG = {
       document.body.appendChild(wrap);
     }
 
+    function showSmartLinkBlockOverlay(opts) {
+      var o = opts || {};
+      if (teacherMaster.active) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      var old = document.getElementById("fzSmartLinkBlockOverlay");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+
+      var b = runtimeState.brandingDoc || {};
+      var c = runtimeState.catalogDoc || {};
+      var defs = (b.smartLinkDefaults && typeof b.smartLinkDefaults === "object") ? b.smartLinkDefaults : (cfg.smartLinkDefaults || {});
+      var tName = (b.teacherName && String(b.teacherName).trim()) || cfg.teacherName || "الأستاذ يحيى علي الزيادي";
+      var brand = (b.brandName && String(b.brandName).trim()) || cfg.brandName || "الفيروز في العلوم والكيمياء";
+      var waPhone = String(b.teacherPhone || cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      if (/^01\d{9}$/.test(waPhone)) waPhone = "2" + waPhone;
+
+      var kind = o.kind || "direct";
+      var icon = kind === "expired" ? "⏰" : (kind === "revoked" ? "🚫" : "🔒");
+      var title = o.title || (kind === "expired" ? "انتهت صلاحية هذا الرابط" : (kind === "revoked" ? "تم إيقاف هذا الرابط" : "الاختبار يتطلب رابطاً ذكياً"));
+      var msg = o.msg || (kind === "expired" ? defs.expiredMsg : (kind === "revoked" ? defs.revokedMsg : (c.smartLinkBlockMsg || defs.directBlockedMsg))) ||
+        ("هذا الاختبار متاح فقط عبر الرابط الذكي الرسمي المرسل من " + tName + ".");
+
+      var showBtn = (typeof o.btnVisible === "boolean") ? o.btnVisible : (defs.btnVisible !== false);
+      var btnLabel = (o.btnLabel && String(o.btnLabel).trim()) || defs.btnLabel || "📲 تواصل مع الأستاذ عبر واتساب";
+      var customUrl = sanitizeSmartHttpUrl(o.btnUrl !== undefined && String(o.btnUrl).trim() !== "" ? o.btnUrl : defs.btnUrl);
+      var waHref = customUrl || ("https://wa.me/" + waPhone + "?text=" + encodeURIComponent("السلام عليكم يا أستاذ، رابط اختبار (" + ((c && c.examTitle) || examMeta.examTitle || examId) + ") لم يعد صالحاً عندي، برجاء إرسال رابط جديد."));
+
+      var wrap = document.createElement("div");
+      wrap.id = "fzSmartLinkBlockOverlay";
+      wrap.className = "fz-sl-block-overlay";
+      wrap.innerHTML =
+        '<div class="fz-sl-block-card">' +
+          '<div style="display:inline-block;background:#f0fdfa;color:#0f766e;border:1.5px solid #99f6e4;border-radius:999px;padding:3px 13px;font-size:0.8rem;font-weight:900;margin-bottom:10px;">' + escapeSafe(brand) + '</div>' +
+          '<div style="font-size:2.7rem;margin-bottom:8px;">' + icon + '</div>' +
+          '<h3 style="color:#b91c1c;font-size:1.15rem;font-weight:900;margin-bottom:8px;">' + escapeSafe(title) + '</h3>' +
+          '<p style="color:#334155;font-size:0.9rem;font-weight:700;line-height:1.75;margin-bottom:14px;white-space:pre-line;">' + escapeSafe(msg) + '</p>' +
+          (showBtn ? ('<a href="' + escapeSafe(waHref) + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;width:100%;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;text-decoration:none;font-weight:900;font-size:0.92rem;">' + escapeSafe(btnLabel) + '</a>') : '') +
+        '</div>';
+      document.body.appendChild(wrap);
+      runtimeState.smartLinkBlocked = true;
+    }
+
     function checkBlockedDevicesDoc(bd) {
       runtimeState.blockedDevicesDoc = bd || null;
       if (!bd || !bd.devices || typeof bd.devices !== "object") {
@@ -4040,8 +4236,9 @@ window.FAYROZ_EXAM_CONFIG = {
         });
       }
 
-      // عرض رسالة التشجيع التلقائية حسب درجة الطالب
+      // عرض رسالة التشجيع التلقائية حسب درجة الطالب + زر إضافة صورة الطالب للشهادة الافتراضية
       renderTierEncouragementBanner(resScr, resInfoForLock);
+      setTimeout(attachStudentPhotoBtnToDefaultCert, 600);
 
       // تحديث بصمة الجهاز بعد التسليم
       setTimeout(pushDeviceTelemetryToCloud, 1200);
@@ -4138,23 +4335,36 @@ window.FAYROZ_EXAM_CONFIG = {
               '<div style="font-weight:900; color:#0f766e; font-size:1.02rem;">🏅 ' + escapeSafe(certTitleLabel || ("شهادتك المعتمدة — " + (b.brandName || cfg.brandName || "الفيروز"))) + '</div>' +
               '<img src="' + dataUrl + '" alt="شهادة التقدير المعتمدة" />' +
               '<div class="fz-cert-actions">' +
+                '<button type="button" id="fzAddPhotoCustomCertBtn" class="fz-cert-btn ph">📷 أضف صورتك</button>' +
                 '<button type="button" id="fzDlCustomCertBtn" class="fz-cert-btn dl">💾 تحميل الشهادة HD</button>' +
                 '<button type="button" id="fzShCustomCertBtn" class="fz-cert-btn sh">📤 مشاركة على واتساب</button>' +
               '</div>';
 
+            var currentCertDataUrl = dataUrl;
+            var baseCertDataUrl = dataUrl;
             var fname = "شهادة_" + info.name.replace(/\s+/g, "_") + ".png";
+            var phBtn = document.getElementById("fzAddPhotoCustomCertBtn");
+            if (phBtn) {
+              phBtn.addEventListener("click", function () {
+                openLocalStudentPhotoModal(baseCertDataUrl, lay, "شهادة_" + info.name, function (updatedUrl) {
+                  currentCertDataUrl = updatedUrl;
+                  var prevImg = box.querySelector("img");
+                  if (prevImg) prevImg.src = updatedUrl;
+                });
+              });
+            }
             document.getElementById("fzDlCustomCertBtn").addEventListener("click", function () {
-              var a = document.createElement("a"); a.download = fname; a.href = dataUrl; a.click();
+              var a = document.createElement("a"); a.download = fname; a.href = currentCertDataUrl; a.click();
             });
             document.getElementById("fzShCustomCertBtn").addEventListener("click", function () {
-              fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+              fetch(currentCertDataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
                 var file = new File([blob], fname, { type: "image/png" });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                   return navigator.share({ files: [file], title: fname });
                 }
-                var a = document.createElement("a"); a.download = fname; a.href = dataUrl; a.click();
+                var a = document.createElement("a"); a.download = fname; a.href = currentCertDataUrl; a.click();
               }).catch(function () {
-                var a = document.createElement("a"); a.download = fname; a.href = dataUrl; a.click();
+                var a = document.createElement("a"); a.download = fname; a.href = currentCertDataUrl; a.click();
               });
             });
           }
@@ -4199,6 +4409,336 @@ window.FAYROZ_EXAM_CONFIG = {
       } else if (hasLegacyTpl) {
         drawWithTemplate(b.customCertTemplate, b.customCertLayout || {}, "");
       }
+    }
+
+    // =========================================================================
+    // 7.7) محرر دمج صورة الطالب على الشهادة (محلي على موبايل الطالب فقط — 0 بايت في Firebase)
+    // =========================================================================
+    function openLocalStudentPhotoModal(baseImageDataUrl, defaultSlot, fileNameBase, onApplyDataUrl) {
+      if (!baseImageDataUrl) return;
+      var old = document.getElementById("fzStuPhotoModal");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+
+      var slot = defaultSlot || {};
+      var state = {
+        bgImg: null,
+        stuImg: null,
+        frameX: (slot.photoX !== undefined && !isNaN(Number(slot.photoX))) ? Number(slot.photoX) : 16,
+        frameY: (slot.photoY !== undefined && !isNaN(Number(slot.photoY))) ? Number(slot.photoY) : 34,
+        frameSize: (slot.photoSize !== undefined && !isNaN(Number(slot.photoSize))) ? Number(slot.photoSize) : 165,
+        frameShape: (slot.photoShape === "rounded") ? "rounded" : "circle",
+        borderColor: slot.photoColor || "#eab308",
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        dragMode: "pan", // "pan" | "frame"
+        dragging: false,
+        startX: 0,
+        startY: 0,
+        origPanX: 0,
+        origPanY: 0,
+        origFrameX: 16,
+        origFrameY: 34
+      };
+
+      var wrap = document.createElement("div");
+      wrap.id = "fzStuPhotoModal";
+      wrap.className = "fz-ph-backdrop";
+      wrap.innerHTML =
+        '<div class="fz-ph-modal">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1.5px solid #e2e8f0;margin-bottom:8px;">' +
+            '<div>' +
+              '<h3 style="color:#6d28d9;font-size:0.98rem;font-weight:900;margin:0;">📷 أضف صورتك الشخصية على الشهادة</h3>' +
+              '<div style="font-size:0.72rem;color:#0f766e;font-weight:800;">🔒 خصوصية تامة: صورتك تُدمج على موبايلك فقط ولا تُرفع لأي موقع أو سيرفر</div>' +
+            '</div>' +
+            '<button type="button" id="fzPhCloseBtn" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:4px 10px;font-family:inherit;font-weight:900;cursor:pointer;">✕</button>' +
+          '</div>' +
+
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<input type="file" id="fzPhFileInp" accept="image/*" style="display:none;" />' +
+            '<button type="button" id="fzPhPickBtn" class="fz-cert-btn ph" style="flex:1;padding:9px 12px;font-size:0.86rem;">📂 اختر صورتك من الموبايل</button>' +
+            '<button type="button" id="fzPhShapeCircleBtn" style="border:1.5px solid #7c3aed;background:#f5f3ff;color:#5b21b6;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:0.76rem;font-weight:900;cursor:pointer;">⭕ دائري</button>' +
+            '<button type="button" id="fzPhShapeRoundBtn" style="border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:0.76rem;font-weight:900;cursor:pointer;">⬜ مربع</button>' +
+            '<button type="button" id="fzPhClearImgBtn" style="border:1.5px solid #fca5a5;background:#fef2f2;color:#b91c1c;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:0.76rem;font-weight:900;cursor:pointer;">🗑️</button>' +
+          '</div>' +
+
+          '<div class="fz-ph-stage"><canvas id="fzPhCanvas" width="1200" height="850"></canvas></div>' +
+
+          '<div class="fz-ph-seg">' +
+            '<button type="button" id="fzPhModePanBtn" class="active">✋ تحريك وجهي داخل الإطار</button>' +
+            '<button type="button" id="fzPhModeFrameBtn">📍 تحريك مكان الإطار بالشهادة</button>' +
+          '</div>' +
+
+          '<div class="fz-ph-row">' +
+            '<span style="white-space:nowrap;">🔍 تكبير الصورة:</span>' +
+            '<input type="range" id="fzPhZoomRange" min="0.5" max="3" step="0.05" value="1" />' +
+            '<span id="fzPhZoomVal" style="min-width:38px;text-align:center;">100%</span>' +
+          '</div>' +
+          '<div class="fz-ph-row">' +
+            '<span style="white-space:nowrap;">📐 حجم الإطار:</span>' +
+            '<input type="range" id="fzPhSizeRange" min="80" max="340" step="5" value="' + Math.round(state.frameSize) + '" />' +
+            '<span id="fzPhSizeVal" style="min-width:38px;text-align:center;">' + Math.round(state.frameSize) + '</span>' +
+          '</div>' +
+
+          '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;">' +
+            '<button type="button" id="fzPhDownloadBtn" class="fz-cert-btn dl" style="flex:1;">💾 تحميل الشهادة بالصورة HD</button>' +
+            '<button type="button" id="fzPhShareBtn" class="fz-cert-btn sh" style="flex:1;">📤 مشاركة واتساب</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+
+      var canvas = document.getElementById("fzPhCanvas");
+      var ctx = canvas.getContext("2d");
+
+      function drawComposite(hidePlaceholder) {
+        if (!state.bgImg) return;
+        var W = canvas.width;
+        var H = canvas.height;
+        var scaleF = W / 1200;
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(state.bgImg, 0, 0, W, H);
+
+        if (!state.stuImg && hidePlaceholder) return;
+
+        var cx = (state.frameX / 100) * W;
+        var cy = (state.frameY / 100) * H;
+        var sizePx = state.frameSize * scaleF;
+        var half = sizePx / 2;
+
+        function traceFramePath() {
+          ctx.beginPath();
+          if (state.frameShape === "rounded") {
+            var r = Math.max(12, sizePx * 0.14);
+            ctx.moveTo(cx - half + r, cy - half);
+            ctx.arcTo(cx + half, cy - half, cx + half, cy + half, r);
+            ctx.arcTo(cx + half, cy + half, cx - half, cy + half, r);
+            ctx.arcTo(cx - half, cy + half, cx - half, cy - half, r);
+            ctx.arcTo(cx - half, cy - half, cx + half, cy - half, r);
+            ctx.closePath();
+          } else {
+            ctx.arc(cx, cy, half, 0, Math.PI * 2);
+          }
+        }
+
+        ctx.save();
+        traceFramePath();
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fill();
+        ctx.clip();
+
+        if (state.stuImg) {
+          var iw = state.stuImg.width || 1;
+          var ih = state.stuImg.height || 1;
+          var coverScale = Math.max(sizePx / iw, sizePx / ih) * state.zoom;
+          var dw = iw * coverScale;
+          var dh = ih * coverScale;
+          ctx.drawImage(state.stuImg, cx - dw / 2 + state.panX * scaleF, cy - dh / 2 + state.panY * scaleF, dw, dh);
+        } else {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fillRect(cx - half, cy - half, sizePx, sizePx);
+          ctx.fillStyle = "#64748b";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "900 " + Math.round(sizePx * 0.22) + "px Cairo, Tahoma, Arial";
+          ctx.fillText("📷", cx, cy - sizePx * 0.08);
+          ctx.font = "800 " + Math.max(11, Math.round(sizePx * 0.11)) + "px Cairo, Tahoma, Arial";
+          ctx.fillText("صورتك هنا", cx, cy + sizePx * 0.18);
+        }
+        ctx.restore();
+
+        // إطار أنيق حول الصورة
+        ctx.save();
+        traceFramePath();
+        ctx.lineWidth = Math.max(4, Math.round(6 * scaleF));
+        ctx.strokeStyle = state.borderColor || "#eab308";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function syncShapeButtons() {
+        var cBtn = document.getElementById("fzPhShapeCircleBtn");
+        var rBtn = document.getElementById("fzPhShapeRoundBtn");
+        var isCirc = state.frameShape === "circle";
+        cBtn.style.borderColor = isCirc ? "#7c3aed" : "#cbd5e1";
+        cBtn.style.background = isCirc ? "#f5f3ff" : "#fff";
+        cBtn.style.color = isCirc ? "#5b21b6" : "#334155";
+        rBtn.style.borderColor = !isCirc ? "#7c3aed" : "#cbd5e1";
+        rBtn.style.background = !isCirc ? "#f5f3ff" : "#fff";
+        rBtn.style.color = !isCirc ? "#5b21b6" : "#334155";
+      }
+
+      var bg = new Image();
+      bg.crossOrigin = "anonymous";
+      bg.onload = function () {
+        var W = Math.max(1200, bg.width || 1200);
+        var H = Math.round(W * ((bg.height || 850) / (bg.width || 1200)));
+        canvas.width = W;
+        canvas.height = H;
+        state.bgImg = bg;
+        drawComposite(false);
+      };
+      bg.src = baseImageDataUrl;
+
+      document.getElementById("fzPhCloseBtn").addEventListener("click", function () {
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      });
+      document.getElementById("fzPhPickBtn").addEventListener("click", function () {
+        document.getElementById("fzPhFileInp").click();
+      });
+      document.getElementById("fzPhFileInp").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function (re) {
+          var im = new Image();
+          im.onload = function () {
+            state.stuImg = im;
+            state.zoom = 1.0;
+            state.panX = 0;
+            state.panY = 0;
+            document.getElementById("fzPhZoomRange").value = "1";
+            document.getElementById("fzPhZoomVal").textContent = "100%";
+            drawComposite(false);
+          };
+          im.src = re.target.result;
+        };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById("fzPhShapeCircleBtn").addEventListener("click", function () {
+        state.frameShape = "circle"; syncShapeButtons(); drawComposite(false);
+      });
+      document.getElementById("fzPhShapeRoundBtn").addEventListener("click", function () {
+        state.frameShape = "rounded"; syncShapeButtons(); drawComposite(false);
+      });
+      document.getElementById("fzPhClearImgBtn").addEventListener("click", function () {
+        state.stuImg = null; drawComposite(false);
+      });
+
+      var mPanBtn = document.getElementById("fzPhModePanBtn");
+      var mFrameBtn = document.getElementById("fzPhModeFrameBtn");
+      mPanBtn.addEventListener("click", function () {
+        state.dragMode = "pan"; mPanBtn.classList.add("active"); mFrameBtn.classList.remove("active");
+      });
+      mFrameBtn.addEventListener("click", function () {
+        state.dragMode = "frame"; mFrameBtn.classList.add("active"); mPanBtn.classList.remove("active");
+      });
+
+      document.getElementById("fzPhZoomRange").addEventListener("input", function (e) {
+        state.zoom = parseFloat(e.target.value) || 1;
+        document.getElementById("fzPhZoomVal").textContent = Math.round(state.zoom * 100) + "%";
+        drawComposite(false);
+      });
+      document.getElementById("fzPhSizeRange").addEventListener("input", function (e) {
+        state.frameSize = parseFloat(e.target.value) || 165;
+        document.getElementById("fzPhSizeVal").textContent = String(Math.round(state.frameSize));
+        drawComposite(false);
+      });
+
+      canvas.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        state.dragging = true;
+        state.startX = e.clientX;
+        state.startY = e.clientY;
+        state.origPanX = state.panX;
+        state.origPanY = state.panY;
+        state.origFrameX = state.frameX;
+        state.origFrameY = state.frameY;
+        try { canvas.setPointerCapture(e.pointerId); } catch (ex) {}
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!state.dragging) return;
+        e.preventDefault();
+        var rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        if (state.dragMode === "frame" || !state.stuImg) {
+          var dxPct = ((e.clientX - state.startX) / rect.width) * 100;
+          var dyPct = ((e.clientY - state.startY) / rect.height) * 100;
+          state.frameX = Math.max(6, Math.min(94, state.origFrameX + dxPct));
+          state.frameY = Math.max(6, Math.min(94, state.origFrameY + dyPct));
+        } else {
+          var dxCanvas = (e.clientX - state.startX) * (1200 / rect.width);
+          var dyCanvas = (e.clientY - state.startY) * (1200 / rect.width);
+          state.panX = state.origPanX + dxCanvas;
+          state.panY = state.origPanY + dyCanvas;
+        }
+        drawComposite(false);
+      });
+      function stopPhDrag(e) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (ex) {}
+      }
+      canvas.addEventListener("pointerup", stopPhDrag);
+      canvas.addEventListener("pointercancel", stopPhDrag);
+
+      function exportCompositeUrl() {
+        drawComposite(true);
+        var url = canvas.toDataURL("image/png");
+        drawComposite(false);
+        if (typeof onApplyDataUrl === "function" && state.stuImg) onApplyDataUrl(url);
+        return url;
+      }
+      var fName = (fileNameBase || "شهادة_الفيروز").replace(/\s+/g, "_") + "_بصورة.png";
+      document.getElementById("fzPhDownloadBtn").addEventListener("click", function () {
+        var url = exportCompositeUrl();
+        var a = document.createElement("a"); a.download = fName; a.href = url; a.click();
+      });
+      document.getElementById("fzPhShareBtn").addEventListener("click", function () {
+        var url = exportCompositeUrl();
+        fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+          var file = new File([blob], fName, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            return navigator.share({ files: [file], title: fName });
+          }
+          var a = document.createElement("a"); a.download = fName; a.href = url; a.click();
+        }).catch(function () {
+          var a = document.createElement("a"); a.download = fName; a.href = url; a.click();
+        });
+      });
+
+      syncShapeButtons();
+    }
+
+    function attachStudentPhotoBtnToDefaultCert() {
+      var resScr = document.getElementById("resultScreen");
+      var certCanvas = document.getElementById("certCanvas") || (resScr && resScr.querySelector("canvas"));
+      if (!resScr || !certCanvas || resScr.classList.contains("hidden")) return;
+      if (document.getElementById("fzAddPhotoDefaultCertBtn")) return;
+
+      var origSnapshot = "";
+      try { origSnapshot = certCanvas.toDataURL("image/png"); } catch (e) { return; }
+      if (!origSnapshot || origSnapshot.length < 1000) return;
+
+      var btn = document.createElement("button");
+      btn.id = "fzAddPhotoDefaultCertBtn";
+      btn.type = "button";
+      btn.className = "fz-cert-btn ph";
+      btn.style.cssText = "margin:8px auto 6px;display:inline-flex;align-items:center;gap:6px;";
+      btn.textContent = "📷 أضف صورتك الشخصية على الشهادة (على موبايلك فقط)";
+
+      var certBox = document.getElementById("certBox") || certCanvas.parentNode;
+      if (certBox && certBox.parentNode) {
+        certBox.parentNode.insertBefore(btn, certBox.nextSibling);
+      }
+      btn.addEventListener("click", function () {
+        var info = extractStudentResultSummaryFromDom();
+        openLocalStudentPhotoModal(
+          origSnapshot,
+          { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
+          "شهادة_" + (info.name || "الطالب"),
+          function (newUrl) {
+            var im = new Image();
+            im.onload = function () {
+              var c2 = certCanvas.getContext("2d");
+              c2.clearRect(0, 0, certCanvas.width, certCanvas.height);
+              c2.drawImage(im, 0, 0, certCanvas.width, certCanvas.height);
+            };
+            im.src = newUrl;
+          }
+        );
+      });
     }
 
     function watchResultScreenForV7() {
@@ -4288,7 +4828,7 @@ window.FAYROZ_EXAM_CONFIG = {
               if (typeof d.preventDuplicateCode === "boolean") {
                 runtimeState.preventDuplicateCode = d.preventDuplicateCode;
               }
-              runtimeState.requireRegisteredCode = (d.requireRegisteredCode === true);
+              runtimeState.requireRegisteredCode = (d.requireRegisteredCode === true) || !!(runtimeState.smartTicket && runtimeState.smartTicket.valid && runtimeState.smartTicket.requireRegisteredCodeOnly);
               if (d.rosters && targetGid && d.rosters[targetGid] && typeof d.rosters[targetGid] === "object") {
                 var flatRoster = [];
                 Object.keys(d.rosters[targetGid]).forEach(function (grpKey) {
@@ -4404,6 +4944,57 @@ window.FAYROZ_EXAM_CONFIG = {
           setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 650);
           setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 1600);
           setTimeout(applyScopedAnnouncement, 3000);
+
+          // فحص قفل «الدخول بالرابط الذكي فقط» + التحقق من عدم إبطال الرابط يدوياً
+          var isTeacherFree = teacherMaster.active || (function () { try { return typeof isTeacherPreview !== "undefined" && !!isTeacherPreview; } catch (exT) { return false; } })();
+          if (!isTeacherFree && !isExamActiveNow()) {
+            var resScrCheck = document.getElementById("resultScreen");
+            var resShowingNow = !!(resScrCheck && !resScrCheck.classList.contains("hidden"));
+            if (!resShowingNow) {
+              var tkt = runtimeState.smartTicket;
+              if (d.requireSmartLink === true) {
+                if (!tkt || tkt.expired) {
+                  showSmartLinkBlockOverlay({ kind: (tkt && tkt.expired) ? "expired" : "direct", msg: (tkt && tkt.expired) ? "" : (d.smartLinkBlockMsg || "") });
+                } else if (tkt.examId && examId && tkt.examId !== examId) {
+                  showSmartLinkBlockOverlay({ kind: "direct", title: "هذا الرابط مخصّص لاختبار آخر" });
+                } else {
+                  fdb.collection(cols.settings).doc("smart_link_" + tkt.code).get().then(function (sDoc) {
+                    if (isExamActiveNow()) return;
+                    if (!sDoc.exists) {
+                      showSmartLinkBlockOverlay({ kind: "revoked" });
+                      return;
+                    }
+                    var sd = sDoc.data() || {};
+                    if (sd.status === "revoked" || sd.status === "deleted") {
+                      showSmartLinkBlockOverlay({ kind: "revoked", msg: sd.customMsg || "", btnVisible: sd.btnVisible, btnLabel: sd.btnLabel, btnUrl: sd.btnUrl });
+                      return;
+                    }
+                    if (Number(sd.expiresAtMs) > 0 && Date.now() > Number(sd.expiresAtMs)) {
+                      showSmartLinkBlockOverlay({ kind: "expired", msg: sd.customMsg || "", btnVisible: sd.btnVisible, btnLabel: sd.btnLabel, btnUrl: sd.btnUrl });
+                      return;
+                    }
+                    if (sd.lockedGroup && !runtimeState.lockedGroup) {
+                      runtimeState.lockedGroup = String(sd.lockedGroup).trim();
+                      enforceOfficialGroupsOnSelect();
+                    }
+                    if (sd.requireRegisteredCodeOnly === true) {
+                      runtimeState.requireRegisteredCode = true;
+                      setupRegisteredCodeAutoFill();
+                    }
+                  }).catch(function () {});
+                }
+              } else if (tkt && tkt.valid) {
+                // حتى لو كان الامتحان يقبل الرابط العادي، نتحقق إن كان الرابط الذكي نفسه مُبطَلاً
+                fdb.collection(cols.settings).doc("smart_link_" + tkt.code).get().then(function (sDoc) {
+                  if (isExamActiveNow() || !sDoc.exists) return;
+                  var sd = sDoc.data() || {};
+                  if (sd.status === "revoked" || sd.status === "deleted") {
+                    showSmartLinkBlockOverlay({ kind: "revoked", msg: sd.customMsg || "", btnVisible: sd.btnVisible, btnLabel: sd.btnLabel, btnUrl: sd.btnUrl });
+                  }
+                }).catch(function () {});
+              }
+            }
+          }
 
           runtimeState.catalogReady = true;
           loadOfficialGroupsForGrade(gradeId);
