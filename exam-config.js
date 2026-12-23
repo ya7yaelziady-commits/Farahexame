@@ -63,6 +63,9 @@ window.FAYROZ_EXAM_CONFIG = {
     preventDuplicateCode: true, // منع دخول طالب بكود مستخدم لزميل آخر
     deviceLockEnabled: true,    // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
     graceSeconds: 3,            // تايمر مهلة الخروج وسحب الإشعارات بالثواني (0 = فوري)
+    blockSplitScreen: true,     // منع تقسيم الشاشة والنافذة العائمة وإخفاء الأسئلة فوراً
+    forceFullscreen: false,     // إلزام وضع ملء الشاشة طوال الامتحان (اختياري من لوحة التحكم)
+    blockEssayPaste: true,      // منع لصق الإجابات الجاهزة داخل أسئلة المقالي
     watermarkEnabled: true,     // علامة مائية باسم الطالب وكوده فوق الأسئلة لمنع تسريب الصور
     watermarkOpacity: "medium"  // وضوح العلامة المائية: light (خفيفة) | medium (متوسطة) | strong (قوية)
   },
@@ -141,7 +144,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v17";
+  var FZ_RUNTIME_VERSION = "v18";
 
   // التقاط فوري ومتزامن لبارامترات الرابط داخل <head> قبل أن يمسحها ملف الامتحان عند reset=fayroz
   var EARLY_LAUNCH = (function captureEarlyLaunchSync() {
@@ -531,12 +534,16 @@ window.FAYROZ_EXAM_CONFIG = {
       maxWarnings: Math.max(1, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.maxWarnings) || 3),
       graceSeconds: Math.max(0, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.graceSeconds !== undefined ? cfg.antiCheatDefaults.graceSeconds : 3)),
       lockOnCopy: !(cfg.antiCheatDefaults && cfg.antiCheatDefaults.lockOnCopy === false),
+      blockSplitScreen: !(cfg.antiCheatDefaults && cfg.antiCheatDefaults.blockSplitScreen === false),
+      forceFullscreen: !!(cfg.antiCheatDefaults && cfg.antiCheatDefaults.forceFullscreen === true),
+      blockEssayPaste: !(cfg.antiCheatDefaults && cfg.antiCheatDefaults.blockEssayPaste === false),
       warningMsg: "",
       lockMsg: "",
-      count: 0,           // عدد مخالفات الخروج/القفل
+      count: 0,           // عدد مخالفات الخروج/تقسيم الشاشة/القفل
       tabSwitches: 0,
       copyAttempts: 0,
       blurAttempts: 0,
+      splitAttempts: 0,
       totalAttempts: 0,
       totalAwaySeconds: 0,
       locked: false,
@@ -547,6 +554,18 @@ window.FAYROZ_EXAM_CONFIG = {
       awayLabel: "",
       awayCounted: false,
       awayTimerId: null,
+      splitActive: false,
+      splitStartTs: 0,
+      splitCounted: false,
+      splitTimerId: null,
+      splitRepeatTimerId: null,
+      splitReason: "",
+      fsActiveWarn: false,
+      fsTimerId: null,
+      baselineW: 0,
+      baselineH: 0,
+      lastOrientTs: 0,
+      lastInputFocusTs: 0,
       lastHideTs: 0,
       lastCopyTs: 0,
       lastBlurTs: 0,
@@ -653,6 +672,10 @@ window.FAYROZ_EXAM_CONFIG = {
       "body.fz-exam-running, body.fz-exam-running html { overscroll-behavior-y: contain !important; }",
       ".fz-watermark-layer { position:fixed; inset:0; z-index:9990; pointer-events:none; user-select:none; -webkit-user-select:none; background-repeat:repeat; background-position:center; opacity:0.072; }",
       "body.fz-dark .fz-watermark-layer { opacity:0.105; }",
+      ".fz-split-shield { position:fixed; inset:0; z-index:999994; background:rgba(15,23,42,0.97); backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:16px; }",
+      ".fz-split-card { background:#fff; border:3px solid #dc2626; border-radius:22px; max-width:440px; width:100%; padding:22px 18px; text-align:center; box-shadow:0 24px 60px rgba(220,38,38,0.45); animation:fzPop 0.18s ease-out; }",
+      ".fz-split-badge { display:inline-block; background:#fee2e2; color:#b91c1c; border:1.5px solid #fca5a5; border-radius:999px; padding:4px 12px; font-size:0.8rem; font-weight:900; margin-bottom:10px; }",
+      ".fz-split-btn { width:100%; padding:11px 16px; border:none; border-radius:13px; background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; font-family:inherit; font-size:0.92rem; font-weight:900; cursor:pointer; margin-top:8px; }",
       ".fz-privacy-curtain { position:fixed; inset:0; z-index:999999; background:#020617; color:#fef08a; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; font-weight:900; font-size:1.15rem; line-height:1.8; }",
       "@media print { #examScreen, .q-card, .question-card, .options, .opt, header, .hero { display:none !important; visibility:hidden !important; } body::before { content:'🚫 ممنوع طباعة أو حفظ أسئلة الاختبار — الفيروز في العلوم والكيمياء'; display:block; padding:60px 20px; text-align:center; font-size:22px; font-weight:900; color:#dc2626; } }",
       ".fz-sl-block-overlay { position:fixed; inset:0; z-index:999997; background:linear-gradient(155deg,#0f766e,#115e59); display:flex; align-items:center; justify-content:center; padding:18px; }",
@@ -1821,6 +1844,27 @@ window.FAYROZ_EXAM_CONFIG = {
       startBtn.addEventListener("click", function (e) {
         captureActiveStudentIdentity();
 
+        // فحص تقسيم الشاشة قبل البدء (للطلاب الحقيقيين ووضع «تجربة كطالب» أيضاً — يُستثنى المعاينة الصامتة فقط)
+        var isSilentPreviewNow = (teacherMaster.active && teacherMaster.mode === "silent") || (function () { try { return !isTeacherStudentSim && typeof isTeacherPreview !== "undefined" && !!isTeacherPreview; } catch (exPr) { return false; } })();
+        if (!isSilentPreviewNow && antiCheat.enabled && antiCheat.blockSplitScreen) {
+          var preSplit = detectSplitScreenOrSmallWindow();
+          if (preSplit.isSplit) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            playWarningBeep();
+            showAlertModal(
+              "🚫 ممنوع بدء الاختبار بوضع تقسيم الشاشة!",
+              "تم اكتشاف أن المتصفح مفتوح في وضع <strong>(" + escapeSafe(preSplit.reason) + ")</strong>.<br/><br/>" +
+              "📱 <strong>لبدء الاختبار:</strong> أغلِق تقسيم الشاشة أو النافذة العائمة واجعل المتصفح بملء الشاشة الكاملة أولاً، ثم اضغط «بدء الاختبار».",
+              "حسناً — سأكبر الشاشة الآن",
+              false
+            );
+            return;
+          }
+        }
+        if (!isSilentPreviewNow && antiCheat.enabled && antiCheat.forceFullscreen) {
+          tryEnterFullscreenSafe();
+        }
         if (runtimeState.bypassDupCheckOnce) {
           runtimeState.bypassDupCheckOnce = false;
           return;
@@ -2712,7 +2756,7 @@ window.FAYROZ_EXAM_CONFIG = {
         ? (" (مهلة العودة: <strong>" + antiCheat.graceSeconds + " ثوانٍ</strong>)")
         : " (رصد فوري)";
       old.innerHTML =
-        "🛡️ <strong>تنبيه الحماية (" + FZ_RUNTIME_VERSION + "):</strong> لا تسحب شريط الإشعارات أو تخرج من الصفحة أو تضغط مطوّلاً على السؤال أثناء الامتحان" +
+        "🛡️ <strong>تنبيه الحماية (" + FZ_RUNTIME_VERSION + "):</strong> ممنوع الخروج أو تقسيم الشاشة أو فتح نافذة عائمة أو سحب الإشعارات أو الضغط المطوّل أثناء الامتحان" +
         gracePart + " — الحد الأقصى <strong>" + antiCheat.maxWarnings + "</strong> وبعدها يُغلق الامتحان تلقائياً.";
     }
 
@@ -2743,6 +2787,7 @@ window.FAYROZ_EXAM_CONFIG = {
           tabSwitches: Math.max(antiCheat.tabSwitches, antiCheat.count),
           copyAttempts: antiCheat.copyAttempts,
           blurAttempts: antiCheat.blurAttempts,
+          splitAttempts: antiCheat.splitAttempts || 0,
           totalAwaySeconds: antiCheat.totalAwaySeconds || 0,
           cheatLocked: !!(isLockedNow || antiCheat.locked),
           lastCheatAtMs: lastEntry ? lastEntry.ts : Date.now(),
@@ -2774,7 +2819,8 @@ window.FAYROZ_EXAM_CONFIG = {
       antiCheat.totalAttempts++;
       if (kind === "tab_leave") antiCheat.tabSwitches++;
       else if (kind === "blur_split") { antiCheat.blurAttempts++; antiCheat.tabSwitches++; }
-      else if (kind === "copy" || kind === "contextmenu" || kind === "screenshot") antiCheat.copyAttempts++;
+      else if (kind === "split_screen" || kind === "fullscreen_exit") { antiCheat.splitAttempts++; antiCheat.tabSwitches++; }
+      else if (kind === "copy" || kind === "contextmenu" || kind === "screenshot" || kind === "paste") antiCheat.copyAttempts++;
 
       var qNum = detectCurrentQuestionNum();
       var fullLabel = awaySecVal && awaySecVal > 0 ? (label + " (غاب " + awaySecVal + "ث)") : label;
@@ -3049,6 +3095,26 @@ window.FAYROZ_EXAM_CONFIG = {
         e.preventDefault();
       });
 
+      examScreenEl.addEventListener("dragstart", function (e) {
+        if (!antiCheat.enabled || !isExamActiveNow()) return;
+        e.preventDefault();
+      });
+
+      examScreenEl.addEventListener("paste", function (e) {
+        if (!antiCheat.enabled || !antiCheat.blockEssayPaste || !isExamActiveNow()) return;
+        e.preventDefault();
+        var nowP = Date.now();
+        if (nowP - antiCheat.lastCopyTs < 2000) return;
+        antiCheat.lastCopyTs = nowP;
+        playWarningBeep();
+        var lockedP = recordCheatIncident("paste", "محاولة لصق إجابة جاهزة (Paste)", antiCheat.lockOnCopy, 0);
+        if (lockedP) {
+          showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تكررت محاولات النسخ واللصق، فتم إنهاء الامتحان تلقائياً.", true);
+        } else {
+          showQuickRedToast("🚫 ممنوع لصق الإجابات الجاهزة! اكتب إجابتك بنفسك (تم تسجيل المحاولة)");
+        }
+      });
+
       // تفعيل منع pull-to-refresh + العلامة المائية أثناء فتح الامتحان
       if (typeof MutationObserver !== "undefined") {
         var runObs = new MutationObserver(function () {
@@ -3170,6 +3236,362 @@ window.FAYROZ_EXAM_CONFIG = {
     window.addEventListener("focus", function () {
       if (!document.hidden) endAwayEpisode();
     });
+
+    // =========================================================================
+    // 5.5) درع منع تقسيم الشاشة والنافذة العائمة ووضع ملء الشاشة وحارس المراقبة (V18)
+    // =========================================================================
+    document.addEventListener("focusin", function (ev) {
+      var t = ev && ev.target;
+      if (!t) return;
+      var tag = (t.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t.isContentEditable) {
+        antiCheat.lastInputFocusTs = Date.now();
+      }
+    });
+    document.addEventListener("focusout", function (ev) {
+      var t = ev && ev.target;
+      if (!t) return;
+      var tag = (t.tagName || "").toUpperCase();
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t.isContentEditable) {
+        antiCheat.lastInputFocusTs = Date.now();
+      }
+    });
+
+    function isTypingOrKeyboardClosingNow() {
+      try {
+        var ae = document.activeElement;
+        if (ae) {
+          var tag = (ae.tagName || "").toUpperCase();
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || ae.isContentEditable) return true;
+        }
+        // مهلة 950 مللي ثانية بعد إغلاق الكيبورد حتى تستعيد الشاشة ارتفاعها الطبيعي بدون إنذار خاطئ
+        if (antiCheat.lastInputFocusTs && (Date.now() - antiCheat.lastInputFocusTs) < 950) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function canUseFullscreenApi() {
+      var el = document.documentElement;
+      return !!(el && (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen));
+    }
+
+    function isCurrentlyFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    }
+
+    function tryEnterFullscreenSafe() {
+      try {
+        if (!canUseFullscreenApi() || isCurrentlyFullscreen()) return;
+        var el = document.documentElement;
+        var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (typeof fn === "function") {
+          var p = fn.call(el);
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    function detectSplitScreenOrSmallWindow() {
+      try {
+        var winW = window.innerWidth || document.documentElement.clientWidth || 0;
+        var winH = window.innerHeight || document.documentElement.clientHeight || 0;
+        var outW = window.outerWidth || winW;
+        var outH = window.outerHeight || winH;
+        var scrW = (window.screen && window.screen.width) ? window.screen.width : 0;
+        var scrH = (window.screen && window.screen.height) ? window.screen.height : 0;
+        if (!winW || !winH || !scrW || !scrH) return { isSplit: false, reason: "" };
+
+        var scrMax = Math.max(scrW, scrH);
+        var scrMin = Math.min(scrW, scrH);
+        var isTouch = ("ontouchstart" in window) || ((navigator.maxTouchPoints || 0) > 0);
+        var isTouchPhone = isTouch && scrMin <= 540;
+        var isLandscape = winW > winH;
+        var isTyping = isTypingOrKeyboardClosingNow();
+
+        var expectedW = isLandscape ? scrMax : scrMin;
+        var expectedH = isLandscape ? scrMin : scrMax;
+
+        // تحديث خط الأساس للشاشة الكاملة (لا يتقلص إلا عند تدوير الهاتف)
+        if (!isTyping) {
+          if (winW > antiCheat.baselineW) antiCheat.baselineW = winW;
+          if (!isLandscape && winH > antiCheat.baselineH) antiCheat.baselineH = winH;
+        }
+
+        // 1) كشف تقسيم الشاشة عرضياً أو تصغير عرض النافذة (تابلت / iPad Split View / كمبيوتر / موبايل نافذة عائمة)
+        if (expectedW >= 320) {
+          var wRatioIn = winW / expectedW;
+          var wRatioOut = outW / expectedW;
+          if (isTouchPhone && !isLandscape) {
+            if (wRatioOut < 0.84 || wRatioIn < 0.80) {
+              return { isSplit: true, reason: "نافذة عائمة أو تصغير عرض المتصفح" };
+            }
+          } else {
+            if (wRatioIn < 0.72 && wRatioOut < 0.78) {
+              return { isSplit: true, reason: "تقسيم الشاشة عرضياً (نصفين)" };
+            }
+          }
+        }
+
+        // 2) كشف تقسيم الشاشة طولياً (أشهر طريقة غش على الموبايل الأندرويد: شاشة فوق وشاشة تحت)
+        if (!isTyping && !isLandscape && expectedH >= 520) {
+          var hRatioIn = winH / expectedH;
+          var hRatioOut = outH / expectedH;
+          if (hRatioIn < 0.67 && hRatioOut < 0.74) {
+            return { isSplit: true, reason: "تقسيم الشاشة طولياً (نصين)" };
+          }
+        }
+
+        // 3) كشف احتياطي لهواتف الأندرويد التي تُصغّر قيمة screen.height نفسها مع التقسيم (بالطول أو بالعرض)
+        if (isTouchPhone && !isTyping) {
+          var maxDim = Math.max(winW, winH);
+          var minDim = Math.max(1, Math.min(winW, winH));
+          var ratioDim = maxDim / minDim;
+          if (!isLandscape && winH <= 500 && ratioDim < 1.30) {
+            return { isSplit: true, reason: "تقسيم الشاشة أو نافذة عائمة" };
+          }
+          if (isLandscape && maxDim <= 520 && ratioDim < 1.25) {
+            return { isSplit: true, reason: "تقسيم الشاشة بالعرض" };
+          }
+        }
+
+        // 4) كشف التصغير الطولي على الكمبيوتر (تقسيم فوق وتحت)
+        if (!isTouch && !isTyping && scrH >= 650) {
+          if ((winH / scrH) < 0.60 && (outH / scrH) < 0.66) {
+            return { isSplit: true, reason: "تصغير نافذة المتصفح" };
+          }
+        }
+
+        // 5) كشف الهبوط المفاجئ في ارتفاع المتصفح أثناء الامتحان مقارنة بخط الأساس (مع استثناء تدوير الشاشة والكيبورد)
+        var recentlyRotated = (Date.now() - (antiCheat.lastOrientTs || 0)) < 1500;
+        if (isExamActiveNow() && !isTyping && !isLandscape && !recentlyRotated) {
+          if (antiCheat.baselineH >= 560 && winH < antiCheat.baselineH * 0.72 && outH < antiCheat.baselineH * 0.78) {
+            return { isSplit: true, reason: "تقسيم الشاشة أثناء الامتحان" };
+          }
+        }
+
+        return { isSplit: false, reason: "" };
+      } catch (e) {
+        return { isSplit: false, reason: "" };
+      }
+    }
+
+    function hideSplitShieldOverlay() {
+      var el = document.getElementById("fzSplitShieldOverlay");
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+
+    function renderSplitShieldOverlay(reasonText, isFullscreenPrompt) {
+      var el = document.getElementById("fzSplitShieldOverlay");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "fzSplitShieldOverlay";
+        el.className = "fz-split-shield";
+        document.body.appendChild(el);
+      }
+      var titleTxt = isFullscreenPrompt ? "🔲 مطلوب وضع ملء الشاشة الكاملة" : "🚫 ممنوع تقسيم الشاشة أثناء الامتحان!";
+      var subTxt = isFullscreenPrompt
+        ? "قام الأستاذ بتفعيل وضع ملء الشاشة لهذا الاختبار. اضغط الزر بالأسفل للعودة لملء الشاشة فوراً وإلا ستُحتسب مخالفة غش."
+        : ("تم رصد: <strong>" + escapeSafe(reasonText || "تقسيم الشاشة / نافذة عائمة") + "</strong>.<br/>تم إخفاء الأسئلة فوراً — أغلِق تقسيم الشاشة وأرجِع المتصفح للشاشة الكاملة الآن!");
+      var countLine = antiCheat.splitCounted
+        ? ("🚨 تم تسجيل مخالفة تقسيم شاشة (" + antiCheat.count + " من " + antiCheat.maxWarnings + ") في تقريرك لدى الأستاذ!")
+        : ("⏱️ مهلة الإغلاق والعودة للشاشة الكاملة: " + antiCheat.graceSeconds + " ثوانٍ قبل احتساب مخالفة غش");
+
+      el.innerHTML =
+        '<div class="fz-split-card">' +
+          '<div style="font-size:2.4rem;margin-bottom:6px;">' + (isFullscreenPrompt ? "🔲" : "🚨") + '</div>' +
+          '<div class="fz-split-badge">' + escapeSafe(countLine) + '</div>' +
+          '<h3 style="color:#b91c1c;font-size:1.1rem;font-weight:900;margin-bottom:8px;">' + escapeSafe(titleTxt) + '</h3>' +
+          '<p style="color:#334155;font-size:0.88rem;font-weight:700;line-height:1.7;margin-bottom:10px;">' + subTxt + '</p>' +
+          (canUseFullscreenApi() ? '<button type="button" id="fzSplitFsBtn" class="fz-split-btn">🔲 تفعيل ملء الشاشة الآن</button>' : '') +
+          '<button type="button" id="fzSplitRecheckBtn" class="fz-split-btn" style="background:#334155;">🔄 أغلقت التقسيم — متابعة الاختبار</button>' +
+        '</div>';
+
+      var fsBtn = document.getElementById("fzSplitFsBtn");
+      if (fsBtn) {
+        fsBtn.addEventListener("click", function () {
+          tryEnterFullscreenSafe();
+          setTimeout(evaluateSplitScreenWatchdog, 250);
+        });
+      }
+      var rcBtn = document.getElementById("fzSplitRecheckBtn");
+      if (rcBtn) {
+        rcBtn.addEventListener("click", function () {
+          evaluateSplitScreenWatchdog();
+        });
+      }
+    }
+
+    function clearSplitTimers() {
+      if (antiCheat.splitTimerId) { clearTimeout(antiCheat.splitTimerId); antiCheat.splitTimerId = null; }
+      if (antiCheat.splitRepeatTimerId) { clearInterval(antiCheat.splitRepeatTimerId); antiCheat.splitRepeatTimerId = null; }
+    }
+
+    function triggerSplitScreenEpisode(reasonText) {
+      if (antiCheat.locked) { clearSplitTimers(); hideSplitShieldOverlay(); return; }
+      var es = document.getElementById("examScreen");
+      if (es) es.classList.add("fz-blur-shield");
+
+      if (antiCheat.splitActive) {
+        antiCheat.splitReason = reasonText || antiCheat.splitReason;
+        renderSplitShieldOverlay(antiCheat.splitReason, false);
+        return;
+      }
+
+      antiCheat.splitActive = true;
+      antiCheat.splitStartTs = Date.now();
+      antiCheat.splitCounted = false;
+      antiCheat.splitReason = reasonText || "تقسيم الشاشة / نافذة عائمة";
+      playWarningBeep();
+      renderSplitShieldOverlay(antiCheat.splitReason, false);
+
+      clearSplitTimers();
+      var graceMs = Math.max(0, Number(antiCheat.graceSeconds) || 0) * 1000;
+
+      function countSplitNow() {
+        if (!antiCheat.splitActive || !isExamActiveNow() || antiCheat.locked) {
+          clearSplitTimers();
+          if (!isExamActiveNow() || antiCheat.locked) hideSplitShieldOverlay();
+          return;
+        }
+        antiCheat.splitCounted = true;
+        var elapsed = Math.max(1, Math.round((Date.now() - antiCheat.splitStartTs) / 1000));
+        var lockedNow = recordCheatIncident("split_screen", antiCheat.splitReason, true, elapsed);
+        if (lockedNow) {
+          clearSplitTimers();
+          hideSplitShieldOverlay();
+          showCheatWarningModal(
+            "🚫 تم إغلاق الامتحان تلقائياً!",
+            "تم رصد <strong>" + escapeSafe(antiCheat.splitReason) + "</strong> وتجاوز الحد المسموح (" + antiCheat.count + "/" + antiCheat.maxWarnings + ")، فتم إنهاء الامتحان تلقائياً وتسجيل المخالفة في تقريرك.",
+            true
+          );
+        } else {
+          playWarningBeep();
+          renderSplitShieldOverlay(antiCheat.splitReason, false);
+        }
+      }
+
+      if (graceMs <= 0) {
+        countSplitNow();
+      } else {
+        antiCheat.splitTimerId = setTimeout(countSplitNow, graceMs);
+      }
+
+      // لو ظلّ الطالب مقسّماً الشاشة بدون إغلاقها، يحتسب مخالفة إضافية كل 7 ثوانٍ حتى الإغلاق التلقائي
+      antiCheat.splitRepeatTimerId = setInterval(function () {
+        if (!antiCheat.splitActive || !isExamActiveNow() || antiCheat.locked) {
+          clearSplitTimers();
+          return;
+        }
+        if (antiCheat.splitCounted) countSplitNow();
+      }, 7000);
+    }
+
+    function endSplitScreenEpisode() {
+      if (!antiCheat.splitActive) return;
+      clearSplitTimers();
+      var wasCounted = antiCheat.splitCounted;
+      var reason = antiCheat.splitReason || "تقسيم الشاشة";
+      var durSec = Math.max(1, Math.round((Date.now() - antiCheat.splitStartTs) / 1000));
+      antiCheat.splitActive = false;
+      antiCheat.splitCounted = false;
+      hideSplitShieldOverlay();
+      var es = document.getElementById("examScreen");
+      if (es && !antiCheat.awayActive) es.classList.remove("fz-blur-shield");
+
+      if (!isExamActiveNow() || antiCheat.locked) return;
+      if (wasCounted) {
+        var rem = Math.max(0, antiCheat.maxWarnings - antiCheat.count);
+        showCheatWarningModal(
+          "🚨 تم تسجيل مخالفة تقسيم شاشة (" + antiCheat.count + " من " + antiCheat.maxWarnings + ")",
+          "تم رصد <strong>" + escapeSafe(reason) + "</strong> لمدة <strong>" + durSec + " ثانية</strong> وتسجيلها في لوحة الأستاذ!<br/>" +
+          "لو تكررت المخالفة " + (rem === 1 ? "<strong>مرة واحدة أخرى</strong>" : "<strong>" + rem + " مرات أخرى</strong>") + " سيُغلق الامتحان فوراً.",
+          false
+        );
+      } else {
+        showSoftWarningToast("⚠️ تنبيه: ممنوع تقسيم الشاشة أو تصغير المتصفح أثناء الامتحان — تكرارها سيُغلق الاختبار فوراً!", 3800);
+      }
+    }
+
+    function evaluateSplitScreenWatchdog() {
+      if (!antiCheat.enabled) {
+        if (antiCheat.splitActive) endSplitScreenEpisode();
+        return;
+      }
+      if (!isExamActiveNow() || antiCheat.locked) {
+        if (antiCheat.splitActive) {
+          clearSplitTimers();
+          antiCheat.splitActive = false;
+          antiCheat.splitCounted = false;
+          hideSplitShieldOverlay();
+        }
+        return;
+      }
+
+      // 1) فحص تقسيم الشاشة والنافذة العائمة بالأبعاد
+      if (antiCheat.blockSplitScreen) {
+        var chk = detectSplitScreenOrSmallWindow();
+        if (chk.isSplit) {
+          triggerSplitScreenEpisode(chk.reason);
+          return;
+        } else if (antiCheat.splitActive) {
+          endSplitScreenEpisode();
+        }
+      }
+
+      // 2) فحص وضع ملء الشاشة الإجباري (إن فعّله المعلم وكان الجهاز يدعمه)
+      if (antiCheat.forceFullscreen && canUseFullscreenApi() && !isCurrentlyFullscreen()) {
+        renderSplitShieldOverlay("الخروج من وضع ملء الشاشة", true);
+        if (!antiCheat.fsActiveWarn) {
+          antiCheat.fsActiveWarn = true;
+          var fsGrace = Math.max(2000, (Number(antiCheat.graceSeconds) || 3) * 1000);
+          antiCheat.fsTimerId = setTimeout(function () {
+            antiCheat.fsTimerId = null;
+            if (!antiCheat.fsActiveWarn || isCurrentlyFullscreen() || !isExamActiveNow() || antiCheat.locked) return;
+            var lockedFs = recordCheatIncident("fullscreen_exit", "الخروج من وضع ملء الشاشة", true, Math.round(fsGrace / 1000));
+            if (lockedFs) {
+              hideSplitShieldOverlay();
+              showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تكرر الخروج من وضع ملء الشاشة فتم إنهاء الامتحان تلقائياً.", true);
+            } else {
+              playWarningBeep();
+              renderSplitShieldOverlay("الخروج من وضع ملء الشاشة", true);
+            }
+          }, fsGrace);
+        }
+        return;
+      } else if (antiCheat.fsActiveWarn) {
+        antiCheat.fsActiveWarn = false;
+        if (antiCheat.fsTimerId) { clearTimeout(antiCheat.fsTimerId); antiCheat.fsTimerId = null; }
+        if (!antiCheat.splitActive) hideSplitShieldOverlay();
+      }
+
+      // 3) حارس النافذة العائمة فوق Chrome (مثل فقاعة واتساب أو شات جي بي تي)
+      if (typeof document.hasFocus === "function") {
+        if (!document.hidden && !document.hasFocus() && !antiCheat.awayActive) {
+          startAwayEpisode("blur_split", "فتح نافذة عائمة / تطبيق فوق الامتحان");
+        } else if (!document.hidden && document.hasFocus() && antiCheat.awayActive) {
+          endAwayEpisode();
+        }
+      }
+    }
+
+    window.addEventListener("resize", function () {
+      setTimeout(evaluateSplitScreenWatchdog, 160);
+    });
+    window.addEventListener("orientationchange", function () {
+      antiCheat.lastOrientTs = Date.now();
+      setTimeout(evaluateSplitScreenWatchdog, 450);
+    });
+    if (window.visualViewport && typeof window.visualViewport.addEventListener === "function") {
+      window.visualViewport.addEventListener("resize", function () {
+        setTimeout(evaluateSplitScreenWatchdog, 160);
+      });
+    }
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(function (evName) {
+      document.addEventListener(evName, function () {
+        setTimeout(evaluateSplitScreenWatchdog, 150);
+      });
+    });
+    setInterval(evaluateSplitScreenWatchdog, 1000);
 
     // =========================================================================
     // 6) محرك التصحيح المقالي المرن (مرادفات + تسامح إملائي) + تعديل الأسئلة والخلط الشامل (V6)
@@ -5683,6 +6105,8 @@ window.FAYROZ_EXAM_CONFIG = {
           if (typeof d.antiCheatEnabled === "boolean") antiCheat.enabled = d.antiCheatEnabled;
           if (Number(d.antiCheatMaxWarnings) >= 1) antiCheat.maxWarnings = Number(d.antiCheatMaxWarnings);
           if (typeof d.antiCheatLockOnCopy === "boolean") antiCheat.lockOnCopy = d.antiCheatLockOnCopy;
+          if (typeof d.antiCheatBlockSplitScreen === "boolean") antiCheat.blockSplitScreen = d.antiCheatBlockSplitScreen;
+          if (typeof d.antiCheatForceFullscreen === "boolean") antiCheat.forceFullscreen = d.antiCheatForceFullscreen;
           if (d.antiCheatGraceSeconds !== undefined && d.antiCheatGraceSeconds !== null && !isNaN(Number(d.antiCheatGraceSeconds))) antiCheat.graceSeconds = Math.max(0, Number(d.antiCheatGraceSeconds));
           mountPreStartAntiCheatNote();
           updateLiveAntiCheatBadge();

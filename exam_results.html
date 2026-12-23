@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=17"></script>
+  <script src="exam-config.js?v=18"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3501,6 +3501,14 @@
             <input type="checkbox" id="cpAntiCheatLockOnCopyChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
             <span>🚨 احتساب محاولات النسخ والضغط المطوّل ضمن عدّاد الإغلاق التلقائي (بخلاف تسجيلها بالمربع الأحمر)</span>
           </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#991b1b; background:#fff; padding:6px 9px; border-radius:9px; border:1px solid #fca5a5;">
+            <input type="checkbox" id="cpBlockSplitScreenChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
+            <span>📱 منع تقسيم الشاشة والنافذة العائمة (إخفاء فوري للأسئلة + احتساب مخالفة غش)</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#7c2d12; background:#fff7ed; padding:6px 9px; border-radius:9px; border:1px solid #fdba74;">
+            <input type="checkbox" id="cpForceFullscreenChk" style="width:17px;height:17px;accent-color:#ea580c;" />
+            <span>🔲 إلزام وضع ملء الشاشة الكاملة (Fullscreen) طوال الامتحان — للأندرويد والكمبيوتر (اختياري)</span>
+          </label>
           <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#1e3a8a; background:#eff6ff; padding:7px 9px; border-radius:9px; border:1px solid #bfdbfe;">
             <input type="checkbox" id="cpPreventDupCodeChk" style="width:17px;height:17px;accent-color:#2563eb;" checked />
             <span>🔐 منع تكرار الكود بين طالبين مختلفين (تظهر رسالة لتغيير الكود بدلاً من عرض درجة زميله)</span>
@@ -6677,9 +6685,10 @@
       const tabSwitches = Number(r.tabSwitches) || 0;
       const copyAttempts = Number(r.copyAttempts) || 0;
       const blurAttempts = Number(r.blurAttempts) || 0;
+      const splitAttempts = Number(r.splitAttempts) || 0;
       const cheatLog = Array.isArray(r.cheatLog) ? r.cheatLog : [];
-      const isLocked = r.cheatLocked === true || /محاولة الغش|تجاوز حد الخروج|إغلاق تلقائي لمحاولة/.test(String(r.reason || ""));
-      const totalCheats = Math.max(Number(r.cheatAttempts) || 0, tabSwitches + copyAttempts, cheatLog.length, isLocked ? 1 : 0);
+      const isLocked = r.cheatLocked === true || /محاولة الغش|تجاوز حد الخروج|إغلاق تلقائي لمحاولة|تقسيم الشاشة/.test(String(r.reason || ""));
+      const totalCheats = Math.max(Number(r.cheatAttempts) || 0, tabSwitches + copyAttempts, splitAttempts, cheatLog.length, isLocked ? 1 : 0);
 
       // كشف الحل السريع المشبوه (أقل من 5 ثوانٍ للسؤال بنسبة >= 75% لعدد أسئلة >= 10)
       const totalQ = Number(r.total) || 30;
@@ -6689,8 +6698,10 @@
       const isFastSuspect = (r.status === "completed" && totalQ >= 10 && pct >= 75 && spentSec > 0 && avgSecPerQ < 5);
 
       const parts = [];
-      if (tabSwitches > 0) parts.push(`خروج ${tabSwitches}×`);
-      if (copyAttempts > 0) parts.push(`نسخ ${copyAttempts}×`);
+      if (splitAttempts > 0) parts.push(`تقسيم شاشة ${splitAttempts}×`);
+      const pureLeaves = Math.max(0, tabSwitches - splitAttempts);
+      if (pureLeaves > 0) parts.push(`خروج ${pureLeaves}×`);
+      if (copyAttempts > 0) parts.push(`نسخ/لصق ${copyAttempts}×`);
       if (!parts.length && totalCheats > 0) parts.push(`${totalCheats}×`);
       const summaryText = parts.join(" • ");
 
@@ -7467,6 +7478,10 @@
 
       const locChk = document.getElementById("cpAntiCheatLockOnCopyChk");
       if (locChk) locChk.checked = (ex.antiCheatLockOnCopy !== false);
+      const spChk = document.getElementById("cpBlockSplitScreenChk");
+      if (spChk) spChk.checked = (ex.antiCheatBlockSplitScreen !== false);
+      const fsChk = document.getElementById("cpForceFullscreenChk");
+      if (fsChk) fsChk.checked = (ex.antiCheatForceFullscreen === true);
       const dupChk = document.getElementById("cpPreventDupCodeChk");
       if (dupChk) dupChk.checked = (ex.preventDuplicateCode !== false);
       const dlChk = document.getElementById("cpDeviceLockChk");
@@ -11754,11 +11769,13 @@
       const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
+      const blockSplitScreen = document.getElementById("cpBlockSplitScreenChk") ? document.getElementById("cpBlockSplitScreenChk").checked : true;
+      const forceFullscreen = document.getElementById("cpForceFullscreenChk") ? document.getElementById("cpForceFullscreenChk").checked : false;
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
       const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity, requireSmartLink: !!(document.getElementById("cpRequireSmartLinkChk") && document.getElementById("cpRequireSmartLinkChk").checked) },
-        enabled ? `🛡️ تم حفظ الحماية (القفل عند الخروج رقم ${maxW}${preventDup ? " + منع تكرار الكود" : ""})` : "🔓 تم تحديث إعدادات الحماية"
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatBlockSplitScreen: blockSplitScreen, antiCheatForceFullscreen: forceFullscreen, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity, requireSmartLink: !!(document.getElementById("cpRequireSmartLinkChk") && document.getElementById("cpRequireSmartLinkChk").checked) },
+        enabled ? `🛡️ تم حفظ الحماية (القفل عند ${maxW}${blockSplitScreen ? " + منع تقسيم الشاشة" : ""}${forceFullscreen ? " + ملء الشاشة" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
 
@@ -11779,6 +11796,8 @@
       const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
+      const blockSplitScreen = document.getElementById("cpBlockSplitScreenChk") ? document.getElementById("cpBlockSplitScreenChk").checked : true;
+      const forceFullscreen = document.getElementById("cpForceFullscreenChk") ? document.getElementById("cpForceFullscreenChk").checked : false;
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
       const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
 
@@ -11787,7 +11806,7 @@
 
       const ok = await showConfirm({
         title: "تعميم إعدادات الحماية على كل الامتحانات",
-        message: `سيتم تحديث (${allExIds.length}) امتحان في القاعدة بالإعدادات الحالية: القفل عند (${maxW} محاولات) • مهلة (${graceSec}ث) • احتساب النسخ ضمن الغش (${lockOnCopy ? "مفعّل ✓" : "غير مفعّل"}) • منع تكرار الكود (${preventDup ? "مفعّل" : "لا"}). هل تريد المتابعة؟`,
+        message: `سيتم تحديث (${allExIds.length}) امتحان في القاعدة بالإعدادات الحالية: القفل عند (${maxW} محاولات) • مهلة (${graceSec}ث) • منع تقسيم الشاشة (${blockSplitScreen ? "مفعّل ✓" : "لا"}) • ملء الشاشة (${forceFullscreen ? "إلزامي ✓" : "اختياري"}) • النسخ (${lockOnCopy ? "مفعّل ✓" : "لا"}). هل تريد المتابعة؟`,
         confirmText: "🌍 نعم، عمّم على الكل",
         icon: "🛡️"
       });
@@ -11801,6 +11820,8 @@
           antiCheatMaxWarnings: maxW,
           antiCheatGraceSeconds: graceSec,
           antiCheatLockOnCopy: lockOnCopy,
+          antiCheatBlockSplitScreen: blockSplitScreen,
+          antiCheatForceFullscreen: forceFullscreen,
           antiCheatWarningMsg: warnMsg,
           antiCheatLockMsg: lockMsg,
           preventDuplicateCode: preventDup,
@@ -13951,6 +13972,8 @@
       antiCheatMaxWarnings: 3,
       antiCheatGraceSeconds: 3,
       antiCheatLockOnCopy: true,
+      antiCheatBlockSplitScreen: true,
+      antiCheatForceFullscreen: false,
       preventDuplicateCode: true,
       deviceLockEnabled: true,
       antiCheatWarningMsg: "",
@@ -14009,6 +14032,8 @@
         antiCheatEnabled: ex.antiCheatEnabled !== false,
         antiCheatMaxWarnings: Math.max(1, Number(ex.antiCheatMaxWarnings) || 3),
         antiCheatLockOnCopy: ex.antiCheatLockOnCopy !== false,
+        antiCheatBlockSplitScreen: ex.antiCheatBlockSplitScreen !== false,
+        antiCheatForceFullscreen: ex.antiCheatForceFullscreen === true,
         preventDuplicateCode: ex.preventDuplicateCode !== false,
         antiCheatWarningMsg: ex.antiCheatWarningMsg || "",
         antiCheatLockMsg: ex.antiCheatLockMsg || ""
@@ -14117,6 +14142,8 @@
           antiCheatMaxWarnings: Math.max(1, Number(srcEx.antiCheatMaxWarnings) || 3),
           antiCheatGraceSeconds: (srcEx.antiCheatGraceSeconds !== undefined && !isNaN(Number(srcEx.antiCheatGraceSeconds))) ? Math.max(0, Number(srcEx.antiCheatGraceSeconds)) : 3,
           antiCheatLockOnCopy: srcEx.antiCheatLockOnCopy !== false,
+          antiCheatBlockSplitScreen: srcEx.antiCheatBlockSplitScreen !== false,
+          antiCheatForceFullscreen: srcEx.antiCheatForceFullscreen === true,
           preventDuplicateCode: srcEx.preventDuplicateCode !== false,
           deviceLockEnabled: srcEx.deviceLockEnabled !== false,
           watermarkEnabled: srcEx.watermarkEnabled !== false,
