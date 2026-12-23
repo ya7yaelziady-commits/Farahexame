@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=18"></script>
+  <script src="exam-config.js?v=21"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3501,10 +3501,28 @@
             <input type="checkbox" id="cpAntiCheatLockOnCopyChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
             <span>🚨 احتساب محاولات النسخ والضغط المطوّل ضمن عدّاد الإغلاق التلقائي (بخلاف تسجيلها بالمربع الأحمر)</span>
           </label>
-          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#991b1b; background:#fff; padding:6px 9px; border-radius:9px; border:1px solid #fca5a5;">
-            <input type="checkbox" id="cpBlockSplitScreenChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
-            <span>📱 منع تقسيم الشاشة والنافذة العائمة (إخفاء فوري للأسئلة + احتساب مخالفة غش)</span>
-          </label>
+          <div style="background:#fff; padding:7px 9px; border-radius:9px; border:1px solid #fca5a5; display:flex; flex-direction:column; gap:6px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#991b1b;">
+              <input type="checkbox" id="cpBlockSplitScreenChk" style="width:17px;height:17px;accent-color:#dc2626;" checked />
+              <span>📱 منع تقسيم الشاشة والنافذة العائمة (إخفاء فوري للأسئلة + احتساب مخالفة غش)</span>
+            </label>
+            <div id="cpSplitRepeatRow" class="cp-inline" style="padding-top:4px; border-top:1px dashed #fecaca;">
+              <span style="font-size:0.78rem; font-weight:800; color:#991b1b;">⏱️ عند استمرار تقسيم الشاشة:</span>
+              <select id="cpSplitRepeatSel" class="input" style="width:auto; padding:4px 9px; font-size:0.79rem;">
+                <option value="0">🚫 قفل فوري من أول تقسيم شاشة</option>
+                <option value="3">كل 3 ثوانٍ مخالفة (صارم جداً)</option>
+                <option value="5">كل 5 ثوانٍ مخالفة</option>
+                <option value="7">كل 7 ثوانٍ مخالفة</option>
+                <option value="10" selected>كل 10 ثوانٍ مخالفة (الافتراضي)</option>
+                <option value="15">كل 15 ثانية مخالفة</option>
+                <option value="20">كل 20 ثانية مخالفة</option>
+                <option value="30">كل 30 ثانية مخالفة</option>
+                <option value="custom">✏️ مخصص بالثواني...</option>
+              </select>
+              <input type="number" id="cpSplitRepeatCustomNum" class="input cp-num hidden" min="1" max="120" value="6" />
+              <span style="font-size:0.72rem; color:#64748b; font-weight:700;">تتحكم أنت في مدة تكرار المخالفة لو الطالب لم يُغلق تقسيم الشاشة (أو القفل الفوري من أول مرة).</span>
+            </div>
+          </div>
           <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#7c2d12; background:#fff7ed; padding:6px 9px; border-radius:9px; border:1px solid #fdba74;">
             <input type="checkbox" id="cpForceFullscreenChk" style="width:17px;height:17px;accent-color:#ea580c;" />
             <span>🔲 إلزام وضع ملء الشاشة الكاملة (Fullscreen) طوال الامتحان — للأندرويد والكمبيوتر (اختياري)</span>
@@ -3609,16 +3627,32 @@
             </select>
           </div>
 
-          <div id="cpPortalGroupsWrap" class="hidden" style="background:#fff; border:1.5px solid #99f6e4; border-radius:11px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+          <div style="background:#fff; border:1.5px solid #93c5fd; border-radius:11px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <span style="font-size:0.76rem; font-weight:900; color:#0f766e;">اختر المجموعات من قاعدة بيانات السنتر (مربوطة بالمعرّف الثابت حتى لو غيّرت اسم المجموعة):</span>
+              <label for="cpPortalCenterIdSel" style="font-size:0.75rem; font-weight:900; color:#1e3a8a;">🏫 السنتر المربوط (يُجلب أوتوماتيك من السيستم مع إمكانية الكتابة اليدوية):</label>
+              <button type="button" id="cpRefreshCentersListBtn" class="btn btn-soft btn-sm" style="padding:2px 8px; font-size:0.71rem;">🔄 تحديث السناتر</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <select id="cpPortalCenterIdSel" class="input" style="flex:1; min-width:170px; padding:6px 9px; font-size:0.81rem;"></select>
+              <input type="text" id="cpPortalCenterIdInput" class="input hidden" dir="ltr" style="width:120px; text-align:center; padding:6px 8px; font-size:0.82rem;" placeholder="اكتب ID السنتر" title="اكتب معرّف السنتر يدوياً إن لم يكن في القائمة" />
+            </div>
+          </div>
+
+          <div id="cpPortalGroupsWrap" class="hidden" style="background:#fff; border:1.5px solid #99f6e4; border-radius:11px; padding:9px 10px; display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <span style="font-size:0.76rem; font-weight:900; color:#0f766e;">اختر المجموعات من قاعدة بيانات السنتر (مربوطة بالمعرّف الثابت):</span>
               <button type="button" id="cpRefreshCenterGroupsBtn" class="btn btn-soft btn-sm" style="padding:3px 8px; font-size:0.72rem;">🔄 تحديث المجموعات</button>
             </div>
-            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.74rem; font-weight:800; color:#475569; cursor:pointer;">
-              <input type="checkbox" id="cpPortalShowAllCenterGroupsChk" style="width:14px;height:14px;accent-color:#0f766e;" />
-              <span>عرض جميع مجموعات السنتر (وليس مجموعات هذا الصف فقط)</span>
-            </label>
-            <div id="cpPortalGroupsChecklist" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); gap:5px; max-height:155px; overflow-y:auto;"></div>
+            <div id="cpPortalGroupsStatusPill" style="font-size:0.73rem; font-weight:800; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; padding:4px 8px;">⏳ جاري جلب مجموعات السنتر...</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.75rem; font-weight:800; color:#334155; cursor:pointer;">
+                <input type="checkbox" id="cpPortalShowAllCenterGroupsChk" style="width:15px;height:15px;accent-color:#0f766e;" />
+                <span id="cpPortalShowAllLbl">عرض جميع مجموعات السنتر (وليس مجموعات هذا الصف فقط)</span>
+              </label>
+              <input type="text" id="cpPortalGroupsSearchInput" class="input hidden" style="width:155px; padding:4px 8px; font-size:0.75rem;" placeholder="🔎 بحث اسم مجموعة..." />
+            </div>
+            <div id="cpPortalGroupsChecklist" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); gap:5px; max-height:260px; overflow-y:auto; padding:2px;"></div>
+            <button type="button" id="cpPortalQuickShowAllBtn" class="btn btn-outline btn-sm hidden" style="width:100%; font-size:0.76rem;">👁️ إظهار باقي مجموعات السنتر</button>
           </div>
 
           <div id="cpPortalStudentsWrap" class="hidden" style="background:#fff; border:1.5px solid #99f6e4; border-radius:11px; padding:8px 10px; display:flex; flex-direction:column; gap:5px;">
@@ -3626,12 +3660,8 @@
             <textarea id="cpPortalStudentsInput" style="min-height:64px; margin-bottom:0; font-size:0.82rem; direction:ltr; text-align:left;" placeholder="48K19M, 12A34B&#10;أو كل كود في سطر"></textarea>
           </div>
 
-          <div class="cp-inline" style="justify-content:space-between; padding-top:4px;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span style="font-size:0.74rem; font-weight:800; color:#475569;">معرّف السنتر (اختياري):</span>
-              <input type="text" id="cpPortalCenterIdInput" class="input" dir="ltr" style="width:86px; text-align:center; padding:4px 8px; font-size:0.8rem;" placeholder="الافتراضي" title="اتركه فارغاً لاستخدام السنتر المربوط في الإعدادات العامة" />
-            </div>
-            <button id="saveExamPortalSettingsBtn" type="button" class="btn btn-success btn-sm">💾 حفظ إعدادات البوابة والأكواد</button>
+          <div class="cp-inline" style="justify-content:flex-end; padding-top:4px;">
+            <button id="saveExamPortalSettingsBtn" type="button" class="btn btn-success btn-sm" style="width:100%;">💾 حفظ إعدادات البوابة والأكواد</button>
           </div>
         </div>
 
@@ -4364,10 +4394,16 @@
             <input type="checkbox" id="idCenterEnabledChk" checked style="width:16px;height:16px;accent-color:#2563eb;" />
             <span>تفعيل الربط المباشر بأكواد السنتر وبوابة الطالب (report.html)</span>
           </label>
-          <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px;">
+          <div style="display:flex; flex-direction:column; gap:6px;">
             <div>
-              <label for="idCenterIdInput" style="display:block; font-size:0.73rem; font-weight:800; color:#334155; margin-bottom:2px;">معرّف السنتر (ID):</label>
-              <input type="text" id="idCenterIdInput" class="input" dir="ltr" style="text-align:center; padding:6px 8px; font-size:0.84rem;" placeholder="Y" />
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
+                <label for="idCenterIdSel" style="font-size:0.74rem; font-weight:900; color:#334155;">معرّف السنتر (ID) — يُجلب أوتوماتيك أو كتابة يدوية:</label>
+                <button type="button" id="idRefreshCentersBtn" class="btn btn-soft btn-sm" style="padding:2px 7px; font-size:0.7rem;">🔄 جلب السناتر</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <select id="idCenterIdSel" class="input" style="flex:1; min-width:155px; padding:6px 8px; font-size:0.82rem;"></select>
+                <input type="text" id="idCenterIdInput" class="input hidden" dir="ltr" style="width:110px; text-align:center; padding:6px 8px; font-size:0.84rem;" placeholder="اكتب ID" />
+              </div>
             </div>
             <div>
               <label for="idCenterPortalUrlInput" style="display:block; font-size:0.73rem; font-weight:800; color:#334155; margin-bottom:2px;">رابط بوابة السنتر:</label>
@@ -6862,6 +6898,7 @@
     function startRealtimeListeners() {
       if (!initFirebase()) return;
       document.getElementById("headerMenuWrap").classList.remove("hidden");
+      if (typeof loadDiscoveredCenters === "function") loadDiscoveredCenters(false);
 
       db.collection(COLS.settings).doc("groups_v1").onSnapshot((doc) => {
         if (doc.exists) {
@@ -7480,6 +7517,21 @@
       if (locChk) locChk.checked = (ex.antiCheatLockOnCopy !== false);
       const spChk = document.getElementById("cpBlockSplitScreenChk");
       if (spChk) spChk.checked = (ex.antiCheatBlockSplitScreen !== false);
+      const spRepRow = document.getElementById("cpSplitRepeatRow");
+      if (spRepRow) spRepRow.style.opacity = (ex.antiCheatBlockSplitScreen !== false) ? "1" : "0.5";
+      const spRepSel = document.getElementById("cpSplitRepeatSel");
+      const spRepCust = document.getElementById("cpSplitRepeatCustomNum");
+      const spRepVal = (ex.antiCheatSplitRepeatSeconds !== undefined && ex.antiCheatSplitRepeatSeconds !== null && !isNaN(Number(ex.antiCheatSplitRepeatSeconds))) ? Math.max(0, Number(ex.antiCheatSplitRepeatSeconds)) : 10;
+      if (spRepSel && spRepCust) {
+        if (["0", "3", "5", "7", "10", "15", "20", "30"].includes(String(spRepVal))) {
+          spRepSel.value = String(spRepVal);
+          spRepCust.classList.add("hidden");
+        } else {
+          spRepSel.value = "custom";
+          spRepCust.value = String(spRepVal);
+          spRepCust.classList.remove("hidden");
+        }
+      }
       const fsChk = document.getElementById("cpForceFullscreenChk");
       if (fsChk) fsChk.checked = (ex.antiCheatForceFullscreen === true);
       const dupChk = document.getElementById("cpPreventDupCodeChk");
@@ -7653,9 +7705,13 @@
       );
     });
 
-    // ================= جسر بوابة الطالب ومجموعات السنتر الحقيقية =================
+    // ================= جسر بوابة الطالب والسناتر ومجموعات السنتر الحقيقية (V21) =================
+    let discoveredCentersList = [];
+    let discoveredCentersLoaded = false;
     let centerGroupsCache = [];
     let centerGroupsLoadedForId = "";
+    let centerGroupsLastError = "";
+    let portalDraftSelectedGroupIds = new Set();
 
     function getCenterDbCompat() {
       try {
@@ -7669,41 +7725,181 @@
 
     function detectGradeIdFromCenterGroupName(rawName) {
       const arNums = "٠١٢٣٤٥٦٧٨٩";
-      const s = String(rawName || "")
+      const faNums = "۰۱۲۳۴۵۶۷۸۹";
+      let s = String(rawName || "")
         .replace(/[٠-٩]/g, d => String(arNums.indexOf(d)))
-        .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
-        .replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+        .replace(/[۰-۹]/g, d => String(faNums.indexOf(d)))
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/[ىئ]/g, "ي")
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[-_\/\\()]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
       if (!s) return "";
-      if (/\bprim4\b|(?:4|رابع|رابعه)\s*(?:ابتدائي|ب\b)/.test(s)) return "prim4";
-      if (/\bprim5\b|(?:5|خامس|خامسه)\s*(?:ابتدائي|ب\b)/.test(s)) return "prim5";
-      if (/\bprim6\b|(?:6|سادس|سادسه)\s*(?:ابتدائي|ب\b)/.test(s)) return "prim6";
-      if (/\bprep1\b|(?:1|اول|اولي)\s*(?:ع(?:\b|\s|$)|اعدادي)/.test(s)) return "prep1";
-      if (/\bprep2\b|(?:2|ثاني|ثانيه|تاني|تانيه)\s*(?:ع(?:\b|\s|$)|اعدادي)/.test(s)) return "prep2";
-      if (/\bprep3\b|(?:3|ثالث|ثالثه|تالت|تالته)\s*(?:ع(?:\b|\s|$)|اعدادي)/.test(s)) return "prep3";
-      if (/\bsec1\b|(?:1|اول|اولي)\s*(?:ث(?:\b|\s|$)|ثانوي)/.test(s)) return "sec1";
-      if (/\bsec2\b|(?:2|ثاني|ثانيه|تاني|تانيه)\s*(?:ث(?:\b|\s|$)|ثانوي)/.test(s)) return "sec2";
-      if (/\bsec3\b|(?:3|ثالث|ثالثه|تالت|تالته)\s*(?:ث(?:\b|\s|$)|ثانوي)/.test(s)) return "sec3";
+      // معالجة الخطأ الشائع في لوحة المفاتيح العربية: كتابة حرف الهاء "ه" بدل رقم "5" قبل "ابتدائي" أو "ب"
+      s = s.replace(/(?:^|\s)ه(?=\s*(?:ال)?(?:ابتداي|ابتدائي|ب(?:\s|$)))/g, " 5").trim();
+
+      const pPrim = "(?:ال)?(?:ابتدايي|ابتدائي|ابتداي|ابتد|ب(?:\\s|$))";
+      const pPrep = "(?:ال)?(?:اعدادي|اعداد|ع(?:\\s|$))";
+      const pSec  = "(?:ال)?(?:ثانوي|ثانو|ث(?:\\s|$))";
+
+      if (new RegExp("\\bprim4\\b|(?:4|الرابع|رابع|رابعه)\\s*" + pPrim).test(s)) return "prim4";
+      if (new RegExp("\\bprim5\\b|(?:5|الخامس|خامس|خامسه)\\s*" + pPrim).test(s)) return "prim5";
+      if (new RegExp("\\bprim6\\b|(?:6|السادس|سادس|سادسه)\\s*" + pPrim).test(s)) return "prim6";
+      if (new RegExp("\\bprep1\\b|(?:1|الاول|اول|اولي)\\s*" + pPrep).test(s)) return "prep1";
+      if (new RegExp("\\bprep2\\b|(?:2|الثاني|ثاني|ثانيه|تاني|تانيه)\\s*" + pPrep).test(s)) return "prep2";
+      if (new RegExp("\\bprep3\\b|(?:3|الثالث|ثالث|ثالثه|تالت|تالته)\\s*" + pPrep).test(s)) return "prep3";
+      if (new RegExp("\\bsec1\\b|(?:1|الاول|اول|اولي)\\s*" + pSec).test(s)) return "sec1";
+      if (new RegExp("\\bsec2\\b|(?:2|الثاني|ثاني|ثانيه|تاني|تانيه)\\s*" + pSec).test(s)) return "sec2";
+      if (new RegExp("\\bsec3\\b|(?:3|الثالث|ثالث|ثالثه|تالت|تالته)\\s*" + pSec).test(s)) return "sec3";
       return "";
+    }
+
+    function getGlobalDefaultCenterId() {
+      if (brandingConfig.centerId && String(brandingConfig.centerId).trim()) return String(brandingConfig.centerId).trim();
+      if (discoveredCentersList.length) {
+        const cfgDef = String((CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "").trim();
+        if (cfgDef && discoveredCentersList.some(c => c.id === cfgDef)) return cfgDef;
+        return discoveredCentersList[0].id;
+      }
+      return (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "Y";
     }
 
     function getActiveLinkedCenterId(ex) {
       if (ex && ex.portalCenterId && String(ex.portalCenterId).trim()) return String(ex.portalCenterId).trim();
-      return (brandingConfig.centerId && String(brandingConfig.centerId).trim()) ||
-             (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "Y";
+      return getGlobalDefaultCenterId();
     }
 
-    async function loadCenterGroupsForPortal(force = false, explicitCenterId = "") {
-      const cId = String(explicitCenterId || getActiveLinkedCenterId(catalogById[activeExamId])).trim();
-      if (!cId) return [];
-      if (!force && centerGroupsLoadedForId === cId && centerGroupsCache.length) return centerGroupsCache;
+    function formatCenterOptionLabel(c) {
+      if (!c) return "";
+      const nm = String(c.name || "").trim();
+      const id = String(c.id || "").trim();
+      return (nm && nm !== id) ? `🏫 ${nm} (ID: ${id})` : `🏫 سنتر (${id})`;
+    }
+
+    function populateCenterSelectorDropdown(selId, inpId, currentValue, includeInheritOption) {
+      const sel = document.getElementById(selId);
+      const inp = document.getElementById(inpId);
+      if (!sel || !inp) return;
+
+      const cur = String(currentValue || "").trim();
+      const globalDefId = getGlobalDefaultCenterId();
+      const globalDefObj = discoveredCentersList.find(c => c.id === globalDefId);
+      const globalDefLbl = globalDefObj ? `${globalDefObj.name} • ${globalDefId}` : globalDefId;
+
+      let opts = "";
+      if (includeInheritOption) {
+        opts += `<option value="">🔄 الافتراضي العام (${escapeHtml(globalDefLbl)})</option>`;
+      }
+      discoveredCentersList.forEach((c) => {
+        opts += `<option value="${escapeHtml(c.id)}">${escapeHtml(formatCenterOptionLabel(c))}</option>`;
+      });
+      if (!discoveredCentersList.length && !includeInheritOption && globalDefId) {
+        opts += `<option value="${escapeHtml(globalDefId)}">🏫 سنتر (${escapeHtml(globalDefId)})</option>`;
+      }
+      opts += `<option value="__custom__">✏️ كتابة معرّف سنتر يدوياً...</option>`;
+      sel.innerHTML = opts;
+
+      if (includeInheritOption && !cur) {
+        sel.value = "";
+        inp.value = "";
+        inp.classList.add("hidden");
+      } else if (cur && Array.from(sel.options).some(o => o.value === cur)) {
+        sel.value = cur;
+        inp.value = cur;
+        inp.classList.add("hidden");
+      } else if (cur) {
+        sel.value = "__custom__";
+        inp.value = cur;
+        inp.classList.remove("hidden");
+      } else {
+        sel.value = discoveredCentersList.length ? discoveredCentersList[0].id : (globalDefId || "__custom__");
+        inp.value = sel.value === "__custom__" ? "" : sel.value;
+        inp.classList.toggle("hidden", sel.value !== "__custom__");
+      }
+    }
+
+    function getSelectedCenterIdFromCombo(selId, inpId, allowEmptyForInherit) {
+      const sel = document.getElementById(selId);
+      const inp = document.getElementById(inpId);
+      if (!sel) return (inp && inp.value.trim()) || "";
+      const v = sel.value;
+      if (v === "__custom__") return (inp && inp.value.trim()) || "";
+      if (!v && allowEmptyForInherit) return "";
+      return v.trim();
+    }
+
+    async function loadDiscoveredCenters(force = false) {
+      if (!force && discoveredCentersLoaded && discoveredCentersList.length) return discoveredCentersList;
       const cdb = getCenterDbCompat();
       if (!cdb) return [];
       try {
-        const snap = await cdb.collection("centers").doc(cId).collection("groups").get();
+        const snap = await cdb.collection("centers_auth").get();
+        const list = [];
+        snap.forEach((d) => {
+          const data = d.data() || {};
+          const name = String(data.center_name || data.teacher_name || data.name || d.id).trim();
+          list.push({
+            id: d.id,
+            name,
+            phone: String(data.teacher_phone || data.phone || "").trim(),
+            active: data.is_active !== false
+          });
+        });
+        list.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+        discoveredCentersList = list;
+        discoveredCentersLoaded = true;
+
+        const cpCur = getSelectedCenterIdFromCombo("cpPortalCenterIdSel", "cpPortalCenterIdInput", true);
+        populateCenterSelectorDropdown("cpPortalCenterIdSel", "cpPortalCenterIdInput", cpCur, true);
+
+        const idCur = getSelectedCenterIdFromCombo("idCenterIdSel", "idCenterIdInput", false) || getGlobalDefaultCenterId();
+        populateCenterSelectorDropdown("idCenterIdSel", "idCenterIdInput", idCur, false);
+        return list;
+      } catch (e) {
+        return discoveredCentersList;
+      }
+    }
+
+    async function loadCenterGroupsForPortal(force = false, explicitCenterId = "") {
+      if (!discoveredCentersLoaded) await loadDiscoveredCenters(false);
+      let cId = String(explicitCenterId || getActiveLinkedCenterId(catalogById[activeExamId])).trim();
+      const statusEl = document.getElementById("cpPortalGroupsStatusPill");
+      if (!cId) {
+        if (statusEl) statusEl.textContent = "⚠️ اختر سنتر من القائمة أعلاه لعرض مجموعاته.";
+        return [];
+      }
+      if (!force && centerGroupsLoadedForId === cId && centerGroupsCache.length) {
+        renderPortalGroupsChecklist(catalogById[activeExamId]);
+        return centerGroupsCache;
+      }
+      const cdb = getCenterDbCompat();
+      if (!cdb) {
+        if (statusEl) statusEl.textContent = "⚠️ إعدادات قاعدة بيانات السنتر غير متوفرة في exam-config.js.";
+        return [];
+      }
+      if (statusEl) statusEl.textContent = `⏳ جاري جلب مجموعات السنتر (${cId})...`;
+      centerGroupsLastError = "";
+      try {
+        let snap = await cdb.collection("centers").doc(cId).collection("groups").get();
+        if (snap.empty && !explicitCenterId && discoveredCentersList.length) {
+          for (const cand of discoveredCentersList) {
+            if (cand.id === cId) continue;
+            const snapAlt = await cdb.collection("centers").doc(cand.id).collection("groups").get();
+            if (!snapAlt.empty) {
+              snap = snapAlt;
+              cId = cand.id;
+              populateCenterSelectorDropdown("cpPortalCenterIdSel", "cpPortalCenterIdInput", cId, true);
+              break;
+            }
+          }
+        }
         const list = [];
         snap.forEach((d) => {
           const gd = d.data() || {};
-          const gName = gd.group_name || gd.name || d.id;
+          const gName = String(gd.group_name || gd.name || d.id).trim();
           const resolvedGrade = (gd.exam_grade_id && GRADES_MAP[gd.exam_grade_id])
             ? gd.exam_grade_id
             : detectGradeIdFromCenterGroupName(gName);
@@ -7715,31 +7911,138 @@
         renderPortalGroupsChecklist(catalogById[activeExamId]);
         return list;
       } catch (e) {
+        centerGroupsCache = [];
+        centerGroupsLoadedForId = cId;
+        centerGroupsLastError = (e && e.message) ? String(e.message) : "خطأ في الاتصال بقاعدة بيانات السنتر";
+        renderPortalGroupsChecklist(catalogById[activeExamId]);
         return [];
       }
     }
 
     function renderPortalGroupsChecklist(ex) {
       const box = document.getElementById("cpPortalGroupsChecklist");
+      const statusEl = document.getElementById("cpPortalGroupsStatusPill");
+      const showAllChk = document.getElementById("cpPortalShowAllCenterGroupsChk");
+      const showAllLbl = document.getElementById("cpPortalShowAllLbl");
+      const searchInp = document.getElementById("cpPortalGroupsSearchInput");
+      const quickAllBtn = document.getElementById("cpPortalQuickShowAllBtn");
       if (!box) return;
-      const showAll = document.getElementById("cpPortalShowAllCenterGroupsChk")?.checked;
-      const targetGid = (ex && ex.gradeId) || activeGradeId || "";
-      const selectedIds = new Set(Array.isArray(ex && ex.portalTargetGroupIds) ? ex.portalTargetGroupIds : []);
 
-      let list = centerGroupsCache.slice();
-      if (!showAll && targetGid) {
-        const matched = list.filter(g => !g.gradeId || g.gradeId === targetGid || selectedIds.has(g.id));
-        if (matched.length) list = matched;
+      const activeCid = centerGroupsLoadedForId || getSelectedCenterIdFromCombo("cpPortalCenterIdSel", "cpPortalCenterIdInput", true) || getActiveLinkedCenterId(ex);
+      const showAll = !!(showAllChk && showAllChk.checked);
+      const targetGid = (ex && ex.gradeId) || activeGradeId || "";
+      const targetGradeLabel = (GRADES_MAP[targetGid] && (GRADES_MAP[targetGid].shortName || GRADES_MAP[targetGid].name)) || targetGid;
+
+      const selectedIds = portalDraftSelectedGroupIds;
+      const allGroups = centerGroupsCache.slice();
+      const matchedGradeGroups = targetGid
+        ? allGroups.filter(g => g.gradeId === targetGid || selectedIds.has(g.id))
+        : allGroups;
+      const unmatchedNoGrade = allGroups.filter(g => !g.gradeId && !selectedIds.has(g.id));
+
+      if (showAllLbl) {
+        showAllLbl.textContent = `عرض جميع مجموعات السنتر (${allGroups.length}) وليس مجموعات هذا الصف فقط`;
       }
-      if (!list.length) {
-        box.innerHTML = `<div style="grid-column:1/-1;font-size:0.76rem;color:#64748b;font-weight:700;padding:6px;text-align:center;">لا توجد مجموعات محمّلة من السنتر (${escapeHtml(getActiveLinkedCenterId(ex))}) — اضغط «🔄 تحديث المجموعات».</div>`;
+      if (searchInp) {
+        searchInp.classList.toggle("hidden", allGroups.length <= 4);
+      }
+
+      if (centerGroupsLastError) {
+        if (statusEl) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.style.background = "#fef2f2";
+          statusEl.style.borderColor = "#fca5a5";
+          statusEl.textContent = `⚠️ تعذّر قراءة مجموعات السنتر (${activeCid}): ${centerGroupsLastError}`;
+        }
+        box.innerHTML = `<div style="grid-column:1/-1;font-size:0.76rem;color:#b91c1c;font-weight:800;padding:6px;text-align:center;">تأكد من اختيار السنتر الصحيح من القائمة أعلاه ثم اضغط «🔄 تحديث المجموعات».</div>`;
+        if (quickAllBtn) quickAllBtn.classList.add("hidden");
         return;
       }
-      box.innerHTML = list.map((g) => {
+
+      if (!allGroups.length) {
+        if (statusEl) {
+          statusEl.style.color = "#92400e";
+          statusEl.style.background = "#fffbeb";
+          statusEl.style.borderColor = "#fcd34d";
+          statusEl.textContent = `⚠️ لا توجد مجموعات مسجّلة داخل السنتر (${activeCid})`;
+        }
+        const otherHint = discoveredCentersList.length > 1
+          ? `جرّب اختيار سنتر آخر من القائمة المنسدلة أعلاه (${discoveredCentersList.map(c => c.id).join(" / ")}).`
+          : `اضغط «🔄 تحديث السناتر» أو تأكد من إضافة المجموعات في صفحة groups.html بالسنتر.`;
+        box.innerHTML = `<div style="grid-column:1/-1;font-size:0.76rem;color:#64748b;font-weight:700;padding:8px;text-align:center;line-height:1.6;">لا توجد مجموعات داخل السنتر (<strong>${escapeHtml(activeCid)}</strong>).<br/>${escapeHtml(otherHint)}</div>`;
+        if (quickAllBtn) quickAllBtn.classList.add("hidden");
+        return;
+      }
+
+      let listToRender = allGroups.slice();
+      let isFilteredToGrade = false;
+      if (!showAll && targetGid && matchedGradeGroups.length > 0) {
+        listToRender = matchedGradeGroups.slice();
+        isFilteredToGrade = true;
+      } else {
+        listToRender.sort((a, b) => {
+          const aMatch = (a.gradeId === targetGid || selectedIds.has(a.id)) ? 0 : 1;
+          const bMatch = (b.gradeId === targetGid || selectedIds.has(b.id)) ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+          return a.name.localeCompare(b.name, "ar");
+        });
+      }
+
+      const q = normalizeArabic(searchInp ? searchInp.value : "");
+      if (q) {
+        listToRender = allGroups.filter(g => normalizeArabic(g.name).includes(q) || (g.gradeId && normalizeArabic((GRADES_MAP[g.gradeId] && GRADES_MAP[g.gradeId].name) || "").includes(q)));
+      }
+
+      if (statusEl) {
+        statusEl.style.color = "#0f766e";
+        statusEl.style.background = "#f0fdfa";
+        statusEl.style.borderColor = "#99f6e4";
+        const matchNote = targetGid
+          ? (matchedGradeGroups.length
+              ? ` • مطابق لصف (${targetGradeLabel}): ${matchedGradeGroups.length}`
+              : ` • عرض الكل لعدم مطابقة اسم (${targetGradeLabel}) تلقائياً`)
+          : "";
+        const selNote = selectedIds.size ? ` • المحدد: ${selectedIds.size}` : "";
+        statusEl.textContent = `✅ تم جلب ${allGroups.length} مجموعة من السنتر (${activeCid})${matchNote}${selNote}`;
+      }
+
+      const hiddenOtherCount = Math.max(0, allGroups.length - listToRender.length);
+      if (quickAllBtn) {
+        if (isFilteredToGrade && hiddenOtherCount > 0 && !q) {
+          quickAllBtn.textContent = `👁️ عرض جميع مجموعات السنتر (${allGroups.length} مجموعة — منها ${hiddenOtherCount} لصفوف أخرى${unmatchedNoGrade.length ? ` و${unmatchedNoGrade.length} غير مصنّفة` : ""})`;
+          quickAllBtn.classList.remove("hidden");
+        } else {
+          quickAllBtn.classList.add("hidden");
+        }
+      }
+
+      if (!listToRender.length) {
+        box.innerHTML = `<div style="grid-column:1/-1;font-size:0.76rem;color:#64748b;font-weight:700;padding:6px;text-align:center;">لا توجد مجموعة تطابق البحث.</div>`;
+        return;
+      }
+
+      box.innerHTML = listToRender.map((g) => {
         const chk = selectedIds.has(g.id) ? "checked" : "";
-        const grTag = g.gradeId && GRADES_MAP[g.gradeId] ? ` <span style="color:#0284c7;font-size:0.68rem;">(${escapeHtml(GRADES_MAP[g.gradeId].shortName || g.gradeId)})</span>` : "";
-        return `<label class="gr-stu-chk-item"><input type="checkbox" class="cp-portal-grp-chk" value="${escapeHtml(g.id)}" data-gname="${escapeHtml(g.name)}" ${chk} /><span>${escapeHtml(g.name)}${grTag}</span></label>`;
+        const isSameGrade = targetGid && g.gradeId === targetGid;
+        const grTag = g.gradeId && GRADES_MAP[g.gradeId]
+          ? ` <span style="color:${isSameGrade ? "#0f766e" : "#0284c7"};font-size:0.68rem;">(${escapeHtml(GRADES_MAP[g.gradeId].shortName || g.gradeId)})</span>`
+          : ` <span style="color:#94a3b8;font-size:0.66rem;">(عام)</span>`;
+        return `<label class="gr-stu-chk-item" style="${isSameGrade ? "border-color:#5eead4;background:#f0fdfa;" : ""}"><input type="checkbox" class="cp-portal-grp-chk" value="${escapeHtml(g.id)}" data-gname="${escapeHtml(g.name)}" ${chk} /><span>${escapeHtml(g.name)}${grTag}</span></label>`;
       }).join("");
+
+      box.querySelectorAll(".cp-portal-grp-chk").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          if (inp.checked) portalDraftSelectedGroupIds.add(inp.value);
+          else portalDraftSelectedGroupIds.delete(inp.value);
+          if (statusEl) {
+            const matchNote = targetGid
+              ? (matchedGradeGroups.length ? ` • مطابق لصف (${targetGradeLabel}): ${matchedGradeGroups.length}` : "")
+              : "";
+            const selNote = portalDraftSelectedGroupIds.size ? ` • المحدد: ${portalDraftSelectedGroupIds.size}` : "";
+            statusEl.textContent = `✅ تم جلب ${allGroups.length} مجموعة من السنتر (${activeCid})${matchNote}${selNote}`;
+          }
+        });
+      });
     }
 
     function updatePortalVisSubUI() {
@@ -7758,7 +8061,10 @@
         badge.textContent = info.t;
         badge.className = "badge " + info.c;
       }
-      if (v === "groups") loadCenterGroupsForPortal(false, document.getElementById("cpPortalCenterIdInput")?.value.trim());
+      if (v === "groups") {
+        const chosenCid = getSelectedCenterIdFromCombo("cpPortalCenterIdSel", "cpPortalCenterIdInput", true);
+        loadCenterGroupsForPortal(false, chosenCid);
+      }
     }
 
     function syncExamPortalControlFields(ex) {
@@ -7766,13 +8072,23 @@
       const modeSel = document.getElementById("cpCenterEntryModeSel");
       const visSel = document.getElementById("cpPortalVisSel");
       const stuInp = document.getElementById("cpPortalStudentsInput");
-      const cidInp = document.getElementById("cpPortalCenterIdInput");
+      const showAllChk = document.getElementById("cpPortalShowAllCenterGroupsChk");
+      const srchInp = document.getElementById("cpPortalGroupsSearchInput");
       if (modeSel) modeSel.value = ex.centerEntryMode || "inherit";
       if (visSel) visSel.value = ex.portalVisibility || "hidden";
       if (stuInp) stuInp.value = Array.isArray(ex.portalTargetStudentCodes) ? ex.portalTargetStudentCodes.join(", ") : "";
-      if (cidInp) {
-        cidInp.value = ex.portalCenterId || "";
-        cidInp.placeholder = (brandingConfig.centerId || "Y");
+      if (showAllChk) showAllChk.checked = false;
+      if (srchInp) srchInp.value = "";
+      portalDraftSelectedGroupIds = new Set(Array.isArray(ex.portalTargetGroupIds) ? ex.portalTargetGroupIds : []);
+
+      populateCenterSelectorDropdown("cpPortalCenterIdSel", "cpPortalCenterIdInput", ex.portalCenterId || "", true);
+      if (!discoveredCentersLoaded) {
+        loadDiscoveredCenters(false).then(() => {
+          populateCenterSelectorDropdown("cpPortalCenterIdSel", "cpPortalCenterIdInput", ex.portalCenterId || "", true);
+          if ((document.getElementById("cpPortalVisSel")?.value || "hidden") === "groups") {
+            loadCenterGroupsForPortal(false, ex.portalCenterId || "");
+          }
+        });
       }
       updatePortalVisSubUI();
       renderPortalGroupsChecklist(ex);
@@ -7780,20 +8096,85 @@
 
     document.getElementById("cpPortalVisSel")?.addEventListener("change", updatePortalVisSubUI);
     document.getElementById("cpPortalShowAllCenterGroupsChk")?.addEventListener("change", () => renderPortalGroupsChecklist(catalogById[activeExamId]));
+    document.getElementById("cpPortalGroupsSearchInput")?.addEventListener("input", () => renderPortalGroupsChecklist(catalogById[activeExamId]));
+    document.getElementById("cpPortalQuickShowAllBtn")?.addEventListener("click", () => {
+      const chk = document.getElementById("cpPortalShowAllCenterGroupsChk");
+      if (chk) chk.checked = true;
+      renderPortalGroupsChecklist(catalogById[activeExamId]);
+    });
+
+    // تزامن قائمة السناتر في نافذة تحكم الاختبار (تبديل فوري + كتابة يدوية)
+    document.getElementById("cpPortalCenterIdSel")?.addEventListener("change", (e) => {
+      const val = e.target.value;
+      const inp = document.getElementById("cpPortalCenterIdInput");
+      if (inp) {
+        if (val === "__custom__") {
+          inp.classList.remove("hidden");
+          inp.focus();
+          return;
+        } else {
+          inp.value = val;
+          inp.classList.add("hidden");
+        }
+      }
+      const targetCid = val || getGlobalDefaultCenterId();
+      loadCenterGroupsForPortal(true, targetCid);
+    });
+    let cpCidDebounce = null;
+    document.getElementById("cpPortalCenterIdInput")?.addEventListener("input", (e) => {
+      clearTimeout(cpCidDebounce);
+      const typed = (e.target.value || "").trim();
+      if (!typed) return;
+      cpCidDebounce = setTimeout(() => {
+        loadCenterGroupsForPortal(true, typed);
+      }, 550);
+    });
+    document.getElementById("cpRefreshCentersListBtn")?.addEventListener("click", async () => {
+      const list = await loadDiscoveredCenters(true);
+      const curCid = getSelectedCenterIdFromCombo("cpPortalCenterIdSel", "cpPortalCenterIdInput", true);
+      populateCenterSelectorDropdown("cpPortalCenterIdSel", "cpPortalCenterIdInput", curCid, true);
+      showToast(list.length ? `✅ تم جلب ${list.length} سنتر من قاعدة البيانات` : "⚠️ لم يتم العثور على سناتر في centers_auth", list.length ? "success" : "warn");
+      if ((document.getElementById("cpPortalVisSel")?.value || "") === "groups") {
+        loadCenterGroupsForPortal(true, curCid || getGlobalDefaultCenterId());
+      }
+    });
     document.getElementById("cpRefreshCenterGroupsBtn")?.addEventListener("click", async () => {
-      const cId = (document.getElementById("cpPortalCenterIdInput")?.value || "").trim() || getActiveLinkedCenterId(catalogById[activeExamId]);
+      const cId = getSelectedCenterIdFromCombo("cpPortalCenterIdSel", "cpPortalCenterIdInput", true) || getActiveLinkedCenterId(catalogById[activeExamId]);
       const list = await loadCenterGroupsForPortal(true, cId);
       showToast(list.length ? `✅ تم تحديث ${list.length} مجموعة من السنتر (${cId})` : `⚠️ لم يتم العثور على مجموعات في السنتر (${cId})`, list.length ? "success" : "warn");
+    });
+
+    // تزامن قائمة السناتر في نافذة بيانات المعلم والواجهة (identityModal)
+    document.getElementById("idCenterIdSel")?.addEventListener("change", (e) => {
+      const val = e.target.value;
+      const inp = document.getElementById("idCenterIdInput");
+      if (inp) {
+        if (val === "__custom__") {
+          inp.classList.remove("hidden");
+          inp.focus();
+        } else {
+          inp.value = val;
+          inp.classList.add("hidden");
+        }
+      }
+    });
+    document.getElementById("idRefreshCentersBtn")?.addEventListener("click", async () => {
+      const list = await loadDiscoveredCenters(true);
+      const cur = getSelectedCenterIdFromCombo("idCenterIdSel", "idCenterIdInput", false) || getGlobalDefaultCenterId();
+      populateCenterSelectorDropdown("idCenterIdSel", "idCenterIdInput", cur, false);
+      showToast(list.length ? `✅ تم جلب ${list.length} سنتر من السيستم` : "⚠️ لم يتم العثور على سناتر في القاعدة", list.length ? "success" : "warn");
     });
 
     document.getElementById("saveExamPortalSettingsBtn")?.addEventListener("click", () => {
       const centerEntryMode = document.getElementById("cpCenterEntryModeSel")?.value || "inherit";
       const portalVisibility = document.getElementById("cpPortalVisSel")?.value || "hidden";
-      const portalCenterId = (document.getElementById("cpPortalCenterIdInput")?.value || "").trim();
+      const portalCenterId = getSelectedCenterIdFromCombo("cpPortalCenterIdSel", "cpPortalCenterIdInput", true);
 
-      const grpChks = Array.from(document.querySelectorAll(".cp-portal-grp-chk:checked"));
-      const portalTargetGroupIds = grpChks.map(el => el.value).filter(Boolean);
-      const portalTargetGroupNames = grpChks.map(el => el.getAttribute("data-gname") || "").filter(Boolean);
+      const portalTargetGroupIds = Array.from(portalDraftSelectedGroupIds).filter(Boolean);
+      const portalTargetGroupNames = portalTargetGroupIds.map((gid) => {
+        const found = centerGroupsCache.find(g => g.id === gid);
+        return found ? found.name : gid;
+      });
 
       const rawCodes = (document.getElementById("cpPortalStudentsInput")?.value || "")
         .split(/[\n,،;\s]+/)
@@ -10684,7 +11065,13 @@
       document.getElementById("idHeroSubtitleInput").value = brandingConfig.heroSubtitle || "";
       document.getElementById("idStudentWaModeSelect").value = brandingConfig.studentWaButtonMode || "confirm_no_score";
       document.getElementById("idCenterEnabledChk").checked = (brandingConfig.centerIntegrationEnabled !== false);
-      document.getElementById("idCenterIdInput").value = brandingConfig.centerId || (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "Y";
+      const savedCid = brandingConfig.centerId || getGlobalDefaultCenterId();
+      populateCenterSelectorDropdown("idCenterIdSel", "idCenterIdInput", savedCid, false);
+      if (!discoveredCentersLoaded) {
+        loadDiscoveredCenters(false).then(() => {
+          populateCenterSelectorDropdown("idCenterIdSel", "idCenterIdInput", brandingConfig.centerId || getGlobalDefaultCenterId(), false);
+        });
+      }
       document.getElementById("idCenterPortalUrlInput").value = brandingConfig.centerPortalBaseUrl || (CFG.centerIntegration && CFG.centerIntegration.portalBaseUrl) || "https://yahyaelziady-oss.github.io/Fayroz/";
       document.getElementById("idCenterEntryModeSelect").value = brandingConfig.centerEntryMode || (CFG.centerIntegration && CFG.centerIntegration.defaultEntryMode) || "flexible";
       identityModal.classList.remove("hidden");
@@ -10697,7 +11084,7 @@
       document.getElementById("idHeroSubtitleInput").value = "";
       document.getElementById("idStudentWaModeSelect").value = "confirm_no_score";
       document.getElementById("idCenterEnabledChk").checked = true;
-      document.getElementById("idCenterIdInput").value = (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || "Y";
+      populateCenterSelectorDropdown("idCenterIdSel", "idCenterIdInput", (CFG.centerIntegration && CFG.centerIntegration.defaultCenterId) || getGlobalDefaultCenterId(), false);
       document.getElementById("idCenterPortalUrlInput").value = (CFG.centerIntegration && CFG.centerIntegration.portalBaseUrl) || "https://yahyaelziady-oss.github.io/Fayroz/";
       document.getElementById("idCenterEntryModeSelect").value = "flexible";
       showToast("↩️ تم تعبئة البيانات الافتراضية — اضغط «حفظ» لتطبيقها", "info");
@@ -10710,7 +11097,7 @@
       const heroVal = document.getElementById("idHeroSubtitleInput").value.trim();
       const waModeVal = document.getElementById("idStudentWaModeSelect").value || "confirm_no_score";
       const centerEnabledVal = document.getElementById("idCenterEnabledChk").checked;
-      const centerIdVal = (document.getElementById("idCenterIdInput").value || "").trim() || "Y";
+      const centerIdVal = getSelectedCenterIdFromCombo("idCenterIdSel", "idCenterIdInput", false) || getGlobalDefaultCenterId();
       const centerPortalUrlVal = (document.getElementById("idCenterPortalUrlInput").value || "").trim() || "https://yahyaelziady-oss.github.io/Fayroz/";
       const centerEntryModeVal = document.getElementById("idCenterEntryModeSelect").value || "flexible";
       if (brandVal.length < 2 || teacherVal.length < 2) {
@@ -11753,6 +12140,13 @@
     document.getElementById("cpAntiCheatGraceSel").addEventListener("change", (e) => {
       document.getElementById("cpAntiCheatGraceCustomNum").classList.toggle("hidden", e.target.value !== "custom");
     });
+    document.getElementById("cpSplitRepeatSel").addEventListener("change", (e) => {
+      document.getElementById("cpSplitRepeatCustomNum").classList.toggle("hidden", e.target.value !== "custom");
+    });
+    document.getElementById("cpBlockSplitScreenChk").addEventListener("change", (e) => {
+      const r = document.getElementById("cpSplitRepeatRow");
+      if (r) r.style.opacity = e.target.checked ? "1" : "0.5";
+    });
     document.getElementById("saveAntiCheatBtn").addEventListener("click", () => {
       const enabled = document.getElementById("cpAntiCheatChk").checked;
       const selVal = document.getElementById("cpAntiCheatMaxSel").value;
@@ -11770,12 +12164,18 @@
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
       const blockSplitScreen = document.getElementById("cpBlockSplitScreenChk") ? document.getElementById("cpBlockSplitScreenChk").checked : true;
+      const spRepSelEl = document.getElementById("cpSplitRepeatSel");
+      const spRepCustEl = document.getElementById("cpSplitRepeatCustomNum");
+      const splitRepeatSec = (spRepSelEl && spRepSelEl.value === "custom")
+        ? Math.max(1, Math.min(120, parseInt(spRepCustEl.value, 10) || 10))
+        : Math.max(0, parseInt((spRepSelEl && spRepSelEl.value) || "10", 10) || 0);
       const forceFullscreen = document.getElementById("cpForceFullscreenChk") ? document.getElementById("cpForceFullscreenChk").checked : false;
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
       const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
+      const spLbl = blockSplitScreen ? (splitRepeatSec === 0 ? " + قفل فوري لتقسيم الشاشة" : ` + منع تقسيم الشاشة (كل ${splitRepeatSec}ث)`) : "";
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatBlockSplitScreen: blockSplitScreen, antiCheatForceFullscreen: forceFullscreen, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity, requireSmartLink: !!(document.getElementById("cpRequireSmartLinkChk") && document.getElementById("cpRequireSmartLinkChk").checked) },
-        enabled ? `🛡️ تم حفظ الحماية (القفل عند ${maxW}${blockSplitScreen ? " + منع تقسيم الشاشة" : ""}${forceFullscreen ? " + ملء الشاشة" : ""})` : "🔓 تم تحديث إعدادات الحماية"
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatBlockSplitScreen: blockSplitScreen, antiCheatSplitRepeatSeconds: splitRepeatSec, antiCheatForceFullscreen: forceFullscreen, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity, requireSmartLink: !!(document.getElementById("cpRequireSmartLinkChk") && document.getElementById("cpRequireSmartLinkChk").checked) },
+        enabled ? `🛡️ تم حفظ الحماية (القفل عند ${maxW}${spLbl}${forceFullscreen ? " + ملء الشاشة" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
 
@@ -11797,6 +12197,11 @@
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
       const blockSplitScreen = document.getElementById("cpBlockSplitScreenChk") ? document.getElementById("cpBlockSplitScreenChk").checked : true;
+      const spRepSelEl = document.getElementById("cpSplitRepeatSel");
+      const spRepCustEl = document.getElementById("cpSplitRepeatCustomNum");
+      const splitRepeatSec = (spRepSelEl && spRepSelEl.value === "custom")
+        ? Math.max(1, Math.min(120, parseInt(spRepCustEl.value, 10) || 10))
+        : Math.max(0, parseInt((spRepSelEl && spRepSelEl.value) || "10", 10) || 0);
       const forceFullscreen = document.getElementById("cpForceFullscreenChk") ? document.getElementById("cpForceFullscreenChk").checked : false;
       const watermarkEnabled = document.getElementById("cpWatermarkChk") ? document.getElementById("cpWatermarkChk").checked : true;
       const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
@@ -11804,9 +12209,10 @@
       const allExIds = Object.keys(catalogById);
       if (!allExIds.length) { showToast("لا توجد امتحانات مسجّلة في القاعدة حالياً.", "warn"); return; }
 
+      const spDesc = blockSplitScreen ? (splitRepeatSec === 0 ? "قفل فوري" : `مفعّل — كل ${splitRepeatSec}ث`) : "لا";
       const ok = await showConfirm({
         title: "تعميم إعدادات الحماية على كل الامتحانات",
-        message: `سيتم تحديث (${allExIds.length}) امتحان في القاعدة بالإعدادات الحالية: القفل عند (${maxW} محاولات) • مهلة (${graceSec}ث) • منع تقسيم الشاشة (${blockSplitScreen ? "مفعّل ✓" : "لا"}) • ملء الشاشة (${forceFullscreen ? "إلزامي ✓" : "اختياري"}) • النسخ (${lockOnCopy ? "مفعّل ✓" : "لا"}). هل تريد المتابعة؟`,
+        message: `سيتم تحديث (${allExIds.length}) امتحان في القاعدة بالإعدادات الحالية: القفل عند (${maxW} محاولات) • مهلة (${graceSec}ث) • تقسيم الشاشة (${spDesc}) • ملء الشاشة (${forceFullscreen ? "إلزامي ✓" : "اختياري"}) • النسخ (${lockOnCopy ? "مفعّل ✓" : "لا"}). هل تريد المتابعة؟`,
         confirmText: "🌍 نعم، عمّم على الكل",
         icon: "🛡️"
       });
@@ -11821,6 +12227,7 @@
           antiCheatGraceSeconds: graceSec,
           antiCheatLockOnCopy: lockOnCopy,
           antiCheatBlockSplitScreen: blockSplitScreen,
+          antiCheatSplitRepeatSeconds: splitRepeatSec,
           antiCheatForceFullscreen: forceFullscreen,
           antiCheatWarningMsg: warnMsg,
           antiCheatLockMsg: lockMsg,
@@ -13973,6 +14380,7 @@
       antiCheatGraceSeconds: 3,
       antiCheatLockOnCopy: true,
       antiCheatBlockSplitScreen: true,
+      antiCheatSplitRepeatSeconds: 10,
       antiCheatForceFullscreen: false,
       preventDuplicateCode: true,
       deviceLockEnabled: true,
@@ -14033,6 +14441,7 @@
         antiCheatMaxWarnings: Math.max(1, Number(ex.antiCheatMaxWarnings) || 3),
         antiCheatLockOnCopy: ex.antiCheatLockOnCopy !== false,
         antiCheatBlockSplitScreen: ex.antiCheatBlockSplitScreen !== false,
+        antiCheatSplitRepeatSeconds: (ex.antiCheatSplitRepeatSeconds !== undefined && !isNaN(Number(ex.antiCheatSplitRepeatSeconds))) ? Math.max(0, Number(ex.antiCheatSplitRepeatSeconds)) : 10,
         antiCheatForceFullscreen: ex.antiCheatForceFullscreen === true,
         preventDuplicateCode: ex.preventDuplicateCode !== false,
         antiCheatWarningMsg: ex.antiCheatWarningMsg || "",
@@ -14143,6 +14552,7 @@
           antiCheatGraceSeconds: (srcEx.antiCheatGraceSeconds !== undefined && !isNaN(Number(srcEx.antiCheatGraceSeconds))) ? Math.max(0, Number(srcEx.antiCheatGraceSeconds)) : 3,
           antiCheatLockOnCopy: srcEx.antiCheatLockOnCopy !== false,
           antiCheatBlockSplitScreen: srcEx.antiCheatBlockSplitScreen !== false,
+          antiCheatSplitRepeatSeconds: (srcEx.antiCheatSplitRepeatSeconds !== undefined && !isNaN(Number(srcEx.antiCheatSplitRepeatSeconds))) ? Math.max(0, Number(srcEx.antiCheatSplitRepeatSeconds)) : 10,
           antiCheatForceFullscreen: srcEx.antiCheatForceFullscreen === true,
           preventDuplicateCode: srcEx.preventDuplicateCode !== false,
           deviceLockEnabled: srcEx.deviceLockEnabled !== false,

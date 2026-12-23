@@ -64,6 +64,7 @@ window.FAYROZ_EXAM_CONFIG = {
     deviceLockEnabled: true,    // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
     graceSeconds: 3,            // تايمر مهلة الخروج وسحب الإشعارات بالثواني (0 = فوري)
     blockSplitScreen: true,     // منع تقسيم الشاشة والنافذة العائمة وإخفاء الأسئلة فوراً
+    splitRepeatSeconds: 10,      // مدة تكرار المخالفة عند استمرار تقسيم الشاشة بالثواني (0 = قفل فوري بعد المهلة الأولى)
     forceFullscreen: false,     // إلزام وضع ملء الشاشة طوال الامتحان (اختياري من لوحة التحكم)
     blockEssayPaste: true,      // منع لصق الإجابات الجاهزة داخل أسئلة المقالي
     watermarkEnabled: true,     // علامة مائية باسم الطالب وكوده فوق الأسئلة لمنع تسريب الصور
@@ -144,7 +145,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v18";
+  var FZ_RUNTIME_VERSION = "v21";
 
   // التقاط فوري ومتزامن لبارامترات الرابط داخل <head> قبل أن يمسحها ملف الامتحان عند reset=fayroz
   var EARLY_LAUNCH = (function captureEarlyLaunchSync() {
@@ -535,6 +536,7 @@ window.FAYROZ_EXAM_CONFIG = {
       graceSeconds: Math.max(0, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.graceSeconds !== undefined ? cfg.antiCheatDefaults.graceSeconds : 3)),
       lockOnCopy: !(cfg.antiCheatDefaults && cfg.antiCheatDefaults.lockOnCopy === false),
       blockSplitScreen: !(cfg.antiCheatDefaults && cfg.antiCheatDefaults.blockSplitScreen === false),
+      splitRepeatSeconds: Math.max(0, Number(cfg.antiCheatDefaults && cfg.antiCheatDefaults.splitRepeatSeconds !== undefined ? cfg.antiCheatDefaults.splitRepeatSeconds : 10)),
       forceFullscreen: !!(cfg.antiCheatDefaults && cfg.antiCheatDefaults.forceFullscreen === true),
       blockEssayPaste: !(cfg.antiCheatDefaults && cfg.antiCheatDefaults.blockEssayPaste === false),
       warningMsg: "",
@@ -681,6 +683,10 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-sl-block-overlay { position:fixed; inset:0; z-index:999997; background:linear-gradient(155deg,#0f766e,#115e59); display:flex; align-items:center; justify-content:center; padding:18px; }",
       ".fz-sl-block-card { background:#fff; border:3px solid #99f6e4; border-radius:24px; max-width:440px; width:100%; padding:28px 22px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.34); }",
       ".fz-cert-btn.ph { background:linear-gradient(135deg,#7c3aed,#6d28d9); }",
+      ".fz-cert-btn.pr { background:linear-gradient(135deg,#0284c7,#2563eb); }",
+      ".fz-ph-swatches { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }",
+      ".fz-ph-sw { width:24px; height:24px; border-radius:50%; border:2px solid #cbd5e1; cursor:pointer; padding:0; }",
+      ".fz-ph-sw.active { box-shadow:0 0 0 3px rgba(124,58,237,0.35); border-color:#7c3aed; }",
       ".fz-ph-backdrop { position:fixed; inset:0; z-index:999996; background:rgba(15,23,42,0.88); backdrop-filter:blur(7px); display:flex; align-items:center; justify-content:center; padding:12px; }",
       ".fz-ph-modal { background:#fff; border-radius:22px; width:100%; max-width:560px; max-height:92vh; overflow-y:auto; padding:16px; text-align:right; box-shadow:0 24px 60px rgba(0,0,0,0.4); }",
       ".fz-ph-stage { position:relative; width:100%; background:#0f172a; border-radius:14px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; margin:9px 0; text-align:center; }",
@@ -3392,9 +3398,10 @@ window.FAYROZ_EXAM_CONFIG = {
       var subTxt = isFullscreenPrompt
         ? "قام الأستاذ بتفعيل وضع ملء الشاشة لهذا الاختبار. اضغط الزر بالأسفل للعودة لملء الشاشة فوراً وإلا ستُحتسب مخالفة غش."
         : ("تم رصد: <strong>" + escapeSafe(reasonText || "تقسيم الشاشة / نافذة عائمة") + "</strong>.<br/>تم إخفاء الأسئلة فوراً — أغلِق تقسيم الشاشة وأرجِع المتصفح للشاشة الكاملة الآن!");
+      var repSecNow = Math.max(0, Number(antiCheat.splitRepeatSeconds !== undefined ? antiCheat.splitRepeatSeconds : 10));
       var countLine = antiCheat.splitCounted
-        ? ("🚨 تم تسجيل مخالفة تقسيم شاشة (" + antiCheat.count + " من " + antiCheat.maxWarnings + ") في تقريرك لدى الأستاذ!")
-        : ("⏱️ مهلة الإغلاق والعودة للشاشة الكاملة: " + antiCheat.graceSeconds + " ثوانٍ قبل احتساب مخالفة غش");
+        ? ("🚨 تم تسجيل مخالفة تقسيم شاشة (" + antiCheat.count + " من " + antiCheat.maxWarnings + ") — " + (repSecNow > 0 ? ("تتكرر كل " + repSecNow + "ث حتى إغلاق التقسيم!") : "سيُغلق الامتحان فوراً!"))
+        : ("⏱️ مهلة العودة للشاشة الكاملة: " + antiCheat.graceSeconds + " ثوانٍ " + (repSecNow === 0 ? "قبل القفل الفوري للامتحان!" : "قبل احتساب مخالفة غش"));
 
       el.innerHTML =
         '<div class="fz-split-card">' +
@@ -3455,18 +3462,34 @@ window.FAYROZ_EXAM_CONFIG = {
         }
         antiCheat.splitCounted = true;
         var elapsed = Math.max(1, Math.round((Date.now() - antiCheat.splitStartTs) / 1000));
+        var repSec = Math.max(0, Number(antiCheat.splitRepeatSeconds !== undefined ? antiCheat.splitRepeatSeconds : 10));
         var lockedNow = recordCheatIncident("split_screen", antiCheat.splitReason, true, elapsed);
+        // وضع القفل الفوري من أول تقسيم شاشة (إذا اختار المعلم 0 ثانية)
+        if (!lockedNow && repSec === 0) {
+          triggerAutoLockByCheating("🚫 إغلاق فوري لمحاولة الغش (" + antiCheat.splitReason + ")");
+          lockedNow = true;
+        }
         if (lockedNow) {
           clearSplitTimers();
           hideSplitShieldOverlay();
           showCheatWarningModal(
             "🚫 تم إغلاق الامتحان تلقائياً!",
-            "تم رصد <strong>" + escapeSafe(antiCheat.splitReason) + "</strong> وتجاوز الحد المسموح (" + antiCheat.count + "/" + antiCheat.maxWarnings + ")، فتم إنهاء الامتحان تلقائياً وتسجيل المخالفة في تقريرك.",
+            "تم رصد <strong>" + escapeSafe(antiCheat.splitReason) + "</strong>" + (repSec === 0 ? " (نظام القفل الفوري عند تقسيم الشاشة)" : (" وتجاوز الحد المسموح (" + antiCheat.count + "/" + antiCheat.maxWarnings + ")")) + "، فتم إنهاء الامتحان تلقائياً وتسجيل المخالفة في تقريرك.",
             true
           );
         } else {
           playWarningBeep();
           renderSplitShieldOverlay(antiCheat.splitReason, false);
+          // تشغيل عدّاد التكرار بدقة بعد أول مخالفة حسب المدة التي حددها المعلم (افتراضياً 10 ثوانٍ)
+          if (repSec > 0 && !antiCheat.splitRepeatTimerId) {
+            antiCheat.splitRepeatTimerId = setInterval(function () {
+              if (!antiCheat.splitActive || !isExamActiveNow() || antiCheat.locked) {
+                clearSplitTimers();
+                return;
+              }
+              countSplitNow();
+            }, Math.max(1000, repSec * 1000));
+          }
         }
       }
 
@@ -3475,15 +3498,6 @@ window.FAYROZ_EXAM_CONFIG = {
       } else {
         antiCheat.splitTimerId = setTimeout(countSplitNow, graceMs);
       }
-
-      // لو ظلّ الطالب مقسّماً الشاشة بدون إغلاقها، يحتسب مخالفة إضافية كل 7 ثوانٍ حتى الإغلاق التلقائي
-      antiCheat.splitRepeatTimerId = setInterval(function () {
-        if (!antiCheat.splitActive || !isExamActiveNow() || antiCheat.locked) {
-          clearSplitTimers();
-          return;
-        }
-        if (antiCheat.splitCounted) countSplitNow();
-      }, 7000);
     }
 
     function endSplitScreenEpisode() {
@@ -5546,8 +5560,9 @@ window.FAYROZ_EXAM_CONFIG = {
               '<img src="' + dataUrl + '" alt="شهادة التقدير المعتمدة" />' +
               '<div class="fz-cert-actions">' +
                 '<button type="button" id="fzAddPhotoCustomCertBtn" class="fz-cert-btn ph">📷 أضف صورتك</button>' +
-                '<button type="button" id="fzDlCustomCertBtn" class="fz-cert-btn dl">💾 تحميل الشهادة HD</button>' +
-                '<button type="button" id="fzShCustomCertBtn" class="fz-cert-btn sh">📤 مشاركة على واتساب</button>' +
+                '<button type="button" id="fzDlCustomCertBtn" class="fz-cert-btn dl">💾 حفظ الشهادة HD</button>' +
+                '<button type="button" id="fzPrCustomCertBtn" class="fz-cert-btn pr">🖨️ طباعة</button>' +
+                '<button type="button" id="fzShCustomCertBtn" class="fz-cert-btn sh">📤 مشاركة واتساب</button>' +
               '</div>';
 
             var currentCertDataUrl = dataUrl;
@@ -5564,17 +5579,23 @@ window.FAYROZ_EXAM_CONFIG = {
               });
             }
             document.getElementById("fzDlCustomCertBtn").addEventListener("click", function () {
-              var a = document.createElement("a"); a.download = fname; a.href = currentCertDataUrl; a.click();
+              triggerDirectCertDownload(currentCertDataUrl, fname);
             });
+            var prCustomBtn = document.getElementById("fzPrCustomCertBtn");
+            if (prCustomBtn) {
+              prCustomBtn.addEventListener("click", function () {
+                printCertificateDataUrl(currentCertDataUrl, "شهادة تقدير — " + info.name);
+              });
+            }
             document.getElementById("fzShCustomCertBtn").addEventListener("click", function () {
               fetch(currentCertDataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
                 var file = new File([blob], fname, { type: "image/png" });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                   return navigator.share({ files: [file], title: fname });
                 }
-                var a = document.createElement("a"); a.download = fname; a.href = currentCertDataUrl; a.click();
+                triggerDirectCertDownload(currentCertDataUrl, fname);
               }).catch(function () {
-                var a = document.createElement("a"); a.download = fname; a.href = currentCertDataUrl; a.click();
+                triggerDirectCertDownload(currentCertDataUrl, fname);
               });
             });
           }
@@ -5622,8 +5643,129 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     // =========================================================================
-    // 7.7) محرر دمج صورة الطالب على الشهادة (محلي على موبايل الطالب فقط — 0 بايت في Firebase)
+    // 7.7) معاينة الشهادة + محرر دمج وتحريك صورة الطالب (محلي 100% — 0 بايت في Firebase)
+    //      + اعتراض التحميل التلقائي للشهادة لفتح المعاينة وإضافة الصورة والطباعة قبل الحفظ!
     // =========================================================================
+    function triggerDirectCertDownload(dataUrl, fileName) {
+      if (!dataUrl) return;
+      window.__fzAllowDirectDownload = true;
+      try {
+        var a = document.createElement("a");
+        a.download = fileName || "شهادة_الفيروز.png";
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        if (a.parentNode) a.parentNode.removeChild(a);
+      } finally {
+        setTimeout(function () { window.__fzAllowDirectDownload = false; }, 120);
+      }
+    }
+
+    function printCertificateDataUrl(dataUrl, titleStr) {
+      if (!dataUrl) return;
+      var safeTitle = escapeSafe(titleStr || "شهادة تقدير — الفيروز في العلوم والكيمياء");
+      var docHtml =
+        '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8" />' +
+        '<title>' + safeTitle + '</title>' +
+        '<style>' +
+          '@page { size: landscape; margin: 6mm; }' +
+          '* { box-sizing:border-box; margin:0; padding:0; }' +
+          'html, body { width:100%; height:100%; background:#fff; display:flex; align-items:center; justify-content:center; }' +
+          'img { max-width:100%; max-height:96vh; width:auto; height:auto; object-fit:contain; display:block; }' +
+        '</style></head><body>' +
+        '<img id="pImg" src="' + dataUrl + '" alt="' + safeTitle + '" />' +
+        '<script>window.onload=function(){setTimeout(function(){window.focus();window.print();},260);};<\/script>' +
+        '</body></html>';
+
+      var win = null;
+      try { win = window.open("", "_blank"); } catch (e) {}
+      if (win && win.document) {
+        try {
+          win.document.open();
+          win.document.write(docHtml);
+          win.document.close();
+          return;
+        } catch (exW) {}
+      }
+
+      // بديل مضمون لو المتصفح على الموبايل حظر النوافذ المنبثقة (Iframe مخفي للطباعة النظيفة)
+      try {
+        var oldIf = document.getElementById("fzPrintCertIframe");
+        if (oldIf && oldIf.parentNode) oldIf.parentNode.removeChild(oldIf);
+        var ifr = document.createElement("iframe");
+        ifr.id = "fzPrintCertIframe";
+        ifr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;";
+        document.body.appendChild(ifr);
+        var idoc = ifr.contentWindow && ifr.contentWindow.document;
+        if (idoc) {
+          idoc.open();
+          idoc.write(docHtml);
+          idoc.close();
+          setTimeout(function () {
+            try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (eP) {}
+          }, 350);
+          return;
+        }
+      } catch (eIf) {}
+      showSoftWarningToast("⚠️ تعذر فتح الطباعة مباشرةً — اضغط «حفظ الشهادة HD» واطبعها من معرض الصور.", 4200);
+    }
+
+    function installCertificatePreviewInterceptor() {
+      if (typeof HTMLAnchorElement === "undefined" || !HTMLAnchorElement.prototype) return;
+      if (HTMLAnchorElement.prototype.__fzCertClickPatched) return;
+      var origClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        try {
+          if (!window.__fzAllowDirectDownload) {
+            var resScr = document.getElementById("resultScreen");
+            var resVisible = !!(resScr && !resScr.classList.contains("hidden"));
+            var hrefVal = String(this.getAttribute("href") || this.href || "");
+            var dlVal = String(this.getAttribute("download") || this.download || "");
+            var isImgDownload = !!dlVal && (hrefVal.indexOf("data:image/") === 0 || hrefVal.indexOf("blob:") === 0);
+            if (resVisible && isImgDownload) {
+              var cleanBase = dlVal.replace(/\.(png|jpe?g|webp)$/i, "").trim() || ("شهادة_" + (extractStudentResultSummaryFromDom().name || "الطالب"));
+              openLocalStudentPhotoModal(
+                hrefVal,
+                { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
+                cleanBase,
+                null
+              );
+              return;
+            }
+          }
+        } catch (exInt) {}
+        return origClick.apply(this, arguments);
+      };
+      HTMLAnchorElement.prototype.__fzCertClickPatched = true;
+      // التقاط إضافي لأي رابط تحميل شهادة (<a download>) يُضغط مباشرةً على شاشة النتيجة
+      if (!document.__fzCertLinkCaptureWired) {
+        document.__fzCertLinkCaptureWired = true;
+        document.addEventListener("click", function (ev) {
+          try {
+            if (window.__fzAllowDirectDownload) return;
+            var aEl = ev.target && ev.target.closest ? ev.target.closest("a[download]") : null;
+            if (!aEl) return;
+            var resScr = document.getElementById("resultScreen");
+            if (!resScr || resScr.classList.contains("hidden")) return;
+            var hrefVal = String(aEl.getAttribute("href") || aEl.href || "");
+            var dlVal = String(aEl.getAttribute("download") || aEl.download || "");
+            if (dlVal && (hrefVal.indexOf("data:image/") === 0 || hrefVal.indexOf("blob:") === 0)) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              var cleanBase = dlVal.replace(/\.(png|jpe?g|webp)$/i, "").trim() || ("شهادة_" + (extractStudentResultSummaryFromDom().name || "الطالب"));
+              openLocalStudentPhotoModal(
+                hrefVal,
+                { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
+                cleanBase,
+                null
+              );
+            }
+          } catch (exCap) {}
+        }, true);
+      }
+    }
+    installCertificatePreviewInterceptor();
+
     function openLocalStudentPhotoModal(baseImageDataUrl, defaultSlot, fileNameBase, onApplyDataUrl) {
       if (!baseImageDataUrl) return;
       var old = document.getElementById("fzStuPhotoModal");
@@ -5641,7 +5783,7 @@ window.FAYROZ_EXAM_CONFIG = {
         zoom: 1.0,
         panX: 0,
         panY: 0,
-        dragMode: "pan", // "pan" | "frame"
+        dragMode: "frame", // افتراضياً تحريك مكان الصورة في أي مكان بالشهادة فوراً بالأصبع!
         dragging: false,
         startX: 0,
         startY: 0,
@@ -5658,40 +5800,57 @@ window.FAYROZ_EXAM_CONFIG = {
         '<div class="fz-ph-modal">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1.5px solid #e2e8f0;margin-bottom:8px;">' +
             '<div>' +
-              '<h3 style="color:#6d28d9;font-size:0.98rem;font-weight:900;margin:0;">📷 أضف صورتك الشخصية على الشهادة</h3>' +
+              '<h3 style="color:#0f766e;font-size:1rem;font-weight:900;margin:0;">🏅 معاينة الشهادة وإضافة صورتك الشخصية</h3>' +
               '<div style="font-size:0.72rem;color:#0f766e;font-weight:800;">🔒 خصوصية تامة: صورتك تُدمج على موبايلك فقط ولا تُرفع لأي موقع أو سيرفر</div>' +
             '</div>' +
             '<button type="button" id="fzPhCloseBtn" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:4px 10px;font-family:inherit;font-weight:900;cursor:pointer;">✕</button>' +
           '</div>' +
 
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
-            '<input type="file" id="fzPhFileInp" accept="image/*" style="display:none;" />' +
-            '<button type="button" id="fzPhPickBtn" class="fz-cert-btn ph" style="flex:1;padding:9px 12px;font-size:0.86rem;">📂 اختر صورتك من الموبايل</button>' +
-            '<button type="button" id="fzPhShapeCircleBtn" style="border:1.5px solid #7c3aed;background:#f5f3ff;color:#5b21b6;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:0.76rem;font-weight:900;cursor:pointer;">⭕ دائري</button>' +
-            '<button type="button" id="fzPhShapeRoundBtn" style="border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:0.76rem;font-weight:900;cursor:pointer;">⬜ مربع</button>' +
-            '<button type="button" id="fzPhClearImgBtn" style="border:1.5px solid #fca5a5;background:#fef2f2;color:#b91c1c;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:0.76rem;font-weight:900;cursor:pointer;">🗑️</button>' +
-          '</div>' +
-
           '<div class="fz-ph-stage"><canvas id="fzPhCanvas" width="1200" height="850"></canvas></div>' +
 
-          '<div class="fz-ph-seg">' +
-            '<button type="button" id="fzPhModePanBtn" class="active">✋ تحريك وجهي داخل الإطار</button>' +
-            '<button type="button" id="fzPhModeFrameBtn">📍 تحريك مكان الإطار بالشهادة</button>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:7px;">' +
+            '<input type="file" id="fzPhFileInp" accept="image/*" style="display:none;" />' +
+            '<button type="button" id="fzPhPickBtn" class="fz-cert-btn ph" style="flex:1;padding:9px 12px;font-size:0.86rem;">📷 أضف صورتك الشخصية على الشهادة (اختياري)</button>' +
+            '<button type="button" id="fzPhClearImgBtn" style="display:none;border:1.5px solid #fca5a5;background:#fef2f2;color:#b91c1c;border-radius:10px;padding:8px 10px;font-family:inherit;font-size:0.76rem;font-weight:900;cursor:pointer;">🗑️ إزالة الصورة</button>' +
           '</div>' +
 
-          '<div class="fz-ph-row">' +
-            '<span style="white-space:nowrap;">🔍 تكبير الصورة:</span>' +
-            '<input type="range" id="fzPhZoomRange" min="0.5" max="3" step="0.05" value="1" />' +
-            '<span id="fzPhZoomVal" style="min-width:38px;text-align:center;">100%</span>' +
-          '</div>' +
-          '<div class="fz-ph-row">' +
-            '<span style="white-space:nowrap;">📐 حجم الإطار:</span>' +
-            '<input type="range" id="fzPhSizeRange" min="80" max="340" step="5" value="' + Math.round(state.frameSize) + '" />' +
-            '<span id="fzPhSizeVal" style="min-width:38px;text-align:center;">' + Math.round(state.frameSize) + '</span>' +
+          '<div id="fzPhEditControls" style="display:none;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:13px;padding:9px 10px;margin-bottom:8px;">' +
+            '<div style="font-size:0.75rem;font-weight:900;color:#6d28d9;margin-bottom:6px;">👆 اسحب صورتك بأصبعك وضعها في أي مكان تريده على الشهادة!</div>' +
+            '<div class="fz-ph-seg">' +
+              '<button type="button" id="fzPhModeFrameBtn" class="active">📍 تحريك مكان الصورة بالشهادة</button>' +
+              '<button type="button" id="fzPhModePanBtn">✋ ضبط وجهي داخل الإطار</button>' +
+            '</div>' +
+
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:7px 0;">' +
+              '<div style="display:flex;gap:5px;">' +
+                '<button type="button" id="fzPhShapeCircleBtn" style="border:1.5px solid #7c3aed;background:#f5f3ff;color:#5b21b6;border-radius:9px;padding:5px 10px;font-family:inherit;font-size:0.75rem;font-weight:900;cursor:pointer;">⭕ دائري</button>' +
+                '<button type="button" id="fzPhShapeRoundBtn" style="border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:9px;padding:5px 10px;font-family:inherit;font-size:0.75rem;font-weight:900;cursor:pointer;">⬜ مربع ناعم</button>' +
+              '</div>' +
+              '<div class="fz-ph-swatches" id="fzPhBorderSwatches">' +
+                '<span style="font-size:0.73rem;font-weight:800;color:#475569;">الإطار:</span>' +
+                '<button type="button" class="fz-ph-sw active" data-bc="#eab308" style="background:#eab308;" title="ذهبي"></button>' +
+                '<button type="button" class="fz-ph-sw" data-bc="#0f766e" style="background:#0f766e;" title="فيروزي"></button>' +
+                '<button type="button" class="fz-ph-sw" data-bc="#ffffff" style="background:#ffffff;" title="أبيض"></button>' +
+                '<button type="button" class="fz-ph-sw" data-bc="#1e3a8a" style="background:#1e3a8a;" title="كحلي"></button>' +
+                '<button type="button" class="fz-ph-sw" data-bc="transparent" style="background:repeating-linear-gradient(45deg,#e2e8f0,#e2e8f0 4px,#fff 4px,#fff 8px);" title="بدون إطار"></button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="fz-ph-row">' +
+              '<span style="white-space:nowrap;">📐 حجم الصورة:</span>' +
+              '<input type="range" id="fzPhSizeRange" min="80" max="360" step="5" value="' + Math.round(state.frameSize) + '" />' +
+              '<span id="fzPhSizeVal" style="min-width:38px;text-align:center;">' + Math.round(state.frameSize) + '</span>' +
+            '</div>' +
+            '<div class="fz-ph-row" style="margin-bottom:0;">' +
+              '<span style="white-space:nowrap;">🔍 تكبير داخل الإطار:</span>' +
+              '<input type="range" id="fzPhZoomRange" min="0.5" max="3" step="0.05" value="1" />' +
+              '<span id="fzPhZoomVal" style="min-width:38px;text-align:center;">100%</span>' +
+            '</div>' +
           '</div>' +
 
-          '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;">' +
-            '<button type="button" id="fzPhDownloadBtn" class="fz-cert-btn dl" style="flex:1;">💾 تحميل الشهادة بالصورة HD</button>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;">' +
+            '<button type="button" id="fzPhDownloadBtn" class="fz-cert-btn dl" style="flex:1;">💾 حفظ الشهادة HD</button>' +
+            '<button type="button" id="fzPhPrintBtn" class="fz-cert-btn pr">🖨️ طباعة</button>' +
             '<button type="button" id="fzPhShareBtn" class="fz-cert-btn sh" style="flex:1;">📤 مشاركة واتساب</button>' +
           '</div>' +
         '</div>';
@@ -5700,7 +5859,19 @@ window.FAYROZ_EXAM_CONFIG = {
       var canvas = document.getElementById("fzPhCanvas");
       var ctx = canvas.getContext("2d");
 
-      function drawComposite(hidePlaceholder) {
+      function syncPhotoControlsVisibility() {
+        var hasPic = !!state.stuImg;
+        var edBox = document.getElementById("fzPhEditControls");
+        var clrBtn = document.getElementById("fzPhClearImgBtn");
+        var pickBtn = document.getElementById("fzPhPickBtn");
+        var dlBtn = document.getElementById("fzPhDownloadBtn");
+        if (edBox) edBox.style.display = hasPic ? "block" : "none";
+        if (clrBtn) clrBtn.style.display = hasPic ? "inline-flex" : "none";
+        if (pickBtn) pickBtn.textContent = hasPic ? "🔄 تغيير صورتك الشخصية" : "📷 أضف صورتك الشخصية على الشهادة (اختياري)";
+        if (dlBtn) dlBtn.textContent = hasPic ? "💾 حفظ الشهادة بالصورة HD" : "💾 حفظ الشهادة HD";
+      }
+
+      function drawComposite() {
         if (!state.bgImg) return;
         var W = canvas.width;
         var H = canvas.height;
@@ -5708,7 +5879,8 @@ window.FAYROZ_EXAM_CONFIG = {
         ctx.clearRect(0, 0, W, H);
         ctx.drawImage(state.bgImg, 0, 0, W, H);
 
-        if (!state.stuImg && hidePlaceholder) return;
+        // معاينة نظيفة 100% للشهادة بدون أي دائرة رمادية قبل ما الطالب يختار صورة!
+        if (!state.stuImg) return;
 
         var cx = (state.frameX / 100) * W;
         var cy = (state.frameY / 100) * H;
@@ -5732,37 +5904,26 @@ window.FAYROZ_EXAM_CONFIG = {
 
         ctx.save();
         traceFramePath();
-        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fillStyle = "rgba(255,255,255,0.95)";
         ctx.fill();
         ctx.clip();
 
-        if (state.stuImg) {
-          var iw = state.stuImg.width || 1;
-          var ih = state.stuImg.height || 1;
-          var coverScale = Math.max(sizePx / iw, sizePx / ih) * state.zoom;
-          var dw = iw * coverScale;
-          var dh = ih * coverScale;
-          ctx.drawImage(state.stuImg, cx - dw / 2 + state.panX * scaleF, cy - dh / 2 + state.panY * scaleF, dw, dh);
-        } else {
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillRect(cx - half, cy - half, sizePx, sizePx);
-          ctx.fillStyle = "#64748b";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.font = "900 " + Math.round(sizePx * 0.22) + "px Cairo, Tahoma, Arial";
-          ctx.fillText("📷", cx, cy - sizePx * 0.08);
-          ctx.font = "800 " + Math.max(11, Math.round(sizePx * 0.11)) + "px Cairo, Tahoma, Arial";
-          ctx.fillText("صورتك هنا", cx, cy + sizePx * 0.18);
-        }
+        var iw = state.stuImg.width || 1;
+        var ih = state.stuImg.height || 1;
+        var coverScale = Math.max(sizePx / iw, sizePx / ih) * state.zoom;
+        var dw = iw * coverScale;
+        var dh = ih * coverScale;
+        ctx.drawImage(state.stuImg, cx - dw / 2 + state.panX * scaleF, cy - dh / 2 + state.panY * scaleF, dw, dh);
         ctx.restore();
 
-        // إطار أنيق حول الصورة
-        ctx.save();
-        traceFramePath();
-        ctx.lineWidth = Math.max(4, Math.round(6 * scaleF));
-        ctx.strokeStyle = state.borderColor || "#eab308";
-        ctx.stroke();
-        ctx.restore();
+        if (state.borderColor && state.borderColor !== "transparent") {
+          ctx.save();
+          traceFramePath();
+          ctx.lineWidth = Math.max(4, Math.round(6 * scaleF));
+          ctx.strokeStyle = state.borderColor;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       function syncShapeButtons() {
@@ -5785,7 +5946,7 @@ window.FAYROZ_EXAM_CONFIG = {
         canvas.width = W;
         canvas.height = H;
         state.bgImg = bg;
-        drawComposite(false);
+        drawComposite();
       };
       bg.src = baseImageDataUrl;
 
@@ -5807,9 +5968,14 @@ window.FAYROZ_EXAM_CONFIG = {
             state.zoom = 1.0;
             state.panX = 0;
             state.panY = 0;
+            state.dragMode = "frame";
             document.getElementById("fzPhZoomRange").value = "1";
             document.getElementById("fzPhZoomVal").textContent = "100%";
-            drawComposite(false);
+            var mF = document.getElementById("fzPhModeFrameBtn");
+            var mP = document.getElementById("fzPhModePanBtn");
+            if (mF && mP) { mF.classList.add("active"); mP.classList.remove("active"); }
+            syncPhotoControlsVisibility();
+            drawComposite();
           };
           im.src = re.target.result;
         };
@@ -5817,14 +5983,25 @@ window.FAYROZ_EXAM_CONFIG = {
       });
 
       document.getElementById("fzPhShapeCircleBtn").addEventListener("click", function () {
-        state.frameShape = "circle"; syncShapeButtons(); drawComposite(false);
+        state.frameShape = "circle"; syncShapeButtons(); drawComposite();
       });
       document.getElementById("fzPhShapeRoundBtn").addEventListener("click", function () {
-        state.frameShape = "rounded"; syncShapeButtons(); drawComposite(false);
+        state.frameShape = "rounded"; syncShapeButtons(); drawComposite();
       });
       document.getElementById("fzPhClearImgBtn").addEventListener("click", function () {
-        state.stuImg = null; drawComposite(false);
+        state.stuImg = null; syncPhotoControlsVisibility(); drawComposite();
       });
+
+      var swWrap = document.getElementById("fzPhBorderSwatches");
+      if (swWrap) {
+        swWrap.querySelectorAll(".fz-ph-sw").forEach(function (sw) {
+          sw.addEventListener("click", function () {
+            state.borderColor = sw.getAttribute("data-bc") || "#eab308";
+            swWrap.querySelectorAll(".fz-ph-sw").forEach(function (x) { x.classList.toggle("active", x === sw); });
+            drawComposite();
+          });
+        });
+      }
 
       var mPanBtn = document.getElementById("fzPhModePanBtn");
       var mFrameBtn = document.getElementById("fzPhModeFrameBtn");
@@ -5838,15 +6015,16 @@ window.FAYROZ_EXAM_CONFIG = {
       document.getElementById("fzPhZoomRange").addEventListener("input", function (e) {
         state.zoom = parseFloat(e.target.value) || 1;
         document.getElementById("fzPhZoomVal").textContent = Math.round(state.zoom * 100) + "%";
-        drawComposite(false);
+        drawComposite();
       });
       document.getElementById("fzPhSizeRange").addEventListener("input", function (e) {
         state.frameSize = parseFloat(e.target.value) || 165;
         document.getElementById("fzPhSizeVal").textContent = String(Math.round(state.frameSize));
-        drawComposite(false);
+        drawComposite();
       });
 
       canvas.addEventListener("pointerdown", function (e) {
+        if (!state.stuImg) return;
         e.preventDefault();
         state.dragging = true;
         state.startX = e.clientX;
@@ -5858,22 +6036,22 @@ window.FAYROZ_EXAM_CONFIG = {
         try { canvas.setPointerCapture(e.pointerId); } catch (ex) {}
       });
       canvas.addEventListener("pointermove", function (e) {
-        if (!state.dragging) return;
+        if (!state.dragging || !state.stuImg) return;
         e.preventDefault();
         var rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        if (state.dragMode === "frame" || !state.stuImg) {
+        if (state.dragMode === "frame") {
           var dxPct = ((e.clientX - state.startX) / rect.width) * 100;
           var dyPct = ((e.clientY - state.startY) / rect.height) * 100;
-          state.frameX = Math.max(6, Math.min(94, state.origFrameX + dxPct));
-          state.frameY = Math.max(6, Math.min(94, state.origFrameY + dyPct));
+          state.frameX = Math.max(5, Math.min(95, state.origFrameX + dxPct));
+          state.frameY = Math.max(5, Math.min(95, state.origFrameY + dyPct));
         } else {
           var dxCanvas = (e.clientX - state.startX) * (1200 / rect.width);
           var dyCanvas = (e.clientY - state.startY) * (1200 / rect.width);
           state.panX = state.origPanX + dxCanvas;
           state.panY = state.origPanY + dyCanvas;
         }
-        drawComposite(false);
+        drawComposite();
       });
       function stopPhDrag(e) {
         if (!state.dragging) return;
@@ -5884,87 +6062,147 @@ window.FAYROZ_EXAM_CONFIG = {
       canvas.addEventListener("pointercancel", stopPhDrag);
 
       function exportCompositeUrl() {
-        drawComposite(true);
+        drawComposite();
         var url = canvas.toDataURL("image/png");
-        drawComposite(false);
         if (typeof onApplyDataUrl === "function" && state.stuImg) onApplyDataUrl(url);
         return url;
       }
-      var fName = (fileNameBase || "شهادة_الفيروز").replace(/\s+/g, "_") + "_بصورة.png";
+      function getOutFileName() {
+        var clean = (fileNameBase || "شهادة_الفيروز").replace(/\s+/g, "_");
+        return clean + (state.stuImg ? "_بصورة.png" : ".png");
+      }
+
       document.getElementById("fzPhDownloadBtn").addEventListener("click", function () {
         var url = exportCompositeUrl();
-        var a = document.createElement("a"); a.download = fName; a.href = url; a.click();
+        triggerDirectCertDownload(url, getOutFileName());
+      });
+      document.getElementById("fzPhPrintBtn").addEventListener("click", function () {
+        var url = exportCompositeUrl();
+        printCertificateDataUrl(url, fileNameBase || "شهادة تقدير");
       });
       document.getElementById("fzPhShareBtn").addEventListener("click", function () {
         var url = exportCompositeUrl();
+        var fn = getOutFileName();
         fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
-          var file = new File([blob], fName, { type: "image/png" });
+          var file = new File([blob], fn, { type: "image/png" });
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            return navigator.share({ files: [file], title: fName });
+            return navigator.share({ files: [file], title: fn });
           }
-          var a = document.createElement("a"); a.download = fName; a.href = url; a.click();
+          triggerDirectCertDownload(url, fn);
         }).catch(function () {
-          var a = document.createElement("a"); a.download = fName; a.href = url; a.click();
+          triggerDirectCertDownload(url, fn);
         });
       });
 
       syncShapeButtons();
+      syncPhotoControlsVisibility();
+    }
+
+    function findNativeCertTriggerBtn(resScr) {
+      if (!resScr) return null;
+      var byId = ["certBtn", "downloadCertBtn", "btnCert", "getCertBtn", "certificateBtn", "showCertBtn"];
+      for (var i = 0; i < byId.length; i++) {
+        var el = document.getElementById(byId[i]);
+        if (el && resScr.contains(el)) return el;
+      }
+      var cands = resScr.querySelectorAll("button, a");
+      for (var k = 0; k < cands.length; k++) {
+        var c = cands[k];
+        if (!c || c.id === "fzAddPhotoDefaultCertBtn") continue;
+        if (c.closest && (c.closest("#fzCustomCertBox") || c.closest("#fzSafeExitBar"))) continue;
+        var txt = String(c.textContent || "");
+        if (/شهاد[ةه]|الشهاد[ةه]/.test(txt)) return c;
+      }
+      return null;
     }
 
     function attachStudentPhotoBtnToDefaultCert() {
       var resScr = document.getElementById("resultScreen");
-      var certCanvas = document.getElementById("certCanvas") || (resScr && resScr.querySelector("canvas"));
-      if (!resScr || !certCanvas || resScr.classList.contains("hidden")) return;
+      if (!resScr || resScr.classList.contains("hidden")) return;
       if (document.getElementById("fzAddPhotoDefaultCertBtn")) return;
 
-      var origSnapshot = "";
-      try { origSnapshot = certCanvas.toDataURL("image/png"); } catch (e) { return; }
-      if (!origSnapshot || origSnapshot.length < 1000) return;
+      var certCanvas = document.getElementById("certCanvas") || resScr.querySelector("canvas");
+      var certImg = resScr.querySelector('#certImg, img[src^="data:image/"]');
+      if (certImg && certImg.closest && certImg.closest("#fzCustomCertBox")) certImg = null;
+      var nativeBtn = findNativeCertTriggerBtn(resScr);
 
-      var btn = document.createElement("button");
-      btn.id = "fzAddPhotoDefaultCertBtn";
-      btn.type = "button";
-      btn.className = "fz-cert-btn ph";
-      btn.style.cssText = "margin:8px auto 6px;display:inline-flex;align-items:center;gap:6px;";
-      btn.textContent = "📷 أضف صورتك الشخصية على الشهادة (على موبايلك فقط)";
+      // الحالة 1: وجود كانفاس أو صورة شهادة ظاهرة مباشرة على شاشة النتيجة
+      if (certCanvas || certImg) {
+        var origSnapshot = "";
+        try { origSnapshot = certCanvas ? certCanvas.toDataURL("image/png") : (certImg ? certImg.src : ""); } catch (e) {}
+        if (origSnapshot && origSnapshot.length >= 1000) {
+          var btn1 = document.createElement("button");
+          btn1.id = "fzAddPhotoDefaultCertBtn";
+          btn1.type = "button";
+          btn1.className = "fz-cert-btn ph";
+          btn1.style.cssText = "margin:8px auto 6px;display:inline-flex;align-items:center;gap:6px;";
+          btn1.textContent = "📷 معاينة الشهادة وإضافة صورتك عليها (حفظ / طباعة)";
 
-      var certBox = document.getElementById("certBox") || certCanvas.parentNode;
-      if (certBox && certBox.parentNode) {
-        certBox.parentNode.insertBefore(btn, certBox.nextSibling);
-      }
-      btn.addEventListener("click", function () {
-        var info = extractStudentResultSummaryFromDom();
-        openLocalStudentPhotoModal(
-          origSnapshot,
-          { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
-          "شهادة_" + (info.name || "الطالب"),
-          function (newUrl) {
-            var im = new Image();
-            im.onload = function () {
-              var c2 = certCanvas.getContext("2d");
-              c2.clearRect(0, 0, certCanvas.width, certCanvas.height);
-              c2.drawImage(im, 0, 0, certCanvas.width, certCanvas.height);
-            };
-            im.src = newUrl;
+          var certBox = document.getElementById("certBox") || (certCanvas ? certCanvas.parentNode : certImg.parentNode);
+          if (certBox && certBox.parentNode) {
+            certBox.parentNode.insertBefore(btn1, certBox.nextSibling);
           }
-        );
-      });
+          btn1.addEventListener("click", function () {
+            var info = extractStudentResultSummaryFromDom();
+            openLocalStudentPhotoModal(
+              origSnapshot,
+              { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
+              "شهادة_" + (info.name || "الطالب"),
+              function (newUrl) {
+                if (certCanvas) {
+                  var im = new Image();
+                  im.onload = function () {
+                    var c2 = certCanvas.getContext("2d");
+                    c2.clearRect(0, 0, certCanvas.width, certCanvas.height);
+                    c2.drawImage(im, 0, 0, certCanvas.width, certCanvas.height);
+                  };
+                  im.src = newUrl;
+                } else if (certImg) {
+                  certImg.src = newUrl;
+                }
+              }
+            );
+          });
+          return;
+        }
+      }
+
+      // الحالة 2 (الأكثر شيوعاً في ملفات الامتحانات): زر «تحميل شهادة التقدير» يولّد الشهادة عند الضغط فقط!
+      if (nativeBtn) {
+        var btn2 = document.createElement("button");
+        btn2.id = "fzAddPhotoDefaultCertBtn";
+        btn2.type = "button";
+        btn2.className = "fz-cert-btn ph";
+        btn2.style.cssText = "margin:6px 4px;display:inline-flex;align-items:center;justify-content:center;gap:6px;";
+        btn2.textContent = "📷 معاينة الشهادة + إضافة صورتك (حفظ / طباعة)";
+        if (nativeBtn.parentNode) {
+          nativeBtn.parentNode.insertBefore(btn2, nativeBtn.nextSibling);
+        }
+        btn2.addEventListener("click", function () {
+          // نضغط زر توليد الشهادة الأصلي فيلتقطها المعترض تلقائياً ويفتح المعاينة + إضافة الصورة + الطباعة!
+          nativeBtn.click();
+        });
+      }
     }
 
     function watchResultScreenForV7() {
       var resScr = document.getElementById("resultScreen");
       if (!resScr) return;
-      if (!resScr.classList.contains("hidden")) {
+      function runOnResultVisible() {
         applyStudentWaButtonPolicy();
-        setTimeout(renderCustomCertificateForStudentOnResult, 500);
+        attachStudentPhotoBtnToDefaultCert();
+        setTimeout(attachStudentPhotoBtnToDefaultCert, 350);
+        setTimeout(renderCustomCertificateForStudentOnResult, 450);
+        setTimeout(attachStudentPhotoBtnToDefaultCert, 1100);
+        setTimeout(renderCustomCertificateForStudentOnResult, 1400);
+      }
+      if (!resScr.classList.contains("hidden")) {
+        runOnResultVisible();
       }
       if (typeof MutationObserver !== "undefined") {
         var obs = new MutationObserver(function () {
           if (!resScr.classList.contains("hidden")) {
-            applyStudentWaButtonPolicy();
-            setTimeout(applyStudentWaButtonPolicy, 120);
-            setTimeout(renderCustomCertificateForStudentOnResult, 500);
-            setTimeout(renderCustomCertificateForStudentOnResult, 1400);
+            runOnResultVisible();
           }
         });
         obs.observe(resScr, { attributes: true, attributeFilter: ["class"] });
@@ -6106,6 +6344,7 @@ window.FAYROZ_EXAM_CONFIG = {
           if (Number(d.antiCheatMaxWarnings) >= 1) antiCheat.maxWarnings = Number(d.antiCheatMaxWarnings);
           if (typeof d.antiCheatLockOnCopy === "boolean") antiCheat.lockOnCopy = d.antiCheatLockOnCopy;
           if (typeof d.antiCheatBlockSplitScreen === "boolean") antiCheat.blockSplitScreen = d.antiCheatBlockSplitScreen;
+          if (d.antiCheatSplitRepeatSeconds !== undefined && d.antiCheatSplitRepeatSeconds !== null && !isNaN(Number(d.antiCheatSplitRepeatSeconds))) antiCheat.splitRepeatSeconds = Math.max(0, Number(d.antiCheatSplitRepeatSeconds));
           if (typeof d.antiCheatForceFullscreen === "boolean") antiCheat.forceFullscreen = d.antiCheatForceFullscreen;
           if (d.antiCheatGraceSeconds !== undefined && d.antiCheatGraceSeconds !== null && !isNaN(Number(d.antiCheatGraceSeconds))) antiCheat.graceSeconds = Math.max(0, Number(d.antiCheatGraceSeconds));
           mountPreStartAntiCheatNote();
