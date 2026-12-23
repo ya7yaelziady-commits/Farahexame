@@ -338,16 +338,20 @@ window.FAYROZ_EXAM_CONFIG = {
           savedTrustTok = String(savedTrustRaw).trim();
         }
       }
+      var hasPortalLaunch = !!(sp.get("portal_code") || sp.get("portal_c"));
       var expectedLocalTok = makeTeacherTokenLocal(teacherMaster.verifiedPass);
-      var suppliedTok = urlTeacherTryTok || simTokenRaw || savedTrustTok;
+      // عند الدخول من بوابة الطالب (report.html) لا نفعّل وضع المعلم الصامت التلقائي حتى يختبر المعلم تجربة الطالب الكاملة
+      var suppliedTok = urlTeacherTryTok || simTokenRaw || (hasPortalLaunch ? "" : savedTrustTok);
       if (suppliedTok && suppliedTok === expectedLocalTok) {
         teacherMaster.active = true;
         teacherMaster.token = suppliedTok;
         var savedMode = localStorage.getItem("fayroz_teacher_master_mode_v1");
         if (isTeacherStudentSim) {
           teacherMaster.mode = "recorded";
+          try { localStorage.setItem("fayroz_teacher_master_mode_v1", "recorded"); } catch (exM) {}
         } else if (urlTeacherTryTok) {
           teacherMaster.mode = "silent";
+          try { localStorage.setItem("fayroz_teacher_master_mode_v1", "silent"); } catch (exM2) {}
         } else if (savedMode === "recorded" || savedMode === "silent") {
           teacherMaster.mode = savedMode;
         } else {
@@ -358,6 +362,8 @@ window.FAYROZ_EXAM_CONFIG = {
           try { window.isTeacherPreview = true; } catch (exP2) {}
           isTeacherStudentSim = false;
         } else {
+          try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = false; } catch (exP3) {}
+          try { window.isTeacherPreview = false; } catch (exP4) {}
           isTeacherStudentSim = true;
         }
       }
@@ -2587,6 +2593,11 @@ window.FAYROZ_EXAM_CONFIG = {
     function isExamActiveNow() {
       var es = document.getElementById("examScreen");
       if (!es || es.classList.contains("hidden")) return false;
+      try {
+        if (window.getComputedStyle && window.getComputedStyle(es).display === "none") return false;
+      } catch (eC) {}
+      // في وضع «تجربة كطالب حقيقية» يجب أن يعمل نظام مكافحة الغش والرسائل بالكامل
+      if (isTeacherStudentSim) return true;
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return false; } catch (e) {}
       return true;
     }
@@ -2720,36 +2731,80 @@ window.FAYROZ_EXAM_CONFIG = {
       showSoftWarningToast("⚠️ تنبيه خفيف: " + reasonText + " سيُحتسب محاولة غش ويُغلق الامتحان" + gNote + "!", 3000);
     }
 
-    // مستشعر استباقي قبل سحب شريط الإشعارات / إنزال الصفحة (موبايل + كمبيوتر)
+    // مستشعر استباقي قبل سحب شريط الإشعارات / إنزال الصفحة + مستشعر الضغط المطوّل على الأسئلة للموبايل (Android/iOS)
     (function attachPreDropWarningSensors() {
       var topTouchStartY = null;
       var topTouchStartX = null;
+      var longPressTimer = null;
+      var lpStartX = 0;
+      var lpStartY = 0;
+
+      function cancelLongPress() {
+        if (longPressTimer) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      }
+
+      function isInteractiveTouchTarget(el) {
+        if (!el || !el.closest) return false;
+        return !!el.closest("input, textarea, select, button, a, .fz-comfort-bar, .fz-sim-bar");
+      }
+
       document.addEventListener("touchstart", function (e) {
+        cancelLongPress();
         if (!antiCheat.enabled || !isExamActiveNow()) { topTouchStartY = null; return; }
         var t = e.touches && e.touches[0];
         if (!t) return;
-        // لمس قريب من أعلى الشاشة (محاولة سحب شريط الإشعارات) أو أعلى الصفحة عند scrollY === 0
-        if (t.clientY <= 72 || window.scrollY <= 4) {
+        // 1) لمس قريب من أعلى الشاشة (محاولة سحب شريط الإشعارات) أو أعلى الصفحة عند scrollY <= 10
+        if (t.clientY <= 115 || window.scrollY <= 10) {
           topTouchStartY = t.clientY;
           topTouchStartX = t.clientX;
         } else {
           topTouchStartY = null;
         }
+
+        // 2) رصد الضغط المطوّل بالإصبع على نص السؤال أو الاختيارات لمحاولة النسخ (لأن user-select:none يمنع contextmenu على أندرويد!)
+        var esEl = document.getElementById("examScreen");
+        if (esEl && e.target && esEl.contains(e.target) && !isInteractiveTouchTarget(e.target)) {
+          lpStartX = t.clientX;
+          lpStartY = t.clientY;
+          longPressTimer = setTimeout(function () {
+            longPressTimer = null;
+            if (!antiCheat.enabled || !isExamActiveNow()) return;
+            var now = Date.now();
+            if (now - antiCheat.lastCopyTs < 2500) return;
+            antiCheat.lastCopyTs = now;
+            playWarningBeep();
+            var lockedNow = recordCheatIncident("contextmenu", "ضغط مطوّل على السؤال لمحاولة النسخ", antiCheat.lockOnCopy, 0);
+            if (lockedNow) {
+              showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تكررت محاولات النسخ والضغط المطوّل، فتم إنهاء الامتحان تلقائياً وتسجيل المخالفة في تقريرك.", true);
+            } else {
+              showQuickRedToast("🚨 ممنوع النسخ! تم رصد ضغط مطوّل على السؤال وتسجيلها في تقريرك لدى المعلم (" + antiCheat.count + "/" + antiCheat.maxWarnings + ")");
+            }
+          }, 550);
+        }
       }, { passive: true });
 
       document.addEventListener("touchmove", function (e) {
-        if (topTouchStartY === null || !antiCheat.enabled || !isExamActiveNow()) return;
         var t = e.touches && e.touches[0];
         if (!t) return;
+        if (longPressTimer) {
+          if (Math.abs(t.clientX - lpStartX) > 12 || Math.abs(t.clientY - lpStartY) > 12) {
+            cancelLongPress();
+          }
+        }
+        if (topTouchStartY === null || !antiCheat.enabled || !isExamActiveNow()) return;
         var dy = t.clientY - topTouchStartY;
         var dx = Math.abs(t.clientX - (topTouchStartX || 0));
-        if (dy > 18 && dy > dx && (topTouchStartY <= 72 || window.scrollY <= 2)) {
+        if (dy > 16 && dy > dx && (topTouchStartY <= 115 || window.scrollY <= 8)) {
           topTouchStartY = null;
           showPreDropSoftWarning("سحب شريط الإشعارات أو إنزال الصفحة");
         }
       }, { passive: true });
 
-      document.addEventListener("touchend", function () { topTouchStartY = null; }, { passive: true });
+      document.addEventListener("touchend", function () { topTouchStartY = null; cancelLongPress(); }, { passive: true });
+      document.addEventListener("touchcancel", function () { topTouchStartY = null; cancelLongPress(); }, { passive: true });
 
       // على الكمبيوتر: عند صعود الماوس نحو شريط التبويبات للخروج
       document.addEventListener("mouseleave", function (e) {
@@ -2918,7 +2973,7 @@ window.FAYROZ_EXAM_CONFIG = {
           updateLiveAntiCheatBadge();
           updateExamWatermarkOverlay();
         });
-        runObs.observe(examScreenEl, { attributes: true, attributeFilter: ["class"] });
+        runObs.observe(examScreenEl, { attributes: true, attributeFilter: ["class", "style"] });
       }
     }
 
@@ -3026,15 +3081,8 @@ window.FAYROZ_EXAM_CONFIG = {
     // رصد تقسيم الشاشة أو سحب شريط الإشعارات أو الشات العائم عند فقدان التركيز
     window.addEventListener("blur", function () {
       if (!antiCheat.enabled || !isExamActiveNow()) return;
-      // تأخير قصير 220ms حتى نتحقق إن كان سيصبح document.hidden أم أنه سحب شريط إشعارات/نافذة عائمة
-      setTimeout(function () {
-        if (!isExamActiveNow()) return;
-        if (document.hidden) {
-          startAwayEpisode("tab_leave", "خروج من صفحة الامتحان");
-        } else if (!document.hasFocus()) {
-          startAwayEpisode("blur_split", "سحب الإشعارات / نافذة خارجية");
-        }
-      }, 220);
+      // بدء التتبع فوراً على الموبايل (بعض متصفحات أندرويد تُبقي hasFocus=true رغم سحب الإشعارات)
+      startAwayEpisode(document.hidden ? "tab_leave" : "blur_split", document.hidden ? "خروج من صفحة الامتحان" : "سحب الإشعارات / نافذة خارجية");
     });
     window.addEventListener("focus", function () {
       if (!document.hidden) endAwayEpisode();
@@ -4125,7 +4173,7 @@ window.FAYROZ_EXAM_CONFIG = {
         : '';
       bar.innerHTML =
         '<div>👑 <strong>صلاحية الأستاذ الحرة</strong> <span id="fzMasterModeSub" style="opacity:0.92;font-size:0.74rem;">' +
-          (isSilent ? '(تجربة صامتة بدون حفظ في القاعدة — دخول وخروج بلا حدود)' : '(تجربة حقيقية مسجّلة باللوحة كتجربة معلم — لاختبار الغش والنتائج والشهادة)') +
+          (isSilent ? '(وضع المعاينة الصامتة: رسائل الغش متوقفة هنا — اضغط «☁️ مسجّلة» لاختبار الغش)' : '(تجربة حقيقية مسجّلة: 🛡️ نظام مكافحة الغش والرسائل مفعّل بالكامل مثل الطالب تماماً)') +
         '</span>' + slBannerTag + '</div>' +
         '<div class="fz-sim-btns">' +
           (teacherMaster.active ? '<button type="button" id="fzMasterSilentBtn" class="fz-sim-btn' + (isSilent ? ' active-mode' : '') + '">🛡️ بدون حفظ</button>' : '') +
@@ -5691,7 +5739,12 @@ window.FAYROZ_EXAM_CONFIG = {
                     teacherMaster.token = candTok;
                     teacherMaster.verifiedPass = cloudPass;
                     var sm = localStorage.getItem("fayroz_teacher_master_mode_v1");
-                    teacherMaster.mode = isTeacherStudentSim ? "recorded" : (sm === "recorded" ? "recorded" : "silent");
+                    teacherMaster.mode = isTeacherStudentSim ? "recorded" : (urlTeacherTryTok ? "silent" : (sm === "recorded" ? "recorded" : "silent"));
+                    if (teacherMaster.mode === "recorded") {
+                      try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = false; } catch (exP5) {}
+                      try { window.isTeacherPreview = false; } catch (exP6) {}
+                      isTeacherStudentSim = true;
+                    }
                     mountTeacherStudentSimMode();
                   }
                 }
@@ -5707,8 +5760,14 @@ window.FAYROZ_EXAM_CONFIG = {
           if (!doc.exists) return;
           var d = doc.data() || {};
           runtimeState.brandingDoc = d;
-          if (d.globalAntiCheatEnabled === false) antiCheat.enabled = false;
-          if (Number(d.globalAntiCheatMaxWarnings) >= 1) antiCheat.maxWarnings = Number(d.globalAntiCheatMaxWarnings);
+          if (d.globalAntiCheatEnabled === false && !(runtimeState.catalogDoc && typeof runtimeState.catalogDoc.antiCheatEnabled === "boolean")) {
+            antiCheat.enabled = false;
+          }
+          if (Number(d.globalAntiCheatMaxWarnings) >= 1 && !(runtimeState.catalogDoc && Number(runtimeState.catalogDoc.antiCheatMaxWarnings) >= 1)) {
+            antiCheat.maxWarnings = Number(d.globalAntiCheatMaxWarnings);
+          }
+          mountPreStartAntiCheatNote();
+          updateLiveAntiCheatBadge();
           if (d.certFooterNote && !runtimeState.certFooterNote) runtimeState.certFooterNote = String(d.certFooterNote);
           if (d.globalUiOverrides) {
             setTimeout(function () { applyUiOverrides(d.globalUiOverrides); }, 350);
