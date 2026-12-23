@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=13"></script>
+  <script src="exam-config.js?v=14"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4288,6 +4288,15 @@
           <label for="idHeroSubtitleInput" style="display:block; font-size:0.82rem; font-weight:800; color:#334155; margin-bottom:4px;">✨ عنوان ترحيبي موحّد بواجهة الامتحان (اختياري):</label>
           <input type="text" id="idHeroSubtitleInput" class="input" placeholder="اتركه فارغاً لاستخدام عنوان كل امتحان الافتراضي" />
         </div>
+        <div style="background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:12px; padding:9px 10px;">
+          <label for="idStudentWaModeSelect" style="display:block; font-size:0.82rem; font-weight:900; color:#0f766e; margin-bottom:4px;">📲 زر واتساب الطالب بعد إنهاء الامتحان (منع تزوير الدرجة):</label>
+          <select id="idStudentWaModeSelect" class="input" style="padding:7px 10px; font-size:0.83rem;">
+            <option value="confirm_no_score">✅ تأكيد التسليم فقط على واتساب (بدون كتابة الدرجة — موصى به)</option>
+            <option value="hide">🙈 إخفاء زر الواتساب تماماً (الاعتماد على إشعارات اللوحة فقط)</option>
+            <option value="legacy_with_score">📝 إرسال رسالة بالدرجة (الوضع القديم — قابل للتعديل)</option>
+          </select>
+          <div style="font-size:0.73rem; color:#475569; font-weight:700; margin-top:4px;">يُطبّق تلقائياً على جميع امتحاناتك القديمة والجديدة لمنع الطلاب من تعديل الدرجة في رسالة الواتس.</div>
+        </div>
       </div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -5869,7 +5878,7 @@
       teacherAvatar: "", theme: "turquoise", occasionBanner: "", greetingText: "",
       showGreeting: false, greetingPermanent: true, greetingDurationHours: 24, greetingExpiresAtMs: 0,
       greetingScope: "all", greetingTargetGrades: [], greetingTargetExamId: "", greetingSpeed: "slow", greetingLinkUrl: "", greetingLinkLabel: "", gradeGreetings: {}, tierMessages: { high: "", mid: "", low: "" }, customColors: { primary: "#0f766e", accent: "#0284c7", bg: "#e6f7f5" }, gradeThemes: {}, teacherExamDefaults: null, certFooterNote: "",
-      brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "",
+      brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "", studentWaButtonMode: "confirm_no_score",
       teacherSignature: "", showOfficialStamp: true,
       customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
       activeCustomCertId: "", customCertIndex: [],
@@ -10407,6 +10416,7 @@
       document.getElementById("idTeacherNameInput").value = getTeacherName();
       document.getElementById("idTeacherPhoneInput").value = getTeacherPhone();
       document.getElementById("idHeroSubtitleInput").value = brandingConfig.heroSubtitle || "";
+      document.getElementById("idStudentWaModeSelect").value = brandingConfig.studentWaButtonMode || "confirm_no_score";
       identityModal.classList.remove("hidden");
     });
     document.getElementById("closeIdentityBtn").addEventListener("click", () => identityModal.classList.add("hidden"));
@@ -10415,6 +10425,7 @@
       document.getElementById("idTeacherNameInput").value = CFG.teacherName || "الأستاذ يحيى علي الزيادي";
       document.getElementById("idTeacherPhoneInput").value = CFG.teacherPhoneDisplay || "01004999884";
       document.getElementById("idHeroSubtitleInput").value = "";
+      document.getElementById("idStudentWaModeSelect").value = "confirm_no_score";
       showToast("↩️ تم تعبئة البيانات الافتراضية — اضغط «حفظ» لتطبيقها", "info");
     });
     document.getElementById("saveIdentityBtn").addEventListener("click", async () => {
@@ -10423,6 +10434,7 @@
       const teacherVal = document.getElementById("idTeacherNameInput").value.trim();
       const phoneVal = document.getElementById("idTeacherPhoneInput").value.trim();
       const heroVal = document.getElementById("idHeroSubtitleInput").value.trim();
+      const waModeVal = document.getElementById("idStudentWaModeSelect").value || "confirm_no_score";
       if (brandVal.length < 2 || teacherVal.length < 2) {
         showToast("⚠️ يرجى كتابة اسم المنظومة واسم المعلم بشكل صحيح.", "warn");
         return;
@@ -10435,10 +10447,11 @@
           teacherName: teacherVal,
           teacherPhone: phoneVal,
           heroSubtitle: heroVal,
+          studentWaButtonMode: waModeVal,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         await db.collection(COLS.settings).doc("branding_v1").set(patch, { merge: true });
-        brandingConfig = { ...brandingConfig, brandName: brandVal, teacherName: teacherVal, teacherPhone: phoneVal, heroSubtitle: heroVal };
+        brandingConfig = { ...brandingConfig, brandName: brandVal, teacherName: teacherVal, teacherPhone: phoneVal, heroSubtitle: heroVal, studentWaButtonMode: waModeVal };
         applyDashboardIdentity();
         showToast("✅ تم حفظ وتحديث بيانات المعلم والواجهة على كل الامتحانات!", "success");
         identityModal.classList.add("hidden");

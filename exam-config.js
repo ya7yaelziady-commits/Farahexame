@@ -29,6 +29,9 @@ window.FAYROZ_EXAM_CONFIG = {
   // رقم واتساب الأستاذ لإرسال النتيجة الاحتياطية (مع كود الدولة 20 بدون +)
   teacherWhatsapp: "201004999884",
 
+  // سلوك زر واتساب الطالب بعد انتهاء الامتحان: confirm_no_score (تأكيد بدون درجة) | hide (إخفاء) | legacy_with_score (القديم)
+  studentWaButtonMode: "confirm_no_score",
+
   // بيانات الهوية التعليمية
   brandName: "الفيروز في العلوم والكيمياء",
   teacherName: "الأستاذ يحيى علي الزيادي",
@@ -504,6 +507,7 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-safe-exit-bar { margin-top:14px; padding-top:12px; border-top:1.5px dashed #cbd5e1; text-align:center; }",
       ".fz-safe-exit-btn { border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:12px; padding:9px 16px; font-family:inherit; font-size:0.84rem; font-weight:900; cursor:pointer; }",
       ".fz-safe-exit-btn:hover { border-color:#0f766e; color:#0f766e; background:#f0fdfa; }",
+      ".fz-autosaved-notice { background:linear-gradient(135deg,#ecfdf5,#f0fdfa); border:1.5px solid #86efac; color:#166534; border-radius:13px; padding:10px 14px; margin:10px auto; text-align:center; font-size:0.86rem; font-weight:900; line-height:1.6; max-width:560px; }",
       ".fz-lock-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1.5px solid #f59e0b; border-radius:13px; padding:9px 11px; margin:8px 0 10px; font-size:0.81rem; font-weight:800; color:#92400e; }",
       ".fz-lock-bar.approved { background:linear-gradient(135deg,#ecfdf5,#d1fae5); border-color:#16a34a; color:#166534; }",
       ".fz-sib-btn { border:none; background:linear-gradient(135deg,#d97706,#b45309); color:#fff; border-radius:10px; padding:7px 12px; font-family:inherit; font-size:0.79rem; font-weight:900; cursor:pointer; }",
@@ -4235,6 +4239,134 @@ window.FAYROZ_EXAM_CONFIG = {
       existing.innerHTML = ico + " " + renderColoredMarkup(msg);
     }
 
+    // و) التحكم الذكي في زر واتساب الطالب بعد انتهاء الاختبار (منع تزوير الدرجة أو إخفاء الزر)
+    function resolveTeacherWaNumberForStudent() {
+      var b = runtimeState.brandingDoc || {};
+      var rawPhone = String((b.teacherPhone && String(b.teacherPhone).trim()) || cfg.teacherWhatsapp || cfg.teacherPhoneDisplay || "201004999884").replace(/\D+/g, "");
+      if (/^01\d{9}$/.test(rawPhone)) rawPhone = "2" + rawPhone;
+      return rawPhone || "201004999884";
+    }
+
+    function getActiveStudentWaMode() {
+      var b = runtimeState.brandingDoc || {};
+      var m = String(b.studentWaButtonMode || cfg.studentWaButtonMode || "confirm_no_score").trim();
+      if (m === "hide" || m === "legacy_with_score" || m === "confirm_no_score") return m;
+      return "confirm_no_score";
+    }
+
+    function buildNoScoreConfirmWaHref() {
+      captureActiveStudentIdentity();
+      var info = extractStudentResultSummaryFromDom();
+      var gSelNow = findGroupSelectEl();
+      var grpName = (gSelNow && gSelNow.value && gSelNow.value !== "__other__") ? gSelNow.value.trim() : "";
+      if (!grpName) {
+        try {
+          var lockInfo = getDeviceLockForThisExam();
+          if (lockInfo && lockInfo.studentGroup) grpName = lockInfo.studentGroup;
+        } catch (e) {}
+      }
+      var sCode = runtimeState.activeStudentKey || "";
+      if (!sCode) {
+        var inp = findStudentInputs();
+        if (inp.codeEl && inp.codeEl.value) sCode = inp.codeEl.value.trim();
+      }
+      var examTitleFull = (runtimeState.catalogDoc && runtimeState.catalogDoc.examTitle) || examMeta.examTitle || info.examTitle || document.title || "الاختبار";
+      var timeStr = new Date().toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      var lines = [
+        "✅ *تأكيد تسليم اختبار*",
+        "📋 *الاختبار:* " + examTitleFull,
+        "👤 *الطالب:* " + (info.name || "—") + (grpName ? (" (" + grpName + ")") : "")
+      ];
+      if (sCode) lines.push("🆔 *الكود:* " + sCode);
+      lines.push("🕐 *وقت التسليم:* " + timeStr);
+      lines.push("📌 تم تسجيل الدرجة وورقة الإجابة تلقائياً في لوحة الأستاذ.");
+      return "https://wa.me/" + resolveTeacherWaNumberForStudent() + "?text=" + encodeURIComponent(lines.join("\n"));
+    }
+
+    function applyStudentWaButtonPolicy() {
+      var resScr = document.getElementById("resultScreen");
+      if (!resScr || resScr.classList.contains("hidden")) return;
+
+      var mode = getActiveStudentWaMode();
+      var btns = [];
+      var seen = [];
+      function pushBtn(el) {
+        if (!el || seen.indexOf(el) !== -1) return;
+        if (el.closest && (el.closest("#fzCustomCertBox") || el.closest("#fzSafeExitBar") || el.closest("#fzSiblingModalBackdrop"))) return;
+        seen.push(el);
+        btns.push(el);
+      }
+
+      ["waTeacherBtn", "whatsappBtn", "waBtn", "sendWaBtn", "sendWhatsappBtn"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && resScr.contains(el)) pushBtn(el);
+      });
+      var links = resScr.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp.com"], a[id*="wa" i], button[id*="wa" i]');
+      for (var i = 0; i < links.length; i++) {
+        var lk = links[i];
+        var hrefNow = String(lk.getAttribute("href") || "");
+        var txtNow = String(lk.textContent || "");
+        if (/wa\.me|whatsapp\.com/i.test(hrefNow) || /واتس|الأستاذ|المستر/i.test(txtNow)) {
+          pushBtn(lk);
+        }
+      }
+
+      var noticeEl = document.getElementById("fzAutoSavedNotice");
+
+      if (mode === "hide") {
+        btns.forEach(function (btn) {
+          if (!btn.__fzOrigWaText) btn.__fzOrigWaText = btn.textContent;
+          var h = btn.getAttribute("href") || "";
+          if (!btn.__fzOrigWaHref && /wa\.me|whatsapp\.com/i.test(h) && decodeURIComponent(h).indexOf("تأكيد تسليم اختبار") === -1) {
+            btn.__fzOrigWaHref = h;
+          }
+          btn.style.setProperty("display", "none", "important");
+        });
+        if (!noticeEl) {
+          noticeEl = document.createElement("div");
+          noticeEl.id = "fzAutoSavedNotice";
+          noticeEl.className = "fz-autosaved-notice";
+          noticeEl.textContent = "✅ تم تسليم الاختبار وحفظ درجتك وإجاباتك تلقائياً في منظومة الأستاذ بنجاح — لا حاجة لإرسال رسالة واتساب.";
+          var actRow = resScr.querySelector(".action-row") || (btns[0] && btns[0].parentNode);
+          if (actRow && actRow.parentNode) {
+            actRow.parentNode.insertBefore(noticeEl, actRow.nextSibling);
+          } else {
+            resScr.appendChild(noticeEl);
+          }
+        }
+        return;
+      }
+
+      if (noticeEl && noticeEl.parentNode) noticeEl.parentNode.removeChild(noticeEl);
+
+      btns.forEach(function (btn) {
+        if (!btn.__fzOrigWaText) btn.__fzOrigWaText = btn.textContent;
+        var h = btn.getAttribute("href") || "";
+        if (!btn.__fzOrigWaHref && /wa\.me|whatsapp\.com/i.test(h) && decodeURIComponent(h).indexOf("تأكيد تسليم اختبار") === -1) {
+          btn.__fzOrigWaHref = h;
+        }
+        btn.style.removeProperty("display");
+
+        if (mode === "confirm_no_score") {
+          btn.textContent = "📲 تأكيد التسليم للأستاذ واتساب";
+          if (btn.tagName === "A") {
+            btn.setAttribute("href", buildNoScoreConfirmWaHref());
+          }
+          if (!btn.__fzNoScoreClickWired) {
+            btn.__fzNoScoreClickWired = true;
+            btn.addEventListener("click", function () {
+              if (getActiveStudentWaMode() === "confirm_no_score" && btn.tagName === "A") {
+                btn.setAttribute("href", buildNoScoreConfirmWaHref());
+              }
+            }, true);
+          }
+        } else if (mode === "legacy_with_score") {
+          if (btn.__fzOrigWaText) btn.textContent = btn.__fzOrigWaText;
+          if (btn.tagName === "A" && btn.__fzOrigWaHref) btn.setAttribute("href", btn.__fzOrigWaHref);
+        }
+      });
+    }
+
     function renderCustomCertificateForStudentOnResult() {
       var resScr = document.getElementById("resultScreen");
       if (!resScr || resScr.classList.contains("hidden")) return;
@@ -4257,6 +4389,9 @@ window.FAYROZ_EXAM_CONFIG = {
           openSiblingPermissionModal("", "");
         });
       }
+
+      // تطبيق سياسة زر الواتساب (تأكيد بدون درجة أو إخفاء لمنع التزوير)
+      applyStudentWaButtonPolicy();
 
       // عرض رسالة التشجيع التلقائية حسب درجة الطالب + زر إضافة صورة الطالب للشهادة الافتراضية
       renderTierEncouragementBanner(resScr, resInfoForLock);
@@ -4767,11 +4902,14 @@ window.FAYROZ_EXAM_CONFIG = {
       var resScr = document.getElementById("resultScreen");
       if (!resScr) return;
       if (!resScr.classList.contains("hidden")) {
+        applyStudentWaButtonPolicy();
         setTimeout(renderCustomCertificateForStudentOnResult, 500);
       }
       if (typeof MutationObserver !== "undefined") {
         var obs = new MutationObserver(function () {
           if (!resScr.classList.contains("hidden")) {
+            applyStudentWaButtonPolicy();
+            setTimeout(applyStudentWaButtonPolicy, 120);
             setTimeout(renderCustomCertificateForStudentOnResult, 500);
             setTimeout(renderCustomCertificateForStudentOnResult, 1400);
           }
@@ -5109,6 +5247,7 @@ window.FAYROZ_EXAM_CONFIG = {
           applyExamColorTheme();
           applyScopedAnnouncement();
           setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 500);
+          applyStudentWaButtonPolicy();
           setTimeout(renderCustomCertificateForStudentOnResult, 700);
           setTimeout(function () { applyExamColorTheme(); applyScopedAnnouncement(); }, 1500);
           setTimeout(applyScopedAnnouncement, 2800);
