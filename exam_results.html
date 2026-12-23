@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=12"></script>
+  <script src="exam-config.js?v=13"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -5371,6 +5371,11 @@
             <button type="button" id="slLatestWaBtn" class="btn btn-success btn-sm" style="flex:1;">📲 نسخ رسالة واتس</button>
             <button type="button" id="slLatestQrBtn" class="btn btn-amber btn-sm">📱 QR</button>
           </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding-top:6px; border-top:1px dashed #86efac;">
+            <a id="slLatestSimBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sim-sm btn-sm" style="flex:1;" title="افتح الرابط الذكي وجرّبه كطالب حقيقي (يُسجّل في اللوحة كتجربة معلم بدون خصم جهاز من حد الرابط)">🧪 تجربة حقيقية كمعلم</a>
+            <a id="slLatestPreviewBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-profile-sm btn-sm" style="flex:1;" title="معاينة سريعة للرابط الذكي بدون حفظ أي درجة وبدون خصم جهاز">👑 معاينة كمدرس (صامتة)</a>
+          </div>
+          <div style="font-size:0.71rem; font-weight:800; color:#166534;">🛡️ الدخول من أزرار التجربة أعلاه لا يخصم جهازاً من حد الرابط ولا يفسده للطالب</div>
         </div>
       </div>
 
@@ -15956,6 +15961,8 @@
             <div style="display:flex; flex-wrap:wrap; gap:5px;">
               <button type="button" class="btn btn-primary btn-sm sl-act-copy" data-code="${escapeHtml(d.code)}">📋 نسخ</button>
               <button type="button" class="btn btn-success btn-sm sl-act-wa" data-code="${escapeHtml(d.code)}">📲 واتس</button>
+              <a href="${escapeHtml(buildStudentSimHref(linkUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-sim-sm btn-sm" title="تجربة الرابط كطالب حقيقي (مسجّلة كتجربة معلم بدون خصم جهاز)">🧪 تجربة</a>
+              <a href="${escapeHtml(buildTeacherPreviewHref(linkUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-profile-sm btn-sm" title="معاينة كمدرس بدون حفظ وبدون خصم جهاز">👑 معاينة</a>
               ${!isRevoked ? `<button type="button" class="btn btn-danger btn-sm sl-act-revoke" data-code="${escapeHtml(d.code)}">🔥 إبطال فوري</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm sl-act-hide" data-code="${escapeHtml(d.code)}">🗑️ إخفاء</button>
             </div>
@@ -16125,6 +16132,10 @@
         const expLbl = expiresAtMs > 0 ? new Date(expiresAtMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "بدون وقت";
         const devLbl = maxDevices > 0 ? `${maxDevices} جهاز` : "مفتوح للمجموعة";
         document.getElementById("slLatestMetaTxt").textContent = `كود: ${code} • ينتهي: ${expLbl} • ${lockedGroup || "الكل"} • ${devLbl}`;
+        const simBtnEl = document.getElementById("slLatestSimBtn");
+        const prevBtnEl = document.getElementById("slLatestPreviewBtn");
+        if (simBtnEl) simBtnEl.href = buildStudentSimHref(smartUrl);
+        if (prevBtnEl) prevBtnEl.href = buildTeacherPreviewHref(smartUrl);
         document.getElementById("slLatestGeneratedBox").classList.remove("hidden");
         showToast(`⚡ تم توليد الرابط الذكي (${code}) بنجاح!`, "success", 3800);
         renderSmartLinksListUI();

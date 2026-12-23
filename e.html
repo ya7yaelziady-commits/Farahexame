@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=12"></script>
+  <script src="exam-config.js?v=13"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -374,6 +374,10 @@
 
         var dev = getOrCreateDeviceInfo();
         var isTeacherBypass = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
+        if (isTeacherBypass) {
+          var subElT = document.getElementById("statusSub");
+          if (subElT) subElT.textContent = "👑 وضع تجربة المعلم — لن يُخصم جهاز من حد الرابط المسموح...";
+        }
 
         db.runTransaction(function (tx) {
           return tx.get(sRef).then(function (doc) {

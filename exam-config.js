@@ -3409,12 +3409,31 @@ window.FAYROZ_EXAM_CONFIG = {
         inputs.codeEl.dispatchEvent(new Event("input", { bubbles: true }));
       }
       var gSel = findGroupSelectEl();
-      if (gSel && gSel.options && gSel.options.length > 1 && !gSel.value) {
-        for (var i = 0; i < gSel.options.length; i++) {
-          if (gSel.options[i].value && gSel.options[i].value !== "__other__") {
-            gSel.value = gSel.options[i].value;
-            gSel.dispatchEvent(new Event("change", { bubbles: true }));
-            break;
+      if (gSel && gSel.options && gSel.options.length > 1) {
+        if (runtimeState.lockedGroup) {
+          var lgSim = String(runtimeState.lockedGroup).trim();
+          var matchedSim = false;
+          for (var j = 0; j < gSel.options.length; j++) {
+            if (gSel.options[j].value === lgSim || normAr(gSel.options[j].value) === normAr(lgSim)) {
+              gSel.value = gSel.options[j].value;
+              matchedSim = true;
+              break;
+            }
+          }
+          if (!matchedSim) {
+            var optSim = document.createElement("option");
+            optSim.value = lgSim; optSim.textContent = lgSim;
+            gSel.appendChild(optSim);
+            gSel.value = lgSim;
+          }
+          gSel.disabled = true;
+        } else if (!gSel.value) {
+          for (var i = 0; i < gSel.options.length; i++) {
+            if (gSel.options[i].value && gSel.options[i].value !== "__other__") {
+              gSel.value = gSel.options[i].value;
+              gSel.dispatchEvent(new Event("change", { bubbles: true }));
+              break;
+            }
           }
         }
       }
@@ -3635,10 +3654,13 @@ window.FAYROZ_EXAM_CONFIG = {
       var bar = document.createElement("div");
       bar.id = "fzTeacherSimBar";
       bar.className = "fz-sim-bar";
+      var slBannerTag = (runtimeState.smartTicket && runtimeState.smartTicket.valid)
+        ? ('<div style="margin-top:3px;font-size:0.72rem;background:rgba(16,185,129,0.22);border:1px solid #6ee7b7;border-radius:8px;padding:2px 8px;display:inline-block;">⚡ رابط ذكي سليم • كود: <strong dir="ltr">' + escapeSafe(runtimeState.smartTicket.code) + '</strong>' + (runtimeState.lockedGroup ? (' • مجموعة: ' + escapeSafe(runtimeState.lockedGroup)) : '') + ' • 🛡️ لم يُخصم جهاز من الحد</div>')
+        : '';
       bar.innerHTML =
         '<div>👑 <strong>صلاحية الأستاذ الحرة</strong> <span id="fzMasterModeSub" style="opacity:0.92;font-size:0.74rem;">' +
-          (isSilent ? '(تجربة صامتة بدون حفظ في القاعدة — دخول وخروج بلا حدود)' : '(تجربة مسجّلة باللوحة لاختبار الغش والنتائج والشهادة)') +
-        '</span></div>' +
+          (isSilent ? '(تجربة صامتة بدون حفظ في القاعدة — دخول وخروج بلا حدود)' : '(تجربة حقيقية مسجّلة باللوحة كتجربة معلم — لاختبار الغش والنتائج والشهادة)') +
+        '</span>' + slBannerTag + '</div>' +
         '<div class="fz-sim-btns">' +
           (teacherMaster.active ? '<button type="button" id="fzMasterSilentBtn" class="fz-sim-btn' + (isSilent ? ' active-mode' : '') + '">🛡️ بدون حفظ</button>' : '') +
           (teacherMaster.active ? '<button type="button" id="fzMasterRecordBtn" class="fz-sim-btn' + (!isSilent ? ' active-mode' : '') + '">☁️ مسجّلة</button>' : '') +
