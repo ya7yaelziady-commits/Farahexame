@@ -708,33 +708,27 @@ window.FAYROZ_EXAM_CONFIG = {
       "@media (min-width: 1080px) { .container, main, .exam-wrap { max-width: 980px !important; } }",
       "@media (min-width: 680px) and (max-width: 1079px) { .container, main, .exam-wrap { max-width: 820px !important; } }",
       "@media (max-width: 679px) { .fz-comfort-bar { font-size: 0.74rem; padding: 6px 8px; } .fz-sim-bar { font-size: 0.75rem; padding: 7px 9px; } }",
-      "/* ===== V25 COMPACT EXAM SPACING (الهيدر وكل العناصر ظاهرة 100% — تقليل المسافات فقط لمنع السكرول) ===== */",
-      "body.fz-exam-running { padding: 6px 8px 16px !important; }",
-      "body.fz-exam-running header, body.fz-exam-running .hero, body.fz-exam-running .header-card, body.fz-exam-running .topbar { padding: 8px 12px !important; margin-bottom: 6px !important; border-radius: 16px !important; gap: 5px !important; }",
-      "body.fz-exam-running .hero-top { gap: 5px !important; }",
-      "body.fz-exam-running .hero-avatar { width: 42px !important; height: 42px !important; font-size: 1.25rem !important; border-width: 2px !important; }",
-      "body.fz-exam-running .hero-titles h1 { font-size: 0.98rem !important; line-height: 1.25 !important; margin-bottom: 1px !important; }",
-      "body.fz-exam-running .hero-titles .teacher-sub { font-size: 0.74rem !important; line-height: 1.3 !important; }",
-      "body.fz-exam-running .hero-pill { padding: 2px 10px !important; font-size: 0.72rem !important; }",
-      "body.fz-exam-running .fz-custom-ticker { padding: 5px 9px !important; margin: 4px auto 6px !important; border-radius: 11px !important; }",
-      "body.fz-exam-running .fz-comfort-bar { padding: 4px 8px !important; margin: 0 auto 6px !important; border-radius: 10px !important; font-size: 0.73rem !important; gap: 4px !important; }",
-      "body.fz-exam-running .fz-comfort-bar .fz-cbtn { padding: 2px 7px !important; font-size: 0.72rem !important; }",
-      "body.fz-exam-running .exam-topbar, body.fz-exam-running .exam-header, body.fz-exam-running .top-meta { padding: 6px 10px !important; margin-bottom: 6px !important; border-radius: 12px !important; gap: 4px !important; }",
+      "/* ===== V25 COMPACT EXAM SPACING + AUTO-SCROLL TO QUESTION (الهيدر بحجمه الطبيعي الكامل + التركيز التلقائي على السؤال والاختيارات) ===== */",
+      "body.fz-exam-running { padding-bottom: 24px !important; }",
+      "body.fz-exam-running #examScreen { min-height: 100vh; min-height: 100dvh; }",
+      "body.fz-exam-running .fz-comfort-bar { padding: 5px 9px !important; margin: 0 auto 6px !important; border-radius: 10px !important; font-size: 0.75rem !important; gap: 5px !important; }",
+      "body.fz-exam-running .fz-comfort-bar .fz-cbtn { padding: 3px 8px !important; font-size: 0.73rem !important; }",
+      "body.fz-exam-running .exam-topbar, body.fz-exam-running .exam-header, body.fz-exam-running .top-meta { padding: 7px 10px !important; margin-bottom: 7px !important; border-radius: 13px !important; gap: 5px !important; }",
       "body.fz-exam-running .et-row { gap: 6px !important; }",
-      "body.fz-exam-running .q-counter, body.fz-exam-running #qCounter { font-size: 0.83rem !important; }",
-      "body.fz-exam-running .timer-pill, body.fz-exam-running #timerDisplay { padding: 2px 9px !important; font-size: 0.8rem !important; }",
-      "body.fz-exam-running .q-map-toggle, body.fz-exam-running #toggleQMapBtn { padding: 2px 8px !important; font-size: 0.74rem !important; }",
+      "body.fz-exam-running .q-counter, body.fz-exam-running #qCounter { font-size: 0.84rem !important; }",
+      "body.fz-exam-running .timer-pill, body.fz-exam-running #timerDisplay { padding: 3px 10px !important; font-size: 0.82rem !important; }",
+      "body.fz-exam-running .q-map-toggle, body.fz-exam-running #toggleQMapBtn { padding: 3px 8px !important; font-size: 0.75rem !important; }",
       "body.fz-exam-running .progress-track, body.fz-exam-running .progress-bar { height: 5px !important; }",
-      "body.fz-exam-running .q-card, body.fz-exam-running .question-card { padding: 10px 11px !important; margin-bottom: 7px !important; border-radius: 15px !important; }",
-      "body.fz-exam-running .q-badges-row { margin-bottom: 5px !important; gap: 5px !important; }",
-      "body.fz-exam-running .lesson-tag, body.fz-exam-running .lv-chip, body.fz-exam-running .q-badge { padding: 2px 8px !important; font-size: 0.71rem !important; }",
-      "body.fz-exam-running .question-text, body.fz-exam-running #questionText, body.fz-exam-running .q-text { font-size: clamp(0.88rem, 3.6vw, 1.02rem) !important; line-height: 1.46 !important; margin-bottom: 8px !important; }",
-      "body.fz-exam-running .question-text svg, body.fz-exam-running .q-card svg, body.fz-exam-running .q-card img { max-height: 160px !important; width: auto !important; max-width: 100% !important; margin: 4px auto !important; }",
-      "body.fz-exam-running .options-grid, body.fz-exam-running .options, body.fz-exam-running #optionsContainer, body.fz-exam-running #optionsList { gap: 5px !important; }",
-      "body.fz-exam-running .opt-btn, body.fz-exam-running .option-btn, body.fz-exam-running .option, body.fz-exam-running .opt, body.fz-exam-running label.opt-label { padding: 7px 10px !important; min-height: 36px !important; gap: 8px !important; border-radius: 11px !important; font-size: clamp(0.83rem, 3.3vw, 0.94rem) !important; line-height: 1.38 !important; margin: 0 !important; }",
-      "body.fz-exam-running .opt-letter { min-width: 25px !important; width: 25px !important; height: 25px !important; border-radius: 8px !important; font-size: 0.78rem !important; }",
-      "body.fz-exam-running .nav-bar, body.fz-exam-running .nav-btns, body.fz-exam-running .exam-nav { gap: 7px !important; margin-top: 2px !important; }",
-      "body.fz-exam-running .nav-bar .btn, body.fz-exam-running .nav-btns .btn, body.fz-exam-running #nextBtn, body.fz-exam-running #prevBtn, body.fz-exam-running #submitBtn { padding: 8px 12px !important; font-size: 0.87rem !important; border-radius: 11px !important; }",
+      "body.fz-exam-running .q-card, body.fz-exam-running .question-card { padding: 11px 12px !important; margin-bottom: 8px !important; border-radius: 16px !important; }",
+      "body.fz-exam-running .q-badges-row { margin-bottom: 6px !important; gap: 5px !important; }",
+      "body.fz-exam-running .lesson-tag, body.fz-exam-running .lv-chip, body.fz-exam-running .q-badge { padding: 2px 8px !important; font-size: 0.72rem !important; }",
+      "body.fz-exam-running .question-text, body.fz-exam-running #questionText, body.fz-exam-running .q-text { font-size: clamp(0.9rem, 3.7vw, 1.04rem) !important; line-height: 1.5 !important; margin-bottom: 9px !important; }",
+      "body.fz-exam-running .question-text svg, body.fz-exam-running .q-card svg, body.fz-exam-running .q-card img { max-height: 170px !important; width: auto !important; max-width: 100% !important; margin: 5px auto !important; }",
+      "body.fz-exam-running .options-grid, body.fz-exam-running .options, body.fz-exam-running #optionsContainer, body.fz-exam-running #optionsList { gap: 6px !important; }",
+      "body.fz-exam-running .opt-btn, body.fz-exam-running .option-btn, body.fz-exam-running .option, body.fz-exam-running .opt, body.fz-exam-running label.opt-label { padding: 8px 11px !important; min-height: 38px !important; gap: 9px !important; border-radius: 12px !important; font-size: clamp(0.85rem, 3.4vw, 0.95rem) !important; line-height: 1.42 !important; margin: 0 !important; }",
+      "body.fz-exam-running .opt-letter { min-width: 26px !important; width: 26px !important; height: 26px !important; border-radius: 8px !important; font-size: 0.8rem !important; }",
+      "body.fz-exam-running .nav-bar, body.fz-exam-running .nav-btns, body.fz-exam-running .exam-nav { gap: 8px !important; margin-top: 2px !important; }",
+      "body.fz-exam-running .nav-bar .btn, body.fz-exam-running .nav-btns .btn, body.fz-exam-running #nextBtn, body.fz-exam-running #prevBtn, body.fz-exam-running #submitBtn { padding: 9px 13px !important; font-size: 0.89rem !important; border-radius: 12px !important; }",
       "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
     ].join("\n");
     document.head.appendChild(style);
@@ -3657,14 +3651,92 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       });
 
-      // تفعيل منع pull-to-refresh + العلامة المائية أثناء فتح الامتحان
+      // محرك التمرير الذكي التلقائي: يرفع الصفحة تلقائياً عند بدء الامتحان وعند الانتقال لكل سؤال ليقف من أول شريط السؤال والاختيارات
+      // مع بقاء الهيدر فوقه متاحاً بالكامل متى أراد الطالب التمرير لأعلى لرؤيته
+      var origWindowScrollTo = (typeof window.scrollTo === "function") ? window.scrollTo.bind(window) : null;
+
+      function getExamQuestionScrollTargetY() {
+        var es = document.getElementById("examScreen");
+        if (!es) return 0;
+        var simBar = document.getElementById("fzTeacherSimBar");
+        var topPad = 6;
+        if (simBar && simBar.offsetHeight > 0) {
+          try {
+            if (window.getComputedStyle(simBar).display !== "none") topPad = simBar.offsetHeight + 10;
+          } catch (e) {}
+        }
+        var topbar = es.querySelector(".exam-topbar, .exam-header, .top-meta");
+        var qCard = es.querySelector(".q-card, .question-card");
+        if (qCard && topbar) {
+          // نستخدم موضع .q-card الثابت (غير sticky) ونطرح ارتفاع .exam-topbar لضمان دقة الموضع حتى لو كان الشريط مثبتاً
+          var qTopAbs = qCard.getBoundingClientRect().top + window.scrollY;
+          var tbGap = 7;
+          try {
+            var mb = parseFloat(window.getComputedStyle(topbar).marginBottom);
+            if (!isNaN(mb) && mb >= 0) tbGap = mb;
+          } catch (e) {}
+          return Math.max(0, Math.round(qTopAbs - topbar.offsetHeight - tbGap - topPad));
+        }
+        if (qCard) {
+          return Math.max(0, Math.round(qCard.getBoundingClientRect().top + window.scrollY - topPad));
+        }
+        return Math.max(0, Math.round(es.getBoundingClientRect().top + window.scrollY - topPad));
+      }
+
+      function scrollToExamQuestionStart(behavior) {
+        if (!isExamActiveNow() || !origWindowScrollTo) return;
+        document.body.classList.add("fz-exam-running");
+        var targetY = getExamQuestionScrollTargetY();
+        try {
+          origWindowScrollTo({ top: targetY, left: 0, behavior: behavior || "smooth" });
+        } catch (e) {
+          try { origWindowScrollTo(0, targetY); } catch (e2) {}
+        }
+      }
+
+      // اعتراض window.scrollTo(top: 0) القادم من ملفات الامتحان عند البدء / التالي / السابق وتوجيهه لبداية السؤال تلقائياً
+      if (origWindowScrollTo && !window.__fzSmartScrollPatched) {
+        window.__fzSmartScrollPatched = true;
+        window.scrollTo = function (arg1, arg2) {
+          try {
+            if (isExamActiveNow()) {
+              var reqTop = null;
+              var reqBeh = "smooth";
+              if (arg1 && typeof arg1 === "object") {
+                reqTop = Number(arg1.top);
+                if (arg1.behavior) reqBeh = arg1.behavior;
+              } else if (typeof arg2 === "number") {
+                reqTop = arg2;
+                reqBeh = "auto";
+              }
+              if (reqTop !== null && !isNaN(reqTop) && reqTop <= 12) {
+                scrollToExamQuestionStart(reqBeh);
+                return;
+              }
+            }
+          } catch (e) {}
+          return origWindowScrollTo.apply(window, arguments);
+        };
+      }
+
+      // ضمان التركيز على بداية السؤال أيضاً عند الضغط على التالي / السابق / خريطة الأسئلة في أي قالب امتحان
+      examScreenEl.addEventListener("click", function (ev) {
+        if (!isExamActiveNow()) return;
+        var t = ev.target && ev.target.closest ? ev.target.closest("#nextBtn, #prevBtn, .next-btn, .prev-btn, .q-dot, #qMapGrid button") : null;
+        if (t) {
+          setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 45);
+        }
+      });
+
+      // تفعيل منع pull-to-refresh + العلامة المائية + التمرير التلقائي للسؤال عند فتح الامتحان
       if (typeof MutationObserver !== "undefined") {
         var __wasRunningExam = false;
         var runObs = new MutationObserver(function () {
           var runningNow = isExamActiveNow();
           document.body.classList.toggle("fz-exam-running", runningNow);
           if (runningNow && !__wasRunningExam) {
-            setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) {} }, 40);
+            setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 50);
+            setTimeout(function () { scrollToExamQuestionStart("auto"); }, 260);
           }
           __wasRunningExam = runningNow;
           updateLiveAntiCheatBadge();
