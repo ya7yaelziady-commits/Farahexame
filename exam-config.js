@@ -634,11 +634,20 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-net-banner { position:fixed; top:0; left:0; right:0; z-index:99997; padding:9px 14px; text-align:center; font-weight:900; font-size:0.84rem; color:#fff; box-shadow:0 6px 18px rgba(0,0,0,0.22); transition:0.2s; }",
       ".fz-net-banner.offline { background:linear-gradient(135deg,#b91c1c,#dc2626); }",
       ".fz-net-banner.online  { background:linear-gradient(135deg,#15803d,#16a34a); }",
-      ".fz-comfort-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:13px; padding:6px 10px; margin:0 auto 10px; max-width:900px; font-size:0.78rem; font-weight:800; color:#0f766e; }",
-      ".fz-comfort-btns { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }",
-      ".fz-cbtn { border:1px solid #99f6e4; background:#fff; color:#0f766e; border-radius:8px; padding:4px 9px; font-family:inherit; font-size:0.76rem; font-weight:900; cursor:pointer; }",
+      ".fz-comfort-bar { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:6px; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:11px; padding:4px 7px; margin:0 auto 7px; max-width:900px; font-size:0.73rem; font-weight:800; color:#0f766e; min-height:34px; }",
+      ".fz-comfort-btns { display:flex; align-items:center; gap:5px; flex-wrap:nowrap; flex-shrink:0; }",
+      ".fz-font-group { display:inline-flex; align-items:center; gap:2px; background:rgba(255,255,255,0.72); border:1px solid #99f6e4; border-radius:8px; padding:1px 3px; }",
+      ".fz-font-lbl { font-size:0.7rem; font-weight:900; color:#0f766e; padding:0 4px 0 2px; white-space:nowrap; }",
+      ".fz-cbtn { border:1px solid #99f6e4; background:#fff; color:#0f766e; border-radius:7px; padding:2px 7px; font-family:inherit; font-size:0.73rem; font-weight:900; cursor:pointer; line-height:1.35; white-space:nowrap; transition:0.12s; }",
       ".fz-cbtn:hover { background:#ccfbf1; }",
       ".fz-cbtn.active { background:#0f766e; color:#fff; border-color:#0f766e; }",
+      ".fz-cbtn-sq { min-width:23px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; border:none; background:transparent; font-size:0.86rem; font-weight:900; }",
+      ".fz-cbtn-sq:hover { background:#ccfbf1; border-radius:5px; }",
+      ".fz-cbtn-pct { min-width:34px; height:22px; padding:0 3px; border:none; border-right:1px solid #cbd5e1; border-left:1px solid #cbd5e1; border-radius:0; background:transparent; font-size:0.69rem; font-weight:900; direction:ltr; }",
+      ".fz-cbtn-dark { height:24px; padding:0 8px; display:inline-flex; align-items:center; gap:3px; border-radius:8px; }",
+      "body.fz-dark .fz-font-group { background:#0f172a; border-color:#475569; }",
+      "body.fz-dark .fz-font-lbl { color:#99f6e4; }",
+      "body.fz-dark .fz-cbtn-pct { border-color:#334155; }",
       "body.fz-dark { background:#0f172a !important; color:#e2e8f0 !important; }",
       "body.fz-dark .card, body.fz-dark .q-card, body.fz-dark .question-card, body.fz-dark .start-card, body.fz-dark .result-card, body.fz-dark #examScreen, body.fz-dark .rules-box { background:#1e293b !important; color:#f1f5f9 !important; border-color:#334155 !important; }",
       "body.fz-dark .opt, body.fz-dark .option, body.fz-dark .option-btn, body.fz-dark label.opt-label { background:#0f172a !important; color:#f1f5f9 !important; border-color:#475569 !important; }",
@@ -673,7 +682,7 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-locked-field { background:#f0fdf4 !important; border-color:#86efac !important; color:#14532d !important; font-weight:900 !important; }",
       ".fz-soft-toast { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:99998; background:linear-gradient(135deg,#fffbeb,#fef3c7); color:#92400e; padding:10px 15px; border-radius:14px; font-weight:900; font-size:0.84rem; box-shadow:0 10px 26px rgba(217,119,6,0.28); border:2px solid #f59e0b; max-width:92vw; text-align:center; animation:fzPop 0.18s ease-out; pointer-events:none; }",
       ".fz-prestart-note { background:linear-gradient(135deg,#fffbeb,#fefce8); border:1.5px solid #fcd34d; color:#92400e; border-radius:12px; padding:7px 11px; margin:8px 0; font-size:0.79rem; font-weight:800; text-align:center; line-height:1.55; }",
-      ".fz-shield-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:0.73rem; font-weight:900; background:#dcfce7; color:#166534; border:1px solid #86efac; white-space:nowrap; }",
+      ".fz-shield-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:0.71rem; font-weight:900; background:#dcfce7; color:#166534; border:1px solid #86efac; white-space:nowrap; cursor:pointer; flex-shrink:0; line-height:1.4; }",
       ".fz-shield-pill.warn { background:#fef3c7; color:#92400e; border-color:#f59e0b; }",
       ".fz-shield-pill.danger { background:#fee2e2; color:#b91c1c; border-color:#f87171; }",
       "body.fz-exam-running, body.fz-exam-running html { overscroll-behavior-y: contain !important; }",
@@ -707,12 +716,13 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-ext-closed-btn:hover { background:#ccfbf1; }",
       "@media (min-width: 1080px) { .container, main, .exam-wrap { max-width: 980px !important; } }",
       "@media (min-width: 680px) and (max-width: 1079px) { .container, main, .exam-wrap { max-width: 820px !important; } }",
-      "@media (max-width: 679px) { .fz-comfort-bar { font-size: 0.74rem; padding: 6px 8px; } .fz-sim-bar { font-size: 0.75rem; padding: 7px 9px; } }",
+      "@media (max-width: 679px) { .fz-comfort-bar { font-size: 0.71rem; padding: 3px 6px; } .fz-sim-bar { font-size: 0.75rem; padding: 7px 9px; } }",
+      "@media (max-width: 350px) { .fz-font-lbl { display: none; } }",
       "/* ===== V25 COMPACT EXAM SPACING + AUTO-SCROLL TO QUESTION (الهيدر بحجمه الطبيعي الكامل + التركيز التلقائي على السؤال والاختيارات) ===== */",
       "body.fz-exam-running { padding-bottom: 24px !important; }",
       "body.fz-exam-running #examScreen { min-height: 100vh; min-height: 100dvh; }",
-      "body.fz-exam-running .fz-comfort-bar { padding: 5px 9px !important; margin: 0 auto 6px !important; border-radius: 10px !important; font-size: 0.75rem !important; gap: 5px !important; }",
-      "body.fz-exam-running .fz-comfort-bar .fz-cbtn { padding: 3px 8px !important; font-size: 0.73rem !important; }",
+      "body.fz-exam-running .fz-comfort-bar { padding: 3px 7px !important; margin: 0 auto 6px !important; border-radius: 10px !important; min-height: 32px !important; gap: 5px !important; }",
+      "body.fz-exam-running .fz-comfort-bar .fz-cbtn-dark { height: 23px !important; padding: 0 7px !important; font-size: 0.71rem !important; }",
       "body.fz-exam-running .exam-topbar, body.fz-exam-running .exam-header, body.fz-exam-running .top-meta { padding: 7px 10px !important; margin-bottom: 7px !important; border-radius: 13px !important; gap: 5px !important; }",
       "body.fz-exam-running .et-row { gap: 6px !important; }",
       "body.fz-exam-running .q-counter, body.fz-exam-running #qCounter { font-size: 0.84rem !important; }",
@@ -722,10 +732,10 @@ window.FAYROZ_EXAM_CONFIG = {
       "body.fz-exam-running .q-card, body.fz-exam-running .question-card { padding: 11px 12px !important; margin-bottom: 8px !important; border-radius: 16px !important; }",
       "body.fz-exam-running .q-badges-row { margin-bottom: 6px !important; gap: 5px !important; }",
       "body.fz-exam-running .lesson-tag, body.fz-exam-running .lv-chip, body.fz-exam-running .q-badge { padding: 2px 8px !important; font-size: 0.72rem !important; }",
-      "body.fz-exam-running .question-text, body.fz-exam-running #questionText, body.fz-exam-running .q-text { font-size: clamp(0.9rem, 3.7vw, 1.04rem) !important; line-height: 1.5 !important; margin-bottom: 9px !important; }",
+      "body.fz-exam-running .question-text, body.fz-exam-running #questionText, body.fz-exam-running .q-text { font-size: calc(clamp(0.9rem, 3.7vw, 1.04rem) * var(--fz-scale, 1)) !important; line-height: 1.5 !important; margin-bottom: 9px !important; }",
       "body.fz-exam-running .question-text svg, body.fz-exam-running .q-card svg, body.fz-exam-running .q-card img { max-height: 170px !important; width: auto !important; max-width: 100% !important; margin: 5px auto !important; }",
       "body.fz-exam-running .options-grid, body.fz-exam-running .options, body.fz-exam-running #optionsContainer, body.fz-exam-running #optionsList { gap: 6px !important; }",
-      "body.fz-exam-running .opt-btn, body.fz-exam-running .option-btn, body.fz-exam-running .option, body.fz-exam-running .opt, body.fz-exam-running label.opt-label { padding: 8px 11px !important; min-height: 38px !important; gap: 9px !important; border-radius: 12px !important; font-size: clamp(0.85rem, 3.4vw, 0.95rem) !important; line-height: 1.42 !important; margin: 0 !important; }",
+      "body.fz-exam-running .opt-btn, body.fz-exam-running .option-btn, body.fz-exam-running .option, body.fz-exam-running .opt, body.fz-exam-running label.opt-label { padding: 8px 11px !important; min-height: 38px !important; gap: 9px !important; border-radius: 12px !important; font-size: calc(clamp(0.85rem, 3.4vw, 0.95rem) * var(--fz-scale, 1)) !important; line-height: 1.42 !important; margin: 0 !important; }",
       "body.fz-exam-running .opt-letter { min-width: 26px !important; width: 26px !important; height: 26px !important; border-radius: 8px !important; font-size: 0.8rem !important; }",
       "body.fz-exam-running .nav-bar, body.fz-exam-running .nav-btns, body.fz-exam-running .exam-nav { gap: 8px !important; margin-top: 2px !important; }",
       "body.fz-exam-running .nav-bar .btn, body.fz-exam-running .nav-btns .btn, body.fz-exam-running #nextBtn, body.fz-exam-running #prevBtn, body.fz-exam-running #submitBtn { padding: 9px 13px !important; font-size: 0.89rem !important; border-radius: 12px !important; }",
@@ -3172,6 +3182,8 @@ window.FAYROZ_EXAM_CONFIG = {
         "body:not(.fz-dark) .option.selected, body:not(.fz-dark) .opt.selected, body:not(.fz-dark) .option-btn.selected, body:not(.fz-dark) .opt-card.selected, body:not(.fz-dark) label.opt-label.selected { border-color:" + p + " !important; background:" + lt + " !important; color:" + dk + " !important; }",
         "body:not(.fz-dark) .fz-comfort-bar { background:" + bg + " !important; border-color:" + p + " !important; color:" + dk + " !important; }",
         "body:not(.fz-dark) .fz-cbtn { border-color:" + p + " !important; color:" + dk + " !important; }",
+        "body:not(.fz-dark) .fz-font-group { border-color:" + p + " !important; }",
+        "body:not(.fz-dark) .fz-font-lbl { color:" + dk + " !important; }",
         "body:not(.fz-dark) .fz-cbtn.active { background:" + p + " !important; color:#fff !important; }",
         ".fz-custom-ticker { border-color:" + p + " !important; background:linear-gradient(135deg," + bg + ",#ffffff) !important; }",
         ".fz-custom-ticker-badge, .fz-ticker-link-btn { background:linear-gradient(135deg," + p + "," + ac + ") !important; }",
@@ -3255,14 +3267,16 @@ window.FAYROZ_EXAM_CONFIG = {
         if (!antiCheat.enabled) {
           if (isTeacherStudentSim) {
             pill.style.display = "inline-flex";
-            pill.textContent = "⚠️ الغش متوقف بإعدادات الامتحان (" + FZ_RUNTIME_VERSION + ")";
+            pill.textContent = "⚠️ الغش متوقف";
+            pill.title = "مكافحة الغش متوقفة في إعدادات هذا الامتحان (" + FZ_RUNTIME_VERSION + ")";
             pill.className = "fz-shield-pill danger";
           } else {
             pill.style.display = "none";
           }
         } else {
           pill.style.display = "inline-flex";
-          pill.textContent = "🛡️ الحماية " + FZ_RUNTIME_VERSION + " • مخالفات " + antiCheat.count + "/" + antiCheat.maxWarnings + gTxt;
+          pill.textContent = "🛡️ حماية " + antiCheat.count + "/" + antiCheat.maxWarnings;
+          pill.title = "الحماية " + FZ_RUNTIME_VERSION + " مفعّلة • مخالفات " + antiCheat.count + "/" + antiCheat.maxWarnings + gTxt;
           pill.className = "fz-shield-pill" + (antiCheat.count >= antiCheat.maxWarnings ? " danger" : (antiCheat.count > 0 ? " warn" : ""));
         }
       }
@@ -5716,6 +5730,9 @@ window.FAYROZ_EXAM_CONFIG = {
       function applyComfort() {
         document.body.classList.toggle("fz-dark", isDark);
         es.style.fontSize = fontPct + "%";
+        es.style.setProperty("--fz-scale", (fontPct / 100).toFixed(2));
+        var rBtn = document.getElementById("fzFontReset");
+        if (rBtn) rBtn.textContent = fontPct + "%";
         var dBtn = document.getElementById("fzDarkBtn");
         if (dBtn) {
           dBtn.classList.toggle("active", isDark);
@@ -5727,14 +5744,24 @@ window.FAYROZ_EXAM_CONFIG = {
       bar.id = "fzComfortBar";
       bar.className = "fz-comfort-bar";
       bar.innerHTML =
-        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>👁️ راحة القراءة:</span><span id="fzShieldStatusPill" class="fz-shield-pill">🛡️ الحماية مفعّلة</span></div>' +
+        '<span id="fzShieldStatusPill" class="fz-shield-pill" title="تفاصيل الحماية">🛡️ حماية 0/3</span>' +
         '<div class="fz-comfort-btns">' +
-          '<button type="button" id="fzFontPlus" class="fz-cbtn">أ+</button>' +
-          '<button type="button" id="fzFontReset" class="fz-cbtn">عادي</button>' +
-          '<button type="button" id="fzFontMinus" class="fz-cbtn">أ-</button>' +
-          '<button type="button" id="fzDarkBtn" class="fz-cbtn">🌙 ليلي</button>' +
+          '<div class="fz-font-group" title="تكبير أو تصغير حجم خط الأسئلة">' +
+            '<span class="fz-font-lbl">الخط</span>' +
+            '<button type="button" id="fzFontPlus" class="fz-cbtn fz-cbtn-sq" aria-label="تكبير الخط" title="تكبير الخط">+</button>' +
+            '<button type="button" id="fzFontReset" class="fz-cbtn fz-cbtn-pct" aria-label="حجم الخط الافتراضي" title="اضغط لإرجاع الخط للطبيعي">100%</button>' +
+            '<button type="button" id="fzFontMinus" class="fz-cbtn fz-cbtn-sq" aria-label="تصغير الخط" title="تصغير الخط">−</button>' +
+          '</div>' +
+          '<button type="button" id="fzDarkBtn" class="fz-cbtn fz-cbtn-dark" title="تبديل الوضع الليلي والنهاري">🌙 ليلي</button>' +
         '</div>';
       es.insertBefore(bar, es.firstChild);
+
+      var shPill = document.getElementById("fzShieldStatusPill");
+      if (shPill) {
+        shPill.addEventListener("click", function () {
+          showSoftWarningToast(shPill.title || shPill.textContent, 2800);
+        });
+      }
 
       document.getElementById("fzFontPlus").addEventListener("click", function () {
         fontPct = Math.min(135, fontPct + 10);
