@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=22"></script>
+  <script src="exam-config.js?v=23"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -2831,6 +2831,262 @@
       padding-top: 5px;
       border-top: 1px dashed #f59e0b;
     }
+
+    /* ================= V23 POLISH: VERSION PILL, COLLAPSIBLE NAV, TIME EXT & DARK MODE ================= */
+    .hdr-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .hdr-icon-btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.38);
+      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.16s;
+    }
+    .hdr-icon-btn:hover { background: rgba(255,255,255,0.3); transform: scale(1.04); }
+    .ver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.42);
+      color: #fef08a;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .ver-pill.warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+    .nav-collapse-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #e2e8f0;
+      cursor: pointer;
+    }
+    .nav-card.is-collapsed .nav-collapse-head {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .nav-summary-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #0f766e;
+    }
+    .nav-summary-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .nav-body-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kpi-mini {
+      border-top: 3px solid var(--primary);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .kpi-mini:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(15, 23, 42, 0.07); }
+    .kpi-mini.green { border-top-color: #16a34a; }
+    .kpi-mini.blue { border-top-color: #0284c7; }
+    .kpi-mini.red { border-top-color: #dc2626; }
+    .kpi-mini.violet { border-top-color: #7c3aed; }
+    .b-ext {
+      background: linear-gradient(135deg, #dcfce7, #ccfbf1);
+      color: #0f766e;
+      border: 1px solid #5eead4;
+      font-weight: 900;
+    }
+    .ext-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border: 1.5px solid #5eead4;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ext-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .ext-chip {
+      padding: 4px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #99f6e4;
+      background: #fff;
+      color: #0f766e;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ext-chip:hover, .ext-chip.active {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+
+    /* ================= DASHBOARD DARK MODE (🌙) ================= */
+    body.dash-dark {
+      background: linear-gradient(180deg, #0b1324 0%, #0f172a 280px, #0f172a 100%) !important;
+      color: #e2e8f0;
+    }
+    body.dash-dark .topbar {
+      background: linear-gradient(135deg, #0d4a46 0%, #0f5c57 55%, #0c3b38 100%);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    body.dash-dark .card,
+    body.dash-dark .kpi-mini,
+    body.dash-dark .stu-card,
+    body.dash-dark .modal,
+    body.dash-dark .dropdown-panel,
+    body.dash-dark .db-stat-pill,
+    body.dash-dark .qh-card,
+    body.dash-dark .dir-exam-item,
+    body.dash-dark .sib-req-card,
+    body.dash-dark .sl-link-card {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    body.dash-dark .db-home-card {
+      background: linear-gradient(135deg, #1e293b 0%, #132a2e 100%) !important;
+      border-color: #1f4e52 !important;
+    }
+    body.dash-dark .db-home-title,
+    body.dash-dark .sc-name,
+    body.dash-dark .qh-card-title,
+    body.dash-dark .dd-item,
+    body.dash-dark .modal-head h3,
+    body.dash-dark .emc-title,
+    body.dash-dark .ut-top {
+      color: #f8fafc !important;
+    }
+    body.dash-dark .sub-txt,
+    body.dash-dark .kpi-mini .l,
+    body.dash-dark .nav-field-lbl,
+    body.dash-dark .sc-meta,
+    body.dash-dark .ut-sub,
+    body.dash-dark .pg-info,
+    body.dash-dark .qh-card-meta {
+      color: #94a3b8 !important;
+    }
+    body.dash-dark .seg-bar,
+    body.dash-dark .stage-seg,
+    body.dash-dark .term-seg,
+    body.dash-dark .mini-seg,
+    body.dash-dark .cp-tabs,
+    body.dash-dark .br-tabs,
+    body.dash-dark .sl-tabs,
+    body.dash-dark .qh-modal-tabs {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dash-dark .seg-btn,
+    body.dash-dark .stage-seg-btn,
+    body.dash-dark .term-seg-btn,
+    body.dash-dark .cp-tab-btn,
+    body.dash-dark .br-tab-btn,
+    body.dash-dark .sl-tab-btn,
+    body.dash-dark .qh-tab-btn {
+      color: #94a3b8;
+    }
+    body.dash-dark .seg-btn.active,
+    body.dash-dark .term-seg-btn.active,
+    body.dash-dark .cp-tab-btn.active,
+    body.dash-dark .br-tab-btn.active,
+    body.dash-dark .sl-tab-btn.active,
+    body.dash-dark .qh-tab-btn.active {
+      background: #1e293b !important;
+      color: #2dd4bf !important;
+    }
+    body.dash-dark .input,
+    body.dash-dark .nav-select,
+    body.dash-dark .exam-picker-select,
+    body.dash-dark .modal textarea {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    body.dash-dark .unit-tile,
+    body.dash-dark .exam-mini-card,
+    body.dash-dark .cp-box,
+    body.dash-dark .context-strip,
+    body.dash-dark .pagination-bar,
+    body.dash-dark .preview-box,
+    body.dash-dark .db-clean-card,
+    body.dash-dark .db-daily-wrap,
+    body.dash-dark .btn-outline,
+    body.dash-dark .btn-soft,
+    body.dash-dark .pg-btn,
+    body.dash-dark .qh-btn {
+      background: #0f172a !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    body.dash-dark .unit-tile.active {
+      background: var(--primary) !important;
+      color: #fff !important;
+    }
+    body.dash-dark table { background: #1e293b !important; }
+    body.dash-dark td { border-bottom-color: #334155 !important; color: #e2e8f0 !important; }
+    body.dash-dark tr:hover td { background: #263549 !important; }
+    body.dash-dark .dd-item:hover { background: #0f172a !important; color: #2dd4bf !important; }
+    body.dash-dark .dd-cat-hdr { background: #0f172a !important; color: #2dd4bf !important; }
+    body.dash-dark .dd-sep,
+    body.dash-dark .modal-head { border-color: #334155 !important; }
+    body.dash-dark .stu-card .sc-score-box,
+    body.dash-dark .stu-exam-pill,
+    body.dash-dark .device-model-pill {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #5eead4 !important;
+    }
+    body.dash-dark .nav-summary-pill { color: #5eead4 !important; }
+    body.dash-dark .ext-box {
+      background: linear-gradient(135deg, #0f2928, #112a24) !important;
+      border-color: #0d9488 !important;
+    }
+    body.dash-dark .ext-chip {
+      background: #0f172a !important;
+      color: #5eead4 !important;
+      border-color: #0d9488 !important;
+    }
+    body.dash-dark .ext-chip.active {
+      background: #0f766e !important;
+      color: #fff !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2851,12 +3107,15 @@
           <div class="brand-sub">
             <span class="live-dot"></span>
             <span id="dashTeacherName">الأستاذ يحيى علي الزيادي</span>
+            <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v23 • محدّث</span>
           </div>
         </div>
       </div>
 
-      <div id="headerMenuWrap" class="menu-wrap hidden">
-        <button id="mainMenuBtn" class="menu-btn" type="button">☰ القائمة</button>
+      <div class="hdr-actions-right">
+        <button id="dashDarkToggleBtn" class="hdr-icon-btn" type="button" title="تبديل الوضع الليلي / النهاري">🌙</button>
+        <div id="headerMenuWrap" class="menu-wrap hidden">
+          <button id="mainMenuBtn" class="menu-btn" type="button">☰ القائمة</button>
         <div id="mainMenuDropdown" class="dropdown-panel hidden" style="min-width:265px;">
           <div class="dd-cat-hdr">👥 الطلاب والإخوة</div>
           <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
@@ -2880,7 +3139,10 @@
           <button type="button" class="dd-item" id="toggleAutoLockBtn"><span>🔒 قفل تلقائي (30د خمول)</span><span id="autoLockStatePill" class="badge b-soft">مقفول</span></button>
           <button type="button" class="dd-item" id="openPassModalBtn"><span>🔑 تغيير كلمة المرور</span></button>
           <div class="dd-sep"></div>
+          <button type="button" class="dd-item" id="toggleDashDarkMenuBtn"><span>🌙 الوضع الليلي للوحة</span><span id="dashDarkStatePill" class="badge b-soft">نهاري</span></button>
+          <div class="dd-sep"></div>
           <button type="button" class="dd-item danger" id="logoutBtn"><span>🚪 تسجيل الخروج</span></button>
+        </div>
         </div>
       </div>
     </header>
@@ -3015,7 +3277,15 @@
           </button>
         </section>
 
-        <section class="card nav-card">
+        <section id="navCardSection" class="card nav-card">
+          <div id="navCollapseHead" class="nav-collapse-head" title="اضغط لطيّ أو إظهار قائمة اختيار المرحلة والصف والامتحان">
+            <div class="nav-summary-pill">
+              <span>🧭</span>
+              <span id="navSummaryText" class="nav-summary-txt">اختر الصف والوحدة والامتحان</span>
+            </div>
+            <button id="navCollapseBtn" type="button" class="btn btn-soft btn-sm" style="padding:3px 9px; font-size:0.73rem;">▲ طيّ</button>
+          </div>
+          <div id="navBodyWrap" class="nav-body-wrap">
           <!-- 1) شريط المراحل الثلاثة في صف واحد متناسق -->
           <div id="stageTabs" class="stage-seg"></div>
 
@@ -3053,6 +3323,7 @@
             <button id="toggleExamDrawerBtn" type="button" class="btn btn-soft btn-sm hidden" title="عرض كل اختبارات هذا التبويب كبطاقات">⊞ الكل</button>
           </div>
           <div id="examCardsDrawer" class="exam-cards-drawer hidden"></div>
+          </div>
         </section>
 
         <section class="kpi-strip">
@@ -4031,6 +4302,34 @@
         <label for="reactCustomMaxInput" style="font-weight:800; font-size:0.85rem; white-space:nowrap;">الإجمالي يدوياً:</label>
         <input type="number" id="reactCustomMaxInput" class="input" min="1" max="20" style="width:80px; text-align:center;" />
         <button id="reactSaveCustomBtn" type="button" class="btn btn-success">💾 حفظ</button>
+      </div>
+
+      <!-- تمديد الوقت لطالب واحد واستكمال الحل من حيث توقف (V23) -->
+      <div id="reactTimeExtBox" class="ext-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:5px;">
+          <strong style="font-size:0.84rem; color:#0f766e;">⏱️ تمديد الوقت واستكمال الحل (بدون إعادة من الأول)</strong>
+          <span id="reactExtActiveBadge" class="badge b-ext hidden">⏱️ ممدّد حالياً</span>
+        </div>
+        <div style="font-size:0.74rem; color:#475569; font-weight:700; line-height:1.55;">
+          يسترجع كل إجابات الطالب السابقة تلقائياً ويدخله مباشرةً عند أول سؤال توقف عنده بالوقت الإضافي المحدد فقط.
+        </div>
+        <div class="ext-preset-row">
+          <button type="button" class="ext-chip" data-extmin="5">+5د</button>
+          <button type="button" class="ext-chip" data-extmin="10">+10د</button>
+          <button type="button" class="ext-chip active" data-extmin="15">+15د</button>
+          <button type="button" class="ext-chip" data-extmin="20">+20د</button>
+          <button type="button" class="ext-chip" data-extmin="30">+30د</button>
+          <input type="number" id="reactExtMinutesInput" class="input" min="1" max="180" value="15" style="width:66px; text-align:center; padding:4px 6px; font-size:0.82rem;" title="الوقت الإضافي بالدقائق" />
+          <span style="font-size:0.76rem; font-weight:800; color:#334155;">دقيقة</span>
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.76rem; font-weight:800; color:#0f766e; cursor:pointer;">
+          <input type="checkbox" id="reactExtBypassClosedChk" checked style="width:16px;height:16px;accent-color:#0f766e;" />
+          <span>🔓 السماح لهذا الطالب فقط بالدخول حتى لو أُغلق الامتحان على الباقين</span>
+        </label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="reactGrantExtBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">⏱️ تفعيل التمديد واستكمال الحل الآن</button>
+          <button id="reactCancelExtBtn" type="button" class="btn btn-danger-sm btn-sm hidden">✕ إلغاء التمديد</button>
+        </div>
       </div>
 
       <div id="reactUnlockStuckWrap" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1.5px dashed #cbd5e1;">
@@ -7423,6 +7722,7 @@
         const qBadge = document.getElementById("quickStatusBadge");
         if (qBadge) qBadge.classList.add("hidden");
       }
+      if (typeof updateNavSummaryBar === "function") updateNavSummaryBar(selectedEx);
     }
 
     function setTimerModeUI(mode) {
@@ -8759,7 +9059,9 @@
         const sharedDevBadge = sharedPeers.length
           ? `<span class="shared-dev-badge" title="نفس الجهاز استُخدم أيضاً بواسطة: ${escapeHtml(sharedPeers.join("، "))}">📱 جهاز مشترك (${sharedPeers.length + 1})</span>`
           : "";
-        const cheatTag = [testBadge, sharedDevBadge, cheatInfo.redBadgeHtml, cheatInfo.fastBadgeHtml].filter(Boolean).join(" ");
+        const hasActiveExtRow = !!(r.timeExtension && r.timeExtension.active === true && r.timeExtension.consumed !== true && (!r.timeExtension.expiresToEnterAtMs || Date.now() < Number(r.timeExtension.expiresToEnterAtMs)));
+        const extRowBadgeHtml = hasActiveExtRow ? `<span class="badge b-ext">⏱️ ممدّد +${Number(r.timeExtension.extraMinutes) || 10}د</span>` : "";
+        const cheatTag = [extRowBadgeHtml, testBadge, sharedDevBadge, cheatInfo.redBadgeHtml, cheatInfo.fastBadgeHtml].filter(Boolean).join(" ");
         const devModelStr = String(r.deviceModel || r.deviceLabel || "").trim();
         const devHistArr = Array.isArray(r.deviceHistory) ? r.deviceHistory.filter(Boolean) : [];
         const dupAttArr = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts.filter(Boolean) : [];
@@ -9261,6 +9563,18 @@
       `;
       document.getElementById("reactCustomMaxInput").value = Math.max(used + 1, maxA + 1);
       document.getElementById("reactUnlockStuckWrap").classList.toggle("hidden", r.status !== "in_progress");
+      const extObj = (r.timeExtension && typeof r.timeExtension === "object") ? r.timeExtension : null;
+      const extLive = !!(extObj && extObj.active === true && extObj.consumed !== true && (!extObj.expiresToEnterAtMs || Date.now() < Number(extObj.expiresToEnterAtMs)));
+      const extBadge = document.getElementById("reactExtActiveBadge");
+      const extCancelBtn = document.getElementById("reactCancelExtBtn");
+      if (extBadge) {
+        extBadge.classList.toggle("hidden", !extLive);
+        if (extLive) extBadge.textContent = `⏱️ ممدّد (+${extObj.extraMinutes}د) بانتظار دخوله`;
+      }
+      if (extCancelBtn) extCancelBtn.classList.toggle("hidden", !extLive);
+      if (extLive && extObj.extraMinutes) {
+        document.getElementById("reactExtMinutesInput").value = Number(extObj.extraMinutes);
+      }
       const devIdR = String(r.deviceId || "").trim();
       const devModR = String(r.deviceModel || r.deviceLabel || "").trim();
       const isBlkR = !!(devIdR && blockedDevicesState.devices && blockedDevicesState.devices[devIdR]);
@@ -9311,6 +9625,96 @@
     document.getElementById("reactPlusTwoBtn").addEventListener("click", () => applyReactivation(Math.max(getAttemptsUsed(reactivateTarget), getEffectiveMaxForRow(reactivateTarget)) + 2, false));
     document.getElementById("reactSaveCustomBtn").addEventListener("click", () => applyReactivation(parseInt(document.getElementById("reactCustomMaxInput").value, 10), false));
     document.getElementById("reactUnlockStuckBtn").addEventListener("click", () => applyReactivation(Math.max(getAttemptsUsed(reactivateTarget) + 1, getEffectiveMaxForRow(reactivateTarget)), true));
+
+    document.querySelectorAll(".ext-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".ext-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        document.getElementById("reactExtMinutesInput").value = chip.getAttribute("data-extmin") || "15";
+      });
+    });
+
+    async function applyTimeExtensionForStudent() {
+      if (!db || !reactivateTarget) return;
+      const r = reactivateTarget;
+      const mins = Math.max(1, Math.min(180, parseInt(document.getElementById("reactExtMinutesInput").value, 10) || 15));
+      const bypassClosed = document.getElementById("reactExtBypassClosedChk").checked;
+      const hist = getAttemptsHistory(r).slice();
+      let used = getAttemptsUsed(r);
+      let replacedAttempt = null;
+      if (r.status === "completed" && used > 0) {
+        used = Math.max(0, used - 1);
+        if (hist.length > 0) replacedAttempt = hist.pop();
+      }
+      const maxA = Math.max(getEffectiveMaxForRow(r), used + 1);
+      const now = Date.now();
+      const docId = `${r.examId}__${r.studentKey || r._docId}`;
+      try {
+        await db.collection(COLS.submissions).doc(docId).set({
+          examId: r.examId,
+          gradeId: r.gradeId,
+          gradeName: r.gradeName || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].name) || "",
+          stageId: r.stageId || (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].stageId) || "",
+          examTitle: r.examTitle || "",
+          studentKey: r.studentKey || r._docId,
+          studentName: r.studentName || "",
+          studentPhone: r.studentPhone || "",
+          studentGroup: r.studentGroup || "",
+          status: "in_progress",
+          attemptsUsed: used,
+          maxAttempts: maxA,
+          attemptsHistory: hist,
+          startedAtMs: now,
+          reactivatedAtMs: now,
+          timeExtension: {
+            active: true,
+            consumed: false,
+            extraMinutes: mins,
+            extraSeconds: mins * 60,
+            bypassClosed: !!bypassClosed,
+            hideReviewDuringExtension: true,
+            grantedAtMs: now,
+            expiresToEnterAtMs: now + Math.max(mins, 30) * 60000 + 2 * 3600000,
+            prevScore: Number(r.score) || 0,
+            prevTotal: Number(r.total) || 30,
+            replacedAttempt: replacedAttempt
+          },
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        reactivateModal.classList.add("hidden");
+        showToast(`⏱️ تم تمديد الوقت لـ «${r.studentName}» (+${mins} دقيقة) — أول ما يدخل هيستكمل من حيث توقف!`, "success", 5200);
+      } catch (err) {
+        showToast("⚠️ تعذر تفعيل تمديد الوقت: " + err.message, "error");
+      }
+    }
+
+    async function cancelTimeExtensionForStudent() {
+      if (!db || !reactivateTarget) return;
+      const r = reactivateTarget;
+      const docId = `${r.examId}__${r.studentKey || r._docId}`;
+      try {
+        const ext = r.timeExtension || {};
+        const patch = {
+          timeExtension: { ...ext, active: false, cancelledAtMs: Date.now() },
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (ext.replacedAttempt) {
+          const hist = getAttemptsHistory(r).slice();
+          hist.push(ext.replacedAttempt);
+          patch.attemptsHistory = hist;
+          patch.attemptsUsed = hist.length;
+          patch.status = "completed";
+        }
+        await db.collection(COLS.submissions).doc(docId).set(patch, { merge: true });
+        reactivateModal.classList.add("hidden");
+        showToast("✕ تم إلغاء تمديد الوقت بنجاح.", "info");
+      } catch (err) {
+        showToast("⚠️ تعذر إلغاء التمديد: " + err.message, "error");
+      }
+    }
+
+    document.getElementById("reactGrantExtBtn").addEventListener("click", applyTimeExtensionForStudent);
+    document.getElementById("reactCancelExtBtn").addEventListener("click", cancelTimeExtensionForStudent);
 
     // Portfolio View
     function buildStudentPortfolios() {
@@ -18822,6 +19226,91 @@
         if (openModals.length) openModals[openModals.length - 1].classList.add("hidden");
       }
     });
+
+
+    // ================= V23 VERSION BADGE, DASHBOARD DARK MODE & COLLAPSIBLE NAV =================
+    const DASH_VERSION = "v23";
+    function initV23VersionBadge() {
+      const pill = document.getElementById("dashVersionPill");
+      if (!pill) return;
+      const cfgVer = String((CFG && CFG.runtimeVersion) || window.FAYROZ_RUNTIME_VERSION || "").trim();
+      if (cfgVer === DASH_VERSION) {
+        pill.textContent = `${DASH_VERSION} • محدّث ✓`;
+        pill.className = "ver-pill";
+        pill.title = `لوحة التحكم (${DASH_VERSION}) ومحرك الامتحانات (${cfgVer}) متطابقان ومحدّثان`;
+      } else {
+        pill.textContent = `⚠️ لوحة ${DASH_VERSION} / محرك ${cfgVer || "قديم"}`;
+        pill.className = "ver-pill warn";
+        pill.title = "اضغط لإعادة تحميل الصفحة وتحديث ملف exam-config.js من الكاش";
+      }
+      pill.addEventListener("click", () => {
+        if (cfgVer !== DASH_VERSION) {
+          const u = new URL(window.location.href);
+          u.searchParams.set("r", String(Date.now()));
+          window.location.href = u.toString();
+        } else {
+          showToast(`✅ المنظومة تعمل بأحدث إصدار (${DASH_VERSION}) — اللوحة ومحرك الامتحانات متطابقان تماماً!`, "success");
+        }
+      });
+    }
+
+    let dashDarkEnabled = localStorage.getItem("fayroz_dash_dark_v1") === "1";
+    function applyDashDarkMode() {
+      document.body.classList.toggle("dash-dark", dashDarkEnabled);
+      const topBtn = document.getElementById("dashDarkToggleBtn");
+      if (topBtn) {
+        topBtn.textContent = dashDarkEnabled ? "☀️" : "🌙";
+        topBtn.title = dashDarkEnabled ? "التبديل للوضع النهاري" : "التبديل للوضع الليلي";
+      }
+      const mPill = document.getElementById("dashDarkStatePill");
+      if (mPill) {
+        mPill.textContent = dashDarkEnabled ? "ليلي 🌙" : "نهاري ☀️";
+        mPill.className = "badge " + (dashDarkEnabled ? "b-done" : "b-soft");
+      }
+    }
+    function toggleDashDarkMode() {
+      dashDarkEnabled = !dashDarkEnabled;
+      try { localStorage.setItem("fayroz_dash_dark_v1", dashDarkEnabled ? "1" : "0"); } catch (e) {}
+      applyDashDarkMode();
+    }
+    const hdrDarkBtn = document.getElementById("dashDarkToggleBtn");
+    if (hdrDarkBtn) hdrDarkBtn.addEventListener("click", toggleDashDarkMode);
+    const menuDarkBtn = document.getElementById("toggleDashDarkMenuBtn");
+    if (menuDarkBtn) menuDarkBtn.addEventListener("click", () => { toggleDashDarkMode(); closeAllDropdowns(); });
+    applyDashDarkMode();
+
+    let navCardCollapsed = localStorage.getItem("fayroz_nav_collapsed_v1") === "1";
+    function applyNavCollapseState() {
+      const sec = document.getElementById("navCardSection");
+      const body = document.getElementById("navBodyWrap");
+      const btn = document.getElementById("navCollapseBtn");
+      if (!sec || !body || !btn) return;
+      sec.classList.toggle("is-collapsed", navCardCollapsed);
+      body.classList.toggle("hidden", navCardCollapsed);
+      btn.textContent = navCardCollapsed ? "▼ تغيير الامتحان" : "▲ طيّ";
+    }
+    function updateNavSummaryBar(selectedEx) {
+      const el = document.getElementById("navSummaryText");
+      if (!el) return;
+      const gName = (GRADES_MAP[activeGradeId] && (GRADES_MAP[activeGradeId].shortName || GRADES_MAP[activeGradeId].name)) || activeGradeId || "";
+      const grpTxt = activeGroup && activeGroup !== "all" ? ` • ${activeGroup}` : "";
+      if (selectedEx) {
+        const uId = classifyExamTermAndUnit(selectedEx, activeGradeId).unitId || "";
+        el.textContent = `${gName}${uId ? ` (${uId})` : ""} • ${selectedEx.examTitle || selectedEx.examId}${grpTxt}`;
+      } else {
+        el.textContent = `${gName}${activeUnit ? ` (${activeUnit})` : ""}${grpTxt} • اختر اختباراً`;
+      }
+    }
+    const navHeadEl = document.getElementById("navCollapseHead");
+    if (navHeadEl) {
+      navHeadEl.addEventListener("click", () => {
+        navCardCollapsed = !navCardCollapsed;
+        try { localStorage.setItem("fayroz_nav_collapsed_v1", navCardCollapsed ? "1" : "0"); } catch (e) {}
+        applyNavCollapseState();
+      });
+    }
+    applyNavCollapseState();
+    initV23VersionBadge();
 
   </script>
 </body>
