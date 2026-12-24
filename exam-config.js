@@ -145,7 +145,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v21";
+  var FZ_RUNTIME_VERSION = "v22";
 
   // التقاط فوري ومتزامن لبارامترات الرابط داخل <head> قبل أن يمسحها ملف الامتحان عند reset=fayroz
   var EARLY_LAUNCH = (function captureEarlyLaunchSync() {
@@ -2034,11 +2034,65 @@ window.FAYROZ_EXAM_CONFIG = {
         var codeKey = normCodeKey(enteredCodeRaw);
         if (enteredName.length < 3 || codeKey.length < 1) return;
 
-        // 2) حارس قفل الجهاز على طالب واحد في نفس الامتحان (يمنع إعادة الدخول باسم أخ وهمي!)
+        function isStudentUnlockedByTeacher(sKeyVal, sNameVal, lockCreatedAtMs) {
+          var bd = runtimeState.blockedDevicesDoc;
+          if (!bd || !bd.unlockedStudents || typeof bd.unlockedStudents !== "object") return false;
+          var byKey = sKeyVal ? bd.unlockedStudents["KEY_" + sKeyVal] : null;
+          var byName = sNameVal ? bd.unlockedStudents[hashNormStudentName(sNameVal)] : null;
+          var rec = byKey || byName;
+          if (!rec) return false;
+          if (rec.examId && rec.examId !== "all" && rec.examId !== examId) return false;
+          var uTs = Number(rec.unlockedAtMs) || 0;
+          return uTs > (Number(lockCreatedAtMs) || 0);
+        }
+
+        // 2) حارس قفل الجهاز على طالب واحد في نفس الامتحان (يمنع إعادة الدخول باسم أخ وهمي أو بتغيير الرقم/الكود!)
         var devLock = getDeviceLockForThisExam();
         var sibPass = getApprovedSiblingPass();
         if (runtimeState.deviceLockEnabled && devLock) {
-          var samePerson = (devLock.studentKey && devLock.studentKey === codeKey) || namesLikelySameStudent(enteredName, devLock.studentName);
+          var sameCodeLocal = !!(devLock.studentKey && devLock.studentKey === codeKey);
+          var sameNameLocal = namesLikelySameStudent(enteredName, devLock.studentName);
+          if (sameNameLocal && devLock.studentKey && !sameCodeLocal) {
+            var isUnlockedLocal = isStudentUnlockedByTeacher(devLock.studentKey, enteredName, devLock.lockedAtMs) ||
+                                  isStudentUnlockedByTeacher(codeKey, enteredName, devLock.lockedAtMs);
+            if (!isUnlockedLocal) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              inputs.codeEl.classList.add("fz-code-error-ring");
+              playWarningBeep();
+              if (examId && typeof firebase !== "undefined" && firebase.apps.length) {
+                try {
+                  var fdbLoc = firebase.firestore();
+                  resolveDetailedDeviceModelAsync(function (devLoc) {
+                    var tStrLoc = new Date().toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+                    fdbLoc.collection(cols.submissions).doc(examId + "__" + devLock.studentKey).set({
+                      duplicateCodeAttempts: firebase.firestore.FieldValue.arrayUnion({
+                        enteredName: enteredName + " (حاول تغيير الرقم/الكود إلى: " + enteredCodeRaw + " على نفس الجهاز)",
+                        deviceModel: devLoc.deviceModel,
+                        deviceId: devLoc.deviceId,
+                        deviceFingerprint: devLoc.deviceFingerprint || "",
+                        timeStr: tStrLoc
+                      })
+                    }, { merge: true }).catch(function () {});
+                  });
+                } catch (exLocLog) {}
+              }
+              showAlertModal(
+                "🚫 ممنوع تغيير الرقم أو الكود لإعادة الامتحان!",
+                "لقد دخلت هذا الاختبار بالفعل من هذا الجهاز باسم (<strong>" + escapeSafe(devLock.studentName || enteredName) + "</strong>) بالكود/الرقم السابق (<strong>" + escapeSafe(devLock.studentKey) + "</strong>).<br/><br/>" +
+                "🛡️ <strong>لا يُسمح بتغيير رقم الموبايل أو الكود للحصول على محاولة جديدة!</strong><br/>اكتب رقمك السابق لعرض نتيجتك، أو اطلب من الأستاذ <strong>«تنشيط محاولة إضافية»</strong> من لوحة التحكم.",
+                "↩️ استرجاع رقمي السابق",
+                true,
+                function () {
+                  inputs.codeEl.value = devLock.studentKey;
+                  inputs.codeEl.classList.remove("fz-code-error-ring");
+                  inputs.codeEl.focus();
+                }
+              );
+              return;
+            }
+          }
+          var samePerson = sameCodeLocal || sameNameLocal;
           if (!samePerson) {
             var passValid = sibPass && (!sibPass.lockName || namesLikelySameStudent(enteredName, sibPass.studentName));
             if (!passValid) {
@@ -2185,18 +2239,6 @@ window.FAYROZ_EXAM_CONFIG = {
           dupCheckSettled = true;
           proceedNormally();
         }, 3200);
-        function isStudentUnlockedByTeacher(sKeyVal, sNameVal, lockCreatedAtMs) {
-          var bd = runtimeState.blockedDevicesDoc;
-          if (!bd || !bd.unlockedStudents || typeof bd.unlockedStudents !== "object") return false;
-          var byKey = sKeyVal ? bd.unlockedStudents["KEY_" + sKeyVal] : null;
-          var byName = sNameVal ? bd.unlockedStudents[hashNormStudentName(sNameVal)] : null;
-          var rec = byKey || byName;
-          if (!rec) return false;
-          if (rec.examId && rec.examId !== "all" && rec.examId !== examId) return false;
-          var uTs = Number(rec.unlockedAtMs) || 0;
-          return uTs > (Number(lockCreatedAtMs) || 0);
-        }
-
         function checkNameLockThenProceed() {
           if (!runtimeState.deviceLockEnabled || !examId || enteredName.length < 4) {
             if (dupCheckSettled) return;
@@ -2213,7 +2255,50 @@ window.FAYROZ_EXAM_CONFIG = {
               var curDev = getOrCreateDeviceInfo();
               var sameDev = (nd.deviceId && nd.deviceId === curDev.deviceId) ||
                             (nd.deviceFingerprint && curDev.deviceFingerprint && nd.deviceFingerprint === curDev.deviceFingerprint);
-              var isUnlocked = (nd.unlocked === true) || isStudentUnlockedByTeacher(codeKey, enteredName, nd.createdAtMs);
+              var isUnlocked = (nd.unlocked === true) ||
+                               isStudentUnlockedByTeacher(codeKey, enteredName, nd.createdAtMs) ||
+                               (nd.studentKey ? isStudentUnlockedByTeacher(nd.studentKey, enteredName, nd.createdAtMs) : false);
+              var sameCodeCloud = !!(nd.studentKey && normCodeKey(nd.studentKey) === codeKey);
+              var changedCodeSameName = !!(nd.studentKey && !sameCodeCloud);
+
+              // أ) منع تغيير الكود أو رقم الموبايل لنفس الاسم (سواء من نفس الهاتف أو متصفح خفي أو متصفح آخر أو هاتف آخر)
+              if (changedCodeSameName && !isUnlocked) {
+                dupCheckSettled = true;
+                clearTimeout(dupTimeoutId);
+                try {
+                  resolveDetailedDeviceModelAsync(function (dev2) {
+                    var tStr2 = new Date().toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+                    fdb.collection(cols.submissions).doc(examId + "__" + nd.studentKey).set({
+                      duplicateCodeAttempts: firebase.firestore.FieldValue.arrayUnion({
+                        enteredName: enteredName + " (حاول تغيير الرقم/الكود إلى: " + enteredCodeRaw + (sameDev ? " — نفس الجهاز/متصفح آخر" : " — جهاز آخر") + ")",
+                        deviceModel: dev2.deviceModel,
+                        deviceId: dev2.deviceId,
+                        deviceFingerprint: dev2.deviceFingerprint || "",
+                        timeStr: tStr2
+                      })
+                    }, { merge: true }).catch(function () {});
+                  });
+                } catch (exLog) {}
+                startBtn.disabled = false;
+                startBtn.textContent = origText;
+                inputs.codeEl.classList.add("fz-code-error-ring");
+                playWarningBeep();
+                showAlertModal(
+                  "🚫 ممنوع تغيير الرقم أو الكود لإعادة الامتحان!",
+                  "تم تسجيل دخولك لهذا الاختبار بالفعل باسم (<strong>" + escapeSafe(nd.studentName || enteredName) + "</strong>) باستخدام الكود/الرقم السابق (<strong>" + escapeSafe(nd.studentKey) + "</strong>).<br/><br/>" +
+                  "🛡️ <strong>لا يُسمح بإعادة الاختبار عبر تغيير رقم الموبايل أو المتصفح!</strong><br/>اكتب رقمك السابق لعرض نتيجتك، أو اطلب من الأستاذ <strong>«تنشيط محاولة إضافية»</strong>.",
+                  "↩️ استرجاع رقمي السابق",
+                  true,
+                  function () {
+                    inputs.codeEl.value = nd.studentKey;
+                    inputs.codeEl.classList.remove("fz-code-error-ring");
+                    inputs.codeEl.focus();
+                  }
+                );
+                return;
+              }
+
+              // ب) منع الدخول لنفس الاسم من جهاز ثانٍ مختلف
               if (!sameDev && !isUnlocked && nd.deviceId) {
                 dupCheckSettled = true;
                 clearTimeout(dupTimeoutId);

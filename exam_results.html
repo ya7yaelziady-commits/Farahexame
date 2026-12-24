@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=21"></script>
+  <script src="exam-config.js?v=22"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -5477,7 +5477,7 @@
         <div class="cp-box" style="gap:6px; background:#f8fafc;">
           <input type="text" id="slLabelInput" class="input" style="font-size:0.81rem; padding:6px 10px;" placeholder="🏷️ اسم مميّز للرابط (اختياري، مثل: جروب بنات السبت أو إعادة أحمد)..." />
           <label class="chk-row" style="margin:0; background:#ecfdf5; border-color:#86efac; color:#166534;">
-            <input type="checkbox" id="slRequireSmartOnlyChk" checked />
+            <input type="checkbox" id="slRequireSmartOnlyChk" />
             <span>🔒 <strong>منع نسخ الرابط المباشر من المتصفح</strong> (الدخول بالرابط الذكي فقط)</span>
           </label>
           <label class="chk-row" style="margin:0; background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">
@@ -7409,7 +7409,7 @@
         const qBadge = document.getElementById("quickStatusBadge");
         qBadge.className = "badge " + st.cls;
         const pVisTxt = (selectedEx.portalVisibility && selectedEx.portalVisibility !== "hidden") ? " • 🏫 على البوابة" : "";
-        qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}${pVisTxt}`;
+        qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}${pVisTxt}${selectedEx.requireSmartLink === true ? " • 🔒 رابط ذكي فقط" : ""}`;
         qBadge.classList.remove("hidden");
         quickBar.classList.remove("hidden");
         if (examControlModal.classList.contains("hidden")) {
@@ -7627,11 +7627,32 @@
     });
     document.getElementById("closeExamControlBtn").addEventListener("click", () => examControlModal.classList.add("hidden"));
 
+    async function copyNormalExamLinkSmart(ex, href) {
+      if (!href) return;
+      if (ex && ex.requireSmartLink === true) {
+        const unlockNow = await showConfirm({
+          title: "🔒 تنبيه: الامتحان مقفول على الرابط الذكي فقط!",
+          message: "هذا الامتحان مفعّل عليه حالياً خيار «الدخول بالرابط الذكي فقط». لو أرسلت الرابط العادي للطلبة ستظهر لهم رسالة أنه يتطلب رابطاً ذكياً.\n\nهل تريد فتح الدخول بالرابط العادي تلقائياً الآن ونسخه للطلبة؟",
+          confirmText: "🔓 افتح الرابط العادي وانسخه",
+          icon: "🔓"
+        });
+        if (unlockNow) {
+          await updateSelectedExamCatalog({ requireSmartLink: false }, "");
+          const rslChkNow = document.getElementById("cpRequireSmartLinkChk");
+          if (rslChkNow) rslChkNow.checked = false;
+          navigator.clipboard.writeText(href).then(() => showToast("🔓 تم فتح الدخول بالرابط العادي ونسخه بنجاح!", "success", 4000)).catch(() => showToast("🔓 تم فتح الرابط العادي (تعذر النسخ التلقائي)", "warn"));
+        } else {
+          navigator.clipboard.writeText(href).then(() => showToast("⚠️ تم نسخ الرابط العادي (لكن القفل الذكي ما زال مفعّلاً!)", "warn", 4200)).catch(() => {});
+        }
+        return;
+      }
+      navigator.clipboard.writeText(href).then(() => showToast("📋 تم نسخ رابط الاختبار العادي بنجاح!", "success")).catch(() => showToast("تعذر النسخ التلقائي", "error"));
+    }
+
     document.getElementById("quickCopyLinkBtn").addEventListener("click", () => {
       const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
       const href = resolveExamHref(ex);
-      if (!href) return;
-      navigator.clipboard.writeText(href).then(() => showToast("📋 تم نسخ رابط الاختبار بنجاح!", "success")).catch(() => showToast("تعذر النسخ التلقائي", "error"));
+      copyNormalExamLinkSmart(ex, href);
     });
 
     async function updateSelectedExamCatalog(fields, msg) {
@@ -9714,8 +9735,8 @@
 
     document.getElementById("copyExamLinkBtn").addEventListener("click", () => {
       const link = document.getElementById("openExamLink").getAttribute("data-clean-url") || "";
-      if (!link) return;
-      navigator.clipboard.writeText(link).then(() => showToast("📋 تم نسخ رابط الطلاب بنجاح!", "success"));
+      const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
+      copyNormalExamLinkSmart(ex, link);
     });
 
     ["searchInput", "statusFilter", "tierFilter", "sortSelect"].forEach((id) => {
@@ -16436,6 +16457,8 @@
       document.getElementById("slLatestGeneratedBox").classList.add("hidden");
       document.getElementById("slLabelInput").value = "";
       document.getElementById("slOneCustomMsgInput").value = "";
+      const slReqOnlyEl = document.getElementById("slRequireSmartOnlyChk");
+      if (slReqOnlyEl) slReqOnlyEl.checked = (ex.requireSmartLink === true);
       populateSlGroupSelect(ex);
       updateSlExpPreview();
       syncSlDefaultsForm();
@@ -16845,12 +16868,10 @@
 
         const batch = db.batch();
         batch.set(db.collection(COLS.settings).doc("smart_link_" + code), docObj);
-        if (requireSmartOnly) {
-          batch.set(db.collection(COLS.catalog).doc(ex.examId), {
-            requireSmartLink: true,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-        }
+        batch.set(db.collection(COLS.catalog).doc(ex.examId), {
+          requireSmartLink: !!requireSmartOnly,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
         await batch.commit();
 
         slLatestCreatedObj = docObj;
