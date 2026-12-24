@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الامتحان الشامل — علوم الصف السادس الابتدائي | الفيروز في العلوم والكيمياء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../exam-config.js?v=21"></script>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-light: #e0f2fe;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f1f5f9 300px, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 44px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* HERO HEADER */
+    .hero {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0f766e 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "🔬";
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 3.4rem;
+      opacity: 0.14;
+      pointer-events: none;
+    }
+    .hero-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 3px solid #fef08a;
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-brand {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 2px 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .hero h1 { font-size: 1.15rem; font-weight: 900; line-height: 1.4; }
+    .hero-teacher { font-size: 0.82rem; font-weight: 700; opacity: 0.93; margin-top: 2px; }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px 16px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.055);
+      margin-bottom: 14px;
+    }
+
+    /* START SCREEN */
+    .grade-banner {
+      background: linear-gradient(135deg, #f0f9ff, #ecfdf5);
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      padding: 10px 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0c4a6e;
+    }
+    .grade-pill {
+      background: #0284c7;
+      color: #fff;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) { .meta-grid { grid-template-columns: 1fr; } }
+    .meta-item {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .meta-item .k { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .meta-item .v { font-size: 0.96rem; color: var(--primary-dark); font-weight: 900; margin-top: 2px; }
+
+    .rules-box {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .rules-box h3 { font-size: 0.92rem; font-weight: 900; color: #92400e; margin-bottom: 6px; }
+    .rules-box ul { padding-right: 18px; font-size: 0.83rem; font-weight: 700; color: #78350f; line-height: 1.75; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .field-lbl { display: block; font-size: 0.83rem; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: 0.16s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14); }
+
+    .error-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.16s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #0f766e); color: #fff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.95); }
+    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; }
+    .btn-amber { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+    .btn-outline { background: #fff; color: #1e293b; border: 1.5px solid var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: #f8fafc; }
+    .btn-full { width: 100%; }
+
+    /* EXAM TOP STATUS BAR */
+    .exam-topbar {
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #bae6fd;
+      border-radius: 16px;
+      padding: 10px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+    .exam-topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .q-counter {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      color: #fef08a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      direction: ltr;
+    }
+    .timer-pill.urgent {
+      background: #dc2626;
+      color: #fff;
+      animation: pulseRed 1s infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #0f766e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* QUESTION CARD */
+    .q-head-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .lesson-tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.77rem;
+      font-weight: 900;
+    }
+    .type-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+    .type-tag.tf { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.75;
+      margin-bottom: 14px;
+    }
+    .options-grid { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      width: 100%;
+      text-align: right;
+      background: #f8fafc;
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: #f0f9ff; }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.16);
+    }
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* NAV ROW & QUESTION MAP */
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .nav-row .btn { flex: 1; min-width: 110px; padding: 11px 14px; }
+    .qmap-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--border-strong);
+    }
+    .qmap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .qmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 5px;
+    }
+    .qmap-dot {
+      height: 34px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .qmap-dot.answered { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .qmap-dot.current { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 8px rgba(2, 132, 199, 0.3); }
+
+    /* RESULT SCREEN */
+    .score-hero {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 2px solid #99f6e4;
+      margin-bottom: 14px;
+    }
+    .score-big {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.2;
+      margin: 6px 0;
+    }
+    .grade-badge-lg {
+      display: inline-block;
+      background: #0f766e;
+      color: #fff;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+    .res-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 500px) { .res-stats-grid { grid-template-columns: 1fr; } }
+    .res-stat {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 9px;
+      text-align: center;
+    }
+    .res-stat .k { font-size: 0.73rem; color: var(--muted); font-weight: 700; }
+    .res-stat .v { font-size: 0.96rem; color: #0f172a; font-weight: 900; }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) { .breakdown-grid { grid-template-columns: 1fr; } }
+    .bd-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+    }
+    .bd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .bd-bar { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bd-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #16a34a); border-radius: 999px; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .action-row .btn { flex: 1; min-width: 180px; }
+
+    /* REVIEW LIST */
+    .review-wrap { margin-top: 14px; border-top: 1.5px dashed var(--border-strong); padding-top: 12px; }
+    .review-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rev-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .rev-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .rev-item {
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+    }
+    .rev-item.ok { background: #f0fdf4; border-color: #86efac; }
+    .rev-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .rev-q { font-size: 0.89rem; font-weight: 900; margin-bottom: 5px; }
+    .rev-a { font-size: 0.82rem; font-weight: 800; margin-top: 3px; }
+
+    /* CUSTOM CONFIRM MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 22px;
+      max-width: 420px;
+      width: 100%;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.3);
+      border: 2px solid #bae6fd;
+    }
+    .modal-box h3 { font-size: 1.08rem; font-weight: 900; color: #0f172a; margin-bottom: 7px; }
+    .modal-box p { font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 16px; line-height: 1.65; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* OCCASION BANNER */
+    .occasion-banner-wrap { margin-bottom: 12px; text-align: center; }
+    .occasion-banner-wrap img { max-width: 100%; max-height: 170px; border-radius: 16px; object-fit: cover; border: 2px solid #fde68a; }
+
+    /* CLOSED SCREEN */
+    .closed-card { text-align: center; padding: 30px 20px; }
+    .closed-ico { font-size: 3rem; margin-bottom: 10px; }
+
+    body.fz-dark .exam-topbar { background: rgba(30, 41, 59, 0.96) !important; border-color: #475569 !important; }
+    body.fz-dark .opt-btn { background: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    body.fz-dark .opt-btn.selected { background: #0c4a6e !important; border-color: #38bdf8 !important; color: #fff !important; }
+    body.fz-dark .meta-item, body.fz-dark .res-stat, body.fz-dark .bd-card, body.fz-dark .score-hero { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    body.fz-dark .qmap-dot { background: #0f172a; color: #cbd5e1; border-color: #475569; }
+    body.fz-dark .qmap-dot.answered { background: #14532d; color: #dcfce7; border-color: #22c55e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HERO HEADER -->
+    <header class="hero">
+      <div id="heroAvatarWrap" class="hero-avatar">👨‍🏫</div>
+      <div class="hero-info">
+        <div id="heroBrandEl" class="hero-brand">الفيروز في العلوم والكيمياء</div>
+        <h1 id="heroSubtitleEl">الامتحان الشامل التفاعلي — علوم الصف السادس الابتدائي (بنك 300 سؤال)</h1>
+        <div id="heroTeacherEl" class="hero-teacher">إعداد: الأستاذ يحيى علي الزيادي • 01004999884</div>
+      </div>
+    </header>
+
+    <div id="occasionBannerWrap" class="occasion-banner-wrap hidden">
+      <img id="occasionBannerImg" alt="تهنئة" />
+    </div>
+
+    <!-- CLOSED / SCHEDULED SCREEN -->
+    <section id="closedScreen" class="card closed-card hidden">
+      <div id="closedIcon" class="closed-ico">🔒</div>
+      <h2 id="closedTitle" style="color:#b91c1c; font-weight:900; margin-bottom:8px;">الاختبار مغلق حالياً</h2>
+      <p id="closedDesc" style="color:#475569; font-weight:700; font-size:0.92rem; margin-bottom:16px;">تم إغلاق هذا الاختبار من قِبل المعلم. تواصل مع الأستاذ لمعرفة موعد الفتح القادم.</p>
+      <a id="closedWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 تواصل مع الأستاذ عبر واتساب</a>
+    </section>
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card">
+      <div id="autoGradeBox" class="grade-banner">
+        <span>🎓 الصف السادس الابتدائي — المنهج المطور (10 فصول كاملة)</span>
+        <span class="grade-pill">SH1 • الشامل</span>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="k">📝 عدد الأسئلة</div>
+          <div id="metaCount" class="v">40 سؤالاً (30 اختر + 10 صح وخطأ)</div>
+        </div>
+        <div class="meta-item">
+          <div class="k">⏱️ الزمن المحدد</div>
+          <div id="metaTime" class="v">45 دقيقة</div>
+        </div>
+        <div class="meta-item">
+          <div class="k">🎲 نظام الأسئلة</div>
+          <div id="metaBank" class="v">متغير تلقائياً من بنك 300 سؤال</div>
+        </div>
+      </div>
+
+      <p id="startInstructionText" style="font-size:0.87rem; font-weight:800; color:#334155; margin-bottom:10px;">
+        اختر مجموعتك وأدخل اسمك ثلاثياً وكودك (أو رقم الموبايل) لبدء نسخة جديدة ومخصصة لك من الاختبار الشامل.
+      </p>
+
+      <div class="rules-box">
+        <h3>⚠️ تعليمات هامة قبل الدخول:</h3>
+        <ul>
+          <li>يتم سحب <strong>40 سؤالاً متوازناً</strong> تلقائياً لكل طالب (3 أسئلة اختر + 1 صح وخطأ من كل فصل من الفصول العشرة) بنموذج جديد لا يتكرر.</li>
+          <li>درجة الامتحان من <strong>40 درجة</strong> (درجة لكل سؤال)، ويتم التصحيح وتسجيل النتيجة تلقائياً في لوحة الأستاذ.</li>
+          <li>ممنوع الخروج من صفحة الاختبار أو تقسيم الشاشة أو محاولة نسخ الأسئلة حتى لا يُغلق الامتحان تلقائياً.</li>
+          <li>تأكد من مراجعة جميع إجاباتك قبل الضغط على زر «تسليم الاختبار».</li>
+        </ul>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="studentGroup" class="field-lbl">👥 اختر مجموعتك:</label>
+          <select id="studentGroup" class="input">
+            <option value="">— اختر مجموعتك —</option>
+            <option value="أولاد">أولاد</option>
+            <option value="بنات">بنات</option>
+          </select>
+        </div>
+
+        <div id="manualGroupWrap" class="hidden">
+          <label for="manualGroupInput" class="field-lbl">✏️ اكتب اسم مجموعتك:</label>
+          <input type="text" id="manualGroupInput" class="input" placeholder="اكتب اسم المجموعة..." />
+        </div>
+
+        <div>
+          <label for="studentName" class="field-lbl">👤 اسم الطالب ثلاثياً:</label>
+          <input type="text" id="studentName" class="input" placeholder="مثال: أحمد محمد علي" autocomplete="name" />
+        </div>
+
+        <div>
+          <label for="studentPhone" class="field-lbl">🆔 كود الطالب أو رقم الموبايل:</label>
+          <input type="text" id="studentPhone" class="input" dir="ltr" style="text-align:right;" placeholder="أدخل الكود أو رقم الموبايل..." />
+        </div>
+      </div>
+
+      <div id="startError" class="error-box hidden"></div>
+      <button id="startBtn" type="button" class="btn btn-primary btn-full">🚀 ابدأ الاختبار الشامل الآن</button>
+    </section>
+
+    <!-- EXAM SCREEN -->
+    <section id="examScreen" class="hidden">
+      <div class="exam-topbar">
+        <div class="exam-topbar-row">
+          <span id="qCounter" class="q-counter">السؤال 1 من 40</span>
+          <span id="answeredBadge" style="font-size:0.8rem; font-weight:800; color:#475569;">تم حل: 0 / 40</span>
+          <span id="timerDisplay" class="timer-pill">⏱️ 45:00</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="q-head-badges">
+          <span id="qLessonTag" class="lesson-tag">الفصل الأول</span>
+          <span id="qTypeTag" class="type-tag">اختر الإجابة الصحيحة</span>
+        </div>
+        <div id="questionText" class="question-text"></div>
+        <div id="optionsContainer" class="options-grid"></div>
+
+        <div class="nav-row">
+          <button id="prevBtn" type="button" class="btn btn-outline">→ السابق</button>
+          <button id="nextBtn" type="button" class="btn btn-primary">التالي ←</button>
+          <button id="submitBtn" type="button" class="btn btn-success hidden">✅ تسليم الاختبار</button>
+        </div>
+
+        <div id="qMapWrap" class="qmap-wrap">
+          <div class="qmap-head">
+            <span>🧭 خريطة الأسئلة السريعة (اضغط للانتقال):</span>
+            <button id="toggleMapBtn" type="button" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:2px 9px;font-family:inherit;font-size:0.75rem;font-weight:800;cursor:pointer;">إخفاء / إظهار</button>
+          </div>
+          <div id="qMapGrid" class="qmap-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card hidden">
+      <div class="score-hero">
+        <div style="font-size:0.9rem; font-weight:800; color:#0f766e;">🎉 أحسنت! تم تسليم الاختبار بنجاح</div>
+        <div id="resStudentName" style="font-size:1.1rem; font-weight:900; color:#0f172a; margin-top:4px;"></div>
+        <div id="finalScore" class="score-big">0 / 40</div>
+        <div id="finalPct" style="font-size:1.05rem; font-weight:900; color:#0369a1;">0%</div>
+        <div id="finalGradeBadge" class="grade-badge-lg">—</div>
+      </div>
+
+      <div class="res-stats-grid">
+        <div class="res-stat">
+          <div class="k">✅ الإجابات الصحيحة</div>
+          <div id="resCorrectCnt" class="v" style="color:#16a34a;">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="k">❌ الأخطاء</div>
+          <div id="resWrongCnt" class="v" style="color:#dc2626;">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="k">⏱️ الزمن المستغرق</div>
+          <div id="resTimeSpent" class="v">—</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.88rem; font-weight:900; color:#0f172a; margin-bottom:8px;">📊 تحليل مستواك في فصول المنهج العشرة:</div>
+      <div id="breakdownGrid" class="breakdown-grid"></div>
+
+      <div class="action-row">
+        <button id="certBtn" type="button" class="btn btn-amber">🏅 تحميل شهادة التقدير HD</button>
+        <a id="waTeacherBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 تأكيد التسليم للأستاذ واتساب</a>
+        <button id="retryExamBtn" type="button" class="btn btn-primary hidden">🔄 محاولة جديدة بأسئلة جديدة</button>
+      </div>
+
+      <div id="reviewNoticeBox" class="hidden" style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:13px; padding:10px 12px; text-align:center; font-size:0.83rem; font-weight:800; color:#475569; margin-top:10px;">
+        🔒 مراجعة نموذج الإجابة مخفية حالياً بإعدادات المعلم، وستظهر لك فور تفعيلها من لوحة التحكم.
+      </div>
+
+      <div id="reviewWrap" class="review-wrap hidden">
+        <div style="font-size:0.92rem; font-weight:900; color:#0f172a; margin-bottom:8px;">📝 مراجعة إجاباتك التفصيلية:</div>
+        <div class="review-pills">
+          <button type="button" id="revAllBtn" class="rev-pill active">الكل (40)</button>
+          <button type="button" id="revWrongBtn" class="rev-pill">الأخطاء فقط</button>
+        </div>
+        <div id="reviewList"></div>
+      </div>
+
+      <canvas id="certCanvas" width="1200" height="850" class="hidden"></canvas>
+    </section>
+  </div>
+
+  <!-- CUSTOM SUBMIT CONFIRM MODAL (ZERO alert/confirm) -->
+  <div id="confirmSubmitModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="font-size:2.3rem; margin-bottom:6px;">📋</div>
+      <h3>تأكيد تسليم الاختبار</h3>
+      <p id="confirmSubmitMsg">هل أنت متأكد من إنهاء وتسليم الاختبار الآن؟</p>
+      <div class="modal-btns">
+        <button id="confirmSubmitYesBtn" type="button" class="btn btn-success">✅ نعم، تسليم</button>
+        <button id="confirmSubmitNoBtn" type="button" class="btn btn-outline">↩️ رجوع للمراجعة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EXAM METADATA & 300-QUESTION BANK (GLOBAL FOR exam-config.js v21)
+    // =========================================================================
+    var EXAM_META = {
+      examId: "prim6_sh1_exam1",
+      stageId: "primary",
+      gradeId: "prim6",
+      gradeName: "الصف السادس الابتدائي",
+      termId: "term1",
+      termName: "الترم الأول",
+      unitId: "SH1",
+      unitName: "SH1 • شامل الترم الأول (10 فصول)",
+      examTitle: "الامتحان الشامل التفاعلي — علوم الصف السادس الابتدائي (بنك 300 سؤال)",
+      filePath: "Prim6/Sh1/exam1.html",
+      fileName: "exam1.html",
+      defaultDurationMinutes: 45,
+      defaultMaxAttempts: 1,
+      drawMcqPerChapter: 3,
+      drawTfPerChapter: 1,
+      drawTotalQuestions: 40
+    };
+
+    var RAW_QUESTIONS = [{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"ما الغاز الموجود في الهواء الجوي والذي يساعد على اشتعال الأشياء؟","options":["الأكسجين","النيتروجين","ثاني أكسيد الكربون","بخار الماء"],"correct":0,"maxScore":1,"id":1},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"تبلغ نسبة غاز الأكسجين في الهواء الجوي تقريباً ..........","options":["21%","78%","1%","50%"],"correct":0,"maxScore":1,"id":2},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"أي الغازات التالية يمثل النسبة الأكبر من مكونات الهواء الجوي (حوالي 78%)؟","options":["النيتروجين","الأكسجين","ثاني أكسيد الكربون","الهيدروجين"],"correct":0,"maxScore":1,"id":3},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لشمعة مشتعلة عند تغطيتها تماماً ببرطمان زجاجي مغلق من أعلى وأسفل؟","options":["تنطفئ بعد فترة قصيرة","يزداد توهجها باستمرار","تظل مشتعلة إلى الأبد","يتحول لون لهبها إلى الأزرق وتكبر"],"correct":0,"maxScore":1,"id":4},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"لكي تستمر الشمعة في الاشتعال داخل مدخنة زجاجية، يلزم وجود ..........","options":["فتحة سفلية لدخول الهواء الجديد وفتحة علوية لخروج الهواء الساخن","غطاء محكم من أعلى فقط","إغلاق الفتحة السفلية تماماً","وضعها داخل ماء بارد"],"correct":0,"maxScore":1,"id":5},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"عند تقريب عود بخور مشتعل من الفتحة السفلية لبرطمان به شمعة مشتعلة ومفتوح من أعلى وأسفل، فإن الدخان ..........","options":["يدخل من الفتحة السفلية ويصعد لأعلى","يهبط لأسفل نحو الأرض","يتوقف في مكانه ولا يتحرك","ينطفئ فوراً عند اقترابه من الزجاج"],"correct":0,"maxScore":1,"id":6},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"أي مما يلي يُعد من الشروط الأساسية لاستمرار عملية الاحتراق؟","options":["تجدد الهواء المحتوي على الأكسجين","وجود غاز ثاني أكسيد الكربون بوفرة","منع دخول الهواء تماماً","وجود غاز النيتروجين النقي فقط"],"correct":0,"maxScore":1,"id":7},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"عند إدخال شمعة مشتعلة في مخبار مملوء بغاز الأكسجين النقي، فإنها ..........","options":["تشتعل بشدة ويزداد توهجها","تنطفئ فوراً","لا يتأثر لهبها أبداً","يتحول شمعها إلى ثلج"],"correct":0,"maxScore":1,"id":8},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"عند إدخال شمعة مشتعلة في مخبار مملوء بغاز ثاني أكسيد الكربون، فإنها ..........","options":["تنطفئ فوراً","يزداد اشتعالها","تشتعل لفترة أطول من الهواء","تطلق شرراً أزرق"],"correct":0,"maxScore":1,"id":9},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"عند إدخال شمعة مشتعلة في مخبار مملوء بغاز النيتروجين فقط، فإنها ..........","options":["تنطفئ لأن النيتروجين لا يساعد على الاشتعال","يزداد توهجها بشدة","تستمر مشتعلة لمدة ساعة","تنتج ماءً نقياً فقط"],"correct":0,"maxScore":1,"id":10},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"ما المادة التي تُستخدم للكشف عن وجود غاز ثاني أكسيد الكربون بعد الاحتراق؟","options":["ماء الجير الرائق","محلول اليود","محلول السكر","الماء المالح"],"correct":0,"maxScore":1,"id":11},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لماء الجير الرائق عند رجه في برطمان أُطفئت بداخله شمعة مشتعلة؟","options":["يتعكر ويصبح لونه أبيض عكراً","يتحول إلى اللون الأزرق الداكن","يتحول إلى اللون الأحمر","يظل شفافاً تماماً بلا أي تغيير"],"correct":0,"maxScore":1,"id":12},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"ما التغير الذي يحدث لنسبة الغازات في الهواء داخل برطمان مغلق بعد احتراق شمعة بداخله؟","options":["تقل نسبة الأكسجين وتزداد نسبة ثاني أكسيد الكربون","تزداد نسبة الأكسجين وتقل نسبة ثاني أكسيد الكربون","تختفي نسبة النيتروجين تماماً","لا تتغير نسب الغازات أبداً"],"correct":0,"maxScore":1,"id":13},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"نسبة غاز ثاني أكسيد الكربون في الهواء الجوي الطبيعي تساوي تقريباً ..........","options":["0.04%","21%","78%","15%"],"correct":0,"maxScore":1,"id":14},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"ما سبب صعود الهواء الساخن الناتج عن احتراق الشمعة إلى أعلى عبر الفتحة العلوية للمدخنة؟","options":["لأن الهواء الساخن أخف وزناً من الهواء البارد","لأن الهواء الساخن أثقل من الهواء البارد","لأن الأكسجين يدفعه لأسفل","بسبب الجاذبية الأرضية التي تسحبه لأعلى"],"correct":0,"maxScore":1,"id":15},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"تُستخدم طفايات الحريق المحتوية على ثاني أكسيد الكربون لإطفاء الحرائق لأن هذا الغاز ..........","options":["لا يشتعل ولا يساعد على الاشتعال ويعزل الأكسجين","يساعد على الاشتعال بسرعة","يزيد من نسبة الأكسجين في الجو","يتفاعل مع النيتروجين ليصنع ماءً"],"correct":0,"maxScore":1,"id":16},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"أثناء احتراق الخشب أو الشمع، يتحد الكربون الموجود فيهما مع الأكسجين ليتكون غاز ..........","options":["ثاني أكسيد الكربون","النيتروجين","الهيليوم","الأرجون"],"correct":0,"maxScore":1,"id":17},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"لماذا تُصنع بعض المواقد (الكوانين) بفتحات تهوية في أسفلها؟","options":["لسماح دخول هواء جديد غني بالأكسجين باستمرار","لتقليل درجة حرارة الوقود","لإدخال غاز ثاني أكسيد الكربون","لمنع خروج الدخان من الأعلى"],"correct":0,"maxScore":1,"id":18},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"عند حرق شمعة داخل برطمان مغلق، ماذا يلاحظ على الجدار الداخلي للبرطمان أحياناً؟","options":["تكون قطرات دقيقة من بخار الماء المتكثف","تكون طبقة من الملح الأبيض","ذوبان الزجاج فوراً","تحول الزجاج إلى اللون الأخضر"],"correct":0,"maxScore":1,"id":19},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"أي من الغازات التالية يشتعل أو يساعد على الاشتعال بشكل صحيح؟","options":["الأكسجين يساعد على الاشتعال ولكنه لا يشتعل","ثاني أكسيد الكربون يشتعل ويساعد على الاشتعال","النيتروجين يساعد على الاشتعال بشدة","الأكسجين لا يساعد على الاشتعال أبداً"],"correct":0,"maxScore":1,"id":20},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":false,"text":"إذا وُضعت شمعة مشتعلة داخل برطمان مفتوح من أسفل ومغلق تماماً من أعلى، فإنها ..........","options":["تنطفئ لأن الهواء الساخن لا يجد مخرجاً فيمنع تجدد الهواء","تظل مشتعلة بقوة متزايدة","تتحول إلى دخان أبيض فقط وتستمر مشتعلة","لا تتأثر بوجود الغطاء العلوي"],"correct":0,"maxScore":1,"id":21},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"يتكون الهواء الجوي من خليط من الغازات، ويمثل النيتروجين حوالي 78% منه.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":22},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"غاز الأكسجين يشتعل بذاته بلهب أصفر شديد عند تقريبه من عود ثقاب.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":23},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"تستمر الشمعة في الاشتعال داخل إناء زجاجي إذا تجدد الهواء باستمرار عبر فتحة سفلية وأخرى علوية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":24},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"تزداد نسبة غاز الأكسجين في الهواء داخل برطمان مغلق بعد احتراق شمعة بداخله.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":25},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"يتعكر ماء الجير الرائق عند تعرضه لغاز ثاني أكسيد الكربون الناتج عن الاحتراق.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":26},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"غاز النيتروجين يساعد بشدة على اشتعال الأخشاب والشموع.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":27},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"تُستخدم أعواد البخور في التجارب لملاحظة اتجاه حركة تيارات الهواء حول الشمعة المشتعلة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":28},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"عند انطفاء الشمعة داخل برطمان مغلق، يكون كل الأكسجين الموجود داخل البرطمان قد اختفى بنسبة 100%.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":29},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","type":"mcq","isTrueFalse":true,"text":"تعمل بطانية الحريق على إخماد النار عن طريق منع وصول الأكسجين إلى الجسم المشتعل.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":30},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ما الغاز الذي يأخذه جسم الإنسان من الهواء أثناء عملية الشهيق؟","options":["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الهيليوم"],"correct":0,"maxScore":1,"id":31},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ما الغاز الذي تزداد نسبته بشكل ملحوظ في هواء الزفير مقارنة بهواء الشهيق؟","options":["ثاني أكسيد الكربون","الأكسجين","النيتروجين","الأرجون"],"correct":0,"maxScore":1,"id":32},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"عند النفخ من خلال ماصة في كوب يحتوي على ماء جير رائق، فإنه ..........","options":["يتعكر لوجود غاز ثاني أكسيد الكربون في هواء الزفير","يتحول إلى اللون الأزرق الداكن","يظل شفافاً دون تغيير","يتبخر فوراً"],"correct":0,"maxScore":1,"id":33},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"عند النفخ في مرآة باردة، تتكون عليها قطرات ماء دقيقة مما يدل على احتواء هواء الزفير على ..........","options":["بخار الماء","غاز النيتروجين","أملاح معدنية","نشا مذاب"],"correct":0,"maxScore":1,"id":34},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ما الترتيب الصحيح لمسار الهواء أثناء عملية الشهيق في الجهاز التنفسي؟","options":["الأنف ← البلعوم ← القصبة الهوائية ← الشعبتان الهوائيتان ← الرئتان","الأنف ← المريء ← المعدة ← الرئتان","الفم ← الأمعاء ← القصبة الهوائية ← الرئتان","الرئتان ← القصبة الهوائية ← الأنف ← البلعوم"],"correct":0,"maxScore":1,"id":35},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ما وظيفة الشعيرات والمخاط الموجودين داخل تجويف الأنف؟","options":["تنقية الهواء من الأتربة والميكروبات وترطيبه","هضم الطعام وامتصاصه","ضخ الدم إلى القلب","إنتاج غاز ثاني أكسيد الكربون"],"correct":0,"maxScore":1,"id":36},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ما وظيفة الشعيرات الدموية المنتشرة في جدار الأنف الداخلي؟","options":["تدفئة الهواء قبل وصوله إلى الرئتين","تجميد الهواء الداخل للرئتين","منع دخول الأكسجين","إفراز اللعاب"],"correct":0,"maxScore":1,"id":37},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"أين تحدث عملية تبادل الغازات بين الهواء والدم داخل الرئتين؟","options":["في الحويصلات الهوائية","في القصبة الهوائية","في البلعوم","في الحجاب الحاجز"],"correct":0,"maxScore":1,"id":38},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ما العضلة التي تفصل التجويف الصدري عن التجويف البطني وتلعب دوراً رئيسياً في التنفس؟","options":["عضلة الحجاب الحاجز","عضلة اللسان","عضلة المعدة","عضلة الكلية"],"correct":0,"maxScore":1,"id":39},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لعضلة الحجاب الحاجز أثناء عملية الشهيق؟","options":["تنقبض وتتحرك لأسفل فيتسع التجويف الصدري","تنبسط وترتفع لأعلى فيضيق التجويف الصدري","تتوقف عن الحركة تماماً","تنتفخ بالدم وتتحرك للخارج"],"correct":0,"maxScore":1,"id":40},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث للقفص الصدري أثناء عملية الزفير؟","options":["يهبط للأسفل والداخل فيضيق التجويف الصدري","يرتفع للأعلى والخارج فيتسع التجويف الصدري","لا يتحرك أثناء الزفير","يزداد حجمه إلى الضعف"],"correct":0,"maxScore":1,"id":41},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"في نموذج الرئتين المصنوع من زجاجة بلاستيكية وبالونات وغشاء مطاطي، ماذا يمثل الغشاء المطاطي في القاع؟","options":["عضلة الحجاب الحاجز","القصبة الهوائية","الرئتين","الأضلاع"],"correct":0,"maxScore":1,"id":42},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"في نموذج الرئتين، ماذا يحدث للبالونين بالداخل عند شد الغشاء المطاطي السفلي لأسفل؟","options":["ينتفخ البالونان لدخول الهواء (محاكاة الشهيق)","ينكمش البالونان لخروج الهواء (محاكاة الزفير)","ينفجر البالونان دائماً","لا يتغير حجم البالونين"],"correct":0,"maxScore":1,"id":43},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"تبلغ نسبة غاز الأكسجين في هواء الزفير تقريباً ..........","options":["16% إلى 17%","21%","78%","0%"],"correct":0,"maxScore":1,"id":44},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"تبلغ نسبة غاز ثاني أكسيد الكربون في هواء الزفير تقريباً ..........","options":["4%","0.04%","21%","78%"],"correct":0,"maxScore":1,"id":45},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ما العضو المشترك بين الجهاز التنفسي والجهاز الهضمي؟","options":["البلعوم","المريء","القصبة الهوائية","المعدة"],"correct":0,"maxScore":1,"id":46},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"لماذا يزداد معدل التنفس عند الإنسان أثناء الجري أو ممارسة الرياضة؟","options":["لحاجة خلايا الجسم إلى كمية أكبر من الأكسجين لإنتاج الطاقة","لتقليل كمية الدم في القلب","للتخلص من غاز النيتروجين الزائد","لأن الرئتين تتوقفان عن العمل"],"correct":0,"maxScore":1,"id":47},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"أي العبارات التالية تصف جدران الحويصلات الهوائية في الرئتين بدقة؟","options":["رقيقة جداً ومحاطة بشبكة كثيفة من الشعيرات الدموية","سميكة جداً ولا تسمح بمرور الغازات","صلبة مثل العظام لحماية الرئة","خالية تماماً من الدم"],"correct":0,"maxScore":1,"id":48},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"ماذا يمثل جسم الزجاجة البلاستيكية الصلبة في نموذج عمل الرئتين؟","options":["القفص الصدري","الحجاب الحاجز","الشعبتين الهوائيتين","الحويصلات الهوائية"],"correct":0,"maxScore":1,"id":49},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"أي من الغازات التالية تظل نسبته ثابتة تقريباً في هواء الشهيق وهواء الزفير؟","options":["النيتروجين","الأكسجين","ثاني أكسيد الكربون","بخار الماء"],"correct":0,"maxScore":1,"id":50},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":false,"text":"عندما يعطي الدم غاز ثاني أكسيد الكربون للحويصلات الهوائية، فإنه يأخذ منها غاز ..........","options":["الأكسجين","النيتروجين","الهيدروجين","الكلور"],"correct":0,"maxScore":1,"id":51},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"يُفضل التنفس عن طريق الأنف بدلاً من الفم لتنقية الهواء وتدفئته وترطيبه.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":52},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"يخلو هواء الزفير تماماً من غاز الأكسجين ولا يحتوي إلا على ثاني أكسيد الكربون.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":53},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"أثناء عملية الزفير، ينبسط الحجاب الحاجز ويرتفع لأعلى فيندفع الهواء خارج الرئتين.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":54},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"تتم عملية تبادل الغازات داخل المريء قبل وصول الهواء إلى الرئتين.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":55},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"يحتوي هواء الزفير على نسبة أكبر من ثاني أكسيد الكربون وبخار الماء مقارنة بهواء الشهيق.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":56},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"في نموذج الرئتين، دفع الغشاء المطاطي لأعلى يمثل عملية الشهيق.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":57},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"القصبة الهوائية مزودة بحلقات غضروفية غير مكتملة الاستدارة لتظل مفتوحة باستمرار.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":58},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"يقل عدد مرات التنفس في الدقيقة عندما يبذل الإنسان مجهوداً بدنياً شاقاً.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":59},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","type":"mcq","isTrueFalse":true,"text":"تتنفس الكائنات الحية الأكسجين وتنتج ثاني أكسيد الكربون للحصول على الطاقة اللازمة للأنشطة الحيوية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":60},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما المقصود بعملية الهضم؟","options":["تحويل الطعام من صورة معقدة إلى مواد بسيطة يسهل امتصاصها والاستفادة منها","دخول الأكسجين إلى الرئتين","تخلص الجسم من البول","ضخ الدم في الشرايين"],"correct":0,"maxScore":1,"id":61},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"أين تبدأ عملية هضم الطعام في الجهاز الهضمي للإنسان؟","options":["في الفم","في المعدة","في الأمعاء الدقيقة","في المريء"],"correct":0,"maxScore":1,"id":62},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما وظيفة اللعاب الذي تفرزه الغدد اللعابية في الفم؟","options":["ترطيب الطعام وتحويل النشا إلى سكريات بسيطة","تحويل الدهون إلى أحماض أمينية","امتصاص الماء من الفضلات","تنقية الدم من اليوريا"],"correct":0,"maxScore":1,"id":63},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما المحلول المستخدم للكشف عن وجود النشا في الأطعمة مثل الأرز والخبز والبطاطس؟","options":["محلول اليود","ماء الجير الرائق","حمض الهيدروكلوريك","ماء النشادر"],"correct":0,"maxScore":1,"id":64},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"يتحول لون محلول اليود عند إضافته إلى مادة تحتوي على نشا إلى اللون ..........","options":["الأزرق الداكن (البنفسجي المائل للأسود)","الأخضر الفاتح","الأحمر الوردي","الأبيض الشفاف"],"correct":0,"maxScore":1,"id":65},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"في تجربة تأثير اللعاب على النشا، وُضعت أنبوبتان في ماء دافئ درجة حرارته حوالي 37°م لمحاكاة ..........","options":["درجة حرارة جسم الإنسان","درجة غليان الماء","درجة تجمد الماء","درجة حرارة الثلاجة"],"correct":0,"maxScore":1,"id":66},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"عند إضافة محلول اليود إلى أنبوبة تحتوي على نشا ولعاب بعد حفظها في ماء دافئ لفترة، فإن اللون ..........","options":["لا يتحول إلى الأزرق الداكن لأن اللعاب حوّل النشا إلى سكر","يتحول إلى أزرق داكن جداً","يتحول إلى لون أخضر لامع","يتجمد فوراً"],"correct":0,"maxScore":1,"id":67},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما العضو العضلي الأنبوبي الذي ينقل الطعام من البلعوم إلى المعدة؟","options":["المريء","القصبة الهوائية","الأمعاء الغليظة","الحالب"],"correct":0,"maxScore":1,"id":68},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما العضو الكيسي العضلي الذي يخلط الطعام بالعصارة المعدية ويبدأ فيه هضم البروتينات؟","options":["المعدة","المريء","الكبد","المثانة"],"correct":0,"maxScore":1,"id":69},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"أين يكتمل هضم جميع أنواع الطعام وتتم عملية امتصاص الغذاء المهضوم؟","options":["في الأمعاء الدقيقة","في الفم","في المريء","في الأمعاء الغليظة"],"correct":0,"maxScore":1,"id":70},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما اسم التراكيب الإصبعية الدقيقة المبطنة لجدار الأمعاء الدقيقة والمسؤولة عن امتصاص الغذاء؟","options":["الخملات","الحويصلات الهوائية","الشعيرات الجذرية","الثغور"],"correct":0,"maxScore":1,"id":71},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما العضو الذي يفرز العصارة الصفراوية التي تساعد في هضم وتفتيت الدهون؟","options":["الكبد","المعدة","الغدد اللعابية","الكلية"],"correct":0,"maxScore":1,"id":72},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"يفرز .......... عصارة هاضمة تُصب في الأمعاء الدقيقة وتساعد في استكمال هضم الغذاء.","options":["البنكرياس","القلب","الرئتان","المخ"],"correct":0,"maxScore":1,"id":73},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما الوظيفة الرئيسية للأمعاء الغليظة في الجهاز الهضمي؟","options":["امتصاص الماء والأملاح من بقايا الطعام وتكوين الفضلات الصلبة","هضم النشا باللعاب","إفراز العصارة الصفراوية","تبادل غازي الأكسجين وثاني أكسيد الكربون"],"correct":0,"maxScore":1,"id":74},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما الترتيب الصحيح لمسار الطعام داخل القناة الهضمية؟","options":["الفم ← البلعوم ← المريء ← المعدة ← الأمعاء الدقيقة ← الأمعاء الغليظة ← الشرج","الفم ← المعدة ← المريء ← الأمعاء الغليظة ← الأمعاء الدقيقة","الفم ← القصبة الهوائية ← المعدة ← الأمعاء الدقيقة","الفم ← المريء ← الأمعاء الغليظة ← المعدة ← الشرج"],"correct":0,"maxScore":1,"id":75},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما سبب الإحساس بطعم حلو خفيف عند مضغ قطعة خبز أو أرز في الفم لفترة طويلة؟","options":["لأن اللعاب يحول النشا الموجود في الخبز إلى سكريات بسيطة","لأن الأسنان تفرز سكراً نقياً","لأن الهواء يحتوي على سكر","لأن اللسان يمتص الملح من الخبز"],"correct":0,"maxScore":1,"id":76},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"ما أهمية المضغ الجيد للطعام بالأسنان قبل البلع؟","options":["تقطيع الطعام وزيادة مساحة سطحه ليسهل عمل اللعاب والعصارات الهاضمة","منع اختلاط الطعام باللعاب","إبطاء عملية الهضم في المعدة","تحويل الطعام مباشرة إلى دم"],"correct":0,"maxScore":1,"id":77},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"يبلغ طول الأمعاء الدقيقة في الإنسان البالغ حوالي ..........","options":["6 إلى 7 أمتار تقريباً","10 سنتيمترات فقط","نصف متر فقط","50 متراً"],"correct":0,"maxScore":1,"id":78},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"بعد امتصاص الغذاء المهضوم عبر الخملات في الأمعاء الدقيقة، ينتقل مباشرة إلى ..........","options":["الدم ليوزعه على جميع خلايا الجسم","المريء ليعاد مضغه","الرئتين ليخرج مع الزفير","الأمعاء الغليظة ليخرج كفضلات"],"correct":0,"maxScore":1,"id":79},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"أي مما يلي يُعد من ملحقات القناة الهضمية وليس جزءاً من الأنبوب الذي يمر به الطعام نفسه؟","options":["الكبد والبنكرياس والغدد اللعابية","المعدة والمريء","الأمعاء الدقيقة والأمعاء الغليظة","الفم والبلعوم"],"correct":0,"maxScore":1,"id":80},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":false,"text":"تعمل الخملات الكثيرة داخل الأمعاء الدقيقة على ..........","options":["زيادة مساحة سطح الامتصاص لأكبر قدر ممكن","تقليل سرعة انتقال الدم","تخزين الهواء داخل البطن","منع مرور الغذاء المهضوم إلى الدم"],"correct":0,"maxScore":1,"id":81},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"يحتوي اللعاب على مادة (إنزيم) تعمل على تحويل النشا إلى سكر بسيط.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":82},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"يحدث امتصاص معظم العناصر الغذائية المهضومة داخل المعدة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":83},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"محلول اليود يتلون باللون الأزرق الداكن في وجود النشا.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":84},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"يُفرز الكبد العصارة المعدية التي تهضم النشا في الفم.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":85},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"تمتص الأمعاء الغليظة الماء من بقايا الطعام غير المهضوم قبل خروجه من الجسم.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":86},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"القناة الهضمية هي أنبوب طويل متصل يبدأ بفتحة الفم وينتهي بفتحة الشرج.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":87},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"يعمل اللعاب بأفضل كفاءة عند درجة حرارة 0°م (درجة التجمد).","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":88},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"يساعد اللسان في تقليب الطعام وخلطه باللعاب وتسهيل عملية البلع.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":89},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","type":"mcq","isTrueFalse":true,"text":"يمر الطعام عبر الكبد والبنكرياس مباشرة أثناء رحلته إلى الأمعاء الدقيقة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":90},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما العضو العضلي المجوف الذي يضخ الدم إلى جميع أجزاء الجسم باستمرار؟","options":["القلب","الكبد","المعدة","المثانة"],"correct":0,"maxScore":1,"id":91},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"يتكون قلب الإنسان من .......... حجرات.","options":["أربع (أذينان وبطينان)","حجرتين فقط","ثلاث حجرات","ست حجرات"],"correct":0,"maxScore":1,"id":92},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما اسم الأوعية الدموية التي تنقل الدم من القلب إلى جميع أجزاء الجسم؟","options":["الشرايين","الأوردة","الحالبان","الشعب الهوائية"],"correct":0,"maxScore":1,"id":93},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما اسم الأوعية الدموية التي تعيد الدم من جميع أجزاء الجسم إلى القلب؟","options":["الأوردة","الشرايين","أوعية الخشب","القصبة الهوائية"],"correct":0,"maxScore":1,"id":94},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما اسم الأوعية الدموية الدقيقة جداً ذات الجدران الرقيقة التي يتم عبرها تبادل الغذاء والغازات مع الخلايا؟","options":["الشعيرات الدموية","الشرايين الكبيرة","الأوردة الرئيسية","المريء"],"correct":0,"maxScore":1,"id":95},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لمعدل ضربات القلب (النبض) عند ممارسة الجري أو التمارين الرياضية؟","options":["يزداد لضخ كمية أكبر من الدم المحمل بالأكسجين والغذاء للعضلات","يقل إلى النصف","يتوقف تماماً لحين الراحة","يظل ثابتاً لا يتغير أبداً"],"correct":0,"maxScore":1,"id":96},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"الأداة التي يستخدمها الطبيب للاستماع إلى دقات القلب هي ..........","options":["السماعة الطبية","الترمومتر","المجهر الضوئي","الميزان ذو الكفتين"],"correct":0,"maxScore":1,"id":97},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"يمكن قياس النبض بسهولة عن طريق وضع أطراف الأصابع برفق على ..........","options":["الرسغ (المعصم) أو جانب الرقبة","الظفر أو الشعر","مفصل الركبة من الأمام","كعب القدم"],"correct":0,"maxScore":1,"id":98},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"أي مكونات الدم مسؤول بشكل أساسي عن حمل غاز الأكسجين من الرئتين إلى خلايا الجسم؟","options":["خلايا الدم الحمراء","الصفائح الدموية","اللعاب","البول"],"correct":0,"maxScore":1,"id":99},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"أي مكونات الدم يساعد في حماية الجسم ومقاومة الميكروبات والأمراض؟","options":["خلايا الدم البيضاء","خلايا الدم الحمراء","البلازما فقط","بخار الماء"],"correct":0,"maxScore":1,"id":100},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما الوظيفة الأساسية للكليتين في جسم الإنسان؟","options":["تنقية الدم من الفضلات النيتروجينية (اليوريا) والماء والأملاح الزائدة لتكوين البول","ضخ الدم إلى المخ","هضم النشويات والدهون","إنتاج الأكسجين للجسم"],"correct":0,"maxScore":1,"id":101},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما الأنبوبان اللذان ينقلان البول من الكليتين إلى المثانة البولية؟","options":["الحالبان","الشريانان","الشعبتان الهوائيتان","المريء والبلعوم"],"correct":0,"maxScore":1,"id":102},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما العضو الكيسي العضلي الذي يُخزّن فيه البول مؤقتاً لحين التخلص منه خارج الجسم؟","options":["المثانة البولية","المعدة","المرارة","القلب"],"correct":0,"maxScore":1,"id":103},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"أي الأعضاء التالية يتخلص من غاز ثاني أكسيد الكربون وبخار الماء كفضلات إخراجية؟","options":["الرئتان","الكليتان","الكبد","الأمعاء الغليظة"],"correct":0,"maxScore":1,"id":104},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"كيف يساهم الجلد في عملية الإخراج بجسم الإنسان؟","options":["بإخراج العرق المحتوي على ماء وأملاح زائدة عبر الغدد العرقية","بإخراج غاز الأكسجين النقي","بهضم البروتينات الزائدة","بتصفية الطعام غير المهضوم"],"correct":0,"maxScore":1,"id":105},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"يُعد .......... من الأعضاء المهمة التي تقوم بتخزين جزء من الغذاء وتنقية الدم من بعض السموم وإفراز الصفراء.","options":["الكبد","المثانة","البلعوم","الأنف"],"correct":0,"maxScore":1,"id":106},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما العضو الذي يتحكم في جميع أنشطة الجسم وحركاته وتنسيق عمل أعضائه المختلفة؟","options":["المخ (الدماغ)","الكلية","المعدة","المريء"],"correct":0,"maxScore":1,"id":107},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"كيف تتنفس الأسماك الأكسجين الذائب في الماء؟","options":["عن طريق الخياشيم","عن طريق الرئتين","عن طريق الثغور","عن طريق المثانة البولية"],"correct":0,"maxScore":1,"id":108},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"يدور الدم داخل جسم الإنسان في مسار مغلق يبدأ وينتهي عند ..........","options":["القلب","الكليتين","الأمعاء الدقيقة","الأنف"],"correct":0,"maxScore":1,"id":109},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"تقوم الصفائح الدموية بدور مهم في ..........","options":["تجلط الدم ووقف النزيف عند الإصابة بجرح","نقل النشا من الفم للمعدة","إفراز العرق من الجلد","تكوين البول في الكلية"],"correct":0,"maxScore":1,"id":110},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":false,"text":"ما الذي ينقله الدم من الأمعاء الدقيقة إلى جميع خلايا الجسم؟","options":["العناصر الغذائية المهضومة","بقايا الطعام الصلبة","العصارة الصفراوية فقط","البول واليوريا"],"correct":0,"maxScore":1,"id":111},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"يقع القلب في التجويف الصدري مائلاً قليلاً نحو اليسار وحجمه يقارب قبضة اليد.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":112},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"الشرايين هي الأوعية الدموية التي تعيد الدم من أجزاء الجسم إلى القلب.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":113},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"تعمل الكليتان مثل المرشّح (الفلتر) لتنقية الدم من الفضلات وتكوين البول.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":114},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"تتوقف ضربات القلب تماماً أثناء نوم الإنسان ثم تعود للعمل عند الاستيقاظ.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":115},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"العرق الذي يفرزه الجلد يحتوي على ماء وأملاح زائدة ويساعد في تنظيم حرارة الجسم.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":116},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"يتكون الجهاز البولي من الكليتين والحالبين والمثانة البولية وقناة مجرى البول.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":117},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"البراز الناتج عن بقايا الطعام غير المهضوم يتم تصفيته من الدم بواسطة الكليتين.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":118},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"تعمل أعضاء الجسم (كالقلب والرئتين والمعدة والكليتين) بشكل متكامل للحفاظ على حياة الإنسان.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":119},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","type":"mcq","isTrueFalse":true,"text":"تتنفس الأسماك في الماء باستخدام رئتين كبيرتين مثل الإنسان تماماً.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":120},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ما العملية التي يصنع بها النبات الأخضر غذاءه (النشا) باستخدام ضوء الشمس؟","options":["البناء الضوئي","الاحتراق","الهضم","الترشيح"],"correct":0,"maxScore":1,"id":121},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ما المادة الخضراء الموجودة داخل أوراق النباتات والتي تمتص طاقة ضوء الشمس؟","options":["الكلوروفيل (اليخضور)","اليود","اللعاب","الجير"],"correct":0,"maxScore":1,"id":122},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ما المواد الخام الأساسية التي يحتاجها النبات للقيام بعملية البناء الضوئي؟","options":["ضوء الشمس والماء وغاز ثاني أكسيد الكربون","الأكسجين والنشا فقط","النيتروجين والملح فقط","الظلام والتربة الجافة"],"correct":0,"maxScore":1,"id":123},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ما الغاز الذي يمتصه النبات من الهواء أثناء قيامه بعملية البناء الضوئي؟","options":["ثاني أكسيد الكربون","الأكسجين","النيتروجين","الهيدروجين"],"correct":0,"maxScore":1,"id":124},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ما الغاز الذي يُطلقه النبات إلى الهواء كناتج أساسي لعملية البناء الضوئي؟","options":["الأكسجين","ثاني أكسيد الكربون","النيتروجين","أول أكسيد الكربون"],"correct":0,"maxScore":1,"id":125},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"أين يتم تصنيع معظم النشا في النباتات الخضراء؟","options":["في الأوراق الخضراء","في الجذور تحت التربة","في البذور الجافة","في اللحاء الميت"],"correct":0,"maxScore":1,"id":126},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"في تجربة تغطية جزء من ورقة نبات بورق ألومنيوم ثم تعريضها للشمس واختبارها باليود، ماذا يحدث للجزء المغطى؟","options":["لا يتلون بالأزرق الداكن لعدم تكوّن النشا فيه","يتلون بالأزرق الداكن جداً","يتحول إلى اللون الأحمر القرمزي","يذوب تماماً في الماء"],"correct":0,"maxScore":1,"id":127},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"في تجربة اختبار وجود النشا في ورقة نبات، لماذا توضع الورقة في كحول ساخن داخل حمام مائي؟","options":["لاستخلاص وإزالة صبغة الكلوروفيل الخضراء حتى يظهر تغير لون اليود بوضوح","لإضافة النشا إلى الورقة","لتبريد الورقة وتجميدها","لجعل الورقة أكثر خضرة"],"correct":0,"maxScore":1,"id":128},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"لماذا يُسخّن الكحول داخل حمام مائي بدلاً من تسخينه مباشرة على اللهب في تجربة النشا؟","options":["لأن الكحول مادة سريعة الاشتعال","لأن الكحول لا يسخن على اللهب","لأن الماء يجعل الكحول أزرق","لأن الكحول يتجمد عند التسخين"],"correct":0,"maxScore":1,"id":129},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"لماذا تُغلى ورقة النبات أولاً في الماء قبل وضعها في الكحول أثناء اختبار النشا؟","options":["لقتل خلايا الورقة وتليين جدرانها ليسهل خروج الكلوروفيل ودخول اليود","لتحويل السكر إلى أكسجين","لتجفيف الورقة تماماً","لتغيير لون النشا إلى الأصفر"],"correct":0,"maxScore":1,"id":130},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ما اسم الفتحات المجهرية الموجودة بكثرة على السطح السفلي لأوراق النباتات وتسمح بتبادل الغازات؟","options":["الثغور","الخملات","الحويصلات","المسام العرقية"],"correct":0,"maxScore":1,"id":131},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"عند وضع نبات مائي أخضر في كأس ماء وتعريضه لضوء الشمس، تتصاعد فقاعات غاز ..........","options":["الأكسجين","ثاني أكسيد الكربون","النيتروجين","الميثان"],"correct":0,"maxScore":1,"id":132},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لفقاعات الغاز المتصاعدة من النبات المائي عند نقله إلى مكان مظلم تماماً؟","options":["تتوقف أو تقل بشدة لتوقف عملية البناء الضوئي","تزداد أضعافاً مضاعفة","تتحول إلى بلورات ملح","تظل بنفس المعدل تماماً"],"correct":0,"maxScore":1,"id":133},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"أفضل وقت لأخذ ورقة نبات لإثبات تكون النشا بها بوفرة هو ..........","options":["بعد تعريض النبات لضوء الشمس عدة ساعات في النهار","في منتصف الليل بعد ظلام طويل","بعد وضع النبات في خزانة مظلمة ليومين","بعد قطع جذوره وتجفيفه أسبوعاً"],"correct":0,"maxScore":1,"id":134},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث للنشا المتكون في أوراق النبات أثناء الليل؟","options":["يتحول إلى سكريات ذائبة وينتقل إلى أجزاء النبات الأخرى للنمو والتخزين","يتبخر في الهواء الجوي","يتحول إلى غاز نيتروجين","يختفي دون أن يستفيد منه النبات"],"correct":0,"maxScore":1,"id":135},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"في تجربة وضع نبات أخضر داخل كيس بلاستيكي شفاف معرض للشمس، ماذا يحدث لنسبة ثاني أكسيد الكربون داخل الكيس؟","options":["تقل لأن النبات يستهلكه في البناء الضوئي","تزداد بنسبة 100%","لا تتغير أبداً","تتحول إلى ماء جير"],"correct":0,"maxScore":1,"id":136},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"في تجربة وضع نبات أخضر داخل كيس معتم (مظلم) لبضع ساعات، أي غاز تزداد نسبته داخل الكيس؟","options":["ثاني أكسيد الكربون نتيجة تنفس النبات في الظلام","الأكسجين نتيجة البناء الضوئي","النيتروجين النقي","الهيدروجين"],"correct":0,"maxScore":1,"id":137},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"لماذا تُعد عملية البناء الضوئي ضرورية جداً لحياة الإنسان والحيوان؟","options":["لأنها توفر الغذاء وتجدد غاز الأكسجين في الغلاف الجوي","لأنها تستهلك الأكسجين كله","لأنها ترفع نسبة ثاني أكسيد الكربون","لأنها تمنع نزول المطر"],"correct":0,"maxScore":1,"id":138},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"يمكن التأكد من أن الغاز المتصاعد من النبات المائي في الضوء هو الأكسجين عن طريق ..........","options":["زيادة توهج شظية خشبية متوهجة عند تقريبها منه","تعكير ماء الجير الرائق","تلون محلول اليود بالأزرق","إطفاء لهب عود ثقاب فوراً"],"correct":0,"maxScore":1,"id":139},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"توجد صبغة الكلوروفيل داخل تراكيب خلوية صغيرة في الورقة تُسمى ..........","options":["البلاستيدات الخضراء","الخملات","الحويصلات الهوائية","الصفائح الدموية"],"correct":0,"maxScore":1,"id":140},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":false,"text":"أي الأجزاء التالية من النبات يخزن فيها بعض النباتات مثل البطاطس والجزر كمية كبيرة من النشا والغذاء؟","options":["الساق الدرنية (البطاطس) والجذر (الجزر)","الثغور فقط","الشعيرات الدموية","القصبة الهوائية"],"correct":0,"maxScore":1,"id":141},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"يستطيع النبات الأخضر القيام بعملية البناء الضوئي في الظلام التام بنفس كفاءة النهار.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":142},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"يتلون الجزء المعرض لضوء الشمس من ورقة النبات باللون الأزرق الداكن عند اختباره بمحلول اليود.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":143},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"يمتص النبات غاز ثاني أكسيد الكربون ويطلق غاز الأكسجين أثناء عملية البناء الضوئي.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":144},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"النباتات لا تتنفس الأكسجين أبداً لا ليلاً ولا نهاراً.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":145},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"تسمح الثغور الموجودة في أوراق النباتات بدخول وخروج الغازات.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":146},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"يجب تسخين الكحول مباشرة فوق اللهب المكشوف عند إزالة الكلوروفيل من الورقة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":147},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"الورقة التي حُفظ النبات الخاص بها في الظلام لمدة يومين لا تحتوي على نشا تقريباً عند اختبارها باليود.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":148},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"تعتمد جميع الكائنات الحية بشكل مباشر أو غير مباشر على الغذاء الذي تصنعه النباتات بالبناء الضوئي.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":149},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","type":"mcq","isTrueFalse":true,"text":"خلال النهار المشمس، ينتج النبات أكسجيناً من البناء الضوئي بكمية أكبر مما يستهلكه في التنفس.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":150},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما اسم العملية التي يفقد بها النبات الماء الزائد في صورة بخار ماء عبر أوراقه؟","options":["النتح","الهضم","الاحتراق","الترسيب"],"correct":0,"maxScore":1,"id":151},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"عبر أي التراكيب التالية يخرج معظم بخار الماء أثناء عملية النتح في النبات؟","options":["الثغور الموجودة على سطح الأوراق","الجذور في باطن التربة","الأزهار فقط","البذور الجافة"],"correct":0,"maxScore":1,"id":152},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"عند تغطية نبات مورق بكيس بلاستيكي شفاف ووضعه في الشمس، ما الذي نلاحظه داخل الكيس؟","options":["تجمع قطرات ماء على الجدار الداخلي للكيس","تحول الكيس إلى اللون الأزرق","اختفاء الأوراق تماماً","عدم حدوث أي تغيير مطلقاً"],"correct":0,"maxScore":1,"id":153},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"أي جزء من النبات يقوم بامتصاص الماء والأملاح المعدنية من التربة؟","options":["الجذر (والشعيرات الجذرية)","الأزهار","الثمار","الثغور"],"correct":0,"maxScore":1,"id":154},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما المسار الصحيح لانتقال الماء داخل النبات من التربة حتى خروجه في الهواء؟","options":["الجذور ← الساق ← الأوراق ← الثغور (النتح)","الأوراق ← الساق ← الجذور ← التربة","الثمار ← الجذور ← الساق ← الهواء","الساق ← الثغور ← الجذور ← الأوراق"],"correct":0,"maxScore":1,"id":155},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما اسم الأنابيب الدقيقة داخل ساق النبات التي تنقل الماء والأملاح من الجذر إلى الأوراق؟","options":["أوعية الخشب","أوعية اللحاء","الشرايين","الحالبان"],"correct":0,"maxScore":1,"id":156},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"عند وضع ساق نبات كرفس أو بلسم في كوب به ماء ملون بالأحمر لعدة ساعات ثم عمل قطاع عرضي في الساق، نلاحظ ..........","options":["تلون أنابيب محددة (أوعية الخشب) باللون الأحمر","تلون الساق كلها باللون الأخضر فقط","عدم صعود الماء الملون نهائياً","ذوبان الساق في الماء"],"correct":0,"maxScore":1,"id":157},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"أين توجد الثغور بكثرة أكبر في معظم أوراق النباتات؟","options":["على السطح السفلي للورقة","على السطح العلوي فقط","داخل البذرة","على الشعيرات الجذرية"],"correct":0,"maxScore":1,"id":158},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"في تجربة مقارنة كمية الماء المفقود من نبات به أوراق وآخر نزعت أوراقه في أنبوبتي اختبار بهما ماء، أيهما ينخفض فيه مستوى الماء أكثر؟","options":["النبات الذي يحتوي على أوراق بسبب عملية النتح","النبات المنزوع الأوراق","ينخفض الماء بنفس المقدار في الأنبوبتين","يرتفع مستوى الماء في الأنبوبتين"],"correct":0,"maxScore":1,"id":159},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"لماذا تُضاف طبقة رقيقة من الزيت فوق سطح الماء في أنبوبة اختبار تجربة النتح؟","options":["لمنع تبخر الماء مباشرة من سطح الأنبوبة حتى يكون الفقد بالنتح فقط","لتغذية جذور النبات","لتلوين الماء باللون الأصفر","لزيادة سرعة تبخر الماء من الأنبوبة"],"correct":0,"maxScore":1,"id":160},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما الذي يحدث لمعدل النتح إذا تم دهن السطح السفلي لأوراق النبات بمادة الفازلين؟","options":["يقل النتح بشدة لإغلاق معظم الثغور","يزداد النتح إلى عشرة أضعاف","يتحول الفازلين إلى ماء","لا يتأثر معدل النتح إطلاقاً"],"correct":0,"maxScore":1,"id":161},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما أهمية عملية النتح بالنسبة لانتقال الماء داخل النبات؟","options":["تولّد قوة شد تساعد على سحب الماء لأعلى من الجذور إلى الأوراق","تدفع الماء لأسفل نحو التربة","تمنع الجذور من امتصاص الماء","توقف عملية البناء الضوئي"],"correct":0,"maxScore":1,"id":162},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"تساعد عملية النتح أيضاً في ..........","options":["تلطيف وتبريد درجة حرارة أوراق النبات في الجو الحار","زيادة درجة حرارة الورقة حتى تحترق","تكسير أوعية الخشب","طرد غاز ثاني أكسيد الكربون من التربة"],"correct":0,"maxScore":1,"id":163},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما وظيفة الشعيرات الجذرية الكثيرة الممتدة من جذور النبات؟","options":["زيادة مساحة سطح امتصاص الماء والأملاح من التربة","القيام بعملية النتح في الهواء","إنتاج صبغة الكلوروفيل","القيام بعملية البناء الضوئي تحت الأرض"],"correct":0,"maxScore":1,"id":164},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما اسم الأوعية النباتية التي تنقل الغذاء المصنوع في الأوراق إلى باقي أجزاء النبات؟","options":["أوعية اللحاء","أوعية الخشب","الثغور","الشعيرات الجذرية"],"correct":0,"maxScore":1,"id":165},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"في أي الظروف الجوية التالية يزداد معدل عملية النتح في النبات؟","options":["في الجو المشمس الدافئ الجاف مع حركة الرياح","في الظلام التام والجو البارد الرطب جداً","عند تغطية الأوراق بالشمع","عند غمر الأوراق بالماء المثلج"],"correct":0,"maxScore":1,"id":166},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"عند فحص قطاع عرضي للورقة أو عروقها بعد وضع النبات في ماء ملون، نجد أن اللون الأحمر وصل إلى ..........","options":["عروق الورقة المتصلة بأنابيب نقل الماء في الساق","خارج الورقة فقط دون دخولها","لم يغادر الجذور مطلقاً","تحول إلى اللون الأزرق"],"correct":0,"maxScore":1,"id":167},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"تُسمى الأنابيب المتجاورة (الخشب واللحاء) داخل ساق النبات بـ ..........","options":["الحزم الوعائية","الحويصلات الهوائية","الخملات المعوية","الغدد العرقية"],"correct":0,"maxScore":1,"id":168},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"لماذا تذبل أوراق النبات إذا فقد ماءً بالنتح أكثر مما تمتصه جذوره من التربة؟","options":["لنقص الماء داخل خلايا الأوراق وفقدانها للامتلاء","لزيادة نسبة النشا بشدة","لوجود كمية زائدة من الماء في التربة","لكثرة الأكسجين في الهواء"],"correct":0,"maxScore":1,"id":169},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما الذي يثبته صعود الماء الملون داخل ساق نبات البلسم أو الكرفس حتى الأوراق؟","options":["وجود أنابيب متصلة تنقل الماء من الجذر عبر الساق إلى الأوراق","أن الماء يدخل من الأوراق إلى الجذور","أن الساق مصمتة ولا يمر بها ماء","أن الأوراق لا تحتاج إلى الماء"],"correct":0,"maxScore":1,"id":170},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":false,"text":"ما الخلايا التي تتحكم في فتح وغلق الثغور على سطح ورقة النبات؟","options":["الخلايا الحارسة","خلايا الدم الحمراء","الصفائح الدموية","الخلايا العضلية"],"correct":0,"maxScore":1,"id":171},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"النتح هو خروج الماء الزائد من النبات على هيئة بخار ماء بشكل رئيسي من خلال الثغور.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":172},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"ينتقل الماء في النبات من الأوراق إلى الساق ثم إلى الجذور.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":173},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"تُظهر تجربة الماء الملون وجود أنابيب متصلة لنقل الماء تمتد من الجذر عبر الساق إلى عروق الأوراق.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":174},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"يفقد النبات المنزوع الأوراق كمية ماء أكبر بكثير من النبات المليء بالأوراق.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":175},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"توجد الثغور عادةً بعدد أكبر على السطح السفلي لورقة النبات مقارنة بالسطح العلوي.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":176},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"دهن السطح السفلي للأوراق بالفازلين يزيد من سرعة خروج بخار الماء.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":177},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"يساعد النتح على سحب الماء والأملاح الذائبة من التربة إلى أعلى أجزاء النبات.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":178},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"نضع طبقة من الزيت فوق الماء في أنبوبة تجربة النتح لمنع تبخر الماء مباشرة من سطح الأنبوبة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":179},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","type":"mcq","isTrueFalse":true,"text":"تتوقف حركة الماء داخل النبات تماماً بمجرد وصوله إلى الساق ولا يدخل الأوراق.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":180},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"ما المصدر الرئيسي للطاقة لجميع السلاسل الغذائية على سطح الأرض؟","options":["الشمس","القمر","الرياح","الصخور"],"correct":0,"maxScore":1,"id":181},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"تبدأ كل سلسلة غذائية دائماً بـ ..........","options":["كائن منتج (نبات أخضر أو طحلب)","حيوان مفترس آكل لحوم","كائن محلل فقط","إنسان"],"correct":0,"maxScore":1,"id":182},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"لماذا تُسمى النباتات الخضراء والطحالب بـ «الكائنات المنتجة»؟","options":["لأنها تصنع غذاءها بنفسها من خلال عملية البناء الضوئي","لأنها تتغذى على الحيوانات الأخرى","لأنها تحلل جثث الكائنات الميتة","لأنها لا تحتاج إلى طاقة الشمس"],"correct":0,"maxScore":1,"id":183},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"في السلسلة الغذائية: (عشب ← أرنب ← ثعلب ← نسر)، يُعد الأرنب ..........","options":["مستهلكاً أول (آكل عشب)","كائناً منتجاً","كائناً محللاً","مستهلكاً ثالثاً"],"correct":0,"maxScore":1,"id":184},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"في السلسلة الغذائية: (طحالب ← سمك صغير ← سمك كبير ← طائر مالك الحزين)، ما الكائن المنتج؟","options":["الطحالب","السمك الصغير","السمك الكبير","طائر مالك الحزين"],"correct":0,"maxScore":1,"id":185},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"تُعرف البكتيريا والفطريات التي تتغذى على بقايا الكائنات الميتة بـ ..........","options":["الكائنات المحللة","الكائنات المنتجة","المستهلكات الأولى","آكلات العشب"],"correct":0,"maxScore":1,"id":186},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"ما الأهمية الكبرى للكائنات المحللة في النظام البيئي؟","options":["إعادة العناصر الغذائية للتربة وتخليص البيئة من الجثث والفضلات","القيام بعملية البناء الضوئي بدلاً من النبات","منع نمو النباتات الخضراء","استهلاك كل الأكسجين في الهواء"],"correct":0,"maxScore":1,"id":187},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"ماذا تمثل الأسهم (←) في رسم السلسلة الغذائية؟","options":["اتجاه انتقال الطاقة والغذاء من كائن حي إلى آخر","اتجاه هبوب الرياح","حجم الكائن الحي من الأكبر للأصغر","اتجاه جريان الماء فقط"],"correct":0,"maxScore":1,"id":188},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"مجموعة السلاسل الغذائية المتداخلة والمترابطة معاً في نظام بيئي واحد تُسمى ..........","options":["الشبكة الغذائية","الدورة الدموية","القناة الهضمية","الحزمة الوعائية"],"correct":0,"maxScore":1,"id":189},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"الحيوانات التي تتغذى على النباتات فقط تُسمى ..........","options":["آكلات العشب (مستهلكات أولى)","آكلات اللحوم","كائنات محللة","كائنات منتجة"],"correct":0,"maxScore":1,"id":190},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث في السلسلة الغذائية: (نبات ← جراد ← ضفدع ← ثعبان) إذا اختفت الضفادع تماماً؟","options":["يزداد عدد الجراد فتقل النباتات وتقل أعداد الثعابين","تزداد الثعابين وتختفي الشمس","يتحول الجراد إلى كائن منتج","لا يتأثر أي كائن آخر في السلسلة"],"correct":0,"maxScore":1,"id":191},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"تُعد الكائنات الدقيقة النباتية العائمة في الماء (العوالق النباتية) كائنات ..........","options":["منتجة للغذاء في البيئة المائية","محللة فقط","مستهلكة ثانية","آكلة لحوم"],"correct":0,"maxScore":1,"id":192},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"في العلاقة المتبادلة بين النباتات والحيوانات عبر الهواء، يأخذ الحيوان .......... من النبات.","options":["الأكسجين والغذاء","ثاني أكسيد الكربون فقط","النيتروجين فقط","بخار الماء فقط"],"correct":0,"maxScore":1,"id":193},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"كيف تستفيد النباتات من وجود الحيوانات في النظام البيئي من حيث تبادل الغازات؟","options":["تأخذ غاز ثاني أكسيد الكربون الناتج عن تنفس الحيوانات لتستخدمه في البناء الضوئي","تأخذ الأكسجين لتصنع به النشا","تتغذى على لحوم الحيوانات الحية","تأخذ منها الكلوروفيل"],"correct":0,"maxScore":1,"id":194},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"يدور الماء في الطبيعة بين الكائنات الحية والهواء والأرض من خلال ..........","options":["دورة الماء (التبخر والنتح والتكثف والهطول)","عملية الاحتراق فقط","عملية الهضم فقط","تفاعل الفلزات مع الأحماض"],"correct":0,"maxScore":1,"id":195},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"الكائنات الحية التي تعتمد على غيرها في الحصول على الغذاء تُسمى ..........","options":["كائنات مستهلكة","كائنات منتجة","مواد غير حية","أملاحاً معدنية"],"correct":0,"maxScore":1,"id":196},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"أي الكائنات التالية يُصنف ضمن الكائنات الدقيقة التي تعيش في ماء البرك والأنهار وتُرى بالمجهر؟","options":["البراميسيوم والدياتومات (العوالق)","الأسد والنمر","شجرة النخيل","الصقر"],"correct":0,"maxScore":1,"id":197},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"أي السلاسل الغذائية التالية مرتبة ترتيباً علمياً صحيحاً؟","options":["قمح ← فأر ← ثعبان ← صقر","صقر ← ثعبان ← فأر ← قمح","فأر ← قمح ← صقر ← ثعبان","ثعبان ← قمح ← فأر ← صقر"],"correct":0,"maxScore":1,"id":198},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث للنظام البيئي إذا اختفت الكائنات المنتجة (النباتات) منه تماماً؟","options":["ينهار النظام البيئي وتموت جميع الكائنات المستهلكة لعدم وجود غذاء وأكسجين","تعيش آكلات اللحوم بسعادة دون تأثر","يزداد الأكسجين في الجو","تتحول الصخور إلى غذاء"],"correct":0,"maxScore":1,"id":199},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"تُعد التربة والماء والهواء وضوء الشمس مكونات .......... في النظام البيئي.","options":["غير حية (عناصر بيئية ضرورية للحياة)","مستهلكة أولى","كائنات محللة","مفترسات عليا"],"correct":0,"maxScore":1,"id":200},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":false,"text":"عندما يتغذى طائر على الحشرات التي تتغذى على أوراق الأشجار، يُعد الطائر ..........","options":["مستهلكاً ثانياً","كائناً منتجاً","مستهلكاً أول","كائناً محللاً"],"correct":0,"maxScore":1,"id":201},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"تنتقل الطاقة في السلسلة الغذائية من الكائنات المنتجة إلى الكائنات المستهلكة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":202},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"الحيوانات المفترسة مثل الأسد والصقر تُعد كائنات منتجة لأنها قوية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":203},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"تقوم الكائنات المحللة بدور حيوي في إعادة العناصر الغذائية إلى التربة لتستفيد منها النباتات مجدداً.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":204},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"ترتبط النباتات والحيوانات بعلاقة متبادلة في الهواء حيث يتبادلان الأكسجين وثاني أكسيد الكربون.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":205},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"اختفاء نوع واحد من الكائنات الحية لا يؤثر أبداً على بقية الكائنات في الشبكة الغذائية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":206},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"الماء والهواء عنصران أساسيان لا تستطيع الكائنات الحية البقاء بدونهما.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":207},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"تبدأ السلسلة الغذائية في البيئة المائية عادةً بالطحالب والعوالق النباتية الخضراء.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":208},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"الشبكة الغذائية أبسط من السلسلة الغذائية وتتكون من كائنين فقط.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":209},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","type":"mcq","isTrueFalse":true,"text":"تلوث الماء والهواء يضر بالسلاسل الغذائية ويهدد التوازن البيئي.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":210},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"أي من البيئات التالية يُعد من أبرز البيئات الطبيعية في مصر وتعيش فيها سلاسل غذائية مميزة؟","options":["البيئة الصحراوية وبيئة نهر النيل","الغابات الاستوائية المطيرة فقط","القطب الشمالي المتجمد","التندرا الجليدية"],"correct":0,"maxScore":1,"id":211},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"أي مما يلي يُعد من الكائنات المنتجة في السلسلة الغذائية بالصحراء المصرية؟","options":["نبات الصبار وأشجار السنط والأعشاب الصحراوية","ثعلب الفنك","الجربوع المصري","الصقر"],"correct":0,"maxScore":1,"id":212},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"أي الكائنات التالية يمثل مستهلكاً أول (آكل عشب) في الصحراء المصرية؟","options":["الجربوع أو الأرنب البري أو الجمل","الثعبان الصحراوي","العقرب","النسر"],"correct":0,"maxScore":1,"id":213},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"أي السلاسل الغذائية التالية تمثل سلسلة غذائية صحيحة في الصحراء المصرية؟","options":["أعشاب صحراوية ← جربوع ← ثعبان ← صقر","صقر ← ثعبان ← جربوع ← أعشاب صحراوية","طحالب ← سمك بلطي ← تمساح نيلي","جربوع ← صبار ← صقر ← ثعبان"],"correct":0,"maxScore":1,"id":214},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"ما الكائن الذي يتغذى على الثعابين والجرابيع ويمثل قمة العديد من السلاسل الغذائية في الصحراء المصرية؟","options":["الصقر أو النسر","نبات الصبار","الجرادة","الخنفساء"],"correct":0,"maxScore":1,"id":215},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"يُعد .......... من الحيوانات الصحراوية المصرية التي تتميز بآذان طويلة لتبديد الحرارة ويتغذى على الحشرات والقوارض الصغيرة.","options":["ثعلب الفنك","التمساح النيلي","سمك البلطي","الدلفين"],"correct":0,"maxScore":1,"id":216},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"ما الكائنات المنتجة الأساسية في السلسلة الغذائية لبيئة نهر النيل في مصر؟","options":["الطحالب الخضراء والعوالق النباتية ونبات البردي","أسماك قشر البياض","التمساح النيلي","طائر أبو قردان"],"correct":0,"maxScore":1,"id":217},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"أي السلاسل الغذائية التالية تمثل سلسلة غذائية صحيحة في بيئة نهر النيل؟","options":["طحالب وعوالق نباتية ← أسماك صغيرة (بلطي) ← أسماك كبيرة ← تمساح نيلي","صبار ← جمل ← ثعلب الفنك ← صقر","تمساح نيلي ← أسماك صغيرة ← طحالب","نخيل ← عقرب ← ثعبان ← نسر"],"correct":0,"maxScore":1,"id":218},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"ما الطائر الشهير المرتبط ببيئة نهر النيل والأراضي الزراعية في مصر ويتغذى على الحشرات والديدان والأسماك الصغيرة؟","options":["أبو قردان (ومالك الحزين)","البطريق","النعام القطبي","الببغاء الاستوائي"],"correct":0,"maxScore":1,"id":219},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"أين يعيش التمساح النيلي حالياً في مصر بشكل رئيسي؟","options":["في بحيرة ناصر بجنوب مصر","في الصحراء الغربية الجافة","فوق قمم جبال سيناء","في وسط شوارع المدن"],"correct":0,"maxScore":1,"id":220},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"كيف تتكيف نباتات الصحراء المصرية مثل الصبار مع ندرة المياه وشدة الحرارة؟","options":["بتخزين الماء في سيقانها وتحوّر أوراقها إلى أشواك لتقليل النتح","بأوراق عريضة جداً ورقيقة تطفو فوق الماء","بعدم امتلاك أي جذور","بالعيش تحت الماء فقط"],"correct":0,"maxScore":1,"id":221},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"ما الدور الذي تلعبه البكتيريا والفطريات في كل من الصحراء المصرية ونهر النيل؟","options":["تحليل بقايا الكائنات الميتة وإعادة العناصر الغذائية للبيئة","القيام بعملية البناء الضوئي","افتراس الصقور والتماسيح","تلويث مياه النهر"],"correct":0,"maxScore":1,"id":222},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث للسلسلة الغذائية في نهر النيل عند إلقاء المخلفات والملوثات في مياه النهر؟","options":["تموت الطحالب والأسماك ويختل التوازن البيئي وتتأثر جميع الكائنات","تزداد أعداد الأسماك وتتحسن صحتها","تتحول الأسماك إلى حيوانات صحراوية","لا تتأثر الكائنات المائية بالتلوث"],"correct":0,"maxScore":1,"id":223},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"في السلسلة الغذائية: (نباتات صحراوية ← جراد ← سحلية ← ثعلب الفنك)، ما دور السحلية؟","options":["مستهلك ثانٍ (تتغذى على آكلات العشب)","كائن منتج","مستهلك أول","كائن محلل"],"correct":0,"maxScore":1,"id":224},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"في بيئة نهر النيل، تتغذى العوالق الحيوانية والقواقع المائية مباشرة على ..........","options":["الطحالب والعوالق النباتية","التماسيح","الصقور","الجِمال"],"correct":0,"maxScore":1,"id":225},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"يُعرف الجمل بـ «سفينة الصحراء» ويُصنف في السلسلة الغذائية الصحراوية على أنه ..........","options":["مستهلك أول (آكل عشب)","مستهلك ثالث (آكل لحوم)","كائن منتج","كائن محلل"],"correct":0,"maxScore":1,"id":226},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"ما أثر الصيد الجائر لطيور مثل الصقور أو حيوانات مثل الثعالب في الصحراء المصرية؟","options":["يزداد عدد القوارض (كالجرابيع والفئران) بشكل كبير فتدمر النباتات","تختفي الرمال من الصحراء","يزداد سقوط الأمطار","تتضاعف النباتات الصحراوية فوراً"],"correct":0,"maxScore":1,"id":227},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"أي من الأسماك التالية تشتهر بها مياه نهر النيل في مصر؟","options":["البلطي وقشر البياض والقرموط","القرش الأبيض والحوت الأزرق","سمك السلمون القطبي","الأخطبوط المحيطي"],"correct":0,"maxScore":1,"id":228},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"لماذا تنشط كثير من حيوانات الصحراء المصرية (مثل الجربوع وثعلب الفنك والثعابين) ليلاً؟","options":["لتجنب حرارة النهار الشديدة وتقليل فقد الماء","لأنها تقوم بالبناء الضوئي ليلاً","لأن الماء يتجمد نهاراً في الصحراء","لأنها لا ترى في الضوء نهائياً"],"correct":0,"maxScore":1,"id":229},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"ما الواجب علينا للحفاظ على السلاسل الغذائية في نهر النيل والصحراء المصرية؟","options":["منع تلوث المياه وترشيد الاستهلاك ومنع الصيد الجائر وحماية المحميات الطبيعية","إلقاء النفايات البلاستيكية في النيل","قطع جميع الأشجار والنباتات البرية","صيد كل الطيور والحيوانات المفترسة"],"correct":0,"maxScore":1,"id":230},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":false,"text":"تمثل المحميات الطبيعية في مصر (مثل محمية وادي الريان وراس محمد) وسيلة مهمة لـ ..........","options":["حماية الكائنات الحية المهددة بالانقراض والحفاظ على توازن السلاسل الغذائية","زيادة تلوث الهواء والماء","منع نمو النباتات","تدمير البيئات الطبيعية"],"correct":0,"maxScore":1,"id":231},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"تتشابه السلاسل الغذائية في الصحراء المصرية ونهر النيل في أن كليهما يبدأ بكائنات منتجة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":232},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"نبات الصبار يُعد مستهلكاً أول في السلسلة الغذائية للصحراء المصرية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":233},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"تعتمد السلاسل الغذائية في نهر النيل على الطحالب والعوالق النباتية ككائنات منتجة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":234},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"تلوث مياه نهر النيل لا يؤثر إلا على الأسماك فقط ولا يؤثر على الإنسان أو الطيور.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":235},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"يُعد الجربوع والأرنب البري من المستهلكات الأولى (آكلات العشب) في الصحراء المصرية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":236},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"تنشأ الصحاري المصرية سلاسل غذائية متكاملة رغم قلة الأمطار وارتفاع درجات الحرارة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":237},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"التمساح النيلي كائن منتج يصنع غذاءه باستخدام ضوء الشمس.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":238},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"يساعد الحفاظ على نظافة نهر النيل في حماية الثروة السمكية وتوازن السلاسل الغذائية في مصر.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":239},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","type":"mcq","isTrueFalse":true,"text":"يمكن لسمك البلطي أن يعيش طبيعياً في الرمال الجافة للصحراء الغربية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":240},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"ما المقصود بالمحلول المائي؟","options":["خليط متجانس وشفاف ينتج عن ذوبان مادة (مذاب) في الماء (مذيب)","خليط من الرمل والحصى لا يذوب","مادة صلبة نقية غير مخلوطة بماء","غاز نقي خالٍ من الماء"],"correct":0,"maxScore":1,"id":241},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"تنقسم المحاليل المائية عند اختبارها بورقتي عباد الشمس إلى ثلاث مجموعات هي ..........","options":["حمضية، وقلوية (قاعدية)، ومتعادلة","صلبة، وسائلة، وغازية","ساخنة، وباردة، ومثلجة","ملونة، ومعتمة، وصلبة"],"correct":0,"maxScore":1,"id":242},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لورقة عباد الشمس الزرقاء عند غمسها في محلول حمضي (مثل عصير الليمون أو الخل)؟","options":["يتحول لونها إلى الأحمر","تظل زرقاء دون تغيير","يتحول لونها إلى الأخضر","يتحول لونها إلى الأسود"],"correct":0,"maxScore":1,"id":243},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لورقة عباد الشمس الحمراء عند غمسها في محلول قلوي (مثل ماء الجير أو ماء النشادر)؟","options":["يتحول لونها إلى الأزرق","تظل حمراء دون تغيير","يتحول لونها إلى الأصفر","تذوب الورقة فوراً"],"correct":0,"maxScore":1,"id":244},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث لورقتي عباد الشمس الحمراء والزرقاء عند غمسهما في محلول متعادل (مثل محلول الملح أو السكر)؟","options":["لا يتغير لون أي منهما","تتحول الاثنتان إلى اللون الأحمر","تتحول الاثنتان إلى اللون الأزرق","تتحولان إلى اللون البنفسجي"],"correct":0,"maxScore":1,"id":245},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"أي من المحاليل التالية يُصنف كمحلول حمضي؟","options":["حمض الهيدروكلوريك المخفف وعصير الليمون والخل والمياه الغازية","ماء الجير وماء النشادر","محلول ملح الطعام ومحلول السكر","الماء المقطر النقي"],"correct":0,"maxScore":1,"id":246},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"أي من المحاليل التالية يُصنف كمحلول قلوي (قاعدي)؟","options":["ماء الجير وماء النشادر (الأمونيا) ومحلول هيدروكسيد الصوديوم","الخل وعصير الليمون","المياه الغازية","محلول السكر في الماء"],"correct":0,"maxScore":1,"id":247},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"أي من المحاليل التالية يُصنف كمحلول متعادل؟","options":["محلول ملح الطعام والماء النقي ومحلول السكر","حمض الهيدروكلوريك المخفف","ماء الجير الرائق","عصير الليمون"],"correct":0,"maxScore":1,"id":248},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"ما الغاز المذاب في المياه الغازية والذي يكسبها خاصيتها الحمضية وفقاعاتها؟","options":["غاز ثاني أكسيد الكربون","غاز الأكسجين","غاز النيتروجين","غاز الهيليوم"],"correct":0,"maxScore":1,"id":249},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"ما الغاز المذاب في ماء النشادر (الأمونيا) والذي يتميز برائحة نفاذة؟","options":["غاز النشادر (الأمونيا)","غاز ثاني أكسيد الكربون","غاز الأكسجين","غاز الهيدروجين"],"correct":0,"maxScore":1,"id":250},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"عند تبخير قطرات من محلول ملح الطعام فوق شريحة زجاجية بالتسخين، ماذا يتبقى على الشريحة؟","options":["بلورات بيضاء صلبة من ملح الطعام","لا يتبقى أي شيء أبداً","يتبقى سائل أزرق","يتبقى غاز نفاذ"],"correct":0,"maxScore":1,"id":251},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"عند تبخير قطرات من المياه الغازية أو حمض الهيدروكلوريك المخفف أو ماء النشادر تماماً بالتسخين، ماذا يتبقى؟","options":["لا يتبقى أي أثر صلب لأن المادة المذابة فيها غاز يتطاير مع البخار","تتبقى طبقة سميكة من الملح الأبيض","يتبقى مسحوق أسود كثيف","تتبقى بلورات سكر كبيرة"],"correct":0,"maxScore":1,"id":252},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"أي المحاليل التالية يحتوي على مادة صلبة مذابة في الماء؟","options":["محلول ملح الطعام ومحلول السكر وماء الجير","المياه الغازية","حمض الهيدروكلوريك المخفف","ماء النشادر"],"correct":0,"maxScore":1,"id":253},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"كيف نكشف عن الغاز المتصاعد عند رج زجاجة مياه غازية؟","options":["بتمريره في ماء الجير الرائق فيتعكر مما يثبت أنه ثاني أكسيد الكربون","بإضافة محلول اليود إليه","بتذوق الغاز مباشرة","بتقريب مغناطيس منه"],"correct":0,"maxScore":1,"id":254},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"في محلول السكر في الماء، يُسمى الماء .......... ويُسمى السكر ..........","options":["المذيب — المذاب","المذاب — المذيب","الراسب — الغاز","الحمض — القلوي"],"correct":0,"maxScore":1,"id":255},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"ما القاعدة الصحيحة للسلامة عند التعرف على رائحة محلول مجهول في المعمل؟","options":["تحريك الهواء باليد بلطف نحو الأنف من مسافة آمنة وعدم استنشاقه مباشرة","وضع الأنف داخل الأنبوبة والاستنشاق بقوة","تذوق المحلول باللسان للتأكد منه","لمس المحلول باليد العارية"],"correct":0,"maxScore":1,"id":256},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"عند إضافة غاز ثاني أكسيد الكربون إلى الماء، يصبح الماء ..........","options":["محلولاً حمضياً ضعيفاً يحمّر ورقة عباد الشمس الزرقاء","محلولاً قلوياً يزرق ورقة عباد الشمس الحمراء","مادة صلبة غير شفافة","محلولاً متعادلاً لا يؤثر أبداً"],"correct":0,"maxScore":1,"id":257},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"أي مما يلي يُعد مثالاً على ذوبان غاز في الماء ويفيد الكائنات المائية؟","options":["ذوبان غاز الأكسجين في ماء الأنهار والبحار لتتنفسه الأسماك","ذوبان الرمل في الماء","ذوبان الزيت في الماء","ذوبان الحديد في الماء النقي"],"correct":0,"maxScore":1,"id":258},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"أي المحاليل التالية يحوّل لون ورقة عباد الشمس الحمراء إلى الأزرق ويترك أثراً أبيض بعد التبخير؟","options":["ماء الجير الرائق (أو محلول هيدروكسيد الصوديوم)","الخل","المياه الغازية","الماء المقطر"],"correct":0,"maxScore":1,"id":259},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"عند تسخين المياه الغازية قليلاً، ماذا يحدث لذوبان غاز ثاني أكسيد الكربون فيها؟","options":["تقل ذوبانية الغاز ويتصاعد بسرعة على هيئة فقاعات","يزداد ذوبان الغاز ويتجمد الماء","يتحول الغاز إلى ملح صلب","لا يحدث أي تغيير"],"correct":0,"maxScore":1,"id":260},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":false,"text":"إذا اختبرت محلولاً مجهولاً بورقة عباد شمس زرقاء فاحمرّت، فما نوع هذا المحلول؟","options":["محلول حمضي","محلول قلوي","محلول متعادل","ماء مقطر نقي"],"correct":0,"maxScore":1,"id":261},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"المحاليل الحمضية تحول لون ورقة عباد الشمس الزرقاء إلى اللون الأحمر.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":262},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"المحاليل القلوية لا تؤثر على لون ورقة عباد الشمس الحمراء ولا الزرقاء.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":263},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"محلول ملح الطعام ومحلول السكر من المحاليل المتعادلة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":264},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"المواد المذابة في المحاليل المائية قد تكون صلبة فقط ولا يمكن للغازات أن تذوب في الماء.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":265},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"عند تبخير محلول يحتوي على غاز مذاب في الماء (مثل ماء النشادر أو المياه الغازية) لا يتبقى راسب صلب.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":266},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"عصير الليمون والخل من المحاليل القلوية.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":267},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"ماء الجير الرائق محلول قلوي يحول ورقة عباد الشمس الحمراء إلى اللون الأزرق.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":268},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"ممنوع تماماً تذوق أي محلول في معمل العلوم لمعرفة نوعه.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":269},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","type":"mcq","isTrueFalse":true,"text":"تبقى بلورات صلبة بيضاء عند تبخير محلول ملح الطعام بالتسخين.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":270},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث عند وضع قطعة من الألومنيوم في أنبوبة اختبار بها حمض الهيدروكلوريك المخفف؟","options":["تتصاعد فقاعات غازية بكثرة ويذوب الألومنيوم تدريجياً مع ارتفاع الحرارة","لا يحدث أي تفاعل مطلقاً","يتجمد الحمض حول الألومنيوم","يتحول الألومنيوم إلى ذهب"],"correct":0,"maxScore":1,"id":271},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ما الغاز المتصاعد عند تفاعل الألومنيوم أو الحديد مع حمض الهيدروكلوريك المخفف؟","options":["غاز الهيدروجين","غاز الأكسجين","غاز ثاني أكسيد الكربون","غاز النيتروجين"],"correct":0,"maxScore":1,"id":272},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"كيف نكشف عن غاز الهيدروجين المتصاعد من تفاعل الفلز مع حمض الهيدروكلوريك المخفف؟","options":["يشتعل بفرقعة مسموعة ولهب أزرق خفيف عند تقريب عود ثقاب مشتعل","يعكر ماء الجير الرائق","يحول محلول اليود إلى الأزرق الداكن","يطفئ عود الثقاب المشتعل فوراً"],"correct":0,"maxScore":1,"id":273},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث عند وضع سلك أو برادة حديد في حمض الهيدروكلوريك المخفف؟","options":["يتفاعل الحديد مع الحمض وتتصاعد فقاعات غاز الهيدروجين ويذوب الحديد","يطفو الحديد دون أي تفاعل","يصبح الحديد أكبر حجماً","يتجمد المحلول فوراً"],"correct":0,"maxScore":1,"id":274},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ماذا يحدث عند وضع قطعة ألومنيوم في ماء نقي أو محلول ملح متعادل؟","options":["لا تتفاعل ولا تذوب بسرعة مثلما يحدث مع حمض الهيدروكلوريك","تذوب خلال ثانية واحدة بفقاعات شديدة","تشتعل تلقائياً تحت الماء","تتحول فوراً إلى مسحوق أبيض"],"correct":0,"maxScore":1,"id":275},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ما المادة التي تتبقى في طبق التبخير بعد تبخير المحلول الناتج من ذوبان الألومنيوم في حمض الهيدروكلوريك المخفف؟","options":["مسحوق أبيض صلب مختلف في خواصه عن الألومنيوم الأصلي","قطعة الألومنيوم الأصلية اللامعة كما هي","لا يتبقى أي شيء مطلقاً","ماء نقي متجمد"],"correct":0,"maxScore":1,"id":276},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ما المادة التي تتبقى بعد تبخير المحلول الناتج من ذوبان الحديد في حمض الهيدروكلوريك المخفف؟","options":["مسحوق صلب (مائل للاصفرار أو الأخضر) لا ينجذب للمغناطيس","برادة حديد سوداء تنجذب للمغناطيس بقوة","قطعة نحاس حمراء","لا يتبقى أي مادة صلبة"],"correct":0,"maxScore":1,"id":277},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"عند تقريب مغناطيس من المسحوق المتبقي بعد تبخير محلول تفاعل الحديد مع حمض الهيدروكلوريك، فإنه ..........","options":["لا ينجذب للمغناطيس لأنه تحول إلى مادة جديدة وليست حديداً","ينجذب بقوة أكبر من الحديد","يتنافر مع المغناطيس ويطير","يتحول إلى ألومنيوم"],"correct":0,"maxScore":1,"id":278},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"عند إضافة حمض الهيدروكلوريك المخفف مرة أخرى إلى المسحوق الأبيض الناتج بعد تبخير محلول تفاعل الألومنيوم، فإن المسحوق ..........","options":["يذوب في المحلول دون تصاعد فقاعات غاز الهيدروجين","يتفاعل بعنف وتتصاعد فقاعات غاز كثيفة","ينفجر فوراً","لا يذوب في الماء أو الحمض أبداً"],"correct":0,"maxScore":1,"id":279},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"عند وضع المسحوق الأبيض الناتج من تفاعل الألومنيوم وحمض الهيدروكلوريك في الماء، فإنه ..........","options":["يذوب في الماء (عكس فلز الألومنيوم الأصلي الذي لا يذوب في الماء)","لا يذوب في الماء ويغوص مثل الألومنيوم","يعود فوراً إلى قطعة ألومنيوم لامعة","يشتعل فوق سطح الماء"],"correct":0,"maxScore":1,"id":280},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ما الاستنتاج العلمي الصحيح من اختلاف خواص المسحوق المتبقي بعد التبخير عن خواص الفلز الأصلي؟","options":["أن الفلز تفاعل كيميائياً مع الحمض وتحول إلى مادة جديدة تماماً","أن الفلز ذاب فقط فيزيائياً وبقي كما هو","أن الفلز اختفى من الكون تماماً","أن الماء هو الذي تحول إلى مسحوق"],"correct":0,"maxScore":1,"id":281},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"أي من الخواص التالية تميز فلز الألومنيوم الأصلي وتختفي في المسحوق الأبيض الناتج عن تفاعله مع الحمض؟","options":["البريق المعدني والتوصيل الجيد للكهرباء وعدم الذوبان في الماء","الذوبان السريع في الماء","عدم التفاعل مع حمض الهيدروكلوريك","اللون الأبيض الباهت والهشاشة"],"correct":0,"maxScore":1,"id":282},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"أي الفلزات التالية يتفاعل مع المحلول القلوي القوي (هيدروكسيد الصوديوم) وتتصاعد فقاعات غاز الهيدروجين؟","options":["الألومنيوم","النحاس","الذهب","الفضة"],"correct":0,"maxScore":1,"id":283},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"أي الفلزات التالية لا يتفاعل مع حمض الهيدروكلوريك المخفف عند وضعه فيه؟","options":["النحاس","الألومنيوم","الحديد","الخارصين (الزنك)"],"correct":0,"maxScore":1,"id":284},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"لماذا يُنصح بعدم طهي أو حفظ الأطعمة شديدة الحموضة (كالليمون والخل) لفترات طويلة في أوانٍ غير مبطنة من الألومنيوم أو الحديد؟","options":["لأن الأحماض قد تتفاعل ببطء مع الفلز وتغيّر من خواصه وتكوّن مواد جديدة","لأن الأحماض تجمد الأواني المعدنية","لأن الفلز يمتص ضوء الشمس","لأن الطعام يفقد لونه الأزرق"],"correct":0,"maxScore":1,"id":285},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"أثناء تفاعل الألومنيوم مع حمض الهيدروكلوريك المخفف في أنبوبة اختبار، ماذا نلاحظ عند لمس جدار الأنبوبة من الخارج بحذر؟","options":["سخونة وارتفاع درجة حرارة الأنبوبة بسبب التفاعل الكيميائي","تجمد الأنبوبة وتكون ثلج عليها","عدم تغير درجة الحرارة نهائياً","تحول الأنبوبة إلى معدن"],"correct":0,"maxScore":1,"id":286},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ما أداة السلامة الواجب ارتداؤها لحماية العينين عند التعامل مع الأحماض والقلويات في المعمل؟","options":["نظارات الأمان الواقية","السماعة الطبية","قبعة من الورق","لا حاجة لأي أداة حماية"],"correct":0,"maxScore":1,"id":287},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"ماذا يجب فعله فوراً إذا لامس حمض مخفف أو محلول قلوي يدك أثناء التجربة؟","options":["غسل اليد فوراً بكمية وفيرة من الماء الجاري وإبلاغ المعلم","مسحها بمنديل جاف فقط دون ماء","تسخين اليد فوق اللهب","وضع مسحوق ألومنيوم عليها"],"correct":0,"maxScore":1,"id":288},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"أي مقارنة صحيحة بين ذوبان الملح في الماء وذوبان الألومنيوم في حمض الهيدروكلوريك؟","options":["الملح يعود كما هو بعد التبخير، أما الألومنيوم فيتحول إلى مادة جديدة مختلفة","الاثنان يعودان كما هما بالضبط بعد التبخير","الملح ينتج غاز الهيدروجين والألومنيوم لا ينتج غازاً","كلاهما لا يترك أي مادة صلبة بعد التبخير"],"correct":0,"maxScore":1,"id":289},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"أي من الخصائص التالية تتحقق في المسحوق المتبقي بعد تبخير محلول تفاعل الألومنيوم مع الحمض؟","options":["لا يوصل الكهرباء مثل الألومنيوم الصلب ويذوب في الماء","يوصل الكهرباء بشدة كالأسلاك المعدنية","ينجذب للمغناطيس بقوة","له بريق معدني فضي لامع"],"correct":0,"maxScore":1,"id":290},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":false,"text":"يُسمى التغير الذي ينتج عنه تكون مادة جديدة تختلف في خواصها عن المواد الأصلية بـ ..........","options":["التغير الكيميائي (التفاعل الكيميائي)","التبخر الفيزيائي فقط","التكثف","الانصهار"],"correct":0,"maxScore":1,"id":291},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"يتفاعل الألومنيوم والحديد مع حمض الهيدروكلوريك المخفف وتتصاعد فقاعات غاز الهيدروجين.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":292},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"بعد تبخير محلول تفاعل الألومنيوم مع حمض الهيدروكلوريك، نحصل على فلز الألومنيوم اللامع الأصلي مرة أخرى.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":293},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"المسحوق المتبقي بعد تبخير محلول تفاعل الحديد مع حمض الهيدروكلوريك لا ينجذب للمغناطيس.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":294},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"يشتعل غاز الهيدروجين بفرقعة عند تقريب عود ثقاب مشتعل إلى فوهة الأنبوبة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":295},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"يتفاعل النحاس بشدة وبسرعة مع حمض الهيدروكلوريك المخفف ويذوب فوراً.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":296},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"ذوبان الألومنيوم في حمض الهيدروكلوريك ينتج مادة جديدة تذوب في الماء وتختلف خواصها عن الألومنيوم.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":297},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"تُعد عملية التبخير وسيلة للتأكد مما إذا كانت هناك مادة صلبة متبقية في المحلول.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":298},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"يجب ارتداء نظارات الوقاية والحذر الشديد عند إجراء تجارب الأحماض والقلويات.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":299},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","type":"mcq","isTrueFalse":true,"text":"المسحوق الأبيض الناتج من تفاعل الألومنيوم مع الحمض يطلق فقاعات غازية مرة أخرى عند إضافة حمض الهيدروكلوريك إليه.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":300}];
+
+    var isTeacherPreview = false;
+    var liveCatalog = {
+      examId: EXAM_META.examId,
+      durationMinutes: EXAM_META.defaultDurationMinutes,
+      timerMode: "total",
+      questionTimeSeconds: 60,
+      defaultMaxAttempts: EXAM_META.defaultMaxAttempts,
+      isClosed: false,
+      showReviewToStudents: false,
+      scheduleStart: "",
+      scheduleEnd: "",
+      mcqLimit: 0,
+      essayLimit: 0,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      avoidRepeatQuestions: true,
+      balancedByLesson: true
+    };
+    var liveBranding = {};
+    var activeQuestions = [];
+    var currentIdx = 0;
+
+    (function () {
+      "use strict";
+
+      var CFG = window.FAYROZ_EXAM_CONFIG || {};
+      var COLS = CFG.collections || {
+        settings: "fayroz_exam_settings",
+        catalog: "fayroz_exams_catalog",
+        submissions: "fayroz_exam_submissions"
+      };
+
+      var db = null;
+      var answers = {};          // { qId: selectedOptionIndex }
+      var examRunning = false;
+      var examFinished = false;
+      var startedAtMs = 0;
+      var remainingSeconds = 45 * 60;
+      var qRemainingSeconds = 60;
+      var timerInterval = null;
+      var currentStudent = { name: "", phone: "", key: "", group: "" };
+      var existingSubDoc = null;
+      var lastResultObj = null;
+
+      var AR_LETTERS = ["أ", "ب", "جـ", "د", "هـ"];
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, function (c) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+        });
+      }
+
+      function normKey(raw) {
+        var ar = "٠١٢٣٤٥٦٧٨٩";
+        return String(raw || "").trim()
+          .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+          .replace(/[\s\-_\/\\.#$[\]]+/g, "")
+          .toUpperCase();
+      }
+
+      function normArSimple(str) {
+        var ar = "٠١٢٣٤٥٦٧٨٩";
+        return String(str || "").trim()
+          .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+          .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+          .replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function isTfQuestion(q) {
+        if (!q || !Array.isArray(q.options) || q.options.length !== 2) return false;
+        if (q.isTrueFalse === true) return true;
+        var a = normArSimple(q.options[0]), b = normArSimple(q.options[1]);
+        return (/صح|صواب|صحيح/.test(a) || /صح|صواب|صحيح/.test(b)) && (/خطا|خطأ|غلط/.test(a) || /خطا|خطأ|غلط/.test(b));
+      }
+
+      function shuffleArr(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function getGradeText(pct) {
+        if (pct >= 90) return "🏆 عبقري متفوق (امتياز)";
+        if (pct >= 80) return "🌟 ممتاز جداً";
+        if (pct >= 70) return "👍 جيد جداً";
+        if (pct >= 60) return "📘 جيد";
+        return "💪 يحتاج لمراجعة المنهج";
+      }
+
+      function fmtMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+      }
+
+      function fmtDurationArabic(sec) {
+        var s = Math.max(1, Math.round(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m === 0) return r + " ثانية";
+        if (r === 0) return m + " دقيقة";
+        return m + " دقيقة و " + r + " ثانية";
+      }
+
+      function getStateStorageKey() {
+        return "fayroz_exam_state_" + EXAM_META.examId;
+      }
+
+      function getSeenStorageKey() {
+        return "fayroz_seen_qids_" + EXAM_META.examId;
+      }
+
+      function resolveBrand() {
+        return (liveBranding.brandName && liveBranding.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء";
+      }
+      function resolveTeacher() {
+        return (liveBranding.teacherName && liveBranding.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي";
+      }
+      function resolvePhone() {
+        return (liveBranding.teacherPhone && liveBranding.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884";
+      }
+      function resolveWaNum() {
+        var p = resolvePhone().replace(/\D+/g, "");
+        if (/^01\d{9}$/.test(p)) p = "2" + p;
+        return p || String(CFG.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      }
+
+      function applyIdentityUI() {
+        document.getElementById("heroBrandEl").textContent = resolveBrand();
+        document.getElementById("heroTeacherEl").textContent = "إعداد: " + resolveTeacher() + " • " + resolvePhone();
+        var avWrap = document.getElementById("heroAvatarWrap");
+        if (liveBranding.teacherAvatar) {
+          avWrap.innerHTML = '<img src="' + esc(liveBranding.teacherAvatar) + '" alt="الأستاذ" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />';
+        } else {
+          avWrap.textContent = "👨‍🏫";
+        }
+        var banWrap = document.getElementById("occasionBannerWrap");
+        var banImg = document.getElementById("occasionBannerImg");
+        if (liveBranding.showGreeting === true && liveBranding.occasionBanner) {
+          banImg.src = liveBranding.occasionBanner;
+          banWrap.classList.remove("hidden");
+        } else {
+          banWrap.classList.add("hidden");
+        }
+      }
+
+      window.refreshStartMetaDisplay = function refreshStartMetaDisplay() {
+        var bankLen = RAW_QUESTIONS.length;
+        var limit = Number(liveCatalog.mcqLimit) || 0;
+        var targetTotal = limit > 0 ? Math.min(limit, bankLen) : Math.min(EXAM_META.drawTotalQuestions, bankLen);
+        var mcEl = document.getElementById("metaCount");
+        if (mcEl) {
+          if (limit > 0 && limit !== 40) {
+            mcEl.textContent = targetTotal + " سؤالاً (من بنك " + bankLen + ")";
+          } else {
+            mcEl.textContent = targetTotal + " سؤالاً (30 اختر + 10 صح وخطأ)";
+          }
+        }
+        var mtEl = document.getElementById("metaTime");
+        if (mtEl) {
+          if (liveCatalog.timerMode === "per_question") {
+            var qs = Number(liveCatalog.questionTimeSeconds) || 60;
+            mtEl.textContent = qs % 60 === 0 ? ((qs / 60) + " دقيقة لكل سؤال") : (qs + " ثانية لكل سؤال");
+          } else {
+            mtEl.textContent = (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) + " دقيقة";
+          }
+        }
+        var mbEl = document.getElementById("metaBank");
+        if (mbEl) {
+          mbEl.textContent = "متغير تلقائياً من بنك " + bankLen + " سؤال";
+        }
+      };
+
+      function showStartErr(msg) {
+        var el = document.getElementById("startError");
+        if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      function checkClosedOrScheduledUI() {
+        if (isTeacherPreview) return false;
+        var now = Date.now();
+        var closedReason = "";
+        var closedTitle = "الاختبار مغلق حالياً";
+        var closedIcon = "🔒";
+
+        if (liveCatalog.isClosed === true) {
+          closedReason = "قام المعلم بإغلاق هذا الاختبار حالياً. تواصل مع الأستاذ لمعرفة موعد إعادة الفتح.";
+        } else if (liveCatalog.scheduleStart && !isNaN(Date.parse(liveCatalog.scheduleStart)) && now < Date.parse(liveCatalog.scheduleStart)) {
+          closedIcon = "⏰";
+          closedTitle = "لم يبدأ موعد الاختبار بعد";
+          closedReason = "سيُفتح الاختبار تلقائياً في: " + new Date(Date.parse(liveCatalog.scheduleStart)).toLocaleString("ar-EG");
+        } else if (liveCatalog.scheduleEnd && !isNaN(Date.parse(liveCatalog.scheduleEnd)) && now > Date.parse(liveCatalog.scheduleEnd)) {
+          closedIcon = "⏱️";
+          closedTitle = "انتهى موعد الاختبار";
+          closedReason = "انتهت الفترة المحددة لأداء هذا الاختبار. تواصل مع الأستاذ إن كان لديك عذر.";
+        }
+
+        if (closedReason && !examRunning && !examFinished) {
+          document.getElementById("closedIcon").textContent = closedIcon;
+          document.getElementById("closedTitle").textContent = closedTitle;
+          document.getElementById("closedDesc").textContent = closedReason;
+          document.getElementById("closedWaBtn").href = "https://wa.me/" + resolveWaNum() + "?text=" + encodeURIComponent("السلام عليكم يا أستاذ، أستفسر عن موعد فتح اختبار: " + EXAM_META.examTitle);
+          document.getElementById("startScreen").classList.add("hidden");
+          document.getElementById("closedScreen").classList.remove("hidden");
+          return true;
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // STRATIFIED 300 -> 40 RANDOM QUESTION DRAWER (30 MCQ + 10 T/F = 40)
+      // Balanced across all 10 chapters + avoids repeating previous attempts
+      // =========================================================================
+      function cloneAndShuffleOptions(q) {
+        var copy = {
+          id: q.id,
+          type: q.type || "mcq",
+          isTrueFalse: isTfQuestion(q),
+          lesson: Number(q.lesson) || 1,
+          lessonName: q.lessonName || ("الفصل " + (q.lesson || 1)),
+          text: q.text || q.q || "",
+          options: Array.isArray(q.options) ? q.options.slice() : [],
+          correct: Number(q.correct) || 0,
+          maxScore: Number(q.maxScore) || 1
+        };
+        if (!copy.isTrueFalse && copy.options.length >= 3) {
+          var pairs = copy.options.map(function (txt, idx) {
+            return { txt: txt, ok: idx === copy.correct };
+          });
+          pairs = shuffleArr(pairs);
+          copy.options = pairs.map(function (p) { return p.txt; });
+          copy.correct = pairs.findIndex(function (p) { return p.ok; });
+          if (copy.correct < 0) copy.correct = 0;
+        }
+        return copy;
+      }
+
+      function drawBalancedExamQuestions() {
+        var pool = Array.isArray(RAW_QUESTIONS) ? RAW_QUESTIONS.slice() : [];
+        var seenSet = {};
+        var prevSeen = [];
+        try {
+          var rawSeen = JSON.parse(localStorage.getItem(getSeenStorageKey()) || "[]");
+          if (Array.isArray(rawSeen)) {
+            prevSeen = rawSeen.map(String);
+            prevSeen.forEach(function (id) { seenSet[id] = true; });
+          }
+        } catch (e) {}
+
+        var avoidRepeat = (liveCatalog.avoidRepeatQuestions !== false);
+        function pickFromList(list, count) {
+          if (count <= 0 || !list.length) return [];
+          var priority = [], unseen = [], seen = [];
+          list.forEach(function (q) {
+            if (q.__fzAdded || q.__fzEdited) priority.push(q);
+            else if (avoidRepeat && seenSet[String(q.id)]) seen.push(q);
+            else unseen.push(q);
+          });
+          var ordered = shuffleArr(priority).concat(shuffleArr(unseen)).concat(shuffleArr(seen));
+          return ordered.slice(0, count);
+        }
+
+        var customLimit = Number(liveCatalog.mcqLimit) || 0;
+        var targetTotal = customLimit > 0 ? Math.min(customLimit, pool.length) : Math.min(40, pool.length);
+        var targetTf = (customLimit > 0 && customLimit !== 40) ? Math.max(1, Math.round(targetTotal * 0.25)) : 10;
+        var targetMcq = Math.max(0, targetTotal - targetTf);
+
+        var allMcq = pool.filter(function (q) { return !isTfQuestion(q); });
+        var allTf = pool.filter(function (q) { return isTfQuestion(q); });
+
+        // Group by chapter (1..10) for stratified balanced sampling
+        var chapters = [];
+        var chSet = {};
+        pool.forEach(function (q) {
+          var c = Number(q.lesson) || 1;
+          if (!chSet[c]) { chSet[c] = true; chapters.push(c); }
+        });
+        chapters.sort(function (a, b) { return a - b; });
+
+        var drawnMcq = [];
+        var drawnTf = [];
+        var usedIds = {};
+
+        function addPicked(arr, targetArr) {
+          arr.forEach(function (q) {
+            if (!usedIds[String(q.id)]) {
+              usedIds[String(q.id)] = true;
+              targetArr.push(q);
+            }
+          });
+        }
+
+        if (chapters.length >= 2) {
+          var perChMcq = Math.floor(targetMcq / chapters.length);
+          var perChTf = Math.floor(targetTf / chapters.length);
+          chapters.forEach(function (c) {
+            var chMcqs = allMcq.filter(function (q) { return (Number(q.lesson) || 1) === c; });
+            var chTfs = allTf.filter(function (q) { return (Number(q.lesson) || 1) === c; });
+            addPicked(pickFromList(chMcqs, perChMcq), drawnMcq);
+            addPicked(pickFromList(chTfs, perChTf), drawnTf);
+          });
+        }
+
+        // Fill any remaining slots if customLimit isn't divisible by 10
+        if (drawnMcq.length < targetMcq) {
+          var remMcqPool = allMcq.filter(function (q) { return !usedIds[String(q.id)]; });
+          addPicked(pickFromList(remMcqPool, targetMcq - drawnMcq.length), drawnMcq);
+        }
+        if (drawnTf.length < targetTf) {
+          var remTfPool = allTf.filter(function (q) { return !usedIds[String(q.id)]; });
+          addPicked(pickFromList(remTfPool, targetTf - drawnTf.length), drawnTf);
+        }
+
+        // Shuffle within each section (30 MCQ first, then 10 True/False) for clean student experience
+        var finalQs = shuffleArr(drawnMcq).concat(shuffleArr(drawnTf)).map(cloneAndShuffleOptions);
+
+        // Save seen IDs so next attempt gets fresh questions
+        if (avoidRepeat) {
+          try {
+            var newIds = finalQs.map(function (q) { return String(q.id); });
+            var merged = prevSeen.concat(newIds);
+            if (merged.length >= pool.length) merged = newIds;
+            localStorage.setItem(getSeenStorageKey(), JSON.stringify(merged));
+          } catch (e) {}
+        }
+
+        return finalQs;
+      }
+
+      // =========================================================================
+      // RENDER EXAM QUESTIONS, MAP & TIMERS
+      // =========================================================================
+      function getAnsweredCount() {
+        var c = 0;
+        activeQuestions.forEach(function (q) {
+          if (answers[q.id] !== undefined) c++;
+        });
+        return c;
+      }
+
+      function computePartialScore() {
+        var sc = 0;
+        activeQuestions.forEach(function (q) {
+          if (answers[q.id] !== undefined && Number(answers[q.id]) === Number(q.correct)) {
+            sc += (Number(q.maxScore) || 1);
+          }
+        });
+        return sc;
+      }
+
+      function persistLocalExamState() {
+        if (!examRunning || isTeacherPreview) return;
+        try {
+          localStorage.setItem(getStateStorageKey(), JSON.stringify({
+            student: currentStudent,
+            startedAtMs: startedAtMs,
+            remainingSeconds: remainingSeconds,
+            currentIdx: currentIdx,
+            answers: answers,
+            questions: activeQuestions
+          }));
+        } catch (e) {}
+      }
+
+      function renderQuestionMap() {
+        var grid = document.getElementById("qMapGrid");
+        if (!grid) return;
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        document.getElementById("qMapWrap").classList.toggle("hidden", isPerQ);
+        if (isPerQ) return;
+
+        var html = "";
+        for (var i = 0; i < activeQuestions.length; i++) {
+          var q = activeQuestions[i];
+          var cls = "qmap-dot" + (i === currentIdx ? " current" : (answers[q.id] !== undefined ? " answered" : ""));
+          html += '<button type="button" class="' + cls + '" data-qidx="' + i + '">' + (i + 1) + '</button>';
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderCurrentQuestion() {
+        if (!activeQuestions.length) return;
+        if (currentIdx < 0) currentIdx = 0;
+        if (currentIdx >= activeQuestions.length) currentIdx = activeQuestions.length - 1;
+
+        var q = activeQuestions[currentIdx];
+        var total = activeQuestions.length;
+        var ansCnt = getAnsweredCount();
+
+        document.getElementById("qCounter").textContent = "السؤال " + (currentIdx + 1) + " من " + total;
+        document.getElementById("answeredBadge").textContent = "تم حل: " + ansCnt + " / " + total;
+        document.getElementById("progressFill").style.width = Math.round(((currentIdx + 1) / total) * 100) + "%";
+
+        document.getElementById("qLessonTag").textContent = q.lessonName || ("الفصل " + q.lesson);
+        var typeTag = document.getElementById("qTypeTag");
+        if (q.isTrueFalse) {
+          typeTag.textContent = "✔️ صح أم ❌ خطأ";
+          typeTag.className = "type-tag tf";
+        } else {
+          typeTag.textContent = "📝 اختر الإجابة الصحيحة";
+          typeTag.className = "type-tag";
+        }
+
+        document.getElementById("questionText").textContent = (currentIdx + 1) + ") " + q.text;
+
+        var optsBox = document.getElementById("optionsContainer");
+        optsBox.innerHTML = "";
+        q.options.forEach(function (optTxt, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn" + (answers[q.id] === idx ? " selected" : "");
+          var badge = q.isTrueFalse ? (idx === 0 ? "✓" : "✕") : (AR_LETTERS[idx] || String(idx + 1));
+          btn.innerHTML = '<span class="opt-letter">' + esc(badge) + '</span><span>' + esc(optTxt) + '</span>';
+          btn.addEventListener("click", function () {
+            answers[q.id] = idx;
+            persistLocalExamState();
+            renderCurrentQuestion();
+            syncLiveProgressToCloud();
+          });
+          optsBox.appendChild(btn);
+        });
+
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        var prevBtn = document.getElementById("prevBtn");
+        var nextBtn = document.getElementById("nextBtn");
+        var submitBtn = document.getElementById("submitBtn");
+
+        prevBtn.disabled = (currentIdx === 0) || isPerQ;
+        prevBtn.classList.toggle("hidden", isPerQ);
+
+        if (currentIdx === total - 1) {
+          nextBtn.classList.add("hidden");
+          submitBtn.classList.remove("hidden");
+        } else {
+          nextBtn.classList.remove("hidden");
+          submitBtn.classList.add("hidden");
+        }
+
+        renderQuestionMap();
+      }
+
+      var lastCloudSyncTs = 0;
+      function syncLiveProgressToCloud(force) {
+        if (!db || isTeacherPreview || !currentStudent.key || !examRunning) return;
+        var now = Date.now();
+        if (!force && (now - lastCloudSyncTs) < 6000) return;
+        lastCloudSyncTs = now;
+        var docId = EXAM_META.examId + "__" + currentStudent.key;
+        db.collection(COLS.submissions).doc(docId).set({
+          answeredCount: getAnsweredCount(),
+          partialScore: computePartialScore(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function () {});
+      }
+
+      function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        var timerEl = document.getElementById("timerDisplay");
+
+        if (isPerQ) {
+          qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+        }
+
+        function updateDisplay() {
+          var sec = isPerQ ? qRemainingSeconds : remainingSeconds;
+          timerEl.textContent = "⏱️ " + fmtMMSS(sec);
+          timerEl.classList.toggle("urgent", sec <= (isPerQ ? 10 : 120));
+        }
+        updateDisplay();
+
+        timerInterval = setInterval(function () {
+          if (!examRunning || examFinished) {
+            clearInterval(timerInterval);
+            return;
+          }
+          if (isPerQ) {
+            qRemainingSeconds--;
+            updateDisplay();
+            if (qRemainingSeconds <= 0) {
+              if (currentIdx < activeQuestions.length - 1) {
+                currentIdx++;
+                qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+                renderCurrentQuestion();
+                updateDisplay();
+              } else {
+                finishExam("انتهاء وقت السؤال الأخير");
+              }
+            }
+          } else {
+            remainingSeconds--;
+            updateDisplay();
+            if (remainingSeconds % 15 === 0) persistLocalExamState();
+            if (remainingSeconds <= 0) {
+              finishExam("انتهاء الوقت المحدد للاختبار");
+            }
+          }
+        }, 1000);
+      }
+
+      // =========================================================================
+      // FINISH EXAM, SCORE, FIRESTORE SAVE, REVIEW & HD CERTIFICATE
+      // =========================================================================
+      function finishExam(reason) {
+        if (examFinished) return;
+        examRunning = false;
+        examFinished = true;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        document.getElementById("confirmSubmitModal").classList.add("hidden");
+
+        var finishedAtMs = Date.now();
+        var spentSec = startedAtMs ? Math.max(1, Math.round((finishedAtMs - startedAtMs) / 1000)) : 1;
+        var timeSpentStr = fmtDurationArabic(spentSec);
+        var dateStr = new Date(finishedAtMs).toLocaleString("ar-EG", {
+          year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+        });
+
+        var score = 0;
+        var total = 0;
+        var wrongIds = [];
+        var reviewItems = [];
+        var chMap = {};
+
+        activeQuestions.forEach(function (q) {
+          var mx = Number(q.maxScore) || 1;
+          total += mx;
+          var chosenIdx = answers[q.id];
+          var isCorr = (chosenIdx !== undefined && Number(chosenIdx) === Number(q.correct));
+          if (isCorr) score += mx;
+          else wrongIds.push(q.id);
+
+          var chId = Number(q.lesson) || 1;
+          if (!chMap[chId]) chMap[chId] = { id: chId, name: q.lessonName || ("الفصل " + chId), got: 0, max: 0 };
+          chMap[chId].max += mx;
+          if (isCorr) chMap[chId].got += mx;
+
+          reviewItems.push({
+            id: q.id,
+            type: "mcq",
+            lessonName: q.lessonName || "",
+            text: q.text,
+            userAnswer: (chosenIdx !== undefined && q.options[chosenIdx] !== undefined) ? q.options[chosenIdx] : "لم يُجب",
+            correctAnswer: q.options[q.correct] || "",
+            score: isCorr ? mx : 0,
+            maxScore: mx,
+            isCorrect: isCorr
+          });
+        });
+
+        var pct = total > 0 ? Math.round((score / total) * 100) : 0;
+        var gradeTxt = getGradeText(pct);
+        var breakdownArr = Object.keys(chMap).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return chMap[k]; });
+
+        lastResultObj = {
+          score: score,
+          total: total,
+          percentage: pct,
+          grade: gradeTxt,
+          timeSpent: timeSpentStr,
+          dateStr: dateStr,
+          reason: reason || "إتمام الاختبار",
+          breakdown: breakdownArr,
+          reviewItems: reviewItems
+        };
+
+        try { localStorage.removeItem(getStateStorageKey()); } catch (e) {}
+
+        // Save to Cloud Firestore
+        var prevHist = (existingSubDoc && Array.isArray(existingSubDoc.attemptsHistory)) ? existingSubDoc.attemptsHistory.slice() : [];
+        var attemptNum = prevHist.length + 1;
+        prevHist.push({
+          attemptNumber: attemptNum,
+          score: score,
+          total: total,
+          percentage: pct,
+          grade: gradeTxt,
+          timeSpent: timeSpentStr,
+          reason: reason || "إتمام الاختبار",
+          dateStr: dateStr,
+          finishedAtMs: finishedAtMs
+        });
+        var effMax = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc && existingSubDoc.maxAttempts) || 1, 1);
+
+        if (db && !isTeacherPreview && currentStudent.key) {
+          var docId = EXAM_META.examId + "__" + currentStudent.key;
+          db.collection(COLS.submissions).doc(docId).set({
+            examId: EXAM_META.examId,
+            stageId: EXAM_META.stageId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: (liveCatalog.examTitle || EXAM_META.examTitle),
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: window.location.href.split("?")[0].split("#")[0],
+            studentName: currentStudent.name,
+            studentPhone: currentStudent.phone,
+            studentKey: currentStudent.key,
+            studentGroup: currentStudent.group,
+            status: "completed",
+            score: score,
+            total: total,
+            percentage: pct,
+            grade: gradeTxt,
+            partialScore: score,
+            answeredCount: getAnsweredCount(),
+            timeSpent: timeSpentStr,
+            dateStr: dateStr,
+            reason: reason || "إتمام الاختبار",
+            startedAtMs: startedAtMs,
+            finishedAtMs: finishedAtMs,
+            attemptsUsed: attemptNum,
+            maxAttempts: effMax,
+            attemptsHistory: prevHist,
+            lessonsBreakdown: breakdownArr,
+            reviewItems: reviewItems,
+            wrongQuestionIds: wrongIds,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+
+        // Render Result Screen
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        document.getElementById("resStudentName").textContent = currentStudent.name + (currentStudent.group ? (" — " + currentStudent.group) : "");
+        document.getElementById("finalScore").textContent = score + " / " + total;
+        document.getElementById("finalPct").textContent = pct + "%";
+        document.getElementById("finalGradeBadge").textContent = gradeTxt;
+        document.getElementById("resCorrectCnt").textContent = String(score);
+        document.getElementById("resWrongCnt").textContent = String(Math.max(0, total - score));
+        document.getElementById("resTimeSpent").textContent = timeSpentStr;
+
+        // Chapter breakdown
+        var bdGrid = document.getElementById("breakdownGrid");
+        bdGrid.innerHTML = breakdownArr.map(function (b) {
+          var bp = b.max > 0 ? Math.round((b.got / b.max) * 100) : 0;
+          return '<div class="bd-card">' +
+            '<div class="bd-top"><span>' + esc(b.name) + '</span><span style="color:#0369a1;">' + b.got + ' / ' + b.max + ' (' + bp + '%)</span></div>' +
+            '<div class="bd-bar"><div class="bd-fill" style="width:' + bp + '%;"></div></div>' +
+          '</div>';
+        }).join("");
+
+        // WhatsApp button (exam-config.js v21 automatically applies no-score / hide policy)
+        var waMsg = "✅ أتممت اختبار: " + (liveCatalog.examTitle || EXAM_META.examTitle) +
+          "\n👤 الاسم: " + currentStudent.name + " (" + currentStudent.group + ")" +
+          "\n🎯 الدرجة: " + score + " / " + total + " (" + pct + "%)";
+        document.getElementById("waTeacherBtn").href = "https://wa.me/" + resolveWaNum() + "?text=" + encodeURIComponent(waMsg);
+
+        // Retry button if attempts remain
+        var retryBtn = document.getElementById("retryExamBtn");
+        if (isTeacherPreview || attemptNum < effMax) {
+          retryBtn.classList.remove("hidden");
+        } else {
+          retryBtn.classList.add("hidden");
+        }
+
+        // Review section
+        var canShowReview = isTeacherPreview || (liveCatalog.showReviewToStudents === true);
+        document.getElementById("reviewWrap").classList.toggle("hidden", !canShowReview);
+        document.getElementById("reviewNoticeBox").classList.toggle("hidden", canShowReview);
+        if (canShowReview) {
+          renderReviewItems("all");
+        }
+      }
+
+      window.finishExam = finishExam;
+
+      function renderReviewItems(filter) {
+        if (!lastResultObj) return;
+        var items = lastResultObj.reviewItems || [];
+        var list = filter === "wrong" ? items.filter(function (x) { return !x.isCorrect; }) : items;
+        document.getElementById("revAllBtn").classList.toggle("active", filter === "all");
+        document.getElementById("revWrongBtn").classList.toggle("active", filter === "wrong");
+        document.getElementById("revAllBtn").textContent = "الكل (" + items.length + ")";
+        document.getElementById("revWrongBtn").textContent = "الأخطاء فقط (" + items.filter(function (x) { return !x.isCorrect; }).length + ")";
+
+        var box = document.getElementById("reviewList");
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center;padding:14px;font-weight:900;color:#16a34a;">🏆 ممتاز! لا توجد أي أخطاء في هذا الاختبار!</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (it, idx) {
+          return '<div class="rev-item ' + (it.isCorrect ? "ok" : "bad") + '">' +
+            '<div style="font-size:0.73rem;font-weight:800;color:#64748b;margin-bottom:3px;">' + esc(it.lessonName) + '</div>' +
+            '<div class="rev-q">' + (idx + 1) + ') ' + esc(it.text) + '</div>' +
+            '<div class="rev-a" style="color:' + (it.isCorrect ? "#15803d" : "#b91c1c") + ';">' + (it.isCorrect ? "✅" : "❌") + ' إجابتك: ' + esc(it.userAnswer) + '</div>' +
+            (!it.isCorrect ? '<div class="rev-a" style="color:#15803d;">✔️ الإجابة الصحيحة: ' + esc(it.correctAnswer) + '</div>' : '') +
+          '</div>';
+        }).join("");
+      }
+
+      function generateAndDownloadCertificate() {
+        if (!lastResultObj) return;
+        var canvas = document.getElementById("certCanvas");
+        var ctx = canvas.getContext("2d");
+        var W = 1200, H = 850;
+        canvas.width = W; canvas.height = H;
+
+        // Background
+        var grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#f0f9ff");
+        grad.addColorStop(0.5, "#ffffff");
+        grad.addColorStop(1, "#ecfdf5");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Double decorative borders
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(42, 42, W - 84, H - 84);
+
+        // Top header ribbon
+        var hdrGrad = ctx.createLinearGradient(120, 68, W - 120, 148);
+        hdrGrad.addColorStop(0, "#0284c7");
+        hdrGrad.addColorStop(1, "#0f766e");
+        ctx.fillStyle = hdrGrad;
+        ctx.fillRect(140, 68, W - 280, 74);
+
+        ctx.direction = "rtl";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 34px Cairo, Tahoma, Arial";
+        ctx.fillText(resolveBrand(), W / 2, 105);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "900 50px Cairo, Tahoma, Arial";
+        ctx.fillText("🏅 شهادة تقدير وتفوق 🏅", W / 2, 205);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 24px Cairo, Tahoma, Arial";
+        ctx.fillText("تُمنح هذه الشهادة للطالب / الطالبة:", W / 2, 275);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 48px Cairo, Tahoma, Arial";
+        ctx.fillText(currentStudent.name || "الطالب المتفوق", W / 2, 345);
+
+        // Golden underline
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 260, 386);
+        ctx.lineTo(W / 2 + 260, 386);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0369a1";
+        ctx.font = "800 26px Cairo, Tahoma, Arial";
+        ctx.fillText("لإتمامه: " + (liveCatalog.examTitle || EXAM_META.examTitle), W / 2, 442);
+
+        // Score Box
+        ctx.fillStyle = "#f0fdfa";
+        ctx.strokeStyle = "#0d9488";
+        ctx.lineWidth = 3;
+        ctx.fillRect(W / 2 - 310, 488, 620, 96);
+        ctx.strokeRect(W / 2 - 310, 488, 620, 96);
+
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "900 36px Cairo, Tahoma, Arial";
+        ctx.fillText("الدرجة: " + lastResultObj.score + " / " + lastResultObj.total + "   (" + lastResultObj.percentage + "%)", W / 2, 524);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "800 24px Cairo, Tahoma, Arial";
+        ctx.fillText("التقدير: " + lastResultObj.grade + (currentStudent.group ? ("  •  المجموعة: " + currentStudent.group) : ""), W / 2, 563);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 21px Cairo, Tahoma, Arial";
+        ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", W / 2, 645);
+
+        // Footer Info
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 22px Cairo, Tahoma, Arial";
+        ctx.fillText("توقيع المعلم: " + resolveTeacher(), W - 95, 735);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 18px Cairo, Tahoma, Arial";
+        ctx.fillText("التاريخ: " + lastResultObj.dateStr + "  •  هاتف: " + resolvePhone(), W - 95, 772);
+
+        function exportNow() {
+          var dataUrl = canvas.toDataURL("image/png");
+          var a = document.createElement("a");
+          a.download = "شهادة_" + (currentStudent.name || "الطالب").replace(/\s+/g, "_") + ".png";
+          a.href = dataUrl;
+          document.body.appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }
+
+        if (liveBranding.teacherSignature) {
+          var sig = new Image();
+          sig.crossOrigin = "anonymous";
+          sig.onload = function () {
+            var r = Math.min(180 / sig.width, 90 / sig.height, 1.4);
+            ctx.drawImage(sig, 110, 695, sig.width * r, sig.height * r);
+            exportNow();
+          };
+          sig.onerror = exportNow;
+          sig.src = liveBranding.teacherSignature;
+        } else {
+          exportNow();
+        }
+      }
+
+      // =========================================================================
+      // START EXAM FLOW (CHECKS ATTEMPTS & RESUMES OR DRAWS FRESH 40 QUESTIONS)
+      // =========================================================================
+      function beginExamSession(resumedState) {
+        if (resumedState && Array.isArray(resumedState.questions) && resumedState.questions.length) {
+          activeQuestions = resumedState.questions;
+          answers = resumedState.answers || {};
+          currentIdx = Number(resumedState.currentIdx) || 0;
+          startedAtMs = Number(resumedState.startedAtMs) || Date.now();
+          remainingSeconds = Math.max(10, Number(resumedState.remainingSeconds) || (Number(liveCatalog.durationMinutes) || 45) * 60);
+        } else {
+          activeQuestions = drawBalancedExamQuestions();
+          answers = {};
+          currentIdx = 0;
+          startedAtMs = Date.now();
+          remainingSeconds = Math.max(60, (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) * 60);
+        }
+
+        examRunning = true;
+        examFinished = false;
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("closedScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        persistLocalExamState();
+        renderCurrentQuestion();
+        startTimer();
+
+        // Register in_progress session in Firestore
+        if (db && !isTeacherPreview && currentStudent.key) {
+          var docId = EXAM_META.examId + "__" + currentStudent.key;
+          var effMax = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc && existingSubDoc.maxAttempts) || 1, 1);
+          db.collection(COLS.submissions).doc(docId).set({
+            examId: EXAM_META.examId,
+            stageId: EXAM_META.stageId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: (liveCatalog.examTitle || EXAM_META.examTitle),
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: window.location.href.split("?")[0].split("#")[0],
+            studentName: currentStudent.name,
+            studentPhone: currentStudent.phone,
+            studentKey: currentStudent.key,
+            studentGroup: currentStudent.group,
+            status: "in_progress",
+            total: activeQuestions.length,
+            partialScore: computePartialScore(),
+            answeredCount: getAnsweredCount(),
+            startedAtMs: startedAtMs,
+            maxAttempts: effMax,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+      }
+
+      function handleStartClick() {
+        showStartErr("");
+        if (!isTeacherPreview && checkClosedOrScheduledUI()) return;
+
+        var gSel = document.getElementById("studentGroup");
+        var manualInp = document.getElementById("manualGroupInput");
+        var nameInp = document.getElementById("studentName");
+        var phoneInp = document.getElementById("studentPhone");
+
+        var grpVal = (gSel && gSel.value === "__other__") ? (manualInp.value || "").trim() : (gSel ? gSel.value.trim() : "");
+        var nameVal = (nameInp ? nameInp.value : "").trim();
+        var phoneVal = (phoneInp ? phoneInp.value : "").trim();
+        var keyVal = normKey(phoneVal);
+
+        if (!grpVal) { showStartErr("⚠️ من فضلك اختر مجموعتك أولاً."); return; }
+        if (nameVal.length < 3) { showStartErr("⚠️ من فضلك اكتب اسمك ثلاثياً بشكل صحيح."); return; }
+        if (keyVal.length < 1) { showStartErr("⚠️ من فضلك اكتب كود الطالب أو رقم الموبايل."); return; }
+
+        currentStudent = { name: nameVal, phone: phoneVal, key: keyVal, group: grpVal };
+
+        if (isTeacherPreview || !db) {
+          beginExamSession(null);
+          return;
+        }
+
+        // Check saved in-progress local state for same student
+        var savedLocal = null;
+        try {
+          var rawSt = JSON.parse(localStorage.getItem(getStateStorageKey()) || "null");
+          if (rawSt && rawSt.student && rawSt.student.key === keyVal && Array.isArray(rawSt.questions) && rawSt.questions.length) {
+            savedLocal = rawSt;
+          }
+        } catch (e) {}
+
+        var startBtn = document.getElementById("startBtn");
+        var origTxt = startBtn.textContent;
+        startBtn.disabled = true;
+        startBtn.textContent = "⏳ جاري تجهيز نسختك الجديدة...";
+
+        var docId = EXAM_META.examId + "__" + keyVal;
+        db.collection(COLS.submissions).doc(docId).get().then(function (doc) {
+          startBtn.disabled = false;
+          startBtn.textContent = origTxt;
+          existingSubDoc = doc.exists ? (doc.data() || {}) : null;
+
+          if (existingSubDoc) {
+            var used = typeof existingSubDoc.attemptsUsed === "number"
+              ? existingSubDoc.attemptsUsed
+              : (Array.isArray(existingSubDoc.attemptsHistory) ? existingSubDoc.attemptsHistory.length : (existingSubDoc.status === "completed" ? 1 : 0));
+            var maxAtt = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc.maxAttempts) || 1, 1);
+
+            if (existingSubDoc.status === "completed" && used >= maxAtt) {
+              showStartErr("🔒 لقد أتممت جميع المحاولات المسموحة لك في هذا الاختبار (" + used + " من " + maxAtt + "). درجتك المسجلة: " + (existingSubDoc.score || 0) + " / " + (existingSubDoc.total || 40) + " (" + (existingSubDoc.percentage || 0) + "%).");
+              return;
+            }
+            if (existingSubDoc.status === "in_progress" && savedLocal) {
+              beginExamSession(savedLocal);
+              return;
+            }
+          }
+          beginExamSession(null);
+        }).catch(function () {
+          startBtn.disabled = false;
+          startBtn.textContent = origTxt;
+          beginExamSession(savedLocal);
+        });
+      }
+
+      // =========================================================================
+      // FIREBASE INIT & AUTO-REGISTRATION IN fayroz_exams_catalog
+      // =========================================================================
+      function initCloudSync() {
+        try {
+          if (typeof firebase === "undefined" || !CFG.firebaseConfig || !CFG.firebaseConfig.apiKey) return;
+          if (!firebase.apps.length) firebase.initializeApp(CFG.firebaseConfig);
+          db = firebase.firestore();
+
+          // 1) Read branding
+          db.collection(COLS.settings).doc("branding_v1").get().then(function (doc) {
+            if (doc.exists) {
+              liveBranding = doc.data() || {};
+              applyIdentityUI();
+            }
+          }).catch(function () {});
+
+          // 2) Sync / Register catalog entry without overwriting teacher controls!
+          var catRef = db.collection(COLS.catalog).doc(EXAM_META.examId);
+          catRef.get().then(function (doc) {
+            var baseUrl = window.location.href.split("?")[0].split("#")[0];
+            var lightKey = RAW_QUESTIONS.map(function (q) {
+              return {
+                id: q.id,
+                type: q.type || "mcq",
+                isTrueFalse: !!q.isTrueFalse,
+                lesson: q.lesson,
+                lessonName: q.lessonName,
+                text: q.text,
+                options: q.options,
+                correct: q.correct
+              };
+            });
+
+            if (!doc.exists) {
+              catRef.set({
+                examId: EXAM_META.examId,
+                stageId: EXAM_META.stageId,
+                gradeId: EXAM_META.gradeId,
+                gradeName: EXAM_META.gradeName,
+                termId: EXAM_META.termId,
+                termName: EXAM_META.termName,
+                unitId: EXAM_META.unitId,
+                unitName: EXAM_META.unitName,
+                examTitle: EXAM_META.examTitle,
+                filePath: EXAM_META.filePath,
+                fileName: EXAM_META.fileName,
+                examUrl: baseUrl,
+                totalQuestions: EXAM_META.drawTotalQuestions,
+                bankSize: RAW_QUESTIONS.length,
+                durationMinutes: EXAM_META.defaultDurationMinutes,
+                timerMode: "total",
+                questionTimeSeconds: 60,
+                defaultMaxAttempts: EXAM_META.defaultMaxAttempts,
+                isClosed: false,
+                showReviewToStudents: false,
+                shuffleQuestions: true,
+                shuffleOptions: true,
+                avoidRepeatQuestions: true,
+                balancedByLesson: true,
+                answerKey: lightKey,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(function () {});
+            } else {
+              var d = doc.data() || {};
+              liveCatalog = Object.assign({}, liveCatalog, d);
+              if (d.examTitle) {
+                document.getElementById("heroSubtitleEl").textContent = d.examTitle;
+                document.title = d.examTitle + " | " + resolveBrand();
+              }
+              // Backfill answerKey only if missing
+              if (!Array.isArray(d.answerKey) || d.answerKey.length === 0) {
+                catRef.set({
+                  answerKey: lightKey,
+                  bankSize: RAW_QUESTIONS.length,
+                  filePath: d.filePath || EXAM_META.filePath,
+                  fileName: d.fileName || EXAM_META.fileName,
+                  examUrl: d.examUrl || baseUrl
+                }, { merge: true }).catch(function () {});
+              }
+              window.refreshStartMetaDisplay();
+              checkClosedOrScheduledUI();
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // WIRE EVENTS
+      // =========================================================================
+      document.getElementById("studentGroup").addEventListener("change", function (e) {
+        var wrap = document.getElementById("manualGroupWrap");
+        wrap.classList.toggle("hidden", e.target.value !== "__other__");
+      });
+
+      document.getElementById("startBtn").addEventListener("click", handleStartClick);
+
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        if (currentIdx > 0) {
+          currentIdx--;
+          persistLocalExamState();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        if (currentIdx < activeQuestions.length - 1) {
+          currentIdx++;
+          if (liveCatalog.timerMode === "per_question") {
+            qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+          }
+          persistLocalExamState();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("submitBtn").addEventListener("click", function () {
+        var total = activeQuestions.length;
+        var ans = getAnsweredCount();
+        var unans = total - ans;
+        document.getElementById("confirmSubmitMsg").textContent = unans > 0
+          ? ("لقد أجبت عن " + ans + " من " + total + " سؤالاً، وتوجد " + unans + " أسئلة لم تُجب عنها بعد. هل تريد التسليم الآن أم الرجوع لمراجعتها؟")
+          : ("رائع! لقد أجبت عن جميع الأسئلة (" + total + " / " + total + "). هل تريد إنهاء وتسليم الاختبار الآن؟");
+        document.getElementById("confirmSubmitModal").classList.remove("hidden");
+      });
+
+      document.getElementById("confirmSubmitYesBtn").addEventListener("click", function () {
+        finishExam("إتمام الاختبار");
+      });
+      document.getElementById("confirmSubmitNoBtn").addEventListener("click", function () {
+        document.getElementById("confirmSubmitModal").classList.add("hidden");
+      });
+
+      document.getElementById("qMapGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-qidx]");
+        if (!btn || liveCatalog.timerMode === "per_question") return;
+        currentIdx = parseInt(btn.getAttribute("data-qidx"), 10) || 0;
+        persistLocalExamState();
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("toggleMapBtn").addEventListener("click", function () {
+        document.getElementById("qMapGrid").classList.toggle("hidden");
+      });
+
+      document.getElementById("revAllBtn").addEventListener("click", function () { renderReviewItems("all"); });
+      document.getElementById("revWrongBtn").addEventListener("click", function () { renderReviewItems("wrong"); });
+      document.getElementById("certBtn").addEventListener("click", generateAndDownloadCertificate);
+
+      document.getElementById("retryExamBtn").addEventListener("click", function () {
+        beginExamSession(null);
+      });
+
+      // Reset URL helper (?reset=fayroz)
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get("reset") === "fayroz") {
+          localStorage.removeItem(getStateStorageKey());
+        }
+      } catch (e) {}
+
+      applyIdentityUI();
+      window.refreshStartMetaDisplay();
+      initCloudSync();
+    })();
+  </script>
+</body>
+</html>
