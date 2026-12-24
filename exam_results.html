@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=23"></script>
+  <script src="exam-config.js?v=25"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3087,11 +3087,596 @@
       color: #fff !important;
     }
 
+
+    /* ================= V24: CLEAN 2-ROW HEADER, ZERO OVERFLOW, AUTO MOBILE/TABLET/DESKTOP ================= */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      transition: max-width 0.2s ease;
+    }
+
+    /* Sleek 2-row Topbar by default (Mobile & Tablet): Full-width Identity Top + Horizontal Utility Strip Bottom */
+    .topbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 13px 14px 11px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      min-width: 0;
+    }
+    .avatar-trigger {
+      width: 52px;
+      height: 52px;
+    }
+    .brand-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .brand-text h1 {
+      font-size: 1.08rem;
+      font-weight: 900;
+      line-height: 1.3;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: unset;
+      word-break: break-word;
+    }
+    .brand-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      opacity: 0.96;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub #dashTeacherName {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      flex-wrap: nowrap;
+    }
+    .hdr-meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .ver-pill {
+      padding: 3px 9px;
+      font-size: 0.72rem;
+    }
+    .dev-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .dev-pill:hover { background: rgba(255, 255, 255, 0.28); }
+    .hdr-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .hdr-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      font-size: 0.95rem;
+    }
+    .menu-btn {
+      padding: 6px 12px;
+      font-size: 0.83rem;
+      border-radius: 11px;
+      height: 34px;
+    }
+
+    /* Fix Segmented Bar (الامتحانات / السجل الشامل) — always balanced 1 line */
+    .seg-btn {
+      white-space: nowrap;
+      padding: 9px 8px;
+      font-size: 0.85rem;
+      gap: 5px;
+      min-width: 0;
+    }
+    .seg-cnt {
+      padding: 1px 7px;
+      font-size: 0.73rem;
+      flex-shrink: 0;
+    }
+
+    /* Fix Nav Selects & Stage Tabs — prevent clipping on narrow phones */
+    .nav-select, .exam-picker-select {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 8px 9px;
+      font-size: 0.81rem;
+    }
+    .stage-seg-btn {
+      font-size: 0.77rem;
+      padding: 7px 3px;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    /* Fix #linksDirModal & ALL Modal Cards — ZERO horizontal overflow or clipping */
+    .modal {
+      overflow-x: hidden;
+      max-width: 760px;
+    }
+    .modal-head {
+      flex-wrap: wrap;
+    }
+    .modal-head > div {
+      flex: 1;
+      min-width: 0;
+    }
+    .modal-head h3 {
+      word-break: break-word;
+      line-height: 1.4;
+    }
+    .dir-exam-list {
+      width: 100%;
+      overflow-x: hidden;
+      padding-left: 0;
+    }
+    .dir-exam-item {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .dir-exam-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+    .dir-exam-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    body.dash-dark .dir-exam-title { color: #f8fafc !important; }
+    .dir-exam-path-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      width: 100%;
+    }
+    .dir-exam-path {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #64748b;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    body.dash-dark .dir-exam-path { color: #94a3b8 !important; }
+    .dir-exam-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      width: 100%;
+      margin-top: 2px;
+    }
+    .dir-exam-btns .btn {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 6px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qh-card, .sl-link-card, .sib-req-card, .qe-item, .sp-exam-card {
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+    .qh-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+    .qh-card-actions .btn {
+      flex: 1 1 auto;
+      min-width: 105px;
+      max-width: 100%;
+    }
+
+    /* ================= AUTO DEVICE MODE STYLES (MOBILE / TABLET / DESKTOP) ================= */
+    /* 1) MOBILE MODE (< 680px or forced mobile) */
+    body.device-mobile {
+      padding: 8px 8px 60px;
+    }
+    body.device-mobile .container {
+      max-width: 540px;
+    }
+    body.device-mobile .brand-text h1 { font-size: 1.04rem; }
+    body.device-mobile .brand-sub { font-size: 0.81rem; }
+    body.device-mobile .modal {
+      padding: 14px 12px;
+      border-radius: 18px;
+      max-height: 92vh;
+    }
+    body.device-mobile .dir-exam-btns {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    body.device-mobile .qh-card-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    body.device-mobile .qh-card-actions .btn {
+      width: 100%;
+      min-width: 0;
+      font-size: 0.74rem;
+      padding: 6px 5px;
+    }
+    body.device-mobile .quick-exams-hub {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    body.device-mobile .qh-btn {
+      padding: 8px 9px;
+      font-size: 0.79rem;
+    }
+    body.device-mobile .seg-btn {
+      font-size: 0.82rem;
+      padding: 8px 6px;
+    }
+    body.device-mobile .desktop-table-wrap { display: none !important; }
+    body.device-mobile .mobile-cards { display: flex !important; }
+    body.device-mobile .sp-exam-card {
+      padding: 10px 9px;
+    }
+    @media (max-width: 390px) {
+      body.device-mobile .brand-text h1 { font-size: 0.96rem; }
+      body.device-mobile .brand-sub { font-size: 0.77rem; }
+      body.device-mobile .ver-pill,
+      body.device-mobile .dev-pill { font-size: 0.68rem; padding: 2px 7px; }
+      body.device-mobile .menu-btn { font-size: 0.78rem; padding: 5px 10px; }
+      body.device-mobile .seg-btn { font-size: 0.77rem; gap: 4px; }
+      body.device-mobile .stage-seg-btn { font-size: 0.72rem; }
+    }
+
+    /* 2) TABLET MODE (680px - 1079px or forced tablet, e.g. Galaxy Tab A8) */
+    body.device-tablet {
+      padding: 14px 16px 64px;
+    }
+    body.device-tablet .container {
+      max-width: 960px;
+    }
+    body.device-tablet .topbar {
+      padding: 14px 18px 12px;
+      gap: 10px;
+    }
+    body.device-tablet .brand-text h1 { font-size: 1.18rem; }
+    body.device-tablet .brand-sub { font-size: 0.88rem; }
+    body.device-tablet .quick-exams-hub {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    body.device-tablet .kpi-strip {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    body.device-tablet .modal {
+      max-width: 720px;
+      padding: 18px 20px;
+    }
+    body.device-tablet .dir-exam-btns {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    body.device-tablet .desktop-table-wrap { display: block !important; }
+    body.device-tablet .mobile-cards { display: none !important; }
+
+    /* 3) DESKTOP / COMPUTER MODE (>= 1080px or forced desktop) */
+    body.device-desktop {
+      padding: 18px 24px 72px;
+    }
+    body.device-desktop .container {
+      max-width: 1320px;
+    }
+    body.device-desktop .topbar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      gap: 16px;
+    }
+    body.device-desktop .brand-left {
+      width: auto;
+      flex: 1;
+    }
+    body.device-desktop .avatar-trigger {
+      width: 56px;
+      height: 56px;
+    }
+    body.device-desktop .brand-text h1 {
+      font-size: 1.24rem;
+    }
+    body.device-desktop .brand-sub {
+      font-size: 0.9rem;
+    }
+    body.device-desktop .hdr-utility-bar {
+      width: auto;
+      padding-top: 0;
+      border-top: none;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    body.device-desktop .quick-exams-hub {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    body.device-desktop .qh-btn {
+      padding: 11px 14px;
+      font-size: 0.88rem;
+    }
+    body.device-desktop .kpi-strip {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    body.device-desktop .kpi-mini {
+      padding: 13px 12px;
+    }
+    body.device-desktop .kpi-mini .v {
+      font-size: 1.4rem;
+    }
+    body.device-desktop .exam-cards-drawer {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    body.device-desktop .modal {
+      max-width: 840px;
+      padding: 20px 24px;
+    }
+    body.device-desktop .modal.modal-sm {
+      max-width: 500px;
+    }
+    body.device-desktop .dir-exam-btns {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    body.device-desktop .desktop-table-wrap { display: block !important; }
+    body.device-desktop .mobile-cards { display: none !important; }
+    body.device-desktop td, body.device-desktop th {
+      padding: 11px 12px;
+      font-size: 0.87rem;
+    }
+
+
+    /* ================= V25: GLOBAL STUDENT SEARCH BAR + STICKY MINI BAR ================= */
+    .global-search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+      z-index: 45;
+    }
+    .global-search-box {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #ffffff;
+      border: 1.5px solid #99f6e4;
+      border-radius: 15px;
+      padding: 6px 11px;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.07);
+      transition: 0.16s;
+    }
+    .global-search-box:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .global-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 800;
+      color: var(--text);
+      padding: 3px 2px;
+    }
+    .global-search-clear {
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .global-search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      left: 0;
+      background: #ffffff;
+      border: 1.5px solid #99f6e4;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+      z-index: 480;
+    }
+    .gs-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: right;
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .gs-item:hover { background: #f0fdfa; }
+    .gs-item-main { min-width: 0; flex: 1; }
+    .gs-item-name { font-size: 0.86rem; font-weight: 900; color: #0f172a; display: block; }
+    .gs-item-sub { font-size: 0.73rem; font-weight: 700; color: #64748b; display: block; }
+    .gs-item-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    body.dash-dark .global-search-box,
+    body.dash-dark .global-search-results {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    body.dash-dark .global-search-input,
+    body.dash-dark .gs-item-name { color: #f8fafc !important; }
+    body.dash-dark .gs-item:hover { background: #0f172a !important; }
+    body.dash-dark .global-search-clear { background: #0f172a; color: #cbd5e1; }
+
+    /* Sticky Mini Bar on Scroll */
+    .sticky-mini-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 450;
+      background: rgba(15, 118, 110, 0.96);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.22);
+      padding: 7px 12px;
+      transform: translateY(-120%);
+      transition: transform 0.2s ease;
+    }
+    .sticky-mini-bar.visible { transform: translateY(0); }
+    .sticky-mini-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sticky-mini-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+    .sticky-mini-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .sticky-mini-cnt {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fef08a;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sticky-mini-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .sticky-mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border-radius: 9px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sticky-mini-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    body.dash-dark .sticky-mini-bar {
+      background: rgba(13, 74, 70, 0.97);
+    }
+
   </style>
 </head>
 <body>
   <!-- FLOATING TOAST HOST -->
   <div id="toastHost" class="toast-host"></div>
+
+  <!-- V25 STICKY MINI HEADER BAR ON SCROLL -->
+  <div id="stickyMiniExamBar" class="sticky-mini-bar" aria-hidden="true">
+    <div class="sticky-mini-inner">
+      <div class="sticky-mini-info">
+        <span>📋</span>
+        <span id="stickyMiniTitle" class="sticky-mini-title">الفيروز في العلوم والكيمياء</span>
+        <span id="stickyMiniCnt" class="sticky-mini-cnt">0 طالب</span>
+      </div>
+      <div class="sticky-mini-btns">
+        <button id="stickyMiniCtrlBtn" type="button" class="sticky-mini-btn">⚙️ تحكم</button>
+        <button id="stickyMiniPrintBtn" type="button" class="sticky-mini-btn" title="طباعة كشف الدرجات A4 أبيض وأسود">🖨️ A4</button>
+        <button id="stickyMiniTopBtn" type="button" class="sticky-mini-btn" title="العودة لأعلى الصفحة">⬆️</button>
+      </div>
+    </div>
+  </div>
 
   <div class="container">
     <!-- ================= SLIM CLEAN HEADER WITH DIRECT AVATAR UPLOAD ================= -->
@@ -3107,15 +3692,19 @@
           <div class="brand-sub">
             <span class="live-dot"></span>
             <span id="dashTeacherName">الأستاذ يحيى علي الزيادي</span>
-            <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v23 • محدّث</span>
           </div>
         </div>
       </div>
 
-      <div class="hdr-actions-right">
-        <button id="dashDarkToggleBtn" class="hdr-icon-btn" type="button" title="تبديل الوضع الليلي / النهاري">🌙</button>
-        <div id="headerMenuWrap" class="menu-wrap hidden">
-          <button id="mainMenuBtn" class="menu-btn" type="button">☰ القائمة</button>
+      <div class="hdr-utility-bar">
+        <div class="hdr-meta-pills">
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v25 • محدّث ✓</span>
+          <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
+        </div>
+        <div class="hdr-actions-right">
+          <button id="dashDarkToggleBtn" class="hdr-icon-btn" type="button" title="تبديل الوضع الليلي / النهاري">🌙</button>
+          <div id="headerMenuWrap" class="menu-wrap hidden">
+            <button id="mainMenuBtn" class="menu-btn" type="button">☰ القائمة</button>
         <div id="mainMenuDropdown" class="dropdown-panel hidden" style="min-width:265px;">
           <div class="dd-cat-hdr">👥 الطلاب والإخوة</div>
           <button type="button" class="dd-item" id="openGroupMgrBtn"><span>⚙️ المجموعات وقوائم الطلاب</span></button>
@@ -3142,7 +3731,8 @@
           <button type="button" class="dd-item" id="toggleDashDarkMenuBtn"><span>🌙 الوضع الليلي للوحة</span><span id="dashDarkStatePill" class="badge b-soft">نهاري</span></button>
           <div class="dd-sep"></div>
           <button type="button" class="dd-item danger" id="logoutBtn"><span>🚪 تسجيل الخروج</span></button>
-        </div>
+          </div>
+          </div>
         </div>
       </div>
     </header>
@@ -3177,6 +3767,16 @@
           <span>👤 السجل الشامل</span>
           <span id="modeStudentsCount" class="seg-cnt">0</span>
         </button>
+      </div>
+
+      <!-- V25: UNIFIED GLOBAL STUDENT SEARCH BAR -->
+      <div id="globalStudentSearchWrap" class="global-search-wrap">
+        <div class="global-search-box">
+          <span style="font-size:1rem;">🔍</span>
+          <input type="text" id="globalStudentSearchInput" class="global-search-input" placeholder="بحث شامل فوري عن أي طالب بالاسم أو الكود لفتح ملفه الكامل..." autocomplete="off" />
+          <button type="button" id="globalStudentSearchClearBtn" class="global-search-clear hidden" title="مسح البحث">✕</button>
+        </div>
+        <div id="globalStudentSearchResults" class="global-search-results hidden"></div>
       </div>
 
       <!-- =============================================================== -->
@@ -3367,6 +3967,7 @@
                   <button type="button" class="dd-item" id="openTopCompareBtn"><span>🏆 مقارنة الأوائل بين المجموعات</span></button>
                   <button type="button" class="dd-item" id="openWaQueueBtn"><span>📲 طابور واتساب (غائبون وضعاف)</span></button>
                   <button type="button" class="dd-item" id="copySummaryBtn"><span>🏆 نسخ لوحة الشرف نصياً</span></button>
+                  <button type="button" class="dd-item" id="printA4GradeSheetBtn"><span>🖨️ كشف درجات A4 (أبيض وأسود للطباعة)</span></button>
                   <button type="button" class="dd-item" id="exportCurrentCsvBtn"><span>📥 تصدير شيت Excel</span></button>
                   <button type="button" class="dd-item" id="exportAllGroupsBtn"><span>📑 شيت منفصل لكل مجموعة</span></button>
 
@@ -7456,7 +8057,7 @@
           const exCnt = getExamsForGrade(g.id).length;
           const opt = document.createElement("option");
           opt.value = g.id;
-          opt.textContent = `${g.shortName || g.name}${exCnt ? ` • ${exCnt} اختبار` : ""}${cnt ? ` (${cnt} تسليم)` : ""}`;
+          opt.textContent = `${g.shortName || g.name}${exCnt ? ` (${exCnt})` : ""}`;
           gSel.appendChild(opt);
         });
         gSel.value = activeGradeId;
@@ -10507,18 +11108,20 @@
       return `
         <div class="dir-exam-item">
           <div class="dir-exam-top">
-            <strong style="font-size:0.86rem; color:#0f172a; line-height:1.4;">${escapeHtml(ex.examTitle || ex.examId)}</strong>
-            <span class="badge ${st.cls}">${st.label}</span>
+            <strong class="dir-exam-title">${escapeHtml(ex.examTitle || ex.examId)}</strong>
+            <span class="badge ${st.cls}" style="flex-shrink:0;">${st.label}</span>
           </div>
-          <div class="dir-exam-actions">
-            <div class="sub-txt" dir="ltr" style="text-align:right;">
-              ${gradeBadge ? `<span class="badge b-react" dir="rtl" style="margin-left:5px;">${escapeHtml(gradeBadge)}</span>` : ""}
-              📁 ${escapeHtml(ex.filePath || ex.fileName || "—")}
-            </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              ${href ? `<a href="${escapeHtml(previewHref)}" target="_blank" class="btn btn-sm btn-profile-sm" title="معاينة سريعة بدون حفظ">👑 معاينة</a><a href="${escapeHtml(buildStudentSimHref(href))}" target="_blank" class="btn btn-sm btn-sim-sm" title="دخول كطالب حقيقي بكود تجريبي جديد">🧪 كطالب</a><button type="button" class="btn btn-sm btn-primary copy-dir" data-url="${escapeHtml(href)}">📋 نسخ</button><button type="button" class="btn btn-sm btn-amber short-qr-dir" data-eid="${escapeHtml(ex.examId)}">🔗 مختصر / QR</button>` : ""}
-            </div>
+          <div class="dir-exam-path-row">
+            ${gradeBadge ? `<span class="badge b-react">${escapeHtml(gradeBadge)}</span>` : ""}
+            <span class="dir-exam-path" dir="ltr" title="${escapeHtml(ex.filePath || ex.fileName || "")}">📁 ${escapeHtml(ex.filePath || ex.fileName || "—")}</span>
           </div>
+          ${href ? `
+            <div class="dir-exam-btns">
+              <a href="${escapeHtml(previewHref)}" target="_blank" class="btn btn-sm btn-profile-sm" title="معاينة سريعة بدون حفظ">👑 معاينة</a>
+              <a href="${escapeHtml(buildStudentSimHref(href))}" target="_blank" class="btn btn-sm btn-sim-sm" title="دخول كطالب حقيقي بكود تجريبي جديد">🧪 كطالب</a>
+              <button type="button" class="btn btn-sm btn-primary copy-dir" data-url="${escapeHtml(href)}">📋 نسخ الرابط</button>
+              <button type="button" class="btn btn-sm btn-amber short-qr-dir" data-eid="${escapeHtml(ex.examId)}">🔗 مختصر / QR</button>
+            </div>` : ""}
         </div>
       `;
     }
@@ -12948,7 +13551,7 @@
           ? `<div style="font-size:0.72rem; color:#6d28d9; font-weight:800; margin-top:3px;">🔑 أفكار التصحيح (${effKwGroups.length}): ${escapeHtml(effKwGroups.map(g => Array.isArray(g) ? g.join(" / ") : g).join("  •  "))}</div>`
           : "";
 
-        return `<div class="qe-item ${isDel ? "deleted" : ""} ${q._isAdded ? "added" : ""}"><div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div style="font-weight:800; font-size:0.85rem; color:#0f172a; line-height:1.5;">${idx + 1}) ${escapeHtml(dispText)} ${typeBadge} ${isDel ? `<span class="badge b-weak">محذوف</span>` : ""} ${ed ? `<span class="badge b-react">معدّل</span>` : ""} ${q._isAdded ? `<span class="badge b-done">مُضاف</span>` : ""}</div><div style="display:flex; gap:5px; flex-shrink:0;">${!isDel ? `<button type="button" class="btn btn-sm btn-outline qe-edit-btn" data-id="${escapeHtml(sid)}">✏️</button>` : ""}<button type="button" class="btn btn-sm ${isDel ? "btn-wa-sm" : "btn-danger-sm"} qe-del-btn" data-id="${escapeHtml(sid)}" data-added="${q._isAdded ? "1" : "0"}">${isDel ? "↩️ استعادة" : "🗑️ حذف"}</button></div></div><div style="font-size:0.79rem; font-weight:800; color:#15803d; margin-top:4px;">✅ ${escapeHtml(dispAns)}</div>${kwPreviewHtml}${editHtml}</div>`;
+        return `<div class="qe-item ${isDel ? "deleted" : ""} ${q._isAdded ? "added" : ""}"><div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:6px;"><div style="flex:1; min-width:180px; word-break:break-word; font-weight:800; font-size:0.85rem; color:#0f172a; line-height:1.5;">${idx + 1}) ${escapeHtml(dispText)} ${typeBadge} ${isDel ? `<span class="badge b-weak">محذوف</span>` : ""} ${ed ? `<span class="badge b-react">معدّل</span>` : ""} ${q._isAdded ? `<span class="badge b-done">مُضاف</span>` : ""}</div><div style="display:flex; gap:5px; flex-shrink:0;">${!isDel ? `<button type="button" class="btn btn-sm btn-outline qe-edit-btn" data-id="${escapeHtml(sid)}">✏️</button>` : ""}<button type="button" class="btn btn-sm ${isDel ? "btn-wa-sm" : "btn-danger-sm"} qe-del-btn" data-id="${escapeHtml(sid)}" data-added="${q._isAdded ? "1" : "0"}">${isDel ? "↩️ استعادة" : "🗑️ حذف"}</button></div></div><div style="font-size:0.79rem; font-weight:800; color:#15803d; margin-top:4px;">✅ ${escapeHtml(dispAns)}</div>${kwPreviewHtml}${editHtml}</div>`;
       }).join("");
 
       body.querySelectorAll(".qe-del-btn").forEach((b) => {
@@ -19228,8 +19831,67 @@
     });
 
 
-    // ================= V23 VERSION BADGE, DASHBOARD DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v23";
+    // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
+    const DASH_VERSION = "v25";
+    let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
+
+    function detectDeviceCategoryAuto() {
+      const w = window.innerWidth || document.documentElement.clientWidth || 390;
+      const ua = navigator.userAgent || "";
+      const isIpadOrTabletUA = /iPad|Tablet|PlayBook|Silk|SM-T|SM-X|Tab/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua));
+      if (w >= 1080 && !isIpadOrTabletUA) return "desktop";
+      if (w >= 680 || (isIpadOrTabletUA && w >= 600)) return w >= 1120 ? "desktop" : "tablet";
+      return "mobile";
+    }
+
+    function applyAdaptiveDeviceLayout(announceToast) {
+      const mode = (userDeviceLayoutPref === "mobile" || userDeviceLayoutPref === "tablet" || userDeviceLayoutPref === "desktop")
+        ? userDeviceLayoutPref
+        : detectDeviceCategoryAuto();
+      document.body.classList.remove("device-mobile", "device-tablet", "device-desktop");
+      document.body.classList.add("device-" + mode);
+
+      const pill = document.getElementById("dashDeviceModePill");
+      if (pill) {
+        const meta = {
+          mobile:  { ico: "📱", lbl: "موبايل" },
+          tablet:  { ico: "📟", lbl: "تابلت" },
+          desktop: { ico: "💻", lbl: "كمبيوتر" }
+        }[mode] || { ico: "📱", lbl: "موبايل" };
+        const suffix = userDeviceLayoutPref === "auto" ? " (تلقائي)" : " (يدوي)";
+        pill.textContent = `${meta.ico} ${meta.lbl}`;
+        pill.title = `وضع العرض الحالي: ${meta.lbl}${suffix} — اضغط للتبديل بين التلقائي والموبايل والتابلت والكمبيوتر`;
+      }
+      if (announceToast) {
+        const msgMap = {
+          auto: `🔄 تم تفعيل التعرف التلقائي للشاشة (الحالي: ${mode === "desktop" ? "💻 كمبيوتر" : (mode === "tablet" ? "📟 تابلت" : "📱 موبايل")})`,
+          mobile: "📱 تم التبديل يدوياً إلى حجم الموبايل",
+          tablet: "📟 تم التبديل يدوياً إلى حجم التابلت",
+          desktop: "💻 تم التبديل يدوياً إلى حجم الكمبيوتر"
+        };
+        showToast(msgMap[userDeviceLayoutPref] || msgMap.auto, "info", 2400);
+      }
+    }
+
+    const devPillBtn = document.getElementById("dashDeviceModePill");
+    if (devPillBtn) {
+      devPillBtn.addEventListener("click", () => {
+        const order = ["auto", "mobile", "tablet", "desktop"];
+        const idx = order.indexOf(userDeviceLayoutPref);
+        userDeviceLayoutPref = order[(idx + 1) % order.length];
+        try { localStorage.setItem("fayroz_device_layout_pref_v1", userDeviceLayoutPref); } catch (e) {}
+        applyAdaptiveDeviceLayout(true);
+      });
+    }
+    let __devResizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(__devResizeTimer);
+      __devResizeTimer = setTimeout(() => applyAdaptiveDeviceLayout(false), 120);
+    });
+    window.addEventListener("orientationchange", () => {
+      setTimeout(() => applyAdaptiveDeviceLayout(false), 220);
+    });
+    applyAdaptiveDeviceLayout(false);
     function initV23VersionBadge() {
       const pill = document.getElementById("dashVersionPill");
       if (!pill) return;
@@ -19311,6 +19973,360 @@
     }
     applyNavCollapseState();
     initV23VersionBadge();
+
+
+    // ================= V25: GLOBAL STUDENT SEARCH + STICKY MINI BAR + A4 B&W PRINTABLE GRADE SHEET =================
+    (function initV25DashboardEnhancements() {
+      const gsInp = document.getElementById("globalStudentSearchInput");
+      const gsClr = document.getElementById("globalStudentSearchClearBtn");
+      const gsRes = document.getElementById("globalStudentSearchResults");
+
+      function hideGlobalSearchResults() {
+        if (gsRes) gsRes.classList.add("hidden");
+      }
+
+      function runGlobalStudentSearch() {
+        if (!gsInp || !gsRes) return;
+        const qRaw = (gsInp.value || "").trim();
+        if (gsClr) gsClr.classList.toggle("hidden", !qRaw);
+        const qNorm = normalizeArabic(qRaw);
+        const qCode = normalizeCodeKey(qRaw);
+        if (qNorm.length < 2 && qCode.length < 2) {
+          hideGlobalSearchResults();
+          return;
+        }
+        const profiles = buildStudentPortfolios();
+        const matches = profiles.filter((p) => {
+          const nameHit = p.nameNorm && p.nameNorm.includes(qNorm);
+          const phoneHit = p.phonesList && p.phonesList.some(ph => normalizeCodeKey(ph).includes(qCode) || String(ph).includes(qRaw));
+          return nameHit || phoneHit;
+        }).slice(0, 14);
+
+        if (!matches.length) {
+          gsRes.innerHTML = `<div style="padding:12px;text-align:center;font-size:0.82rem;font-weight:800;color:#64748b;">لم يُعثر على طالب مطابق لـ «${escapeHtml(qRaw)}»</div>`;
+          gsRes.classList.remove("hidden");
+          return;
+        }
+
+        gsRes.innerHTML = matches.map((p, i) => {
+          const grps = (p.groupsList || []).join("، ") || "—";
+          const avgBadge = p.avgPct !== null
+            ? `<span class="badge ${getTierInfo(p.avgPct).cls}">${p.avgPct}%</span>`
+            : `<span class="badge b-soft">—</span>`;
+          return `
+            <button type="button" class="gs-item" data-gsidx="${i}">
+              <div class="gs-item-main">
+                <span class="gs-item-name">👤 ${escapeHtml(p.studentName)}</span>
+                <span class="gs-item-sub">${escapeHtml(p.gradeName)} • ${escapeHtml(grps)} • ${p.examsCount} امتحان</span>
+              </div>
+              <div class="gs-item-right">
+                ${avgBadge}
+                <span class="badge b-react">ملفه ⬅️</span>
+              </div>
+            </button>`;
+        }).join("");
+
+        gsRes.querySelectorAll(".gs-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = matches[parseInt(btn.getAttribute("data-gsidx"), 10)];
+            hideGlobalSearchResults();
+            if (p) openStudentPortfolioModal(p, activeExamId || "");
+          });
+        });
+        gsRes.classList.remove("hidden");
+      }
+
+      if (gsInp) {
+        let gsTimer = null;
+        gsInp.addEventListener("input", () => {
+          clearTimeout(gsTimer);
+          gsTimer = setTimeout(runGlobalStudentSearch, 140);
+        });
+        gsInp.addEventListener("focus", () => {
+          if ((gsInp.value || "").trim().length >= 2) runGlobalStudentSearch();
+        });
+      }
+      if (gsClr) {
+        gsClr.addEventListener("click", () => {
+          gsInp.value = "";
+          gsClr.classList.add("hidden");
+          hideGlobalSearchResults();
+          gsInp.focus();
+        });
+      }
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest("#globalStudentSearchWrap")) hideGlobalSearchResults();
+      });
+
+      const stickyBar = document.getElementById("stickyMiniExamBar");
+      const stickyTitleEl = document.getElementById("stickyMiniTitle");
+      const stickyCntEl = document.getElementById("stickyMiniCnt");
+      const stickyCtrlBtn = document.getElementById("stickyMiniCtrlBtn");
+      const stickyPrintBtn = document.getElementById("stickyMiniPrintBtn");
+      const stickyTopBtn = document.getElementById("stickyMiniTopBtn");
+
+      function updateStickyMiniBarContentAndVisibility() {
+        if (!stickyBar) return;
+        const dashEl = document.getElementById("dashboardView");
+        const isDashOpen = dashEl && !dashEl.classList.contains("hidden");
+        const isExamsView = activeMode === "exams";
+        const ctxEl = document.getElementById("contextStrip");
+        const passedThreshold = ctxEl
+          ? (ctxEl.getBoundingClientRect().bottom < 8)
+          : (window.scrollY > 360);
+
+        if (!isDashOpen || !isExamsView || !passedThreshold) {
+          stickyBar.classList.remove("visible");
+          stickyBar.setAttribute("aria-hidden", "true");
+          return;
+        }
+        const ex = catalogById[activeExamId] || null;
+        const gInfo = GRADES_MAP[activeGradeId];
+        const grpTxt = activeGroup === "all" ? "كل المجموعات" : activeGroup;
+        if (stickyTitleEl) {
+          stickyTitleEl.textContent = ex
+            ? `${ex.examTitle || ex.examId} (${grpTxt})`
+            : `${gInfo ? gInfo.shortName : ""} • ${grpTxt}`;
+        }
+        const rowsNow = typeof getFilteredRows === "function" ? getFilteredRows() : [];
+        if (stickyCntEl) stickyCntEl.textContent = `${rowsNow.length} طالب`;
+        if (stickyCtrlBtn) stickyCtrlBtn.classList.toggle("hidden", !ex);
+        stickyBar.classList.add("visible");
+        stickyBar.setAttribute("aria-hidden", "false");
+      }
+
+      window.addEventListener("scroll", updateStickyMiniBarContentAndVisibility, { passive: true });
+      if (stickyCtrlBtn) {
+        stickyCtrlBtn.addEventListener("click", () => {
+          const btn = document.getElementById("openExamControlBtn");
+          if (btn && !btn.classList.contains("hidden")) btn.click();
+        });
+      }
+      if (stickyTopBtn) {
+        stickyTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      }
+
+      function openPrintableA4BlackWhiteSheet() {
+        const rows = (typeof getFilteredRows === "function" ? getFilteredRows() : [])
+          .filter(r => !isTeacherTestRow(r))
+          .slice()
+          .sort(compareRowsByEffectiveScoreDesc);
+
+        if (!rows.length) {
+          showToast("⚠️ لا توجد درجات في النطاق الحالي للطباعة.", "warn");
+          return;
+        }
+
+        const ex = catalogById[activeExamId] || null;
+        const gInfo = GRADES_MAP[activeGradeId] || {};
+        const gradeName = gInfo.name || gInfo.shortName || activeGradeId || "—";
+        const grpLabel = activeGroup === "all" ? "جميع المجموعات" : activeGroup;
+        const examTitle = (ex && ex.examTitle) || (rows[0] && rows[0].examTitle) || "كشف الدرجات";
+        const brand = getBrandName();
+        const teacher = getTeacherName();
+        const phone = getTeacherPhone();
+        const todayStr = new Date().toLocaleDateString("ar-EG", { year: "numeric", month: "2-digit", day: "2-digit" });
+
+        const rankMap = buildScopeTiedRankMap(rows);
+        const scoredRows = rows.filter(r => getEffectiveRowResult(r).hasResult);
+        const avgPct = scoredRows.length
+          ? Math.round(scoredRows.reduce((s, r) => s + getEffectiveRowResult(r).percentage, 0) / scoredRows.length)
+          : 0;
+        const maxPct = scoredRows.length
+          ? Math.max(...scoredRows.map(r => getEffectiveRowResult(r).percentage))
+          : 0;
+
+        let absentNames = [];
+        if (activeGroup && activeGroup !== "all") {
+          const savedR = getSavedRosterFor(activeGradeId, activeGroup);
+          if (savedR.length) {
+            absentNames = computeRosterMatches(savedR, rows).absent;
+          }
+        }
+
+        const rowsHtml = rows.map((r, idx) => {
+          const eff = getEffectiveRowResult(r);
+          const rk = rankMap[getRowUniqueKey(r)];
+          const rankTxt = rk ? (rk.isTied ? `${rk.rank} (م)` : String(rk.rank)) : "—";
+          const scoreTxt = eff.hasResult ? `${eff.score} / ${eff.total}` : (r.status === "in_progress" ? "جاري الحل" : "—");
+          const pctTxt = eff.hasResult ? `${eff.percentage}%` : "—";
+          const tierTxt = eff.hasResult
+            ? (eff.percentage >= 90 ? "امتياز" : (eff.percentage >= 80 ? "ممتاز" : (eff.percentage >= 70 ? "جيد جداً" : (eff.percentage >= 60 ? "جيد" : "ضعيف"))))
+            : "—";
+          const ci = getStudentCheatInfo(r);
+          const notesArr = [];
+          if (ci.isLocked) notesArr.push("أُغلق للغش");
+          else if (ci.totalCheats > 0) notesArr.push(`تنبيه غش (${ci.totalCheats})`);
+          if (eff.isExpiredPartial) notesArr.push("انتهى الوقت");
+          if (r.teacherNote) notesArr.push(r.teacherNote);
+          return `
+            <tr>
+              <td class="c">${idx + 1}</td>
+              <td class="c">${escapeHtml(rankTxt)}</td>
+              <td class="r"><strong>${escapeHtml(r.studentName || "—")}</strong></td>
+              <td class="c" dir="ltr">${escapeHtml(r.studentPhone || r.studentKey || "—")}</td>
+              <td class="c">${escapeHtml(r.studentGroup || "—")}</td>
+              <td class="c"><strong>${escapeHtml(scoreTxt)}</strong></td>
+              <td class="c">${escapeHtml(pctTxt)}</td>
+              <td class="c">${escapeHtml(tierTxt)}</td>
+              <td class="r">${escapeHtml(notesArr.join(" • "))}</td>
+            </tr>`;
+        }).join("");
+
+        const absentBlock = absentNames.length
+          ? `<div class="abs-box">
+              <strong>الطلاب الغائبون عن الاختبار (${absentNames.length}):</strong>
+              <div>${absentNames.map((n, i) => `${i + 1}) ${escapeHtml(n)}`).join(" &nbsp;|&nbsp; ")}</div>
+            </div>`
+          : "";
+
+        const printDocHtml = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>كشف درجات A4 — ${escapeHtml(examTitle)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm 9mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; color: #000 !important; background: #fff !important; }
+    body {
+      font-family: 'Amiri', 'Cairo', 'Times New Roman', Tahoma, Arial, serif;
+      font-size: 11.5pt;
+      line-height: 1.4;
+      direction: rtl;
+    }
+    .sheet-head {
+      border: 2px solid #000;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sh-right h1 { font-size: 14.5pt; font-weight: 900; margin-bottom: 2px; }
+    .sh-right div { font-size: 10.5pt; font-weight: 700; }
+    .sh-left { text-align: left; font-size: 10pt; font-weight: 700; }
+    .exam-banner {
+      border: 1.5px solid #000;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 12pt;
+      font-weight: 900;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1.5px solid #000;
+      margin-bottom: 9px;
+    }
+    .st-cell {
+      padding: 5px 6px;
+      text-align: center;
+      border-left: 1px solid #000;
+      font-size: 10pt;
+      font-weight: 700;
+    }
+    .st-cell:last-child { border-left: none; }
+    .st-cell strong { font-size: 11.5pt; display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.2pt; }
+    th, td { border: 1px solid #000; padding: 4.5px 6px; }
+    th { font-weight: 900; text-align: center; border-bottom: 2px solid #000; }
+    td.c { text-align: center; white-space: nowrap; }
+    td.r { text-align: right; }
+    tr { page-break-inside: avoid; }
+    .abs-box { margin-top: 10px; border: 1.5px solid #000; padding: 7px 10px; font-size: 10pt; line-height: 1.6; page-break-inside: avoid; }
+    .sig-row { margin-top: 16px; display: flex; justify-content: space-between; font-size: 10.5pt; font-weight: 700; padding: 0 8px; page-break-inside: avoid; }
+    .no-print-bar { text-align: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #000; }
+    .no-print-bar button { border: 2px solid #000; padding: 6px 18px; font-family: inherit; font-size: 11pt; font-weight: 900; cursor: pointer; }
+    @media print { .no-print-bar { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="no-print-bar">
+    <button type="button" onclick="window.print()">🖨️ طباعة كشف الدرجات الآن (A4 أبيض وأسود)</button>
+  </div>
+  <div class="sheet-head">
+    <div class="sh-right">
+      <h1>${escapeHtml(brand)}</h1>
+      <div>إشراف: ${escapeHtml(teacher)} &nbsp;•&nbsp; ت: ${escapeHtml(phone)}</div>
+    </div>
+    <div class="sh-left">
+      <div>الصف: ${escapeHtml(gradeName)}</div>
+      <div>المجموعة: ${escapeHtml(grpLabel)}</div>
+      <div>التاريخ: ${escapeHtml(todayStr)}</div>
+    </div>
+  </div>
+  <div class="exam-banner">كشف درجات: ${escapeHtml(examTitle)}</div>
+  <div class="stats-row">
+    <div class="st-cell">عدد الطلاب<strong>${rows.length}</strong></div>
+    <div class="st-cell">متوسط الدرجات<strong>${avgPct}%</strong></div>
+    <div class="st-cell">أعلى نسبة<strong>${maxPct}%</strong></div>
+    <div class="st-cell">الغائبون<strong>${absentNames.length || "—"}</strong></div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28px;">م</th>
+        <th style="width:46px;">المركز</th>
+        <th>اسم الطالب</th>
+        <th style="width:92px;">الكود / الموبايل</th>
+        <th style="width:68px;">المجموعة</th>
+        <th style="width:68px;">الدرجة</th>
+        <th style="width:52px;">النسبة</th>
+        <th style="width:62px;">التقدير</th>
+        <th style="width:110px;">ملاحظات</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  ${absentBlock}
+  <div class="sig-row">
+    <span>توقيع المعلم: ${escapeHtml(teacher)}</span>
+    <span>تاريخ الطباعة: ${escapeHtml(todayStr)}</span>
+  </div>
+  <script>window.onload=function(){setTimeout(function(){window.focus();window.print();},260);};<\/script>
+</body>
+</html>`;
+
+        let w = null;
+        try { w = window.open("", "_blank"); } catch (e) {}
+        if (w && w.document) {
+          w.document.open();
+          w.document.write(printDocHtml);
+          w.document.close();
+          return;
+        }
+        try {
+          const oldIf = document.getElementById("fzA4PrintFrame");
+          if (oldIf && oldIf.parentNode) oldIf.parentNode.removeChild(oldIf);
+          const ifr = document.createElement("iframe");
+          ifr.id = "fzA4PrintFrame";
+          ifr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;";
+          document.body.appendChild(ifr);
+          const doc = ifr.contentWindow && ifr.contentWindow.document;
+          if (doc) {
+            doc.open();
+            doc.write(printDocHtml);
+            doc.close();
+            setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (eP) {} }, 350);
+            return;
+          }
+        } catch (eIf) {}
+        showToast("⚠️ يرجى السماح بالنوافذ المنبثقة للطباعة.", "warn");
+      }
+
+      const printA4Btn = document.getElementById("printA4GradeSheetBtn");
+      if (printA4Btn) {
+        printA4Btn.addEventListener("click", () => {
+          closeAllDropdowns();
+          openPrintableA4BlackWhiteSheet();
+        });
+      }
+      if (stickyPrintBtn) {
+        stickyPrintBtn.addEventListener("click", openPrintableA4BlackWhiteSheet);
+      }
+    })();
 
   </script>
 </body>
