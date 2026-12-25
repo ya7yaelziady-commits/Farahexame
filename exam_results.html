@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=27"></script>
-  <script src="fayroz-certs.js?v=27" defer></script>
+  <script src="exam-config.js?v=28"></script>
+  <script src="fayroz-certs.js?v=28" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3739,6 +3739,104 @@
       color: #dcfce7 !important;
     }
 
+
+    /* ================= V28: CERT STUDIO QUICK VISIBILITY CHECKBOXES + REPLACE/EXPORT ================= */
+    .cs-vis-panel {
+      background: linear-gradient(135deg, #f0fdfa, #f8fafc);
+      border: 1.5px solid #99f6e4;
+      border-radius: 13px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .cs-vis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 6px;
+    }
+    .cs-vis-chk {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 0.77rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      transition: 0.14s;
+      user-select: none;
+    }
+    .cs-vis-chk.is-on {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+    .cs-vis-chk input {
+      width: 16px;
+      height: 16px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cs-pct-hint {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 9px;
+      padding: 5px 9px;
+      line-height: 1.55;
+    }
+    .cs-auto-export-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0f766e;
+      background: #ffffff;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 6px 9px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .cs-auto-export-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: #0f766e;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    body.dash-dark .cs-vis-panel {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dash-dark .cs-vis-chk {
+      background: #1e293b !important;
+      border-color: #475569 !important;
+      color: #94a3b8 !important;
+    }
+    body.dash-dark .cs-vis-chk.is-on {
+      background: #14532d !important;
+      border-color: #22c55e !important;
+      color: #dcfce7 !important;
+    }
+    body.dash-dark .cs-auto-export-row {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #5eead4 !important;
+    }
+    body.dash-dark .cs-pct-hint {
+      background: #292524 !important;
+      border-color: #b45309 !important;
+      color: #fde68a !important;
+    }
   </style>
 </head>
 <body>
@@ -3781,7 +3879,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v27 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v28 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -6145,39 +6243,54 @@
         <button id="closeCertStudioBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
 
-      <!-- شريط الرفع والإدارة الجماعية -->
-      <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:space-between; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:13px; padding:9px 11px; margin-bottom:9px;">
-        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-          <input type="file" id="csUploadInput" accept="image/*" class="hidden" />
-          <button id="csUploadBtn" type="button" class="btn btn-primary btn-sm">➕ رفع شهادة جديدة من جهازي</button>
-          <span id="csCountSizeBadge" class="badge b-react">0 شهادة • 0 KB</span>
+      <!-- شريط الرفع والإدارة الجماعية والتصدير المباشر لملف fayroz-certs.js (V28) -->
+      <div style="display:flex; flex-direction:column; gap:7px; background:#f0fdfa; border:1.5px solid #99f6e4; border-radius:13px; padding:9px 11px; margin-bottom:9px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <input type="file" id="csUploadInput" accept="image/*" class="hidden" />
+            <button id="csUploadBtn" type="button" class="btn btn-primary btn-sm">➕ رفع شهادة جديدة من جهازي</button>
+            <button id="csExportJsFileBtn" type="button" class="btn btn-violet btn-sm" title="تصدير ملف fayroz-certs.js مجمّع فيه كل الشهادات بتعديلاتك لرفعه على GitHub بـ 0 KB سحابي">📦 تحميل ملف fayroz-certs.js (0 KB)</button>
+            <span id="csCountSizeBadge" class="badge b-react">0 شهادة • 0 KB</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+            <button id="csRestoreHiddenBuiltinsBtn" type="button" class="btn btn-soft btn-sm hidden">↩️ استرجاع المدمجة المحذوفة (0)</button>
+            <button id="csDeleteAllBtn" type="button" class="btn btn-danger-sm btn-sm" disabled>🧹 مسح السحابي من Firestore</button>
+          </div>
         </div>
-        <button id="csDeleteAllBtn" type="button" class="btn btn-danger-sm btn-sm" disabled>🧹 مسح كل الشهادات من Firestore</button>
+        <label class="cs-auto-export-row">
+          <input type="checkbox" id="csAutoExportJsChk" />
+          <span>⚡ تحميل ملف <strong>fayroz-certs.js</strong> تلقائياً بعد كل رفع أو تركيب أو حذف شهادة (لتحديث الملف المدمج على GitHub أوتوماتيك)</span>
+        </label>
       </div>
 
-      <!-- التحكم المرن بالشهادات الظاهرة للطالب (الشهادة القديمة + أي شهادة عليها شيك بوكس) -->
+      <!-- التحكم المرن بالشهادات الظاهرة للطالب (الشهادة القديمة عند أي درجة + الجديدة حسب النسبة) -->
       <div style="display:flex; flex-direction:column; gap:7px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:13px; padding:9px 10px; margin-bottom:9px;">
         <div style="font-size:0.8rem; font-weight:900; color:#0f766e;">☑️ اختر الشهادات التي تظهر للطالب بعد إنهاء الامتحان (والباقي يبقى متاحاً لك في اللوحة):</div>
         <div class="cp-two-col">
           <label class="chk-row" style="margin:0; background:#fff; border-color:#fcd34d; color:#92400e;">
             <input type="checkbox" id="csShowDefaultCertChk" checked />
-            <span>🏅 إظهار الشهادة القديمة الأصلية للامتحان للطالب</span>
+            <span>🏅 إظهار الشهادة القديمة الأصلية (تظهر للطالب عند أي درجة)</span>
           </label>
           <label class="chk-row" style="margin:0; background:#fff; border-color:#99f6e4; color:#0f766e;">
             <input type="checkbox" id="csGlobalEnableChk" />
-            <span>📜 إظهار الشهادات المحدّدة بعلامة (✓) أدناه للطالب</span>
+            <span>📜 إظهار الشهادات الجديدة المحدّدة بعلامة (✓) أدناه للطالب</span>
           </label>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span style="font-size:0.76rem; font-weight:800; white-space:nowrap;">🎯 الحد الأدنى للنسبة:</span>
+            <span style="font-size:0.76rem; font-weight:900; color:#0f766e; white-space:nowrap;">🎯 الحد الأدنى للنسبة (للشهادات الجديدة فقط):</span>
             <select id="csMinPctSel" class="input" style="width:auto; padding:4px 8px; font-size:0.79rem;">
               <option value="0">0% (للجميع)</option>
               <option value="50">50% فأكثر</option>
               <option value="60">60% فأكثر</option>
+              <option value="65">65% فأكثر</option>
               <option value="70">70% فأكثر</option>
+              <option value="75">75% فأكثر</option>
               <option value="80">80% فأكثر (للمتفوقين)</option>
+              <option value="85">85% فأكثر</option>
               <option value="90">90% فأكثر (الامتياز)</option>
+              <option value="95">95% فأكثر</option>
+              <option value="100">100% (الدرجة النهائية فقط)</option>
             </select>
             <span id="csEnabledStudentSummaryPill" class="badge b-done">محدّد للطالب: 0</span>
           </div>
@@ -6186,6 +6299,9 @@
             <button id="csClearAllCertsSelBtn" type="button" class="btn btn-soft btn-sm">☐ إلغاء التحديد</button>
             <button id="csSaveGlobalSettingsBtn" type="button" class="btn btn-success btn-sm">💾 حفظ اختيار الشهادات</button>
           </div>
+        </div>
+        <div class="cs-pct-hint">
+          💡 <strong>توضيح:</strong> الشهادة القديمة الأصلية تظهر للطالب بأي درجة طالما عليها علامة (✓)، أما <strong>الحد الأدنى للنسبة</strong> أعلاه فيُطبّق على <strong>الشهادات الجديدة المخصصة/المدمجة فقط</strong>.
         </div>
       </div>
 
@@ -6199,7 +6315,9 @@
       <div id="csEditorArea" class="hidden" style="display:flex; flex-direction:column; gap:8px; border-top:1.5px dashed #cbd5e1; padding-top:10px;">
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <input type="text" id="csTplNameInput" class="input" style="flex:1; min-width:170px; padding:6px 10px; font-size:0.84rem;" placeholder="اسم الشهادة (مثال: شهادة المتفوقين الذهبية)" />
+          <input type="file" id="csReplaceInput" accept="image/*" class="hidden" />
           <button id="csSetActiveBtn" type="button" class="btn btn-amber btn-sm">⭐ اعتمادها للطلاب</button>
+          <button id="csReplaceOneBtn" type="button" class="btn btn-primary btn-sm" title="استبدال صورة هذه الشهادة بصورة جديدة من جهازك مع الاحتفاظ بأماكن الكتابة">🔄 تركيب شهادة مكانها</button>
           <button id="csDeleteOneBtn" type="button" class="btn btn-danger-sm btn-sm">🗑️ مسح هذه الشهادة</button>
         </div>
 
@@ -6218,6 +6336,20 @@
             <div id="csDrag_note"  class="cs-drag-item" data-el="note">فخور بك يا بطل 🌟 • ٢٠٢٦/١٢/١٨</div>
             <div id="csDrag_stamp" class="cs-drag-item" data-el="stamp">✍️ التوقيع</div>
             <div id="csDrag_photo" class="cs-drag-item is-photo-slot shape-circle is-hidden-el" data-el="photo">📷<span style="font-size:0.55em;font-weight:900;">صورة الطالب</span></div>
+          </div>
+        </div>
+
+        <!-- شيك بوكس مباشر لإظهار أو إخفاء عناصر الشهادة بضغطة واحدة (V28) -->
+        <div class="cs-vis-panel">
+          <div style="font-size:0.78rem; font-weight:900; color:#0f766e;">☑️ اختر العناصر التي تظهر في الشهادة (شيل الصح لإخفاء الدرجة أو أي عنصر فوراً):</div>
+          <div class="cs-vis-grid" id="csQuickVisGrid">
+            <label class="cs-vis-chk is-on"><input type="checkbox" id="csVis_name" data-vkey="showName" checked /><span>👤 اسم الطالب</span></label>
+            <label class="cs-vis-chk is-on"><input type="checkbox" id="csVis_score" data-vkey="showScore" checked /><span>🎯 الدرجة والنسبة</span></label>
+            <label class="cs-vis-chk is-on"><input type="checkbox" id="csVis_exam" data-vkey="showExam" checked /><span>📋 اسم الامتحان</span></label>
+            <label class="cs-vis-chk is-on"><input type="checkbox" id="csVis_note" data-vkey="showNote" checked /><span>💬 الملاحظة</span></label>
+            <label class="cs-vis-chk is-on"><input type="checkbox" id="csVis_date" data-vkey="showDate" checked /><span>📅 التاريخ</span></label>
+            <label class="cs-vis-chk is-on"><input type="checkbox" id="csVis_stamp" data-vkey="showStamp" checked /><span>✍️ التوقيع</span></label>
+            <label class="cs-vis-chk"><input type="checkbox" id="csVis_photo" data-vkey="showPhoto" /><span>🖼️ إطار صورة الطالب</span></label>
           </div>
         </div>
 
@@ -7029,7 +7161,7 @@
       brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "", studentWaButtonMode: "confirm_no_score",
       teacherSignature: "", showOfficialStamp: true,
       customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
-      activeCustomCertId: "", customCertIndex: [], showDefaultCertToStudents: true, enabledStudentCertIds: null, builtinCertLayouts: {},
+      activeCustomCertId: "", customCertIndex: [], showDefaultCertToStudents: true, enabledStudentCertIds: null, builtinCertLayouts: {}, hiddenBuiltinCertIds: [],
       customCertLayout: { nameX: 50, nameY: 46, nameSize: 46, nameColor: "#0f172a", showName: true, scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true, examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true, noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true, stampX: 18, stampY: 82, stampScale: 100, showStamp: true, photoX: 16, photoY: 34, photoSize: 165, photoColor: "#eab308", photoShape: "circle", showPhoto: false },
       smartLinkDefaults: {
         expiredMsg: "عذراً، انتهت صلاحية هذا الرابط ولم يعد متاحاً — يرجى التواصل مع الأستاذ يحيى علي الزيادي للحصول على رابط الاختبار.",
@@ -16284,13 +16416,18 @@
       return s;
     }
 
+    function getHiddenBuiltinCertIdsSet() {
+      return new Set(Array.isArray(brandingConfig.hiddenBuiltinCertIds) ? brandingConfig.hiddenBuiltinCertIds.map(String) : []);
+    }
+
     function getAllAvailableCertTemplates() {
       const list = [];
+      const hiddenBuiltins = getHiddenBuiltinCertIdsSet();
       const bLayouts = (brandingConfig.builtinCertLayouts && typeof brandingConfig.builtinCertLayouts === "object")
         ? brandingConfig.builtinCertLayouts : {};
       if (Array.isArray(window.FAYROZ_BUILTIN_CERTS)) {
         window.FAYROZ_BUILTIN_CERTS.forEach((bt) => {
-          if (!bt || !bt.imageData) return;
+          if (!bt || !bt.imageData || hiddenBuiltins.has(String(bt.id))) return;
           const ov = bLayouts[bt.id] || null;
           list.push({
             id: bt.id,
@@ -16326,7 +16463,7 @@
 
     function syncBrandingCertSummary() {
       const list = getAllAvailableCertTemplates();
-      const totalKB = list.reduce((s, t) => s + (Number(t.sizeKB) || Math.round(String(t.imageData || "").length / 1024)), 0);
+      const totalKB = list.reduce((s, t) => s + (t.isBuiltin ? 0 : (Number(t.sizeKB) || Math.round(String(t.imageData || "").length / 1024))), 0);
       const badge = document.getElementById("customCertActiveBadge");
       if (badge) {
         badge.className = "badge " + (list.length && brandingConfig.customCertEnabled ? "b-done" : "b-soft");
@@ -16591,6 +16728,14 @@
         shSel.classList.toggle("hidden", csActiveElKey !== "photo");
         shSel.value = lay.photoShape === "rounded" ? "rounded" : "circle";
       }
+
+      // مزامنة شيك بوكس الإظهار والإخفاء السريع لجميع العناصر (V28)
+      document.querySelectorAll("#csQuickVisGrid input[data-vkey]").forEach((chk) => {
+        const vk = chk.getAttribute("data-vkey");
+        const isOn = (vk === "showPhoto") ? (lay.showPhoto === true) : (lay[vk] !== false);
+        chk.checked = isOn;
+        if (chk.parentElement) chk.parentElement.classList.toggle("is-on", isOn);
+      });
     }
 
     function selectCertTemplateInStudio(tplId) {
@@ -16612,7 +16757,10 @@
       actBtn.textContent = isCheckedForStudents ? "☑️ مفعّلة للطلاب (اضغط للإخفاء)" : "☑️ إظهار هذه الشهادة للطالب";
       actBtn.className = "btn btn-sm " + (isCheckedForStudents ? "btn-success" : "btn-amber");
       const delOneBtn = document.getElementById("csDeleteOneBtn");
-      if (delOneBtn) delOneBtn.classList.toggle("hidden", !!tpl.isBuiltin);
+      if (delOneBtn) {
+        delOneBtn.classList.remove("hidden");
+        delOneBtn.textContent = tpl.isBuiltin ? "🗑️ مسح هذه الشهادة" : "🗑️ مسح من السحابة";
+      }
 
       const bgEl = document.getElementById("csStageBgImg");
       bgEl.onload = () => setTimeout(applyLayoutToTouchStage, 40);
@@ -16661,6 +16809,14 @@
 
       document.getElementById("csCountSizeBadge").textContent = `${allTpls.length} شهادة • سحابي ${totalKB} KB`;
       document.getElementById("csDeleteAllBtn").disabled = !cloudTpls.length;
+      const hiddenCount = getHiddenBuiltinCertIdsSet().size;
+      const restoreBtn = document.getElementById("csRestoreHiddenBuiltinsBtn");
+      if (restoreBtn) {
+        restoreBtn.classList.toggle("hidden", hiddenCount === 0);
+        restoreBtn.textContent = `↩️ استرجاع المدمجة المحذوفة (${hiddenCount})`;
+      }
+      const autoExpChk = document.getElementById("csAutoExportJsChk");
+      if (autoExpChk) autoExpChk.checked = (localStorage.getItem("fayroz_auto_export_certs_js") === "1");
       const defChk = document.getElementById("csShowDefaultCertChk");
       if (defChk) defChk.checked = showDef;
       document.getElementById("csGlobalEnableChk").checked = brandingConfig.customCertEnabled === true;
@@ -16870,7 +17026,93 @@
       showToast("↩️ تم إرجاع مواضع العناصر للإحداثيات الافتراضية المضبوطة", "info");
     });
 
-    // ---------- رفع شهادة جديدة إلى Firestore في مستند مستقل (cert_tpl_*) ----------
+    // ---------- ربط شيك بوكس الإظهار والإخفاء السريع لجميع العناصر (V28) ----------
+    document.querySelectorAll("#csQuickVisGrid input[data-vkey]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const vk = chk.getAttribute("data-vkey");
+        if (!vk) return;
+        csEditingLayout[vk] = chk.checked;
+        applyLayoutToTouchStage();
+      });
+    });
+
+    // ---------- تصدير وتحديث ملف fayroz-certs.js المدمج تلقائياً أو يدوياً (0 KB سحابي) ----------
+    function exportBuiltinCertsJsFile(reasonPrefix) {
+      const allTpls = getAllAvailableCertTemplates();
+      const payloadArr = allTpls.map((tpl, idx) => {
+        const isCur = tpl.id === csSelectedTplId;
+        const curNameInp = document.getElementById("csTplNameInput");
+        const finalName = (isCur && curNameInp && curNameInp.value.trim()) ? curNameInp.value.trim() : (tpl.name || `شهادة ${idx + 1}`);
+        const finalLay = getNormalizedCertLayout(isCur ? csEditingLayout : tpl.layout);
+        return {
+          id: `builtin_cert_${idx + 1}`,
+          name: finalName,
+          isBuiltin: true,
+          sizeKB: 0,
+          fileSizeKB: Math.round(String(tpl.imageData || "").length / 1024),
+          layout: finalLay,
+          imageData: tpl.imageData
+        };
+      });
+      const header = [
+        "// =========================================================================",
+        "// مكتبة الشهادات الجاهزة المدمجة (0 بايت في Firebase Firestore)",
+        `// ${getBrandName()} — ${getTeacherName()}`,
+        "// يُرفع هذا الملف على GitHub في جذر المنصة بجانب exam-config.js",
+        "// =========================================================================",
+        `window.FAYROZ_BUILTIN_CERTS = ${JSON.stringify(payloadArr)};`,
+        ""
+      ].join("\n");
+      const blob = new Blob([header], { type: "application/javascript;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fayroz-certs.js";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) a.parentNode.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+      showToast(
+        `${reasonPrefix ? reasonPrefix + " — " : ""}📦 تم تحميل ملف fayroz-certs.js المحدّث (${payloadArr.length} شهادة • 0 KB سحابي)! ارفعه على GitHub مكان القديم.`,
+        "success",
+        5200
+      );
+    }
+
+    const csAutoExpChkEl = document.getElementById("csAutoExportJsChk");
+    if (csAutoExpChkEl) {
+      csAutoExpChkEl.checked = (localStorage.getItem("fayroz_auto_export_certs_js") === "1");
+      csAutoExpChkEl.addEventListener("change", () => {
+        try { localStorage.setItem("fayroz_auto_export_certs_js", csAutoExpChkEl.checked ? "1" : "0"); } catch (ex) {}
+        showToast(
+          csAutoExpChkEl.checked
+            ? "⚡ مفعّل: سيتم تحميل ملف fayroz-certs.js المحدّث تلقائياً بعد كل رفع أو تبديل أو حذف شهادة!"
+            : "تم إيقاف التحميل التلقائي — يمكنك التصدير يدوياً في أي وقت من زر «📦 تحميل ملف fayroz-certs.js».",
+          "info",
+          3600
+        );
+      });
+    }
+    document.getElementById("csExportJsFileBtn").addEventListener("click", () => exportBuiltinCertsJsFile(""));
+
+    // ---------- استرجاع الشهادات المدمجة المحذوفة/المخفية ----------
+    document.getElementById("csRestoreHiddenBuiltinsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          hiddenBuiltinCertIds: [],
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.hiddenBuiltinCertIds = [];
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        showToast("↩️ تم استرجاع جميع الشهادات المدمجة المحذوفة بنجاح!", "success");
+      } catch (err) { showToast("⚠️ تعذر الاسترجاع: " + err.message, "error"); }
+    });
+
+    // ---------- رفع شهادة جديدة إلى Firestore (مع تحميل fayroz-certs.js تلقائياً إن كان الخيار مفعّلاً) ----------
     document.getElementById("csUploadBtn").addEventListener("click", () => document.getElementById("csUploadInput").click());
     document.getElementById("csUploadInput").addEventListener("change", async (e) => {
       const f = e.target.files && e.target.files[0];
@@ -16919,11 +17161,119 @@
         renderCertStudioGallery();
         syncBrandingCertSummary();
         renderDbHomeWidget();
-        showToast(`✅ تم رفع «${tplName}» (${sizeKB} KB)! اسحب الاسم والدرجة بأصبعك ثم اضغط حفظ.`, "success", 4500);
+        if (document.getElementById("csAutoExportJsChk") && document.getElementById("csAutoExportJsChk").checked) {
+          exportBuiltinCertsJsFile(`✅ تم رفع «${tplName}»`);
+        } else {
+          showToast(`✅ تم رفع «${tplName}» (${sizeKB} KB)! اسحب الاسم والدرجة بأصبعك ثم اضغط حفظ.`, "success", 4500);
+        }
       } catch (err) {
         showToast("⚠️ تعذر رفع الشهادة: " + err.message, "error");
       } finally {
         btn.disabled = false; btn.textContent = "➕ رفع شهادة جديدة من جهازي";
+      }
+    });
+
+    // ---------- تركيب / استبدال صورة الشهادة الحالية بصورة جديدة مع الحفاظ على أماكن العناصر (V28) ----------
+    document.getElementById("csReplaceOneBtn").addEventListener("click", () => {
+      if (!csSelectedTplId) return;
+      document.getElementById("csReplaceInput").click();
+    });
+    document.getElementById("csReplaceInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!f || !db || !csSelectedTplId) return;
+      const curTpl = getAllAvailableCertTemplates().find(t => t.id === csSelectedTplId);
+      if (!curTpl) return;
+      const btn = document.getElementById("csReplaceOneBtn");
+      btn.disabled = true; btn.textContent = "⏳ جاري التركيب...";
+      try {
+        const dataUrl = await compressImageFile(f, 1360, 960, 0.80);
+        const sizeKB = Math.round(dataUrl.length / 1024);
+        if (sizeKB > 850) {
+          showToast("⚠️ حجم الصورة الجديدة كبير جداً بعد الضغط — يرجى اختيار صورة أصغر.", "error");
+          return;
+        }
+        const curName = document.getElementById("csTplNameInput").value.trim() || curTpl.name || "شهادة مخصصة";
+        const curLay = { ...csEditingLayout };
+
+        if (curTpl.isBuiltin || csSelectedTplId === "__legacy_cert__") {
+          const newTplId = `cert_tpl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const newDoc = {
+            type: "custom_cert_template",
+            id: newTplId,
+            name: curName,
+            imageData: dataUrl,
+            sizeKB,
+            layout: curLay,
+            createdAtMs: Date.now(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          await db.collection(COLS.settings).doc(newTplId).set(newDoc);
+          customCertTemplatesMap[newTplId] = { ...newDoc };
+
+          const hiddenSet = getHiddenBuiltinCertIdsSet();
+          if (curTpl.isBuiltin) hiddenSet.add(curTpl.id);
+          const enabledSet = getEnabledStudentCertIdsSet();
+          const wasEnabled = enabledSet.has(curTpl.id);
+          enabledSet.delete(curTpl.id);
+          if (wasEnabled) enabledSet.add(newTplId);
+
+          const nextEnabledArr = Array.from(enabledSet);
+          const nextHiddenArr = Array.from(hiddenSet);
+          const nextActiveId = (brandingConfig.activeCustomCertId === curTpl.id) ? newTplId : (brandingConfig.activeCustomCertId || newTplId);
+          const nextIdx = Object.values(customCertTemplatesMap).map(t => ({ id: t.id, name: t.name, sizeKB: t.sizeKB || 0, createdAtMs: t.createdAtMs || 0 }));
+
+          const bPatch = {
+            hiddenBuiltinCertIds: nextHiddenArr,
+            enabledStudentCertIds: nextEnabledArr,
+            activeCustomCertId: nextActiveId,
+            customCertIndex: nextIdx,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          if (csSelectedTplId === "__legacy_cert__") {
+            bPatch.customCertTemplate = firebase.firestore.FieldValue.delete();
+            brandingConfig.customCertTemplate = "";
+          }
+          await db.collection(COLS.settings).doc("branding_v1").set(bPatch, { merge: true });
+          brandingConfig.hiddenBuiltinCertIds = nextHiddenArr;
+          brandingConfig.enabledStudentCertIds = nextEnabledArr;
+          brandingConfig.activeCustomCertId = nextActiveId;
+          brandingConfig.customCertIndex = nextIdx;
+          csSelectedTplId = newTplId;
+        } else {
+          await db.collection(COLS.settings).doc(csSelectedTplId).set({
+            name: curName,
+            imageData: dataUrl,
+            sizeKB,
+            layout: curLay,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          if (customCertTemplatesMap[csSelectedTplId]) {
+            customCertTemplatesMap[csSelectedTplId].name = curName;
+            customCertTemplatesMap[csSelectedTplId].imageData = dataUrl;
+            customCertTemplatesMap[csSelectedTplId].sizeKB = sizeKB;
+            customCertTemplatesMap[csSelectedTplId].layout = curLay;
+          }
+          const nextIdx = Object.values(customCertTemplatesMap).map(t => ({ id: t.id, name: t.name, sizeKB: t.sizeKB || 0, createdAtMs: t.createdAtMs || 0 }));
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            customCertIndex: nextIdx,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          brandingConfig.customCertIndex = nextIdx;
+        }
+
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        renderDbHomeWidget();
+        if (document.getElementById("csAutoExportJsChk") && document.getElementById("csAutoExportJsChk").checked) {
+          exportBuiltinCertsJsFile(`🔄 تم تركيب الشهادة الجديدة مكان «${curName}»`);
+        } else {
+          showToast(`🔄 تم تركيب الشهادة الجديدة مكان «${curName}» مع الاحتفاظ بأماكن العناصر!`, "success", 4200);
+        }
+      } catch (err) {
+        showToast("⚠️ تعذر استبدال الشهادة: " + err.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "🔄 تركيب شهادة مكانها";
       }
     });
 
@@ -16977,7 +17327,7 @@
       } catch (err) {
         showToast("⚠️ تعذر الحفظ: " + err.message, "error");
       } finally {
-        btn.disabled = false; btn.textContent = "💾 حفظ أماكن وتصميم هذه الشهادة في السحابة";
+        btn.disabled = false; btn.textContent = "💾 حفظ أماكن وتصميم الشهادة";
       }
     });
 
@@ -17057,45 +17407,77 @@
       if (typeof syncBrandingCertSummary === "function") syncBrandingCertSummary();
     });
 
-    // ---------- مسح شهادة واحدة نهائياً من Firestore ----------
+    // ---------- مسح شهادة واحدة (مدمجة أو مرفوعة من Firestore) ----------
     document.getElementById("csDeleteOneBtn").addEventListener("click", async () => {
       if (!db || !csSelectedTplId) return;
       const tpl = getAllAvailableCertTemplates().find(t => t.id === csSelectedTplId);
+      if (!tpl) return;
+      const isBt = !!tpl.isBuiltin;
       const ok = await showConfirm({
-        title: "مسح الشهادة نهائياً من Firestore",
-        message: `سيتم حذف الشهادة «${tpl ? tpl.name : ""}» نهائياً من قاعدة البيانات وتفريغ مساحتها بالكامل (${tpl ? tpl.sizeKB : 0} KB). هل تريد المتابعة؟`,
-        confirmText: "🗑️ نعم، امسحها نهائياً",
+        title: isBt ? "حذف الشهادة المدمجة من المكتبة" : "مسح الشهادة نهائياً من Firestore",
+        message: isBt
+          ? `سيتم حذف الشهادة «${tpl.name}» من مكتبتك وإخفاؤها عن الطلاب فوراً (ولن تظهر داخل ملف fayroz-certs.js عند تحميله). هل تريد المتابعة؟`
+          : `سيتم حذف الشهادة «${tpl.name}» نهائياً من قاعدة البيانات وتفريغ مساحتها بالكامل (${tpl.sizeKB || 0} KB). هل تريد المتابعة؟`,
+        confirmText: "🗑️ نعم، احذفها",
         danger: true
       });
       if (!ok) return;
       try {
-        if (csSelectedTplId === "__legacy_cert__") {
+        const enabledSet = getEnabledStudentCertIdsSet();
+        enabledSet.delete(csSelectedTplId);
+        const nextEnabledArr = Array.from(enabledSet);
+
+        if (isBt) {
+          const hiddenSet = getHiddenBuiltinCertIdsSet();
+          hiddenSet.add(csSelectedTplId);
+          const nextHiddenArr = Array.from(hiddenSet);
+          const nextActive = (brandingConfig.activeCustomCertId === csSelectedTplId)
+            ? (nextEnabledArr[0] || "")
+            : brandingConfig.activeCustomCertId;
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            hiddenBuiltinCertIds: nextHiddenArr,
+            enabledStudentCertIds: nextEnabledArr,
+            activeCustomCertId: nextActive,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          brandingConfig.hiddenBuiltinCertIds = nextHiddenArr;
+          brandingConfig.enabledStudentCertIds = nextEnabledArr;
+          brandingConfig.activeCustomCertId = nextActive;
+        } else if (csSelectedTplId === "__legacy_cert__") {
           await db.collection(COLS.settings).doc("branding_v1").set({
             customCertTemplate: firebase.firestore.FieldValue.delete(),
-            customCertEnabled: false,
+            enabledStudentCertIds: nextEnabledArr,
+            customCertEnabled: nextEnabledArr.length > 0 ? brandingConfig.customCertEnabled : false,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
           brandingConfig.customCertTemplate = "";
+          brandingConfig.enabledStudentCertIds = nextEnabledArr;
         } else {
           await db.collection(COLS.settings).doc(csSelectedTplId).delete();
           delete customCertTemplatesMap[csSelectedTplId];
-          const remaining = Object.values(customCertTemplatesMap);
+          const remainingCloud = Object.values(customCertTemplatesMap);
           const nextActive = (brandingConfig.activeCustomCertId === csSelectedTplId)
-            ? (remaining[0] ? remaining[0].id : "")
+            ? (nextEnabledArr[0] || (remainingCloud[0] ? remainingCloud[0].id : ""))
             : brandingConfig.activeCustomCertId;
           await db.collection(COLS.settings).doc("branding_v1").set({
             activeCustomCertId: nextActive,
-            customCertEnabled: remaining.length ? brandingConfig.customCertEnabled : false,
-            customCertIndex: remaining.map(t => ({ id: t.id, name: t.name, sizeKB: t.sizeKB || 0, createdAtMs: t.createdAtMs || 0 })),
+            enabledStudentCertIds: nextEnabledArr,
+            customCertIndex: remainingCloud.map(t => ({ id: t.id, name: t.name, sizeKB: t.sizeKB || 0, createdAtMs: t.createdAtMs || 0 })),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
           brandingConfig.activeCustomCertId = nextActive;
+          brandingConfig.enabledStudentCertIds = nextEnabledArr;
         }
+        const deletedName = tpl.name || "الشهادة";
         csSelectedTplId = "";
         renderCertStudioGallery();
         syncBrandingCertSummary();
         renderDbHomeWidget();
-        showToast("🧹 تم مسح الشهادة نهائياً من قاعدة البيانات وتفريغ مساحتها!", "success", 3800);
+        if (document.getElementById("csAutoExportJsChk") && document.getElementById("csAutoExportJsChk").checked) {
+          exportBuiltinCertsJsFile(`🗑️ تم حذف «${deletedName}»`);
+        } else {
+          showToast(isBt ? `🗑️ تم حذف الشهادة «${deletedName}» من المكتبة بنجاح!` : `🧹 تم مسح الشهادة «${deletedName}» نهائياً وتفريغ مساحتها!`, "success", 3800);
+        }
       } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
     });
 
@@ -20314,7 +20696,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v27";
+    const DASH_VERSION = "v28";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

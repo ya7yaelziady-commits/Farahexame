@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v27",
+  runtimeVersion: "v28",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v27";
+  var FZ_RUNTIME_VERSION = "v28";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -6408,11 +6408,15 @@ window.FAYROZ_EXAM_CONFIG = {
       setTimeout(mountBackToPortalButtonOnResult, 500);
 
       var b = runtimeState.brandingDoc || {};
+      var hiddenBuiltins = Array.isArray(b.hiddenBuiltinCertIds) ? b.hiddenBuiltinCertIds.map(String) : [];
       var enabledIds = [];
       if (Array.isArray(b.enabledStudentCertIds)) {
-        enabledIds = b.enabledStudentCertIds.map(String).filter(Boolean);
+        enabledIds = b.enabledStudentCertIds.map(String).filter(function (id) {
+          return id && hiddenBuiltins.indexOf(id) === -1;
+        });
       } else if (b.activeCustomCertId && String(b.activeCustomCertId).trim()) {
-        enabledIds = [String(b.activeCustomCertId).trim()];
+        var aid0 = String(b.activeCustomCertId).trim();
+        if (hiddenBuiltins.indexOf(aid0) === -1) enabledIds = [aid0];
       }
       var hasLegacyTpl = !!(b.customCertTemplate && String(b.customCertTemplate).length > 50);
       if (b.customCertEnabled !== true || (!enabledIds.length && !hasLegacyTpl)) return;
@@ -6575,21 +6579,27 @@ window.FAYROZ_EXAM_CONFIG = {
             });
           }
 
-          if (lay.showStamp !== false && b.teacherSignature) {
-            var sig = new Image();
-            if (/^https?:/i.test(String(b.teacherSignature))) sig.crossOrigin = "anonymous";
-            sig.onload = function () {
-              var sScale = Math.max(40, Math.min(200, Number(lay.stampScale) || 100)) / 100;
-              var maxSW = W * 0.18 * sScale, maxSH = H * 0.12 * sScale;
-              var ratio = Math.min(maxSW / sig.width, maxSH / sig.height, 1.5);
-              var sw = sig.width * ratio, sh = sig.height * ratio;
-              var sx = ((lay.stampX !== undefined ? Number(lay.stampX) : 18) / 100) * W;
-              var sy = ((lay.stampY !== undefined ? Number(lay.stampY) : 82) / 100) * H;
-              ctx.drawImage(sig, sx - sw / 2, sy - sh / 2, sw, sh);
+          if (lay.showStamp !== false) {
+            var sScale0 = Math.max(40, Math.min(200, Number(lay.stampScale) || 100)) / 100;
+            if (b.teacherSignature) {
+              var sig = new Image();
+              if (/^https?:/i.test(String(b.teacherSignature))) sig.crossOrigin = "anonymous";
+              sig.onload = function () {
+                var maxSW = W * 0.18 * sScale0, maxSH = H * 0.12 * sScale0;
+                var ratio = Math.min(maxSW / sig.width, maxSH / sig.height, 1.5);
+                var sw = sig.width * ratio, sh = sig.height * ratio;
+                var sx = ((lay.stampX !== undefined ? Number(lay.stampX) : 18) / 100) * W;
+                var sy = ((lay.stampY !== undefined ? Number(lay.stampY) : 82) / 100) * H;
+                ctx.drawImage(sig, sx - sw / 2, sy - sh / 2, sw, sh);
+                finalizeCertCard();
+              };
+              sig.onerror = finalizeCertCard;
+              sig.src = b.teacherSignature;
+            } else {
+              var tNameStamp = (b.teacherName && String(b.teacherName).trim()) || cfg.teacherName || "الأستاذ يحيى علي الزيادي";
+              drawAtPct("✍️ " + tNameStamp, lay.stampX !== undefined ? lay.stampX : 18, lay.stampY !== undefined ? lay.stampY : 82, Math.round(20 * sScale0), "#0f766e", "800", 35);
               finalizeCertCard();
-            };
-            sig.onerror = finalizeCertCard;
-            sig.src = b.teacherSignature;
+            }
           } else {
             finalizeCertCard();
           }
@@ -6605,6 +6615,7 @@ window.FAYROZ_EXAM_CONFIG = {
         builtinArr.forEach(function (bt) { if (bt && bt.id) builtinById[bt.id] = bt; });
 
         var promises = enabledIds.map(function (cid) {
+          if (hiddenBuiltins.indexOf(cid) !== -1) return Promise.resolve(null);
           if (builtinById[cid]) {
             var bt = builtinById[cid];
             var ov = bLayouts[cid] || null;
