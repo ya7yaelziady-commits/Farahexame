@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v25",
+  runtimeVersion: "v26",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v25";
+  var FZ_RUNTIME_VERSION = "v26";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط فوري ومتزامن لبارامترات الرابط داخل <head> قبل أن يمسحها ملف الامتحان عند reset=fayroz
@@ -703,7 +703,21 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-ph-sw.active { box-shadow:0 0 0 3px rgba(124,58,237,0.35); border-color:#7c3aed; }",
       ".fz-ph-backdrop { position:fixed; inset:0; z-index:999996; background:rgba(15,23,42,0.88); backdrop-filter:blur(7px); display:flex; align-items:center; justify-content:center; padding:12px; }",
       ".fz-ph-modal { background:#fff; border-radius:22px; width:100%; max-width:560px; max-height:92vh; overflow-y:auto; padding:16px; text-align:right; box-shadow:0 24px 60px rgba(0,0,0,0.4); }",
-      ".fz-ph-stage { position:relative; width:100%; background:#0f172a; border-radius:14px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; margin:9px 0; text-align:center; }",
+      ".fz-ph-stage { position:relative; width:100%; min-height:200px; background:#f1f5f9; border:1.5px solid #cbd5e1; border-radius:14px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; margin:9px 0; text-align:center; display:flex; align-items:center; justify-content:center; }",
+      ".fz-ph-loading { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:rgba(241,245,249,0.92); color:#0f766e; font-size:0.88rem; font-weight:900; z-index:4; }",
+      ".fz-timebar-wrap { display:flex; flex-direction:column; gap:3px; margin-top:5px; width:100%; }",
+      ".fz-timebar-head { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:0.71rem; font-weight:900; color:#0f766e; line-height:1.25; }",
+      ".fz-timebar-head.warn { color:#b45309; }",
+      ".fz-timebar-head.danger { color:#dc2626; }",
+      ".fz-timebar-track { width:100%; height:7px; border-radius:999px; background:#e2e8f0; overflow:hidden; position:relative; box-shadow:inset 0 1px 2px rgba(15,23,42,0.1); }",
+      ".fz-timebar-fill { height:100%; width:100%; border-radius:999px; background:linear-gradient(90deg,#0f766e,#10b981); transition:width 0.82s linear, background 0.3s ease; }",
+      ".fz-timebar-fill.warn { background:linear-gradient(90deg,#d97706,#f59e0b); }",
+      ".fz-timebar-fill.danger { background:linear-gradient(90deg,#b91c1c,#ef4444); animation:fzTimePulse 0.85s ease-in-out infinite; }",
+      "body.fz-dark .fz-timebar-track { background:#334155; }",
+      "body.fz-dark .fz-timebar-head { color:#5eead4; }",
+      "body.fz-dark .fz-timebar-head.warn { color:#fbbf24; }",
+      "body.fz-dark .fz-timebar-head.danger { color:#f87171; }",
+      "@keyframes fzTimePulse { 0%,100%{opacity:1;} 50%{opacity:0.48;} }",
       ".fz-ph-stage canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }",
       ".fz-ph-stage canvas:active { cursor:grabbing; }",
       ".fz-ph-seg { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#e2e8f0; padding:4px; border-radius:11px; margin:7px 0; }",
@@ -743,22 +757,76 @@ window.FAYROZ_EXAM_CONFIG = {
     ].join("\n");
     document.head.appendChild(style);
 
-    function playWarningBeep() {
+    // محرك الصوت الموحّد (يفك قفل الصوت على أندرويد وآيفون من أول لمسة + اهتزاز احتياطي)
+    var fzSharedAudioCtx = null;
+    function getUnlockedAudioCtx() {
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        var ctx = new AC();
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(520, ctx.currentTime);
-        osc.frequency.setValueAtTime(380, ctx.currentTime + 0.16);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.42);
+        if (!AC) return null;
+        if (!fzSharedAudioCtx || fzSharedAudioCtx.state === "closed") {
+          fzSharedAudioCtx = new AC();
+        }
+        if (fzSharedAudioCtx.state === "suspended" && typeof fzSharedAudioCtx.resume === "function") {
+          try { fzSharedAudioCtx.resume().catch(function () {}); } catch (eR) {}
+        }
+        return fzSharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+    (function armAudioAutoUnlock() {
+      function unlockNow() {
+        var ctx = getUnlockedAudioCtx();
+        if (!ctx) return;
+        try {
+          if (ctx.state === "suspended") ctx.resume().catch(function () {});
+          var buf = ctx.createBuffer(1, 1, 22050);
+          var src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          if (typeof src.start === "function") src.start(0);
+        } catch (e) {}
+      }
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
+        document.addEventListener(ev, unlockNow, { passive: true, capture: true });
+      });
+    })();
+
+    function triggerHapticPulse(pattern) {
+      try {
+        if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+
+    function playWarningBeep() {
+      triggerHapticPulse([180, 75, 180]);
+      try {
+        var ctx = getUnlockedAudioCtx();
+        if (!ctx) return;
+        function emitAlarm() {
+          try {
+            var now = ctx.currentTime;
+            [0, 0.24].forEach(function (off) {
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(860, now + off);
+              osc.frequency.exponentialRampToValueAtTime(520, now + off + 0.19);
+              gain.gain.setValueAtTime(0.001, now + off);
+              gain.gain.linearRampToValueAtTime(0.42, now + off + 0.018);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.21);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + off);
+              osc.stop(now + off + 0.22);
+            });
+          } catch (e1) {}
+        }
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          ctx.resume().then(emitAlarm).catch(emitAlarm);
+        } else {
+          emitAlarm();
+        }
       } catch (e) {}
     }
 
@@ -789,20 +857,32 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function playSoftTapBeep() {
+      triggerHapticPulse(75);
       try {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        var ctx = new AC();
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(620, ctx.currentTime);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.15);
+        var ctx = getUnlockedAudioCtx();
+        if (!ctx) return;
+        function emitSoft() {
+          try {
+            var now = ctx.currentTime;
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(740, now);
+            osc.frequency.exponentialRampToValueAtTime(580, now + 0.16);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          } catch (e1) {}
+        }
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          ctx.resume().then(emitSoft).catch(emitSoft);
+        } else {
+          emitSoft();
+        }
       } catch (e) {}
     }
 
@@ -5786,6 +5866,151 @@ window.FAYROZ_EXAM_CONFIG = {
       });
       applyComfort();
       updateLiveAntiCheatBadge();
+      mountLiveTimerProgressBar();
+    }
+
+    // ج.2) شريط المؤقت التنازلي المرئي الملون (يعمل تلقائياً مع مؤقت كل سؤال أو المؤقت الشامل في كل الامتحانات)
+    function mountLiveTimerProgressBar() {
+      if (window.__fzTimerBarMounted) return;
+      window.__fzTimerBarMounted = true;
+
+      var arDigits = "٠١٢٣٤٥٦٧٨٩";
+      var trackedMaxSec = 0;
+      var lastSec = -1;
+      var lastQTag = "";
+
+      function parseTimerTextToSec(txt) {
+        if (!txt) return null;
+        var norm = String(txt).replace(/[٠-٩]/g, function (d) { return String(arDigits.indexOf(d)); });
+        var m3 = norm.match(/(\d{1,2})\s*:\s*(\d{2})\s*:\s*(\d{2})/);
+        if (m3) return parseInt(m3[1], 10) * 3600 + parseInt(m3[2], 10) * 60 + parseInt(m3[3], 10);
+        var m2 = norm.match(/(\d{1,3})\s*:\s*(\d{2})/);
+        if (m2) return parseInt(m2[1], 10) * 60 + parseInt(m2[2], 10);
+        var m1 = norm.match(/(\d{1,4})\s*(?:ث|s)/i);
+        if (m1) return parseInt(m1[1], 10);
+        return null;
+      }
+
+      function ensureTimeBarEl() {
+        var existing = document.getElementById("fzTimeBarWrap");
+        if (existing) return existing;
+        var es = document.getElementById("examScreen");
+        if (!es) return null;
+        var topbar = es.querySelector(".exam-topbar, .exam-header, .top-meta");
+        var wrap = document.createElement("div");
+        wrap.id = "fzTimeBarWrap";
+        wrap.className = "fz-timebar-wrap";
+        wrap.innerHTML =
+          '<div id="fzTimeBarHead" class="fz-timebar-head">' +
+            '<span id="fzTimeBarLabel">⏱️ شريط الوقت المتبقي</span>' +
+            '<span id="fzTimeBarVal" dir="ltr">100%</span>' +
+          '</div>' +
+          '<div class="fz-timebar-track"><div id="fzTimeBarFill" class="fz-timebar-fill" style="width:100%;"></div></div>';
+
+        if (topbar) {
+          var qMap = topbar.querySelector("#qMapGrid, .q-map-grid");
+          if (qMap && qMap.parentNode === topbar) topbar.insertBefore(wrap, qMap);
+          else topbar.appendChild(wrap);
+        } else {
+          var qCard = es.querySelector(".q-card, .question-card");
+          if (qCard && qCard.parentNode) qCard.parentNode.insertBefore(wrap, qCard);
+          else es.insertBefore(wrap, es.firstChild);
+        }
+        return wrap;
+      }
+
+      function tickTimerBar() {
+        if (!isExamActiveNow()) return;
+        var es = document.getElementById("examScreen");
+        if (!es) return;
+        var tEl = es.querySelector("#timerDisplay, #timer, #examTimer, .timer-pill, [id*='timer' i]");
+        if (!tEl) return;
+
+        var sec = parseTimerTextToSec(tEl.textContent || "");
+        if (sec === null || isNaN(sec)) return;
+
+        var wrap = ensureTimeBarEl();
+        if (!wrap) return;
+
+        var c = runtimeState.catalogDoc || {};
+        var isPerQ = false;
+        var policyMax = 0;
+        try {
+          if (typeof examPolicy !== "undefined" && examPolicy) {
+            if (examPolicy.timerMode === "per_question") {
+              isPerQ = true;
+              policyMax = Number(examPolicy.questionTimeSeconds) || 0;
+            } else {
+              policyMax = (Number(examPolicy.durationMinutes) || 0) * 60;
+            }
+          }
+        } catch (e) {}
+        if (!isPerQ && c.timerMode === "per_question") {
+          isPerQ = true;
+          if (!policyMax) policyMax = Number(c.questionTimeSeconds) || 0;
+        }
+        if (!isPerQ && !policyMax && Number(c.durationMinutes) > 0) {
+          policyMax = Number(c.durationMinutes) * 60;
+        }
+
+        // كشف الانتقال لسؤال جديد أو إعادة تعبئة مؤقت السؤال
+        var qEl = es.querySelector("#qCounter, #questionCounter, .q-counter, #questionText");
+        var curQTag = qEl ? String(qEl.textContent || "").slice(0, 35) : "";
+        var jumpedUp = (lastSec >= 0 && sec > lastSec + 2);
+        var qChanged = (curQTag && lastQTag && curQTag !== lastQTag);
+
+        if (isPerQ && (qChanged || jumpedUp)) {
+          trackedMaxSec = Math.max(policyMax || 0, sec, 1);
+        } else if (jumpedUp) {
+          // في حالة تمديد الوقت أو مؤقت سؤال غير معلن في الكتالوج
+          trackedMaxSec = Math.max(sec, policyMax || sec, 1);
+        } else if (trackedMaxSec <= 0) {
+          trackedMaxSec = Math.max(policyMax || 0, sec, 1);
+        } else if (sec > trackedMaxSec) {
+          trackedMaxSec = sec;
+        }
+
+        // لو التوقيت قصير (<= 3 دقائق) وقفز للأعلى عند تبديل السؤال نعتبره مؤقت سؤال تلقائياً
+        if (!isPerQ && jumpedUp && sec <= 300) {
+          isPerQ = true;
+          trackedMaxSec = Math.max(sec, 1);
+        }
+
+        var pct = trackedMaxSec > 0 ? Math.max(0, Math.min(100, (sec / trackedMaxSec) * 100)) : 0;
+        var fill = document.getElementById("fzTimeBarFill");
+        var head = document.getElementById("fzTimeBarHead");
+        var lbl = document.getElementById("fzTimeBarLabel");
+        var val = document.getElementById("fzTimeBarVal");
+
+        var isDanger = (pct <= 25) || (isPerQ ? sec <= 10 : sec <= 60);
+        var isWarn = !isDanger && (pct <= 50);
+        var stateCls = isDanger ? "danger" : (isWarn ? "warn" : "");
+
+        if (fill) {
+          if (jumpedUp || (isPerQ && qChanged)) {
+            fill.style.transition = "none";
+            fill.style.width = pct.toFixed(1) + "%";
+            void fill.offsetWidth;
+            fill.style.transition = "";
+          } else {
+            fill.style.width = pct.toFixed(1) + "%";
+          }
+          fill.className = "fz-timebar-fill" + (stateCls ? (" " + stateCls) : "");
+        }
+        if (head) head.className = "fz-timebar-head" + (stateCls ? (" " + stateCls) : "");
+        if (lbl) lbl.textContent = isPerQ ? "⏱️ وقت هذا السؤال" : "⏱️ الوقت المتبقي للاختبار";
+        if (val) {
+          var mm = Math.floor(sec / 60);
+          var ss = sec % 60;
+          val.textContent = (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss + " • " + Math.round(pct) + "%";
+        }
+
+        lastSec = sec;
+        lastQTag = curQTag;
+      }
+
+      setInterval(tickTimerBar, 300);
+      setTimeout(tickTimerBar, 120);
     }
 
     // د) تذكّر بيانات الطالب حسب الصف + شريط قفل الجهاز الآمن (بدون زر تبديل حر)
@@ -6355,6 +6580,168 @@ window.FAYROZ_EXAM_CONFIG = {
       showSoftWarningToast("⚠️ تعذر فتح الطباعة مباشرةً — اضغط «حفظ الشهادة HD» واطبعها من معرض الصور.", 4200);
     }
 
+    function isDrawableVisuallyEmpty(drawable, w, h) {
+      try {
+        if (!drawable || !w || !h || w < 40 || h < 40) return true;
+        var probe = document.createElement("canvas");
+        probe.width = 48;
+        probe.height = 36;
+        var pctx = probe.getContext("2d");
+        if (!pctx) return false;
+        pctx.clearRect(0, 0, 48, 36);
+        pctx.drawImage(drawable, 0, 0, 48, 36);
+        var data = pctx.getImageData(0, 0, 48, 36).data;
+        var nonTransparent = 0;
+        var firstR = -1, firstG = -1, firstB = -1, hasColorVariance = false;
+        for (var i = 0; i < data.length; i += 4) {
+          var a = data[i + 3];
+          if (a > 20) {
+            nonTransparent++;
+            var r = data[i], g = data[i + 1], b = data[i + 2];
+            if (firstR === -1) { firstR = r; firstG = g; firstB = b; }
+            else if (Math.abs(r - firstR) + Math.abs(g - firstG) + Math.abs(b - firstB) > 24) {
+              hasColorVariance = true;
+            }
+          }
+        }
+        // لو أقل من 2% من البكسل مرئي أو الشاشة كلها لون واحد مصمت بدون نصوص/حدود نعتبرها فارغة
+        if (nonTransparent < 35) return true;
+        if (!hasColorVariance) return true;
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function buildFallbackHdCertificateDataUrl() {
+      try {
+        var info = extractStudentResultSummaryFromDom();
+        var b = runtimeState.brandingDoc || {};
+        var brand = (b.brandName && String(b.brandName).trim()) || cfg.brandName || "الفيروز في العلوم والكيمياء";
+        var teacher = (b.teacherName && String(b.teacherName).trim()) || cfg.teacherName || "الأستاذ يحيى علي الزيادي";
+        var phone = (b.teacherPhone && String(b.teacherPhone).trim()) || cfg.teacherPhoneDisplay || "01004999884";
+        var note = (runtimeState.certFooterNote && runtimeState.certFooterNote.trim()) ||
+          getTierEncouragementForPct(info.pct) ||
+          (b.certFooterNote && String(b.certFooterNote).trim()) ||
+          "مع أطيب التمنيات بدوام التفوق والنجاح";
+
+        var W = 1400, H = 990;
+        var cv = document.createElement("canvas");
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        ctx.direction = "rtl";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        var grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.5, "#f0fdfa");
+        grad.addColorStop(1, "#ecfdf5");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(48, 48, W - 96, H - 96);
+
+        var ribGrad = ctx.createLinearGradient(200, 0, W - 200, 0);
+        ribGrad.addColorStop(0, "#115e59");
+        ribGrad.addColorStop(0.5, "#0f766e");
+        ribGrad.addColorStop(1, "#0d9488");
+        ctx.fillStyle = ribGrad;
+        if (typeof ctx.roundRect === "function") {
+          ctx.beginPath();
+          ctx.roundRect(220, 82, W - 440, 84, 42);
+          ctx.fill();
+        } else {
+          ctx.fillRect(220, 82, W - 440, 84);
+        }
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 34px Cairo, Tahoma, Arial";
+        ctx.fillText(brand, W / 2, 124);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "900 58px Cairo, Tahoma, Arial";
+        ctx.fillText("شهادة تقدير وتفوق", W / 2, 240);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "800 28px Cairo, Tahoma, Arial";
+        ctx.fillText("تُمنح بكل فخر واعتزاز للطالب / الطالبة", W / 2, 314);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 52px Cairo, Tahoma, Arial";
+        ctx.fillText(info.name || "الطالب المتفوق", W / 2, 396, W - 180);
+
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 260, 444);
+        ctx.lineTo(W / 2 + 260, 444);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "900 30px Cairo, Tahoma, Arial";
+        ctx.fillText("لإتمامه: " + (info.examTitle || "الاختبار"), W / 2, 514, W - 180);
+
+        var scoreLine = (info.score !== null && info.total !== null)
+          ? ("الدرجة: " + info.score + " / " + info.total + (info.pct !== null ? ("  (" + info.pct + "%)") : ""))
+          : (info.pct !== null ? ("النسبة المئوية: " + info.pct + "%") : "");
+        if (scoreLine) {
+          ctx.fillStyle = "#15803d";
+          ctx.font = "900 40px Cairo, Tahoma, Arial";
+          ctx.fillText(scoreLine, W / 2, 606);
+        }
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "800 24px Cairo, Tahoma, Arial";
+        ctx.fillText(note, W / 2, 704, W - 200);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 26px Cairo, Tahoma, Arial";
+        ctx.fillText(teacher, W - 310, 845);
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "800 22px Cairo, Tahoma, Arial";
+        ctx.fillText("📞 " + phone, W - 310, 886);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "800 22px Cairo, Tahoma, Arial";
+        ctx.fillText("التاريخ: " + new Date().toLocaleDateString("ar-EG"), 280, 864);
+
+        return cv.toDataURL("image/png");
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function openCertModalSafelyFromUrl(rawHref, cleanBase) {
+      var slotDef = { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" };
+      if (!rawHref) {
+        openLocalStudentPhotoModal(buildFallbackHdCertificateDataUrl(), slotDef, cleanBase, null);
+        return;
+      }
+      if (rawHref.indexOf("blob:") === 0) {
+        // تحويل فوري لـ dataURL قبل أن يقوم ملف الامتحان بعمل URL.revokeObjectURL
+        fetch(rawHref).then(function (r) { return r.blob(); }).then(function (bl) {
+          return new Promise(function (resolve, reject) {
+            var fr = new FileReader();
+            fr.onload = function () { resolve(fr.result); };
+            fr.onerror = reject;
+            fr.readAsDataURL(bl);
+          });
+        }).then(function (dataUrl) {
+          openLocalStudentPhotoModal(dataUrl || buildFallbackHdCertificateDataUrl(), slotDef, cleanBase, null);
+        }).catch(function () {
+          openLocalStudentPhotoModal(buildFallbackHdCertificateDataUrl(), slotDef, cleanBase, null);
+        });
+        return;
+      }
+      openLocalStudentPhotoModal(rawHref, slotDef, cleanBase, null);
+    }
+
     function installCertificatePreviewInterceptor() {
       if (typeof HTMLAnchorElement === "undefined" || !HTMLAnchorElement.prototype) return;
       if (HTMLAnchorElement.prototype.__fzCertClickPatched) return;
@@ -6369,12 +6756,7 @@ window.FAYROZ_EXAM_CONFIG = {
             var isImgDownload = !!dlVal && (hrefVal.indexOf("data:image/") === 0 || hrefVal.indexOf("blob:") === 0);
             if (resVisible && isImgDownload) {
               var cleanBase = dlVal.replace(/\.(png|jpe?g|webp)$/i, "").trim() || ("شهادة_" + (extractStudentResultSummaryFromDom().name || "الطالب"));
-              openLocalStudentPhotoModal(
-                hrefVal,
-                { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
-                cleanBase,
-                null
-              );
+              openCertModalSafelyFromUrl(hrefVal, cleanBase);
               return;
             }
           }
@@ -6382,6 +6764,21 @@ window.FAYROZ_EXAM_CONFIG = {
         return origClick.apply(this, arguments);
       };
       HTMLAnchorElement.prototype.__fzCertClickPatched = true;
+
+      // حماية blob URLs من الحذف الفوري لمدة 4 ثوانٍ على شاشة النتيجة حتى تكتمل قراءة الشهادة
+      if (typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function" && !URL.__fzRevokeDelayed) {
+        URL.__fzRevokeDelayed = true;
+        var origRevoke = URL.revokeObjectURL.bind(URL);
+        URL.revokeObjectURL = function (u) {
+          var resScr = document.getElementById("resultScreen");
+          if (resScr && !resScr.classList.contains("hidden")) {
+            setTimeout(function () { try { origRevoke(u); } catch (e) {} }, 4000);
+            return;
+          }
+          return origRevoke(u);
+        };
+      }
+
       // التقاط إضافي لأي رابط تحميل شهادة (<a download>) يُضغط مباشرةً على شاشة النتيجة
       if (!document.__fzCertLinkCaptureWired) {
         document.__fzCertLinkCaptureWired = true;
@@ -6398,12 +6795,7 @@ window.FAYROZ_EXAM_CONFIG = {
               ev.preventDefault();
               ev.stopImmediatePropagation();
               var cleanBase = dlVal.replace(/\.(png|jpe?g|webp)$/i, "").trim() || ("شهادة_" + (extractStudentResultSummaryFromDom().name || "الطالب"));
-              openLocalStudentPhotoModal(
-                hrefVal,
-                { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
-                cleanBase,
-                null
-              );
+              openCertModalSafelyFromUrl(hrefVal, cleanBase);
             }
           } catch (exCap) {}
         }, true);
@@ -6412,7 +6804,8 @@ window.FAYROZ_EXAM_CONFIG = {
     installCertificatePreviewInterceptor();
 
     function openLocalStudentPhotoModal(baseImageDataUrl, defaultSlot, fileNameBase, onApplyDataUrl) {
-      if (!baseImageDataUrl) return;
+      var initialSrc = (baseImageDataUrl && String(baseImageDataUrl).length > 80) ? String(baseImageDataUrl) : buildFallbackHdCertificateDataUrl();
+      if (!initialSrc) return;
       var old = document.getElementById("fzStuPhotoModal");
       if (old && old.parentNode) old.parentNode.removeChild(old);
 
@@ -6428,7 +6821,7 @@ window.FAYROZ_EXAM_CONFIG = {
         zoom: 1.0,
         panX: 0,
         panY: 0,
-        dragMode: "frame", // افتراضياً تحريك مكان الصورة في أي مكان بالشهادة فوراً بالأصبع!
+        dragMode: "frame",
         dragging: false,
         startX: 0,
         startY: 0,
@@ -6451,7 +6844,10 @@ window.FAYROZ_EXAM_CONFIG = {
             '<button type="button" id="fzPhCloseBtn" style="border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:4px 10px;font-family:inherit;font-weight:900;cursor:pointer;">✕</button>' +
           '</div>' +
 
-          '<div class="fz-ph-stage"><canvas id="fzPhCanvas" width="1200" height="850"></canvas></div>' +
+          '<div class="fz-ph-stage">' +
+            '<div id="fzPhLoading" class="fz-ph-loading">⏳ جاري تجهيز معاينة الشهادة...</div>' +
+            '<canvas id="fzPhCanvas" width="1400" height="990"></canvas>' +
+          '</div>' +
 
           '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:7px;">' +
             '<input type="file" id="fzPhFileInp" accept="image/*" style="display:none;" />' +
@@ -6503,6 +6899,11 @@ window.FAYROZ_EXAM_CONFIG = {
 
       var canvas = document.getElementById("fzPhCanvas");
       var ctx = canvas.getContext("2d");
+      var loadOverlay = document.getElementById("fzPhLoading");
+
+      function hideCertLoader() {
+        if (loadOverlay && loadOverlay.parentNode) loadOverlay.parentNode.removeChild(loadOverlay);
+      }
 
       function syncPhotoControlsVisibility() {
         var hasPic = !!state.stuImg;
@@ -6521,10 +6922,10 @@ window.FAYROZ_EXAM_CONFIG = {
         var W = canvas.width;
         var H = canvas.height;
         var scaleF = W / 1200;
-        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
         ctx.drawImage(state.bgImg, 0, 0, W, H);
 
-        // معاينة نظيفة 100% للشهادة بدون أي دائرة رمادية قبل ما الطالب يختار صورة!
         if (!state.stuImg) return;
 
         var cx = (state.frameX / 100) * W;
@@ -6583,17 +6984,47 @@ window.FAYROZ_EXAM_CONFIG = {
         rBtn.style.color = !isCirc ? "#5b21b6" : "#334155";
       }
 
-      var bg = new Image();
-      bg.crossOrigin = "anonymous";
-      bg.onload = function () {
-        var W = Math.max(1200, bg.width || 1200);
-        var H = Math.round(W * ((bg.height || 850) / (bg.width || 1200)));
-        canvas.width = W;
-        canvas.height = H;
-        state.bgImg = bg;
-        drawComposite();
-      };
-      bg.src = baseImageDataUrl;
+      var fallbackTried = false;
+      function loadBackgroundIntoStage(srcUrl) {
+        var bg = new Image();
+        // لا نضع crossOrigin مع data: أو blob: لتفادي حظر الصورة في بعض متصفحات أندرويد
+        if (/^https?:/i.test(String(srcUrl || ""))) bg.crossOrigin = "anonymous";
+        var loadTimer = setTimeout(function () {
+          if (!state.bgImg && !fallbackTried) {
+            fallbackTried = true;
+            var fb = buildFallbackHdCertificateDataUrl();
+            if (fb) loadBackgroundIntoStage(fb);
+          }
+        }, 2500);
+        bg.onload = function () {
+          clearTimeout(loadTimer);
+          var bw = bg.naturalWidth || bg.width || 0;
+          var bh = bg.naturalHeight || bg.height || 0;
+          if ((!bw || !bh || isDrawableVisuallyEmpty(bg, bw, bh)) && !fallbackTried) {
+            fallbackTried = true;
+            var fb2 = buildFallbackHdCertificateDataUrl();
+            if (fb2) { loadBackgroundIntoStage(fb2); return; }
+          }
+          var W = Math.max(1200, bw || 1200);
+          var H = Math.round(W * ((bh || 850) / (bw || 1200)));
+          canvas.width = W;
+          canvas.height = H;
+          state.bgImg = bg;
+          hideCertLoader();
+          drawComposite();
+        };
+        bg.onerror = function () {
+          clearTimeout(loadTimer);
+          if (!fallbackTried) {
+            fallbackTried = true;
+            var fb3 = buildFallbackHdCertificateDataUrl();
+            if (fb3) { loadBackgroundIntoStage(fb3); return; }
+          }
+          hideCertLoader();
+        };
+        bg.src = srcUrl;
+      }
+      loadBackgroundIntoStage(initialSrc);
 
       document.getElementById("fzPhCloseBtn").addEventListener("click", function () {
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
@@ -6771,10 +7202,13 @@ window.FAYROZ_EXAM_CONFIG = {
       if (certImg && certImg.closest && certImg.closest("#fzCustomCertBox")) certImg = null;
       var nativeBtn = findNativeCertTriggerBtn(resScr);
 
-      // الحالة 1: وجود كانفاس أو صورة شهادة ظاهرة مباشرة على شاشة النتيجة
-      if (certCanvas || certImg) {
+      // الحالة 1: وجود كانفاس مرسوم فعلياً (غير فارغ وغير شفاف!) أو صورة شهادة محمّلة بالفعل
+      var hasDrawnCanvas = !!(certCanvas && certCanvas.width >= 200 && certCanvas.height >= 150 && !isDrawableVisuallyEmpty(certCanvas, certCanvas.width, certCanvas.height));
+      var hasDrawnImg = !!(certImg && certImg.complete && certImg.naturalWidth >= 200 && !isDrawableVisuallyEmpty(certImg, certImg.naturalWidth, certImg.naturalHeight));
+
+      if (hasDrawnCanvas || hasDrawnImg) {
         var origSnapshot = "";
-        try { origSnapshot = certCanvas ? certCanvas.toDataURL("image/png") : (certImg ? certImg.src : ""); } catch (e) {}
+        try { origSnapshot = hasDrawnCanvas ? certCanvas.toDataURL("image/png") : certImg.src; } catch (e) {}
         if (origSnapshot && origSnapshot.length >= 1000) {
           var btn1 = document.createElement("button");
           btn1.id = "fzAddPhotoDefaultCertBtn";
@@ -6783,18 +7217,24 @@ window.FAYROZ_EXAM_CONFIG = {
           btn1.style.cssText = "margin:8px auto 6px;display:inline-flex;align-items:center;gap:6px;";
           btn1.textContent = "📷 معاينة الشهادة وإضافة صورتك عليها (حفظ / طباعة)";
 
-          var certBox = document.getElementById("certBox") || (certCanvas ? certCanvas.parentNode : certImg.parentNode);
+          var certBox = document.getElementById("certBox") || (hasDrawnCanvas ? certCanvas.parentNode : certImg.parentNode);
           if (certBox && certBox.parentNode) {
             certBox.parentNode.insertBefore(btn1, certBox.nextSibling);
           }
           btn1.addEventListener("click", function () {
+            var freshSnap = origSnapshot;
+            try {
+              if (hasDrawnCanvas && !isDrawableVisuallyEmpty(certCanvas, certCanvas.width, certCanvas.height)) {
+                freshSnap = certCanvas.toDataURL("image/png");
+              }
+            } catch (eF) {}
             var info = extractStudentResultSummaryFromDom();
             openLocalStudentPhotoModal(
-              origSnapshot,
+              freshSnap,
               { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
               "شهادة_" + (info.name || "الطالب"),
               function (newUrl) {
-                if (certCanvas) {
+                if (hasDrawnCanvas) {
                   var im = new Image();
                   im.onload = function () {
                     var c2 = certCanvas.getContext("2d");
@@ -6802,7 +7242,7 @@ window.FAYROZ_EXAM_CONFIG = {
                     c2.drawImage(im, 0, 0, certCanvas.width, certCanvas.height);
                   };
                   im.src = newUrl;
-                } else if (certImg) {
+                } else if (hasDrawnImg) {
                   certImg.src = newUrl;
                 }
               }
@@ -6812,7 +7252,7 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       }
 
-      // الحالة 2 (الأكثر شيوعاً في ملفات الامتحانات): زر «تحميل شهادة التقدير» يولّد الشهادة عند الضغط فقط!
+      // الحالة 2: زر «تحميل شهادة التقدير» يولّد الشهادة عند الضغط فقط (أو الكانفاس ما زال فارغاً قبل الضغط!)
       if (nativeBtn) {
         var btn2 = document.createElement("button");
         btn2.id = "fzAddPhotoDefaultCertBtn";
@@ -6824,8 +7264,24 @@ window.FAYROZ_EXAM_CONFIG = {
           nativeBtn.parentNode.insertBefore(btn2, nativeBtn.nextSibling);
         }
         btn2.addEventListener("click", function () {
-          // نضغط زر توليد الشهادة الأصلي فيلتقطها المعترض تلقائياً ويفتح المعاينة + إضافة الصورة + الطباعة!
+          // نضغط زر توليد الشهادة الأصلي فيلتقطها المعترض تلقائياً؛ وإن لم يفتح المعاينة خلال 700ms نفتح المولّد الاحتياطي HD فوراً
           nativeBtn.click();
+          setTimeout(function () {
+            if (!document.getElementById("fzStuPhotoModal")) {
+              var cvNow = document.getElementById("certCanvas") || resScr.querySelector("canvas");
+              var snapNow = "";
+              if (cvNow && cvNow.width >= 200 && !isDrawableVisuallyEmpty(cvNow, cvNow.width, cvNow.height)) {
+                try { snapNow = cvNow.toDataURL("image/png"); } catch (eS) {}
+              }
+              var info2 = extractStudentResultSummaryFromDom();
+              openLocalStudentPhotoModal(
+                snapNow || buildFallbackHdCertificateDataUrl(),
+                { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
+                "شهادة_" + (info2.name || "الطالب"),
+                null
+              );
+            }
+          }, 700);
         });
       }
     }

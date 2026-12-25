@@ -11,7 +11,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=25"></script>
+  <script src="exam-config.js?v=26"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3698,7 +3698,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v25 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v26 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -6334,25 +6334,34 @@
       <div id="slPane_gen" style="display:flex; flex-direction:column; gap:9px;">
         <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4;">
           <label style="color:#0f766e;">1) ⏳ مدة صلاحية الرابط (بعدها ينتهي تلقائياً بصفر قراءات):</label>
-          <div class="sl-dur-grid" id="slDurGrid">
-            <button type="button" class="sl-dur-btn" data-mins="60">1 ساعة</button>
-            <button type="button" class="sl-dur-btn active" data-mins="120">2 ساعتان</button>
-            <button type="button" class="sl-dur-btn" data-mins="360">6 ساعات</button>
-            <button type="button" class="sl-dur-btn" data-mins="1440">يوم (24س)</button>
-            <button type="button" class="sl-dur-btn" data-mins="2880">يومين (48س)</button>
-            <button type="button" class="sl-dur-btn" data-mins="10080">أسبوع</button>
-            <button type="button" class="sl-dur-btn" data-mins="30">30 دقيقة</button>
-            <button type="button" class="sl-dur-btn" data-mins="0">♾️ بدون وقت</button>
+          <div id="slScheduleSyncBox" class="hidden" style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:11px; padding:8px 10px; display:flex; flex-direction:column; gap:5px;">
+            <label style="display:flex; align-items:flex-start; gap:7px; font-size:0.81rem; font-weight:900; color:#1e3a8a; cursor:pointer; line-height:1.5;">
+              <input type="checkbox" id="slUseScheduleChk" style="width:17px;height:17px;accent-color:#2563eb;margin-top:2px;flex-shrink:0;" />
+              <span>📅 الالتزام بمدة الجدولة الحقيقية للامتحان (يفتح ويُغلق تلقائياً في نفس مواعيد الجدولة)</span>
+            </label>
+            <div id="slScheduleSyncDetails" style="font-size:0.75rem; font-weight:800; color:#1d4ed8; padding-right:24px; line-height:1.55;"></div>
           </div>
-          <div class="cp-inline">
-            <span style="font-size:0.76rem; font-weight:800; color:#334155;">أو مخصص:</span>
-            <input type="number" id="slCustomDurVal" class="input cp-num" min="1" max="720" value="3" />
-            <select id="slCustomDurUnit" class="nav-select" style="width:auto;">
-              <option value="minutes">دقيقة</option>
-              <option value="hours" selected>ساعة</option>
-              <option value="days">يوم</option>
-            </select>
-            <button type="button" id="slApplyCustomDurBtn" class="btn btn-soft btn-sm">✓ تطبيق</button>
+          <div id="slManualDurWrap" style="display:flex; flex-direction:column; gap:7px;">
+            <div class="sl-dur-grid" id="slDurGrid">
+              <button type="button" class="sl-dur-btn" data-mins="60">1 ساعة</button>
+              <button type="button" class="sl-dur-btn active" data-mins="120">2 ساعتان</button>
+              <button type="button" class="sl-dur-btn" data-mins="360">6 ساعات</button>
+              <button type="button" class="sl-dur-btn" data-mins="1440">يوم (24س)</button>
+              <button type="button" class="sl-dur-btn" data-mins="2880">يومين (48س)</button>
+              <button type="button" class="sl-dur-btn" data-mins="10080">أسبوع</button>
+              <button type="button" class="sl-dur-btn" data-mins="30">30 دقيقة</button>
+              <button type="button" class="sl-dur-btn" data-mins="0">♾️ بدون وقت</button>
+            </div>
+            <div class="cp-inline">
+              <span style="font-size:0.76rem; font-weight:800; color:#334155;">أو مخصص:</span>
+              <input type="number" id="slCustomDurVal" class="input cp-num" min="1" max="720" value="3" />
+              <select id="slCustomDurUnit" class="nav-select" style="width:auto;">
+                <option value="minutes">دقيقة</option>
+                <option value="hours" selected>ساعة</option>
+                <option value="days">يوم</option>
+              </select>
+              <button type="button" id="slApplyCustomDurBtn" class="btn btn-soft btn-sm">✓ تطبيق</button>
+            </div>
           </div>
           <div id="slExpPreviewPill" class="greeting-status-pill" style="margin-top:2px;">⏰ ينتهي الرابط تلقائياً عند: —</div>
         </div>
@@ -7093,43 +7102,87 @@
       });
     }
 
-    function playCheatAlertSound() {
-      if (!soundEnabled) return;
+    let dashSharedAudioCtx = null;
+    function getUnlockedDashAudioCtx() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        [0, 0.18].forEach((offset) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(540, ctx.currentTime + offset);
-          osc.frequency.setValueAtTime(380, ctx.currentTime + offset + 0.08);
-          gain.gain.setValueAtTime(0.11, ctx.currentTime + offset);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.16);
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + offset); osc.stop(ctx.currentTime + offset + 0.17);
-        });
+        if (!AudioCtx) return null;
+        if (!dashSharedAudioCtx || dashSharedAudioCtx.state === "closed") {
+          dashSharedAudioCtx = new AudioCtx();
+        }
+        if (dashSharedAudioCtx.state === "suspended" && typeof dashSharedAudioCtx.resume === "function") {
+          dashSharedAudioCtx.resume().catch(() => {});
+        }
+        return dashSharedAudioCtx;
+      } catch (e) { return null; }
+    }
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evName) => {
+      document.addEventListener(evName, () => {
+        const ctx = getUnlockedDashAudioCtx();
+        if (!ctx) return;
+        try {
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (e) {}
+      }, { passive: true, capture: true });
+    });
+
+    function playCheatAlertSound() {
+      if (!soundEnabled) return;
+      try { if (navigator && typeof navigator.vibrate === "function") navigator.vibrate([160, 70, 160]); } catch (e) {}
+      try {
+        const ctx = getUnlockedDashAudioCtx();
+        if (!ctx) return;
+        const emit = () => {
+          try {
+            const now = ctx.currentTime;
+            [0, 0.22].forEach((offset) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(840, now + offset);
+              osc.frequency.exponentialRampToValueAtTime(520, now + offset + 0.16);
+              gain.gain.setValueAtTime(0.001, now + offset);
+              gain.gain.linearRampToValueAtTime(0.32, now + offset + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+              osc.connect(gain); gain.connect(ctx.destination);
+              osc.start(now + offset); osc.stop(now + offset + 0.19);
+            });
+          } catch (e1) {}
+        };
+        if (ctx.state === "suspended") ctx.resume().then(emit).catch(emit);
+        else emit();
       } catch (e) {}
     }
 
     function playChime() {
       if (!soundEnabled) return;
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(660, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.36);
+        const ctx = getUnlockedDashAudioCtx();
+        if (!ctx) return;
+        const emit = () => {
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(680, now);
+            osc.frequency.exponentialRampToValueAtTime(920, now + 0.16);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          } catch (e1) {}
+        };
+        if (ctx.state === "suspended") ctx.resume().then(emit).catch(emit);
+        else emit();
       } catch (e) {}
     }
 
@@ -7143,7 +7196,8 @@
       soundEnabled = !soundEnabled;
       localStorage.setItem("fayroz_sound_notify", soundEnabled ? "1" : "0");
       updateSoundPill();
-      showToast(soundEnabled ? "🔔 تم تفعيل صوت تنبيه التسليمات الجديدة" : "🔕 تم كتم صوت التنبيهات", "info");
+      if (soundEnabled) playChime();
+      showToast(soundEnabled ? "🔔 تم تفعيل صوت تنبيه التسليمات والغش" : "🔕 تم كتم صوت التنبيهات", "info");
     });
 
     // Dropdowns (Smart Viewport-Safe Positioning for RTL & Mobile)
@@ -17467,6 +17521,7 @@
       const slReqOnlyEl = document.getElementById("slRequireSmartOnlyChk");
       if (slReqOnlyEl) slReqOnlyEl.checked = (ex.requireSmartLink === true);
       populateSlGroupSelect(ex);
+      syncSlScheduleBoxForExam(ex);
       updateSlExpPreview();
       syncSlDefaultsForm();
       renderSmartLinksListUI();
@@ -17600,11 +17655,66 @@
       return ("SL" + Date.now().toString(36).toUpperCase()).slice(-8);
     }
 
-    function buildSmartLinkUrl(code, expiresAtMs, liveMsgAfterExpiry) {
+    function getExamScheduleWindowMs(ex) {
+      if (!ex) return { hasSchedule: false, startMs: 0, endMs: 0, isEnded: false };
+      const startMs = (ex.scheduleStart && !isNaN(Date.parse(ex.scheduleStart))) ? Date.parse(ex.scheduleStart) : 0;
+      const endMs = (ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd))) ? Date.parse(ex.scheduleEnd) : 0;
+      const hasSchedule = (startMs > 0 || endMs > 0);
+      const isEnded = (endMs > 0 && Date.now() > endMs);
+      return { hasSchedule, startMs, endMs, isEnded };
+    }
+
+    function syncSlScheduleBoxForExam(ex) {
+      const box = document.getElementById("slScheduleSyncBox");
+      const chk = document.getElementById("slUseScheduleChk");
+      const det = document.getElementById("slScheduleSyncDetails");
+      if (!box || !chk || !det) return;
+      const win = getExamScheduleWindowMs(ex);
+      if (!win.hasSchedule) {
+        box.classList.add("hidden");
+        chk.checked = false;
+        chk.disabled = false;
+        syncSlManualDurDisabledState();
+        return;
+      }
+      box.classList.remove("hidden");
+      const fmtOpts = { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" };
+      const stTxt = win.startMs > 0 ? new Date(win.startMs).toLocaleString("ar-EG", fmtOpts) : "فوراً (الآن)";
+      const enTxt = win.endMs > 0 ? new Date(win.endMs).toLocaleString("ar-EG", fmtOpts) : "بدون موعد إغلاق محدد";
+      if (win.isEnded) {
+        chk.checked = false;
+        chk.disabled = true;
+        box.style.background = "#fef2f2";
+        box.style.borderColor = "#fca5a5";
+        det.style.color = "#b91c1c";
+        det.innerHTML = `⚠️ موعد الجدولة المحفوظ انتهى بالفعل (${escapeHtml(enTxt)}) — عدّل الجدولة من إعدادات الامتحان أو اختر مدة يدوية بالأسفل.`;
+      } else {
+        chk.disabled = false;
+        chk.checked = true;
+        box.style.background = "#eff6ff";
+        box.style.borderColor = "#93c5fd";
+        det.style.color = "#1d4ed8";
+        det.innerHTML = `🟢 يفتح من: <strong>${escapeHtml(stTxt)}</strong><br/>🔴 يُغلق عند: <strong>${escapeHtml(enTxt)}</strong>`;
+      }
+      syncSlManualDurDisabledState();
+    }
+
+    function syncSlManualDurDisabledState() {
+      const chk = document.getElementById("slUseScheduleChk");
+      const man = document.getElementById("slManualDurWrap");
+      const synced = !!(chk && chk.checked && !chk.disabled);
+      if (man) {
+        man.style.opacity = synced ? "0.45" : "1";
+        man.style.pointerEvents = synced ? "none" : "";
+      }
+    }
+
+    function buildSmartLinkUrl(code, expiresAtMs, liveMsgAfterExpiry, startsAtMs) {
       const baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
       const expB36 = (Number(expiresAtMs) > 0) ? Math.floor(Number(expiresAtMs) / 60000).toString(36).toUpperCase() : "0";
       const sig = makeSmartExpSigDash(code, expB36);
-      return `${baseDir}e.html?s=${encodeURIComponent(code)}&x=${encodeURIComponent(expB36)}&g=${encodeURIComponent(sig)}${liveMsgAfterExpiry ? "&lm=1" : ""}`;
+      const stPart = (Number(startsAtMs) > 0) ? `&st=${encodeURIComponent(Math.floor(Number(startsAtMs) / 60000).toString(36).toUpperCase())}` : "";
+      return `${baseDir}e.html?s=${encodeURIComponent(code)}&x=${encodeURIComponent(expB36)}&g=${encodeURIComponent(sig)}${stPart}${liveMsgAfterExpiry ? "&lm=1" : ""}`;
     }
 
     function switchSlTab(tab) {
@@ -17623,6 +17733,15 @@
     function updateSlExpPreview() {
       const pill = document.getElementById("slExpPreviewPill");
       if (!pill) return;
+      const chk = document.getElementById("slUseScheduleChk");
+      if (chk && chk.checked && !chk.disabled && activeShortQrExam) {
+        const win = getExamScheduleWindowMs(activeShortQrExam);
+        const fmtOpts = { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" };
+        const stStr = win.startMs > 0 ? new Date(win.startMs).toLocaleString("ar-EG", fmtOpts) : "فوراً";
+        const enStr = win.endMs > 0 ? new Date(win.endMs).toLocaleString("ar-EG", fmtOpts) : "بدون موعد إغلاق";
+        pill.textContent = `📅 ملتزم بالجدولة الحقيقية: يفتح (${stStr}) • وينتهي (${enStr})`;
+        return;
+      }
       if (slSelectedDurationMins <= 0) {
         pill.textContent = "♾️ الرابط مفتوح بدون موعد انتهاء (يمكنك إبطاله يدوياً في أي لحظة)";
         return;
@@ -17694,15 +17813,18 @@
         const stBadge = isRevoked ? `<span class="badge b-closed">🚫 موقوف</span>`
           : (isExpired ? `<span class="badge b-soft">⏰ منتهي</span>`
           : (isFull ? `<span class="badge b-prog">📱 اكتمل</span>` : `<span class="badge b-done">🟢 نشط</span>`));
+        const stMs = Number(d.startsAtMs) || 0;
+        const stTxt = stMs > 0 ? new Date(stMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
         const expTxt = expMs > 0 ? new Date(expMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "مفتوح";
         const devTxt = maxDev > 0 ? `${usedCnt} / ${maxDev} جهاز` : `${usedCnt} جهاز`;
-        const linkUrl = d.smartUrl || buildSmartLinkUrl(d.code, expMs, d.liveMsgAfterExpiry === true);
+        const linkUrl = d.smartUrl || buildSmartLinkUrl(d.code, expMs, d.liveMsgAfterExpiry === true, stMs);
         return `
           <div class="sl-link-card ${stCls}">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px;">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
                 ${stBadge}
                 <span class="badge b-react" dir="ltr">${escapeHtml(d.code)}</span>
+                ${d.syncedWithSchedule ? `<span class="badge b-exc">📅 بالجدولة</span>` : ""}
                 ${d.lockedGroup ? `<span class="badge b-prog">👥 ${escapeHtml(d.lockedGroup)} فقط</span>` : ""}
                 ${d.requireRegisteredCodeOnly ? `<span class="badge b-exc">🔐 أكواد فقط</span>` : ""}
               </div>
@@ -17712,7 +17834,7 @@
               ${escapeHtml(d.label || d.examTitle || d.examId)}
               ${showAll ? `<span class="sub-txt"> • ${escapeHtml(d.examTitle || d.examId)}</span>` : ""}
             </div>
-            <div class="sub-txt">⏰ الانتهاء: ${escapeHtml(expTxt)}</div>
+            <div class="sub-txt">${stTxt ? (`🗓️ يفتح: ${escapeHtml(stTxt)} • `) : ""}⏰ الانتهاء: ${escapeHtml(expTxt)}</div>
             <div class="sl-link-url-box">${escapeHtml(linkUrl)}</div>
             <div style="display:flex; flex-wrap:wrap; gap:5px;">
               <button type="button" class="btn btn-primary btn-sm sl-act-copy" data-code="${escapeHtml(d.code)}">📋 نسخ</button>
@@ -17727,12 +17849,15 @@
 
       function makeWaTextForSmartDoc(d) {
         const u = d.smartUrl || buildSmartLinkUrl(d.code, Number(d.expiresAtMs) || 0, d.liveMsgAfterExpiry === true);
+        const stMs = Number(d.startsAtMs) || 0;
+        const stLine = stMs > 0 ? `🗓️ *يبدأ عند:* ${new Date(stMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "";
         const expMs = Number(d.expiresAtMs) || 0;
         const expLine = expMs > 0 ? `⏰ *متاح حتى:* ${new Date(expMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "";
         return [
           `📘 *${d.examTitle || "الاختبار"}*`,
           d.gradeName ? `🎓 *الصف:* ${d.gradeName}` : "",
           d.lockedGroup ? `👥 *مخصّص لمجموعة:* ${d.lockedGroup} فقط` : "",
+          stLine,
           expLine,
           `🔗 *رابط الدخول الذكي:*`,
           u,
@@ -17781,6 +17906,13 @@
       }));
     }
 
+    const slUseSchedEl = document.getElementById("slUseScheduleChk");
+    if (slUseSchedEl) {
+      slUseSchedEl.addEventListener("change", () => {
+        syncSlManualDurDisabledState();
+        updateSlExpPreview();
+      });
+    }
     document.querySelectorAll("#slDurGrid .sl-dur-btn").forEach((b) => {
       b.addEventListener("click", () => {
         document.querySelectorAll("#slDurGrid .sl-dur-btn").forEach(x => x.classList.remove("active"));
@@ -17827,7 +17959,12 @@
       try {
         const code = generateGuaranteedUniqueSmartCode();
         const nowMs = Date.now();
-        const expiresAtMs = slSelectedDurationMins > 0 ? (nowMs + slSelectedDurationMins * 60000) : 0;
+        const useSchedule = !!(document.getElementById("slUseScheduleChk") && document.getElementById("slUseScheduleChk").checked && !document.getElementById("slUseScheduleChk").disabled);
+        const schedWin = getExamScheduleWindowMs(ex);
+        const startsAtMs = (useSchedule && schedWin.startMs > 0) ? schedWin.startMs : 0;
+        const expiresAtMs = useSchedule
+          ? (schedWin.endMs > 0 ? schedWin.endMs : 0)
+          : (slSelectedDurationMins > 0 ? (nowMs + slSelectedDurationMins * 60000) : 0);
         const lockedGroup = document.getElementById("slLockedGroupSel").value || "";
         const maxSelVal = document.getElementById("slMaxDevicesSel").value;
         const maxDevices = maxSelVal === "custom"
@@ -17839,7 +17976,7 @@
         const label = document.getElementById("slLabelInput").value.trim();
         const customMsg = document.getElementById("slOneCustomMsgInput").value.trim();
         const gName = ex.gradeName || (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].name) || "";
-        const smartUrl = buildSmartLinkUrl(code, expiresAtMs, liveMsgAfterExpiry);
+        const smartUrl = buildSmartLinkUrl(code, expiresAtMs, liveMsgAfterExpiry, startsAtMs);
         const defs = getSmartLinkDefaults();
 
         const docObj = {
@@ -17860,6 +17997,8 @@
           usedCount: 0,
           requireRegisteredCodeOnly,
           liveMsgAfterExpiry,
+          syncedWithSchedule: useSchedule,
+          startsAtMs,
           label,
           customMsg,
           btnVisible: defs.btnVisible,
@@ -17883,9 +18022,10 @@
 
         slLatestCreatedObj = docObj;
         document.getElementById("slLatestUrlTxt").textContent = smartUrl;
+        const stLbl = startsAtMs > 0 ? ("يفتح: " + new Date(startsAtMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " • ") : "";
         const expLbl = expiresAtMs > 0 ? new Date(expiresAtMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "بدون وقت";
         const devLbl = maxDevices > 0 ? `${maxDevices} جهاز` : "مفتوح للمجموعة";
-        document.getElementById("slLatestMetaTxt").textContent = `كود: ${code} • ينتهي: ${expLbl} • ${lockedGroup || "الكل"} • ${devLbl}`;
+        document.getElementById("slLatestMetaTxt").textContent = `كود: ${code} • ${useSchedule ? "📅 بالجدولة • " : ""}${stLbl}ينتهي: ${expLbl} • ${lockedGroup || "الكل"} • ${devLbl}`;
         const simBtnEl = document.getElementById("slLatestSimBtn");
         const prevBtnEl = document.getElementById("slLatestPreviewBtn");
         if (simBtnEl) simBtnEl.href = buildStudentSimHref(smartUrl);
@@ -17907,11 +18047,13 @@
     document.getElementById("slLatestWaBtn").addEventListener("click", () => {
       if (!slLatestCreatedObj) return;
       const d = slLatestCreatedObj;
+      const stLine = Number(d.startsAtMs) > 0 ? `🗓️ *يبدأ عند:* ${new Date(Number(d.startsAtMs)).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "";
       const expLine = d.expiresAtMs > 0 ? `⏰ *متاح حتى:* ${new Date(d.expiresAtMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : "";
       const msg = [
         `📘 *${d.examTitle || "الاختبار"}*`,
         d.gradeName ? `🎓 *الصف:* ${d.gradeName}` : "",
         d.lockedGroup ? `👥 *مخصّص لمجموعة:* ${d.lockedGroup} فقط` : "",
+        stLine,
         expLine,
         `🔗 *رابط الدخول الذكي:*`,
         d.smartUrl,
@@ -19832,7 +19974,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v25";
+    const DASH_VERSION = "v26";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

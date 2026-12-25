@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=25"></script>
+  <script src="exam-config.js?v=26"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -288,7 +288,7 @@
             destUrl.searchParams.set("eid", d.examId);
           }
           sp.forEach(function (val, key) {
-            if (["c", "code", "s", "x", "g", "lm"].indexOf(key) === -1 && !destUrl.searchParams.has(key)) {
+            if (["c", "code", "s", "x", "g", "st", "lm"].indexOf(key) === -1 && !destUrl.searchParams.has(key)) {
               destUrl.searchParams.set(key, val);
             }
           });
@@ -308,6 +308,7 @@
       var sp = new URLSearchParams(window.location.search);
       var rawSmart = sp.get("s") || "";
       var rawExpB36 = (sp.get("x") || "").trim().toUpperCase();
+      var rawStartB36 = (sp.get("st") || "").trim().toUpperCase();
       var rawSig = (sp.get("g") || "").trim().toUpperCase();
       var liveMsgFlag = sp.get("lm") === "1";
       var rawLegacyCode = sp.get("c") || sp.get("code") || (window.location.hash ? window.location.hash.slice(1) : "");
@@ -324,6 +325,23 @@
         var sigValid = (rawExpB36 && rawSig) ? (rawSig === makeSmartExpSig(sCode, rawExpB36)) : false;
         var localCustomCache = null;
         try { localCustomCache = JSON.parse(localStorage.getItem("fz_sl_msg_" + sCode) || "null"); } catch (e) {}
+
+        var isTeacherBypassEarly = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
+        var startMinsUrl = (rawStartB36 && rawStartB36 !== "0") ? parseInt(rawStartB36, 36) : 0;
+        if (!isTeacherBypassEarly && sigValid && startMinsUrl > 0 && Date.now() < (startMinsUrl * 60000) && !liveMsgFlag) {
+          var stDateStr0 = new Date(startMinsUrl * 60000).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          showErr({
+            icon: "⏳",
+            title: "لم يحن موعد الاختبار بعد",
+            codeLabel: "كود الرابط: " + sCode,
+            examTitle: localCustomCache && localCustomCache.examTitle,
+            msg: "تم جدولة هذا الاختبار ليفتح تلقائياً عند:\n" + stDateStr0 + "\n\nأعد فتح نفس الرابط عند حلول الموعد (لم يتم خصم أي محاولة أو جهاز).",
+            btnVisible: true,
+            btnLabel: "🔄 إعادة المحاولة الآن",
+            btnUrl: window.location.href
+          });
+          return;
+        }
 
         // فحص محلي فوري للوقت (صفر قراءات من Firebase بعد انتهاء المدة!)
         if (sigValid && expMins > 0 && Date.now() > (expMins * 60000) && !liveMsgFlag) {
@@ -352,6 +370,22 @@
         function showSmartErrFromDoc(d, reasonKind) {
           var defs = (d && d.globalDefaults) ? d.globalDefaults : getCachedDefaults();
           if (d && d.globalDefaults) saveCachedDefaults(d.globalDefaults);
+          if (reasonKind === "not_started") {
+            var stFmt = (d && Number(d.startsAtMs) > 0)
+              ? new Date(Number(d.startsAtMs)).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+              : "الموعد المحدد";
+            showErr({
+              icon: "⏳",
+              title: "لم يحن موعد الاختبار بعد",
+              codeLabel: "كود الرابط: " + sCode,
+              examTitle: d && d.examTitle,
+              msg: "سيفتح الاختبار تلقائياً عند:\n" + stFmt + "\n\nأعد فتح نفس الرابط عند الموعد المحدد.",
+              btnVisible: true,
+              btnLabel: "🔄 تحديث ومحاولة الدخول",
+              btnUrl: window.location.href
+            });
+            return;
+          }
           var titleMap = {
             expired: "انتهت صلاحية هذا الرابط",
             revoked: "تم إيقاف هذا الرابط",
@@ -385,6 +419,8 @@
             if (!doc.exists) return { _err: "not_found", d: null };
             var d = doc.data() || {};
             if (d.status === "revoked" || d.status === "deleted") return { _err: "revoked", d: d };
+            var stAt = Number(d.startsAtMs) || 0;
+            if (!isTeacherBypass && stAt > 0 && Date.now() < stAt) return { _err: "not_started", d: d };
             var expAt = Number(d.expiresAtMs) || 0;
             if (expAt > 0 && Date.now() > expAt) return { _err: "expired", d: d };
 
