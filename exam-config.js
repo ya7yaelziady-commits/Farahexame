@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v26",
+  runtimeVersion: "v27",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,10 +146,52 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v26";
+  var FZ_RUNTIME_VERSION = "v27";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
-  // التقاط فوري ومتزامن لبارامترات الرابط داخل <head> قبل أن يمسحها ملف الامتحان عند reset=fayroz
+  // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
+  var FZ_ROOT_BASE_URL = (function detectConfigRootBase() {
+    try {
+      var cur = document.currentScript && document.currentScript.src;
+      if (cur) return cur.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+      var scripts = document.getElementsByTagName("script");
+      for (var i = scripts.length - 1; i >= 0; i--) {
+        var s = String(scripts[i].src || "");
+        if (s.indexOf("exam-config.js") !== -1) {
+          return s.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+        }
+      }
+    } catch (e) {}
+    return "";
+  })();
+
+  function ensureBuiltinCertsScriptLoaded(cb) {
+    if (Array.isArray(window.FAYROZ_BUILTIN_CERTS) && window.FAYROZ_BUILTIN_CERTS.length) {
+      if (typeof cb === "function") cb(window.FAYROZ_BUILTIN_CERTS);
+      return;
+    }
+    if (window.__fzCertsLoadingCbs) {
+      if (typeof cb === "function") window.__fzCertsLoadingCbs.push(cb);
+      return;
+    }
+    window.__fzCertsLoadingCbs = typeof cb === "function" ? [cb] : [];
+    var sc = document.createElement("script");
+    sc.src = (FZ_ROOT_BASE_URL || "") + "fayroz-certs.js?v=" + FZ_RUNTIME_VERSION;
+    sc.async = true;
+    function finishLoad() {
+      var cbs = window.__fzCertsLoadingCbs || [];
+      window.__fzCertsLoadingCbs = null;
+      var list = Array.isArray(window.FAYROZ_BUILTIN_CERTS) ? window.FAYROZ_BUILTIN_CERTS : [];
+      for (var i = 0; i < cbs.length; i++) {
+        try { cbs[i](list); } catch (e) {}
+      }
+    }
+    sc.onload = finishLoad;
+    sc.onerror = finishLoad;
+    (document.head || document.documentElement).appendChild(sc);
+  }
+
+    // التقاط فوري ومتزامن لبارامترات الرابط داخل <head> قبل أن يمسحها ملف الامتحان عند reset=fayroz
   var EARLY_LAUNCH = (function captureEarlyLaunchSync() {
     var out = {
       eid: "",
@@ -529,7 +571,8 @@ window.FAYROZ_EXAM_CONFIG = {
       centerAuthorizedPortal: false,
       pendingTimeExtension: null,
       extensionAppliedOnce: false,
-      lastSavedAnsSig: ""
+      lastSavedAnsSig: "",
+      teacherAvatarImg: null
     };
     if (smartTicket && smartTicket.valid && smartTicket.requireRegisteredCodeOnly) {
       runtimeState.requireRegisteredCode = true;
@@ -663,6 +706,9 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-cert-btn { border:none; border-radius:12px; padding:10px 16px; font-family:inherit; font-size:0.88rem; font-weight:900; cursor:pointer; color:#fff; }",
       ".fz-cert-btn.dl { background:linear-gradient(135deg,#0f766e,#0d9488); }",
       ".fz-cert-btn.sh { background:linear-gradient(135deg,#15803d,#16a34a); }",
+      ".fz-cert-switcher { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:8px 0 6px; }",
+      ".fz-cert-sw-pill { border:1.5px solid #cbd5e1; background:#fff; color:#334155; border-radius:999px; padding:5px 11px; font-family:inherit; font-size:0.77rem; font-weight:900; cursor:pointer; transition:0.14s; }",
+      ".fz-cert-sw-pill.active { background:#0f766e; color:#fff; border-color:#0f766e; box-shadow:0 3px 8px rgba(15,118,110,0.24); }",
       ".fz-safe-exit-bar { margin-top:14px; padding-top:12px; border-top:1.5px dashed #cbd5e1; text-align:center; }",
       ".fz-safe-exit-btn { border:1.5px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:12px; padding:9px 16px; font-family:inherit; font-size:0.84rem; font-weight:900; cursor:pointer; }",
       ".fz-safe-exit-btn:hover { border-color:#0f766e; color:#0f766e; background:#f0fdfa; }",
@@ -6301,6 +6347,24 @@ window.FAYROZ_EXAM_CONFIG = {
       });
     }
 
+    function applyDefaultCertVisibilityPolicy(resScr) {
+      if (!resScr) return;
+      var b = runtimeState.brandingDoc || {};
+      var hideDefault = (b.showDefaultCertToStudents === false);
+      var nativeBtn = findNativeCertTriggerBtn(resScr);
+      var photoBtn = document.getElementById("fzAddPhotoDefaultCertBtn");
+      var certBox = document.getElementById("certBox");
+      if (hideDefault) {
+        if (nativeBtn) nativeBtn.style.setProperty("display", "none", "important");
+        if (photoBtn) photoBtn.style.setProperty("display", "none", "important");
+        if (certBox) certBox.style.setProperty("display", "none", "important");
+      } else {
+        if (nativeBtn) nativeBtn.style.removeProperty("display");
+        if (photoBtn) photoBtn.style.removeProperty("display");
+        if (certBox) certBox.style.removeProperty("display");
+      }
+    }
+
     function renderCustomCertificateForStudentOnResult() {
       var resScr = document.getElementById("resultScreen");
       if (!resScr || resScr.classList.contains("hidden")) return;
@@ -6327,9 +6391,15 @@ window.FAYROZ_EXAM_CONFIG = {
       // تطبيق سياسة زر الواتساب (تأكيد بدون درجة أو إخفاء لمنع التزوير)
       applyStudentWaButtonPolicy();
 
+      // تطبيق سياسة إظهار/إخفاء الشهادة القديمة الأصلية
+      applyDefaultCertVisibilityPolicy(resScr);
+
       // عرض رسالة التشجيع التلقائية حسب درجة الطالب + زر إضافة صورة الطالب للشهادة الافتراضية
       renderTierEncouragementBanner(resScr, resInfoForLock);
-      setTimeout(attachStudentPhotoBtnToDefaultCert, 600);
+      setTimeout(function () {
+        attachStudentPhotoBtnToDefaultCert();
+        applyDefaultCertVisibilityPolicy(resScr);
+      }, 600);
 
       // تحديث بصمة الجهاز وبيانات ربط السنتر بعد التسليم
       setTimeout(pushDeviceTelemetryToCloud, 1200);
@@ -6338,9 +6408,14 @@ window.FAYROZ_EXAM_CONFIG = {
       setTimeout(mountBackToPortalButtonOnResult, 500);
 
       var b = runtimeState.brandingDoc || {};
-      var activeId = (b.activeCustomCertId && String(b.activeCustomCertId).trim()) || "";
+      var enabledIds = [];
+      if (Array.isArray(b.enabledStudentCertIds)) {
+        enabledIds = b.enabledStudentCertIds.map(String).filter(Boolean);
+      } else if (b.activeCustomCertId && String(b.activeCustomCertId).trim()) {
+        enabledIds = [String(b.activeCustomCertId).trim()];
+      }
       var hasLegacyTpl = !!(b.customCertTemplate && String(b.customCertTemplate).length > 50);
-      if (b.customCertEnabled !== true || (!activeId && !hasLegacyTpl)) return;
+      if (b.customCertEnabled !== true || (!enabledIds.length && !hasLegacyTpl)) return;
       if (document.getElementById("fzCustomCertBox")) return;
 
       var info = extractStudentResultSummaryFromDom();
@@ -6351,7 +6426,7 @@ window.FAYROZ_EXAM_CONFIG = {
 
       if (info.pct !== null && minPct > 0 && info.pct < minPct) {
         box.innerHTML =
-          '<div style="font-weight:900; color:#92400e; font-size:0.95rem;">🏅 شهادة التقدير الإضافية المعتمدة مخصّصة للحاصلين على ' + minPct + '% فأكثر</div>' +
+          '<div style="font-weight:900; color:#92400e; font-size:0.95rem;">🏅 شهادة التقدير المعتمدة مخصّصة للحاصلين على ' + minPct + '% فأكثر</div>' +
           '<div style="font-size:0.82rem; color:#475569; font-weight:700; margin-top:4px;">نسبتك الحالية (' + info.pct + '%) — استمر في المراجعة وستصل إليها في الاختبار القادم بإذن الله 💪</div>';
         resScr.insertBefore(box, document.getElementById("fzSafeExitBar"));
         return;
@@ -6360,10 +6435,17 @@ window.FAYROZ_EXAM_CONFIG = {
       box.innerHTML = '<div style="font-weight:900; color:#0f766e; font-size:0.98rem;">⏳ جاري تجهيز شهادتك المعتمدة بتصميم الأستاذ...</div>';
       resScr.insertBefore(box, document.getElementById("fzSafeExitBar"));
 
-      function drawWithTemplate(imageData, layoutObj, certTitleLabel) {
-        if (!imageData) { if (box.parentNode) box.parentNode.removeChild(box); return; }
+      var resolvedCerts = [];
+      var activeCertIdx = 0;
+
+      function renderSelectedCertFromResolved() {
+        var cur = resolvedCerts[activeCertIdx];
+        if (!cur || !cur.imageData) {
+          if (box.parentNode) box.parentNode.removeChild(box);
+          return;
+        }
         var bgImg = new Image();
-        bgImg.crossOrigin = "anonymous";
+        if (/^https?:/i.test(String(cur.imageData))) bgImg.crossOrigin = "anonymous";
         bgImg.onload = function () {
           var W = Math.max(1200, bgImg.width || 1200);
           var H = Math.round(W * ((bgImg.height || 850) / (bgImg.width || 1200)));
@@ -6377,19 +6459,20 @@ window.FAYROZ_EXAM_CONFIG = {
           ctx.textBaseline = "middle";
           ctx.drawImage(bgImg, 0, 0, W, H);
 
-          var lay = (layoutObj && typeof layoutObj === "object") ? layoutObj : {};
+          var lay = (cur.layout && typeof cur.layout === "object") ? cur.layout : {};
           var scaleF = W / 1200;
 
-          function drawAtPct(text, xPct, yPct, basePx, color, weight) {
+          function drawAtPct(text, xPct, yPct, basePx, color, weight, maxWPct) {
             if (!text) return;
             var cx = ((xPct !== undefined && xPct !== null && !isNaN(Number(xPct))) ? Number(xPct) : 50) / 100 * W;
             var cy = ((yPct !== undefined && yPct !== null && !isNaN(Number(yPct))) ? Number(yPct) : 50) / 100 * H;
             var px = Math.round((Number(basePx) || 32) * scaleF);
-            var maxW = W * 0.84;
+            var pctW = (Number(maxWPct) > 8 && Number(maxWPct) <= 95) ? (Number(maxWPct) / 100) : 0.84;
+            var maxW = W * pctW;
             ctx.font = (weight || "900") + " " + px + "px Cairo, Tahoma, Arial";
             var w = ctx.measureText(text).width;
             if (w > maxW) {
-              px = Math.max(14, Math.floor(px * (maxW / w)));
+              px = Math.max(12, Math.floor(px * (maxW / w)));
               ctx.font = (weight || "900") + " " + px + "px Cairo, Tahoma, Arial";
             }
             ctx.fillStyle = color || "#0f172a";
@@ -6397,7 +6480,7 @@ window.FAYROZ_EXAM_CONFIG = {
           }
 
           if (lay.showName !== false) {
-            drawAtPct(info.name, lay.nameX !== undefined ? lay.nameX : 50, lay.nameY !== undefined ? lay.nameY : 46, lay.nameSize || 46, lay.nameColor || "#0f172a", "900");
+            drawAtPct(info.name, lay.nameX !== undefined ? lay.nameX : 50, lay.nameY !== undefined ? lay.nameY : 46, lay.nameSize || 46, lay.nameColor || "#0f172a", "900", lay.nameMaxW);
           }
 
           if (lay.showScore !== false) {
@@ -6405,12 +6488,12 @@ window.FAYROZ_EXAM_CONFIG = {
               ? ("الدرجة: " + info.score + " / " + info.total + (info.pct !== null ? " (" + info.pct + "%)" : ""))
               : (info.pct !== null ? ("النسبة: " + info.pct + "%") : "");
             if (scoreStr) {
-              drawAtPct(scoreStr, lay.scoreX !== undefined ? lay.scoreX : 50, lay.scoreY !== undefined ? lay.scoreY : 59, lay.scoreSize || 32, lay.scoreColor || "#0f766e", "900");
+              drawAtPct(scoreStr, lay.scoreX !== undefined ? lay.scoreX : 50, lay.scoreY !== undefined ? lay.scoreY : 59, lay.scoreSize || 32, lay.scoreColor || "#0f766e", "900", lay.scoreMaxW);
             }
           }
 
           if (lay.showExam !== false && info.examTitle) {
-            drawAtPct(info.examTitle, lay.examX !== undefined ? lay.examX : 50, lay.examY !== undefined ? lay.examY : 69, lay.examSize || 24, lay.examColor || "#334155", "800");
+            drawAtPct(info.examTitle, lay.examX !== undefined ? lay.examX : 50, lay.examY !== undefined ? lay.examY : 69, lay.examSize || 24, lay.examColor || "#334155", "800", lay.examMaxW);
           }
 
           if (lay.showNote !== false || lay.showDate !== false) {
@@ -6419,14 +6502,26 @@ window.FAYROZ_EXAM_CONFIG = {
             var datePart = (lay.showDate !== false) ? new Date().toLocaleDateString("ar-EG") : "";
             var bottomLine = [noteStr, datePart].filter(Boolean).join("  •  ");
             if (bottomLine) {
-              drawAtPct(bottomLine, lay.noteX !== undefined ? lay.noteX : 50, lay.noteY !== undefined ? lay.noteY : 79, lay.noteSize || 20, lay.noteColor || "#475569", "700");
+              drawAtPct(bottomLine, lay.noteX !== undefined ? lay.noteX : 50, lay.noteY !== undefined ? lay.noteY : 79, lay.noteSize || 20, lay.noteColor || "#475569", "700", lay.noteMaxW);
             }
           }
 
           function finalizeCertCard() {
             var dataUrl = canvas.toDataURL("image/png");
+            var switcherHtml = "";
+            if (resolvedCerts.length > 1) {
+              switcherHtml =
+                '<div style="font-size:0.76rem;font-weight:800;color:#475569;margin-top:4px;">🎨 اختر تصميم شهادتك المفضل:</div>' +
+                '<div class="fz-cert-switcher">' +
+                  resolvedCerts.map(function (cItem, cIdx) {
+                    return '<button type="button" class="fz-cert-sw-pill' + (cIdx === activeCertIdx ? ' active' : '') + '" data-cidx="' + cIdx + '">' + escapeSafe(cItem.name || ('شهادة ' + (cIdx + 1))) + '</button>';
+                  }).join("") +
+                '</div>';
+            }
+
             box.innerHTML =
-              '<div style="font-weight:900; color:#0f766e; font-size:1.02rem;">🏅 ' + escapeSafe(certTitleLabel || ("شهادتك المعتمدة — " + (b.brandName || cfg.brandName || "الفيروز"))) + '</div>' +
+              '<div style="font-weight:900; color:#0f766e; font-size:1.02rem;">🏅 ' + escapeSafe(cur.name || ("شهادتك المعتمدة — " + (b.brandName || cfg.brandName || "الفيروز"))) + '</div>' +
+              switcherHtml +
               '<img src="' + dataUrl + '" alt="شهادة التقدير المعتمدة" />' +
               '<div class="fz-cert-actions">' +
                 '<button type="button" id="fzAddPhotoCustomCertBtn" class="fz-cert-btn ph">📷 أضف صورتك</button>' +
@@ -6434,6 +6529,16 @@ window.FAYROZ_EXAM_CONFIG = {
                 '<button type="button" id="fzPrCustomCertBtn" class="fz-cert-btn pr">🖨️ طباعة</button>' +
                 '<button type="button" id="fzShCustomCertBtn" class="fz-cert-btn sh">📤 مشاركة واتساب</button>' +
               '</div>';
+
+            box.querySelectorAll(".fz-cert-sw-pill").forEach(function (swBtn) {
+              swBtn.addEventListener("click", function () {
+                var ni = parseInt(swBtn.getAttribute("data-cidx"), 10) || 0;
+                if (ni !== activeCertIdx) {
+                  activeCertIdx = ni;
+                  renderSelectedCertFromResolved();
+                }
+              });
+            });
 
             var currentCertDataUrl = dataUrl;
             var baseCertDataUrl = dataUrl;
@@ -6472,7 +6577,7 @@ window.FAYROZ_EXAM_CONFIG = {
 
           if (lay.showStamp !== false && b.teacherSignature) {
             var sig = new Image();
-            sig.crossOrigin = "anonymous";
+            if (/^https?:/i.test(String(b.teacherSignature))) sig.crossOrigin = "anonymous";
             sig.onload = function () {
               var sScale = Math.max(40, Math.min(200, Number(lay.stampScale) || 100)) / 100;
               var maxSW = W * 0.18 * sScale, maxSH = H * 0.12 * sScale;
@@ -6490,25 +6595,64 @@ window.FAYROZ_EXAM_CONFIG = {
           }
         };
         bgImg.onerror = function () { if (box.parentNode) box.parentNode.removeChild(box); };
-        bgImg.src = imageData;
+        bgImg.src = cur.imageData;
       }
 
-      if (activeId && typeof firebase !== "undefined" && firebase.apps.length) {
-        firebase.firestore().collection(cols.settings).doc(activeId).get().then(function (doc) {
-          if (doc.exists && doc.data() && doc.data().imageData) {
-            var td = doc.data();
-            drawWithTemplate(td.imageData, td.layout || b.customCertLayout || {}, td.name || "");
-          } else if (hasLegacyTpl) {
-            drawWithTemplate(b.customCertTemplate, b.customCertLayout || {}, "");
-          } else {
-            if (box.parentNode) box.parentNode.removeChild(box);
+      function resolveAllEnabledCertsAndDraw() {
+        var bLayouts = (b.builtinCertLayouts && typeof b.builtinCertLayouts === "object") ? b.builtinCertLayouts : {};
+        var builtinArr = Array.isArray(window.FAYROZ_BUILTIN_CERTS) ? window.FAYROZ_BUILTIN_CERTS : [];
+        var builtinById = {};
+        builtinArr.forEach(function (bt) { if (bt && bt.id) builtinById[bt.id] = bt; });
+
+        var promises = enabledIds.map(function (cid) {
+          if (builtinById[cid]) {
+            var bt = builtinById[cid];
+            var ov = bLayouts[cid] || null;
+            return Promise.resolve({
+              id: cid,
+              name: (ov && ov.name) || bt.name || "شهادة تقدير",
+              imageData: bt.imageData,
+              layout: (ov && ov.layout) ? ov.layout : bt.layout
+            });
           }
-        }).catch(function () {
-          if (hasLegacyTpl) drawWithTemplate(b.customCertTemplate, b.customCertLayout || {}, "");
-          else if (box.parentNode) box.parentNode.removeChild(box);
+          if (cid && cid !== "__legacy_cert__" && typeof firebase !== "undefined" && firebase.apps.length) {
+            return firebase.firestore().collection(cols.settings).doc(cid).get().then(function (doc) {
+              if (doc.exists && doc.data() && doc.data().imageData) {
+                var td = doc.data();
+                return { id: cid, name: td.name || "شهادة مخصصة", imageData: td.imageData, layout: td.layout || b.customCertLayout || {} };
+              }
+              return null;
+            }).catch(function () { return null; });
+          }
+          return Promise.resolve(null);
         });
-      } else if (hasLegacyTpl) {
-        drawWithTemplate(b.customCertTemplate, b.customCertLayout || {}, "");
+
+        Promise.all(promises).then(function (arr) {
+          resolvedCerts = arr.filter(Boolean);
+          if (!resolvedCerts.length && hasLegacyTpl) {
+            resolvedCerts.push({
+              id: "__legacy_cert__",
+              name: "شهادة التقدير",
+              imageData: b.customCertTemplate,
+              layout: b.customCertLayout || {}
+            });
+          }
+          if (!resolvedCerts.length) {
+            if (box.parentNode) box.parentNode.removeChild(box);
+            return;
+          }
+          activeCertIdx = 0;
+          renderSelectedCertFromResolved();
+        });
+      }
+
+      var needsBuiltin = enabledIds.some(function (id) { return String(id).indexOf("builtin_cert_") === 0; });
+      if (needsBuiltin) {
+        ensureBuiltinCertsScriptLoaded(function () {
+          resolveAllEnabledCertsAndDraw();
+        });
+      } else {
+        resolveAllEnabledCertsAndDraw();
       }
     }
 
@@ -6711,10 +6855,93 @@ window.FAYROZ_EXAM_CONFIG = {
         ctx.font = "800 22px Cairo, Tahoma, Arial";
         ctx.fillText("التاريخ: " + new Date().toLocaleDateString("ar-EG"), 280, 864);
 
+        // رسم صورة المعلم داخل إطار دائري ذهبي أنيق أعلى يمين الشهادة الافتراضية
+        if (runtimeState.teacherAvatarImg && runtimeState.teacherAvatarImg.naturalWidth > 20) {
+          drawCircularTeacherAvatarOnCanvas(ctx, runtimeState.teacherAvatarImg, W - 135, 130, 56);
+        }
+
         return cv.toDataURL("image/png");
       } catch (e) {
         return "";
       }
+    }
+
+    function drawCircularTeacherAvatarOnCanvas(ctx, avImg, cx, cy, rad) {
+      if (!ctx || !avImg || !(avImg.naturalWidth || avImg.width)) return;
+      try {
+        var iw = avImg.naturalWidth || avImg.width;
+        var ih = avImg.naturalHeight || avImg.height;
+        var sc = Math.max((rad * 2) / iw, (rad * 2) / ih);
+        var dw = iw * sc, dh = ih * sc;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad + 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(avImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad + 2, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(4, Math.round(rad * 0.1));
+        ctx.strokeStyle = "#eab308";
+        ctx.stroke();
+        ctx.restore();
+      } catch (e) {}
+    }
+
+    function maybeStampTeacherAvatarOnDefaultCert(dataUrl, cb) {
+      var av = runtimeState.teacherAvatarImg;
+      if (!dataUrl || !av || !(av.naturalWidth || av.width)) {
+        cb(dataUrl);
+        return;
+      }
+      try {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var W = im.naturalWidth || im.width;
+            var H = im.naturalHeight || im.height;
+            if (W < 600 || H < 400) { cb(dataUrl); return; }
+            var cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            var ctx = cv.getContext("2d");
+            ctx.drawImage(im, 0, 0, W, H);
+
+            // فحص ذكي لمنطقة أعلى اليمين (W - 9.2%, 12.8%) — لو فاضية (خلفية سادة بدون صورة) نضيف صورة الأستاذ تلقائياً
+            var cx = Math.round(W * 0.912);
+            var cy = Math.round(H * 0.132);
+            var rad = Math.max(34, Math.round(Math.min(W, H) * 0.052));
+            var sx = Math.max(0, cx - rad);
+            var sy = Math.max(0, cy - rad);
+            var sw = Math.min(W - sx, rad * 2);
+            var sh = Math.min(H - sy, rad * 2);
+            var px = ctx.getImageData(sx, sy, sw, sh).data;
+            var sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+            for (var i = 0; i < px.length; i += 16) {
+              sumR += px[i]; sumG += px[i+1]; sumB += px[i+2]; cnt++;
+            }
+            var avgR = sumR / Math.max(1, cnt), avgG = sumG / Math.max(1, cnt), avgB = sumB / Math.max(1, cnt);
+            var diffSum = 0;
+            for (var j = 0; j < px.length; j += 16) {
+              diffSum += Math.abs(px[j] - avgR) + Math.abs(px[j+1] - avgG) + Math.abs(px[j+2] - avgB);
+            }
+            var meanDev = diffSum / Math.max(1, cnt);
+            // لو المنطقة سادة (meanDev < 28) نضع صورة الأستاذ داخل الإطار الذهبي؛ لو فيها صورة أصلاً نسيبها كما هي!
+            if (meanDev < 28) {
+              drawCircularTeacherAvatarOnCanvas(ctx, av, cx, cy, rad);
+              cb(cv.toDataURL("image/png"));
+              return;
+            }
+            cb(dataUrl);
+          } catch (e2) { cb(dataUrl); }
+        };
+        im.onerror = function () { cb(dataUrl); };
+        im.src = dataUrl;
+      } catch (e) { cb(dataUrl); }
     }
 
     function openCertModalSafelyFromUrl(rawHref, cleanBase) {
@@ -6733,13 +6960,18 @@ window.FAYROZ_EXAM_CONFIG = {
             fr.readAsDataURL(bl);
           });
         }).then(function (dataUrl) {
-          openLocalStudentPhotoModal(dataUrl || buildFallbackHdCertificateDataUrl(), slotDef, cleanBase, null);
+          var src = dataUrl || buildFallbackHdCertificateDataUrl();
+          maybeStampTeacherAvatarOnDefaultCert(src, function (finalSrc) {
+            openLocalStudentPhotoModal(finalSrc, slotDef, cleanBase, null);
+          });
         }).catch(function () {
           openLocalStudentPhotoModal(buildFallbackHdCertificateDataUrl(), slotDef, cleanBase, null);
         });
         return;
       }
-      openLocalStudentPhotoModal(rawHref, slotDef, cleanBase, null);
+      maybeStampTeacherAvatarOnDefaultCert(rawHref, function (finalSrc) {
+        openLocalStudentPhotoModal(finalSrc, slotDef, cleanBase, null);
+      });
     }
 
     function installCertificatePreviewInterceptor() {
@@ -7659,6 +7891,16 @@ window.FAYROZ_EXAM_CONFIG = {
           if (!doc.exists) return;
           var d = doc.data() || {};
           runtimeState.brandingDoc = d;
+          if (d.teacherAvatar && String(d.teacherAvatar).length > 30) {
+            try {
+              var avPre = new Image();
+              if (/^https?:/i.test(String(d.teacherAvatar))) avPre.crossOrigin = "anonymous";
+              avPre.onload = function () { runtimeState.teacherAvatarImg = avPre; };
+              avPre.src = d.teacherAvatar;
+            } catch (eAv) {}
+          } else {
+            runtimeState.teacherAvatarImg = null;
+          }
           if (d.globalAntiCheatEnabled === false && !(runtimeState.catalogDoc && typeof runtimeState.catalogDoc.antiCheatEnabled === "boolean")) {
             antiCheat.enabled = false;
           }

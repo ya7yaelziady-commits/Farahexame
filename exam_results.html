@@ -11,7 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=26"></script>
+  <script src="exam-config.js?v=27"></script>
+  <script src="fayroz-certs.js?v=27" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3656,6 +3657,88 @@
       background: rgba(13, 74, 70, 0.97);
     }
 
+
+    /* ================= V27: QUESTION EDITOR SEARCH + MULTI-CERT CHECKBOXES ================= */
+    .qe-filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 13px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+    }
+    .qe-filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    @media (max-width: 520px) { .qe-filter-row { grid-template-columns: 1fr; } }
+    .qe-filter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0f766e;
+    }
+    .cs-student-chk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 6px;
+      margin-top: 2px;
+      font-size: 0.71rem;
+      font-weight: 900;
+      color: #334155;
+      cursor: pointer;
+    }
+    .cs-student-chk-row.is-on {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .cs-student-chk-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: #16a34a;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cs-builtin-tag {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      background: rgba(15, 118, 110, 0.92);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    body.dash-dark .qe-filter-bar {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dash-dark .cs-student-chk-row {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #cbd5e1 !important;
+    }
+    body.dash-dark .cs-student-chk-row.is-on {
+      background: #14532d !important;
+      border-color: #22c55e !important;
+      color: #dcfce7 !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3698,7 +3781,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v26 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v27 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -5563,6 +5646,26 @@
         </div>
       </div>
 
+      <!-- شريط البحث والفلترة الفورية في أسئلة الامتحان (V27) -->
+      <div class="qe-filter-bar">
+        <input type="text" id="qeSearchInput" class="input" style="padding:7px 11px; font-size:0.84rem;" placeholder="🔎 ابحث برقم السؤال أو أي كلمة من السؤال أو الإجابات..." autocomplete="off" />
+        <div class="qe-filter-row">
+          <select id="qeLessonFilter" class="nav-select"><option value="all">📚 كل الدروس / الفصول</option></select>
+          <select id="qeTypeFilter" class="nav-select">
+            <option value="all">📋 كل الأسئلة</option>
+            <option value="modified">✏️ المعدّلة والمضافة فقط</option>
+            <option value="deleted">🗑️ المحذوفة فقط</option>
+            <option value="mcq">📝 اختيار من متعدد (4 اختيارات)</option>
+            <option value="tf">✔️ صح وخطأ فقط</option>
+            <option value="essay">✍️ مقالي ذكي فقط</option>
+          </select>
+        </div>
+        <div class="qe-filter-meta">
+          <span id="qeFilterCountPill">الكل: 0 سؤال</span>
+          <button type="button" id="qeClearFilterBtn" class="btn btn-soft btn-sm hidden" style="padding:2px 9px; font-size:0.73rem;">✕ مسح الفلتر</button>
+        </div>
+      </div>
+
       <div id="qeListBody" style="max-height:55vh; overflow-y:auto;"></div>
     </div>
   </div>
@@ -6052,23 +6155,37 @@
         <button id="csDeleteAllBtn" type="button" class="btn btn-danger-sm btn-sm" disabled>🧹 مسح كل الشهادات من Firestore</button>
       </div>
 
-      <!-- تفعيل الشهادة المخصصة للطلاب (إضافية مع الإبقاء على الشهادات القديمة) -->
-      <div class="cp-two-col" style="margin-bottom:8px;">
-        <label class="chk-row" style="margin:0; background:#fff; border-color:#99f6e4; color:#0f766e;">
-          <input type="checkbox" id="csGlobalEnableChk" />
-          <span>✅ إصدار الشهادة النشطة تلقائياً للطالب (إضافية مع الإبقاء على القديمة)</span>
-        </label>
-        <div style="display:flex; align-items:center; gap:6px; background:#fff; border:1.5px solid #cbd5e1; border-radius:11px; padding:5px 9px;">
-          <span style="font-size:0.76rem; font-weight:800; white-space:nowrap;">🏅 الحد الأدنى:</span>
-          <select id="csMinPctSel" class="input" style="padding:4px 7px; font-size:0.79rem;">
-            <option value="0">0% (للجميع)</option>
-            <option value="50">50% فأكثر</option>
-            <option value="60">60% فأكثر</option>
-            <option value="70">70% فأكثر</option>
-            <option value="80">80% فأكثر (للمتفوقين)</option>
-            <option value="90">90% فأكثر (الامتياز)</option>
-          </select>
-          <button id="csSaveGlobalSettingsBtn" type="button" class="btn btn-success btn-sm">💾 حفظ</button>
+      <!-- التحكم المرن بالشهادات الظاهرة للطالب (الشهادة القديمة + أي شهادة عليها شيك بوكس) -->
+      <div style="display:flex; flex-direction:column; gap:7px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:13px; padding:9px 10px; margin-bottom:9px;">
+        <div style="font-size:0.8rem; font-weight:900; color:#0f766e;">☑️ اختر الشهادات التي تظهر للطالب بعد إنهاء الامتحان (والباقي يبقى متاحاً لك في اللوحة):</div>
+        <div class="cp-two-col">
+          <label class="chk-row" style="margin:0; background:#fff; border-color:#fcd34d; color:#92400e;">
+            <input type="checkbox" id="csShowDefaultCertChk" checked />
+            <span>🏅 إظهار الشهادة القديمة الأصلية للامتحان للطالب</span>
+          </label>
+          <label class="chk-row" style="margin:0; background:#fff; border-color:#99f6e4; color:#0f766e;">
+            <input type="checkbox" id="csGlobalEnableChk" />
+            <span>📜 إظهار الشهادات المحدّدة بعلامة (✓) أدناه للطالب</span>
+          </label>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:0.76rem; font-weight:800; white-space:nowrap;">🎯 الحد الأدنى للنسبة:</span>
+            <select id="csMinPctSel" class="input" style="width:auto; padding:4px 8px; font-size:0.79rem;">
+              <option value="0">0% (للجميع)</option>
+              <option value="50">50% فأكثر</option>
+              <option value="60">60% فأكثر</option>
+              <option value="70">70% فأكثر</option>
+              <option value="80">80% فأكثر (للمتفوقين)</option>
+              <option value="90">90% فأكثر (الامتياز)</option>
+            </select>
+            <span id="csEnabledStudentSummaryPill" class="badge b-done">محدّد للطالب: 0</span>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button id="csSelectAllCertsBtn" type="button" class="btn btn-soft btn-sm">☑️ تحديد الكل</button>
+            <button id="csClearAllCertsSelBtn" type="button" class="btn btn-soft btn-sm">☐ إلغاء التحديد</button>
+            <button id="csSaveGlobalSettingsBtn" type="button" class="btn btn-success btn-sm">💾 حفظ اختيار الشهادات</button>
+          </div>
         </div>
       </div>
 
@@ -6912,7 +7029,7 @@
       brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "", studentWaButtonMode: "confirm_no_score",
       teacherSignature: "", showOfficialStamp: true,
       customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
-      activeCustomCertId: "", customCertIndex: [],
+      activeCustomCertId: "", customCertIndex: [], showDefaultCertToStudents: true, enabledStudentCertIds: null, builtinCertLayouts: {},
       customCertLayout: { nameX: 50, nameY: 46, nameSize: 46, nameColor: "#0f172a", showName: true, scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true, examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true, noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true, stampX: 18, stampY: 82, stampScale: 100, showStamp: true, photoX: 16, photoY: 34, photoSize: 165, photoColor: "#eab308", photoShape: "circle", showPhoto: false },
       smartLinkDefaults: {
         expiredMsg: "عذراً، انتهت صلاحية هذا الرابط ولم يعد متاحاً — يرجى التواصل مع الأستاذ يحيى علي الزيادي للحصول على رابط الاختبار.",
@@ -13502,20 +13619,89 @@
     let qeBaseQuestions = [];
     let qeEditingId = null;
 
+    function populateQeLessonFilterOptions(allItems) {
+      const lSel = document.getElementById("qeLessonFilter");
+      if (!lSel) return;
+      const curVal = lSel.value || "all";
+      const lessons = [...new Set(allItems.map(q => String((q && q.lessonName) || "").trim()).filter(Boolean))];
+      lSel.innerHTML = `<option value="all">📚 كل الدروس / الفصول (${lessons.length || 1})</option>` +
+        lessons.map(ls => `<option value="${escapeHtml(ls)}">${escapeHtml(ls)}</option>`).join("");
+      lSel.value = lessons.includes(curVal) ? curVal : "all";
+    }
+
     function renderQuestionEditorList() {
       const body = document.getElementById("qeListBody");
       const delSet = new Set((draftQOverrides.deletedIds || []).map(String));
       const edMap = draftQOverrides.edited || {};
       const addedList = Array.isArray(draftQOverrides.added) ? draftQOverrides.added : [];
       const allItems = [
-        ...qeBaseQuestions.map((q, i) => ({ ...q, id: (q.id !== undefined && q.id !== null) ? q.id : (i + 1), _isAdded: false })),
-        ...addedList.map(q => ({ ...q, _isAdded: true, correctAnswer: q.type === "essay" ? (q.modelAnswer || "") : ((q.options && q.options[q.correct]) || "") }))
+        ...qeBaseQuestions.map((q, i) => ({ ...q, id: (q.id !== undefined && q.id !== null) ? q.id : (i + 1), _origIdx: i + 1, _isAdded: false })),
+        ...addedList.map((q, j) => ({ ...q, _origIdx: qeBaseQuestions.length + j + 1, _isAdded: true, correctAnswer: q.type === "essay" ? (q.modelAnswer || "") : ((q.options && q.options[q.correct]) || "") }))
       ];
+      populateQeLessonFilterOptions(allItems);
+
+      const searchInp = document.getElementById("qeSearchInput");
+      const lessonSel = document.getElementById("qeLessonFilter");
+      const typeSel = document.getElementById("qeTypeFilter");
+      const cntPill = document.getElementById("qeFilterCountPill");
+      const clrBtn = document.getElementById("qeClearFilterBtn");
+
+      const qQueryRaw = searchInp ? searchInp.value.trim() : "";
+      const qQuery = normalizeArabic(qQueryRaw);
+      const qNumQuery = qQueryRaw.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).trim();
+      const lessonVal = lessonSel ? lessonSel.value : "all";
+      const typeVal = typeSel ? typeSel.value : "all";
+      const hasFilter = Boolean(qQuery || lessonVal !== "all" || typeVal !== "all");
+      if (clrBtn) clrBtn.classList.toggle("hidden", !hasFilter);
+
       if (!allItems.length) {
+        if (cntPill) cntPill.textContent = "الكل: 0 سؤال";
         body.innerHTML = `<div class="empty-state">افتح رابط الامتحان مرة واحدة أولاً ليرفع أسئلته هنا، أو أضف سؤالاً جديداً من الزر أعلاه.</div>`;
         return;
       }
-      body.innerHTML = allItems.map((q, idx) => {
+
+      const filteredItems = allItems.filter((q) => {
+        const sid = String(q.id);
+        const isDel = delSet.has(sid);
+        const ed = edMap[sid] || null;
+        if (qeEditingId === sid) return true; // يبقي السؤال الجاري تعديله ظاهراً دائماً
+
+        const effText = (ed && ed.text) || q.text || "";
+        const effLesson = (ed && ed.lessonName) || q.lessonName || "";
+        const effType = (ed && ed.type) || q.type || "mcq";
+        const effOpts = (ed && ed.options) || q.options || [];
+        const isEssQ = (effType === "essay");
+        const isTfQ = !isEssQ && ((ed && typeof ed.isTrueFalse === "boolean") ? ed.isTrueFalse : (q.isTrueFalse === true || (effOpts.length === 2 && /صح|خطأ|خطا/.test(effOpts.join(" ")))));
+        const effAns = isEssQ ? ((ed && ed.modelAnswer) || q.modelAnswer || q.correctAnswer || "") : ((ed && ed.correctAnswer) || (ed && ed.options && ed.options[ed.correct]) || q.correctAnswer || "");
+
+        if (lessonVal !== "all" && String(effLesson).trim() !== lessonVal) return false;
+        if (typeVal === "modified" && !ed && !q._isAdded) return false;
+        if (typeVal === "deleted" && !isDel) return false;
+        if (typeVal === "essay" && !isEssQ) return false;
+        if (typeVal === "tf" && !isTfQ) return false;
+        if (typeVal === "mcq" && (isEssQ || isTfQ)) return false;
+
+        if (qQuery) {
+          const isExactNum = /^\d+$/.test(qNumQuery) && (String(q._origIdx) === qNumQuery || sid === qNumQuery);
+          const hay = normalizeArabic(`${q._origIdx} ${sid} ${effLesson} ${effText} ${effOpts.join(" ")} ${effAns}`);
+          if (!isExactNum && !hay.includes(qQuery)) return false;
+        }
+        return true;
+      });
+
+      if (cntPill) {
+        cntPill.textContent = hasFilter
+          ? `🔎 ظاهر ${filteredItems.length} من ${allItems.length} سؤال`
+          : `📋 الإجمالي: ${allItems.length} سؤال`;
+      }
+
+      if (!filteredItems.length) {
+        body.innerHTML = `<div class="empty-state">لا توجد أسئلة مطابقة لبحثك «${escapeHtml(qQueryRaw)}» — جرّب كلمة أخرى أو اضغط «مسح الفلتر».</div>`;
+        return;
+      }
+
+      body.innerHTML = filteredItems.map((q) => {
+        const idx = (q._origIdx || 1) - 1;
         const sid = String(q.id);
         const isDel = delSet.has(sid);
         const ed = edMap[sid] || null;
@@ -13773,10 +13959,25 @@
       qeEditingId = null;
       document.getElementById("qeModalTitle").textContent = `✏️ تعديل أسئلة: ${ex.examTitle || ex.examId}`;
       document.getElementById("qeAddForm").classList.add("hidden");
+      const qeS = document.getElementById("qeSearchInput");
+      const qeL = document.getElementById("qeLessonFilter");
+      const qeT = document.getElementById("qeTypeFilter");
+      if (qeS) qeS.value = "";
+      if (qeL) qeL.value = "all";
+      if (qeT) qeT.value = "all";
       renderQuestionEditorList();
       questionEditorModal.classList.remove("hidden");
     });
     document.getElementById("closeQuestionEditorBtn").addEventListener("click", () => questionEditorModal.classList.add("hidden"));
+    document.getElementById("qeSearchInput").addEventListener("input", () => renderQuestionEditorList());
+    document.getElementById("qeLessonFilter").addEventListener("change", () => renderQuestionEditorList());
+    document.getElementById("qeTypeFilter").addEventListener("change", () => renderQuestionEditorList());
+    document.getElementById("qeClearFilterBtn").addEventListener("click", () => {
+      document.getElementById("qeSearchInput").value = "";
+      document.getElementById("qeLessonFilter").value = "all";
+      document.getElementById("qeTypeFilter").value = "all";
+      renderQuestionEditorList();
+    });
 
     let qeAddMode = "mcq";
     function setQeAddMode(mode) {
@@ -16072,11 +16273,44 @@
       return { ...DEFAULT_CERT_LAYOUT, ...(raw && typeof raw === "object" ? raw : {}) };
     }
 
+    function getEnabledStudentCertIdsSet() {
+      if (Array.isArray(brandingConfig.enabledStudentCertIds)) {
+        return new Set(brandingConfig.enabledStudentCertIds.map(String));
+      }
+      const s = new Set();
+      if (brandingConfig.customCertEnabled && brandingConfig.activeCustomCertId) {
+        s.add(String(brandingConfig.activeCustomCertId));
+      }
+      return s;
+    }
+
     function getAllAvailableCertTemplates() {
-      const list = Object.values(customCertTemplatesMap)
+      const list = [];
+      const bLayouts = (brandingConfig.builtinCertLayouts && typeof brandingConfig.builtinCertLayouts === "object")
+        ? brandingConfig.builtinCertLayouts : {};
+      if (Array.isArray(window.FAYROZ_BUILTIN_CERTS)) {
+        window.FAYROZ_BUILTIN_CERTS.forEach((bt) => {
+          if (!bt || !bt.imageData) return;
+          const ov = bLayouts[bt.id] || null;
+          list.push({
+            id: bt.id,
+            name: (ov && ov.name) || bt.name || "شهادة جاهزة",
+            imageData: bt.imageData,
+            sizeKB: 0,
+            fileSizeKB: bt.fileSizeKB || 0,
+            isBuiltin: true,
+            _origLayout: getNormalizedCertLayout(bt.layout),
+            layout: getNormalizedCertLayout(ov && ov.layout ? ov.layout : bt.layout),
+            createdAtMs: 0
+          });
+        });
+      }
+      const cloudList = Object.values(customCertTemplatesMap)
         .filter(t => t && t.imageData)
         .sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
-      if (!list.length && brandingConfig.customCertTemplate && brandingConfig.customCertTemplate.length > 50) {
+      cloudList.forEach(t => list.push(t));
+
+      if (!cloudList.length && brandingConfig.customCertTemplate && brandingConfig.customCertTemplate.length > 50) {
         list.push({
           id: "__legacy_cert__",
           name: "شهادتي المحفوظة",
@@ -16132,16 +16366,17 @@
       const lay = getNormalizedCertLayout(overrideLayout || (tplObj && tplObj.layout));
       const scaleF = W / 1200;
 
-      function drawAtPct(text, xPct, yPct, basePx, color, weight) {
+      function drawAtPct(text, xPct, yPct, basePx, color, weight, maxWPct) {
         if (!text) return;
         const cx = (Number(xPct) / 100) * W;
         const cy = (Number(yPct) / 100) * H;
         let px = Math.round(Number(basePx) * scaleF);
-        const maxW = W * 0.84;
+        const pctW = (Number(maxWPct) > 8 && Number(maxWPct) <= 95) ? (Number(maxWPct) / 100) : 0.84;
+        const maxW = W * pctW;
         ctx.font = `${weight} ${px}px Cairo, Tahoma, Arial`;
         const w = ctx.measureText(text).width;
         if (w > maxW) {
-          px = Math.max(14, Math.floor(px * (maxW / w)));
+          px = Math.max(12, Math.floor(px * (maxW / w)));
           ctx.font = `${weight} ${px}px Cairo, Tahoma, Arial`;
         }
         ctx.fillStyle = color;
@@ -16173,15 +16408,15 @@
             ? customInp.value.trim()
             : (exObj.certFooterNote || getTierEncouragementMsgForPct(rowOrSample && rowOrSample.percentage) || brandingConfig.certFooterNote || "فخور بك يا بطل — استمر على القمة 🌟"));
 
-      if (lay.showName !== false) drawAtPct(stuName, lay.nameX, lay.nameY, lay.nameSize, lay.nameColor, "900");
-      if (lay.showScore !== false) drawAtPct(scoreDisplayText, lay.scoreX, lay.scoreY, lay.scoreSize, lay.scoreColor, "900");
-      if (lay.showExam !== false) drawAtPct(exTitle, lay.examX, lay.examY, lay.examSize, lay.examColor, "800");
+      if (lay.showName !== false) drawAtPct(stuName, lay.nameX, lay.nameY, lay.nameSize, lay.nameColor, "900", lay.nameMaxW);
+      if (lay.showScore !== false) drawAtPct(scoreDisplayText, lay.scoreX, lay.scoreY, lay.scoreSize, lay.scoreColor, "900", lay.scoreMaxW);
+      if (lay.showExam !== false) drawAtPct(exTitle, lay.examX, lay.examY, lay.examSize, lay.examColor, "800", lay.examMaxW);
 
       if (lay.showNote !== false || lay.showDate !== false) {
         const notePart = lay.showNote !== false ? activeFooter : "";
         const datePart = lay.showDate !== false ? ((rowOrSample && rowOrSample.dateStr) || new Date().toLocaleDateString("ar-EG")) : "";
         const bottomTxt = [notePart, datePart].filter(Boolean).join("  •  ");
-        if (bottomTxt) drawAtPct(bottomTxt, lay.noteX, lay.noteY, lay.noteSize, lay.noteColor, "700");
+        if (bottomTxt) drawAtPct(bottomTxt, lay.noteX, lay.noteY, lay.noteSize, lay.noteColor, "700", lay.noteMaxW);
       }
 
       if (lay.showStamp !== false) {
@@ -16371,10 +16606,13 @@
       csEditingLayout = getNormalizedCertLayout(tpl.layout);
       editorArea.classList.remove("hidden");
       document.getElementById("csTplNameInput").value = tpl.name || "";
-      const isAct = brandingConfig.activeCustomCertId === tpl.id;
+      const enabledSet = getEnabledStudentCertIdsSet();
+      const isCheckedForStudents = enabledSet.has(tpl.id);
       const actBtn = document.getElementById("csSetActiveBtn");
-      actBtn.textContent = isAct ? "⭐ هي الشهادة النشطة للطلاب" : "⭐ اعتمادها للطلاب";
-      actBtn.className = "btn btn-sm " + (isAct ? "btn-success" : "btn-amber");
+      actBtn.textContent = isCheckedForStudents ? "☑️ مفعّلة للطلاب (اضغط للإخفاء)" : "☑️ إظهار هذه الشهادة للطالب";
+      actBtn.className = "btn btn-sm " + (isCheckedForStudents ? "btn-success" : "btn-amber");
+      const delOneBtn = document.getElementById("csDeleteOneBtn");
+      if (delOneBtn) delOneBtn.classList.toggle("hidden", !!tpl.isBuiltin);
 
       const bgEl = document.getElementById("csStageBgImg");
       bgEl.onload = () => setTimeout(applyLayoutToTouchStage, 40);
@@ -16386,13 +16624,55 @@
       });
     }
 
+    async function toggleCertEnabledForStudents(tplId, forceState) {
+      if (!db || !tplId) return;
+      const set = getEnabledStudentCertIdsSet();
+      const nextOn = (typeof forceState === "boolean") ? forceState : !set.has(tplId);
+      if (nextOn) set.add(tplId);
+      else set.delete(tplId);
+      const nextArr = Array.from(set);
+      const nextEnabled = nextArr.length > 0 ? true : brandingConfig.customCertEnabled;
+      const nextActive = nextArr[0] || "";
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          enabledStudentCertIds: nextArr,
+          activeCustomCertId: nextActive,
+          customCertEnabled: nextEnabled,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.enabledStudentCertIds = nextArr;
+        brandingConfig.activeCustomCertId = nextActive;
+        brandingConfig.customCertEnabled = nextEnabled;
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        showToast(nextOn ? "☑️ تم إظهار هذه الشهادة للطالب!" : "☐ تم إخفاء هذه الشهادة عن الطالب (تبقى متاحة لك)", "success", 2600);
+      } catch (err) {
+        showToast("⚠️ تعذر الحفظ: " + err.message, "error");
+      }
+    }
+
     function renderCertStudioGallery() {
       const allTpls = getAllAvailableCertTemplates();
-      const totalKB = allTpls.reduce((s, t) => s + (Number(t.sizeKB) || Math.round(String(t.imageData || "").length / 1024)), 0);
-      document.getElementById("csCountSizeBadge").textContent = `${allTpls.length} شهادة • ${totalKB} KB`;
-      document.getElementById("csDeleteAllBtn").disabled = !allTpls.length;
+      const cloudTpls = allTpls.filter(t => !t.isBuiltin);
+      const totalKB = cloudTpls.reduce((s, t) => s + (Number(t.sizeKB) || Math.round(String(t.imageData || "").length / 1024)), 0);
+      const enabledSet = getEnabledStudentCertIdsSet();
+      const showDef = brandingConfig.showDefaultCertToStudents !== false;
+      const enabledCount = allTpls.filter(t => enabledSet.has(t.id)).length;
+
+      document.getElementById("csCountSizeBadge").textContent = `${allTpls.length} شهادة • سحابي ${totalKB} KB`;
+      document.getElementById("csDeleteAllBtn").disabled = !cloudTpls.length;
+      const defChk = document.getElementById("csShowDefaultCertChk");
+      if (defChk) defChk.checked = showDef;
       document.getElementById("csGlobalEnableChk").checked = brandingConfig.customCertEnabled === true;
       document.getElementById("csMinPctSel").value = String(Number(brandingConfig.customCertMinPct) || 0);
+      const sumPill = document.getElementById("csEnabledStudentSummaryPill");
+      if (sumPill) {
+        const parts = [];
+        if (showDef) parts.push("القديمة");
+        if (brandingConfig.customCertEnabled && enabledCount > 0) parts.push(`${enabledCount} جاهزة`);
+        sumPill.textContent = parts.length ? `يظهر للطالب: ${parts.join(" + ")}` : "لا تظهر شهادات للطالب حالياً";
+        sumPill.className = "badge " + (parts.length ? "b-done" : "b-soft");
+      }
 
       const emptyEl = document.getElementById("csGalleryEmpty");
       const gridEl = document.getElementById("csGalleryGrid");
@@ -16408,16 +16688,28 @@
       gridEl.innerHTML = "";
 
       allTpls.forEach((tpl) => {
-        const isAct = brandingConfig.activeCustomCertId === tpl.id;
+        const isChecked = enabledSet.has(tpl.id);
         const card = document.createElement("div");
         card.className = "cs-tpl-card" + (tpl.id === csSelectedTplId ? " selected" : "");
         card.setAttribute("data-id", tpl.id);
         card.innerHTML = `
-          ${isAct ? `<span class="cs-active-star">⭐ للطلاب</span>` : ""}
+          ${isChecked ? `<span class="cs-active-star">✓ للطالب</span>` : ""}
+          ${tpl.isBuiltin ? `<span class="cs-builtin-tag">📦 مدمجة</span>` : ""}
           <img src="${tpl.imageData}" class="cs-tpl-thumb" alt="${escapeHtml(tpl.name)}" />
-          <div class="cs-tpl-name">${escapeHtml(tpl.name || "شهادة")}</div>
-          <div class="cs-tpl-meta"><span>${tpl.sizeKB || Math.round(String(tpl.imageData || "").length / 1024)} KB</span><span>👆 اضغط للتعديل</span></div>
+          <div class="cs-tpl-name" title="${escapeHtml(tpl.name)}">${escapeHtml(tpl.name || "شهادة")}</div>
+          <label class="cs-student-chk-row ${isChecked ? "is-on" : ""}">
+            <span>${isChecked ? "✅ تظهر للطالب" : "إظهار للطالب"}</span>
+            <input type="checkbox" class="cs-card-stu-chk" ${isChecked ? "checked" : ""} />
+          </label>
+          <div class="cs-tpl-meta"><span>${tpl.isBuiltin ? "0 KB سحابي" : `${tpl.sizeKB || Math.round(String(tpl.imageData || "").length / 1024)} KB`}</span><span>👆 تاتش</span></div>
         `;
+        const chkWrap = card.querySelector(".cs-student-chk-row");
+        const chkEl = card.querySelector(".cs-card-stu-chk");
+        chkWrap.addEventListener("click", (ev) => ev.stopPropagation());
+        chkEl.addEventListener("change", (ev) => {
+          ev.stopPropagation();
+          toggleCertEnabledForStudents(tpl.id, chkEl.checked);
+        });
         card.addEventListener("click", () => selectCertTemplateInStudio(tpl.id));
         gridEl.appendChild(card);
       });
@@ -16572,9 +16864,10 @@
       const el = document.getElementById(id); if (el) el.addEventListener("input", applyLayoutToTouchStage);
     });
     document.getElementById("csResetPosBtn").addEventListener("click", () => {
-      csEditingLayout = { ...DEFAULT_CERT_LAYOUT };
+      const curTpl = getAllAvailableCertTemplates().find(t => t.id === csSelectedTplId);
+      csEditingLayout = (curTpl && curTpl._origLayout) ? { ...curTpl._origLayout } : { ...DEFAULT_CERT_LAYOUT };
       applyLayoutToTouchStage();
-      showToast("↩️ تم إرجاع مواضع العناصر للافتراضي", "info");
+      showToast("↩️ تم إرجاع مواضع العناصر للإحداثيات الافتراضية المضبوطة", "info");
     });
 
     // ---------- رفع شهادة جديدة إلى Firestore في مستند مستقل (cert_tpl_*) ----------
@@ -16660,6 +16953,14 @@
           brandingConfig.customCertTemplate = "";
           brandingConfig.activeCustomCertId = tplId;
           csSelectedTplId = tplId;
+        } else if (String(csSelectedTplId).startsWith("builtin_cert_")) {
+          const nextBuiltins = { ...(brandingConfig.builtinCertLayouts || {}) };
+          nextBuiltins[csSelectedTplId] = { name: newName, layout: { ...csEditingLayout } };
+          await db.collection(COLS.settings).doc("branding_v1").set({
+            builtinCertLayouts: nextBuiltins,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          brandingConfig.builtinCertLayouts = nextBuiltins;
         } else {
           await db.collection(COLS.settings).doc(csSelectedTplId).set({
             name: newName,
@@ -16680,41 +16981,80 @@
       }
     });
 
-    // ---------- اعتماد الشهادة المحددة لتصدر تلقائياً للطلاب + حفظ الإعداد العام ----------
+    // ---------- إظهار/إخفاء الشهادة المحددة للطلاب + حفظ اختيارات الشهادات ----------
     document.getElementById("csSetActiveBtn").addEventListener("click", async () => {
       if (!db || !csSelectedTplId || csSelectedTplId === "__legacy_cert__") {
         showToast("اضغط «حفظ أماكن الشهادة» أولاً لاعتمادها.", "info");
         return;
       }
+      await toggleCertEnabledForStudents(csSelectedTplId);
+    });
+
+    document.getElementById("csSelectAllCertsBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const ids = getAllAvailableCertTemplates().filter(t => t.id !== "__legacy_cert__").map(t => t.id);
+      if (!ids.length) return;
       try {
         await db.collection(COLS.settings).doc("branding_v1").set({
-          activeCustomCertId: csSelectedTplId,
+          enabledStudentCertIds: ids,
+          activeCustomCertId: ids[0],
           customCertEnabled: true,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
-        brandingConfig.activeCustomCertId = csSelectedTplId;
+        brandingConfig.enabledStudentCertIds = ids;
+        brandingConfig.activeCustomCertId = ids[0];
         brandingConfig.customCertEnabled = true;
         renderCertStudioGallery();
         syncBrandingCertSummary();
-        showToast("⭐ تم اعتماد هذه الشهادة لتصدر تلقائياً للطلاب (مع الإبقاء على الشهادة الأصلية)!", "success", 4000);
+        showToast(`☑️ تم تفعيل جميع الشهادات (${ids.length}) لتظهر للطالب للاختيار منها!`, "success");
+      } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    });
+
+    document.getElementById("csClearAllCertsSelBtn").addEventListener("click", async () => {
+      if (!db) return;
+      try {
+        await db.collection(COLS.settings).doc("branding_v1").set({
+          enabledStudentCertIds: [],
+          activeCustomCertId: "",
+          customCertEnabled: false,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        brandingConfig.enabledStudentCertIds = [];
+        brandingConfig.activeCustomCertId = "";
+        brandingConfig.customCertEnabled = false;
+        renderCertStudioGallery();
+        syncBrandingCertSummary();
+        showToast("☐ تم إلغاء تحديد جميع الشهادات المخصصة عن الطالب", "info");
       } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
     });
 
     document.getElementById("csSaveGlobalSettingsBtn").addEventListener("click", async () => {
       if (!db) return;
+      const showDef = document.getElementById("csShowDefaultCertChk").checked;
       const enabled = document.getElementById("csGlobalEnableChk").checked;
       const minPct = Math.max(0, parseInt(document.getElementById("csMinPctSel").value, 10) || 0);
+      const selIds = Array.from(getEnabledStudentCertIdsSet());
       try {
         await db.collection(COLS.settings).doc("branding_v1").set({
+          showDefaultCertToStudents: showDef,
           customCertEnabled: enabled,
+          enabledStudentCertIds: selIds,
+          activeCustomCertId: selIds[0] || brandingConfig.activeCustomCertId || "",
           customCertMinPct: minPct,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
+        brandingConfig.showDefaultCertToStudents = showDef;
         brandingConfig.customCertEnabled = enabled;
+        brandingConfig.enabledStudentCertIds = selIds;
         brandingConfig.customCertMinPct = minPct;
+        renderCertStudioGallery();
         syncBrandingCertSummary();
-        showToast(enabled ? `✅ تم تفعيل الشهادة المخصصة للطلاب (الحد الأدنى ${minPct}%)` : "⏸️ تم إيقاف الإصدار التلقائي للطلاب (تبقى متاحة لك لإصدارها يدوياً)", "success");
+        showToast(`✅ تم حفظ إعدادات شهادات الطلاب (القديمة: ${showDef ? "ظاهرة" : "مخفية"} • الجاهزة المحددة: ${enabled ? selIds.length : 0})`, "success", 3800);
       } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
+    });
+
+    window.addEventListener("load", () => {
+      if (typeof syncBrandingCertSummary === "function") syncBrandingCertSummary();
     });
 
     // ---------- مسح شهادة واحدة نهائياً من Firestore ----------
@@ -19974,7 +20314,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v26";
+    const DASH_VERSION = "v27";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
