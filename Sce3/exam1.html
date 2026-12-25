@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار الباب الأول: العناصر الانتقالية — الصف الثالث الثانوي | الفيروز في العلوم والكيمياء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../exam-config.js?v=21"></script>
+  <style>
+    :root {
+      --primary: #6d28d9;
+      --primary-dark: #4c1d95;
+      --primary-light: #ede9fe;
+      --accent: #7c3aed;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #f5f3ff 0%, #f1f5f9 290px, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 44px;
+      line-height: 1.58;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* ================= CLASSIC CENTERED FAYROZ HERO HEADER ================= */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 58%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 26px rgba(109, 40, 217, 0.22);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .hero::before { width: 140px; height: 140px; top: -48px; right: -36px; }
+    .hero::after  { width: 110px; height: 110px; bottom: -40px; left: -28px; }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+    }
+    .hero-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2.5px solid #fef08a;
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      overflow: hidden;
+    }
+    .hero-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-brand-col { text-align: right; }
+    .hero-brand {
+      font-size: 1.04rem;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+    .hero-teacher {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fef9c3;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .hero-title-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 14px;
+      padding: 6px 14px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      line-height: 1.45;
+      color: #ffffff;
+      margin-top: 2px;
+      max-width: 100%;
+    }
+
+    /* ================= CARDS ================= */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px 15px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+    }
+
+    /* ================= START SCREEN ================= */
+    .auto-grade-box {
+      background: linear-gradient(135deg, #f5f3ff, #f8fafc);
+      border: 1.5px solid var(--primary-light);
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+      font-size: 0.83rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+    .grade-pill {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .meta-pill {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .meta-pill .k { font-size: 0.73rem; color: var(--muted); font-weight: 800; }
+    .meta-pill .v { font-size: 0.98rem; color: var(--primary-dark); font-weight: 900; line-height: 1.3; }
+    .meta-pill .sub { font-size: 0.7rem; color: #475569; font-weight: 700; }
+
+    .intro-line {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+      margin-bottom: 11px;
+      line-height: 1.6;
+    }
+
+    .rules-box {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 13px;
+    }
+    .rules-box h3 { font-size: 0.86rem; font-weight: 900; color: #92400e; margin-bottom: 5px; }
+    .rules-box ul { padding-right: 17px; font-size: 0.8rem; font-weight: 700; color: #78350f; line-height: 1.72; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .field-lbl { display: block; font-size: 0.81rem; font-weight: 800; color: #1e293b; margin-bottom: 3px; }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: 0.15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.13); }
+
+    .error-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(109, 40, 217, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.95); }
+    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; }
+    .btn-amber   { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+    .btn-outline { background: #fff; color: #1e293b; border: 1.5px solid var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: #f8fafc; }
+    .btn-full { width: 100%; }
+
+    /* ================= EXAM SCREEN ================= */
+    .exam-topbar {
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 9px 12px;
+      margin-bottom: 11px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .exam-topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .q-counter {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      color: #fef08a;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      direction: ltr;
+    }
+    .timer-pill.urgent {
+      background: #dc2626;
+      color: #fff;
+      animation: pulseRed 1s infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .q-head-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .lesson-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #c4b5fd;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+    .level-tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.73rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .level-tag.med  { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .level-tag.hots { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    .question-text {
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.78;
+      margin-bottom: 13px;
+    }
+    .options-grid { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      width: 100%;
+      text-align: right;
+      background: #f8fafc;
+      border: 2px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.14s;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: #f5f3ff; }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.15);
+    }
+    .opt-letter {
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .nav-row .btn { width: 100%; padding: 10px 12px; }
+    .nav-row .btn.full-span { grid-column: span 2; }
+
+    .qmap-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1.5px dashed var(--border-strong);
+    }
+    .qmap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .qmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 5px;
+    }
+    .qmap-dot {
+      height: 33px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .qmap-dot.answered { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .qmap-dot.current { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 8px rgba(109, 40, 217, 0.28); }
+
+    /* ================= RESULT SCREEN ================= */
+    .score-hero {
+      text-align: center;
+      padding: 16px 14px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, #f5f3ff 0%, #ecfdf5 100%);
+      border: 2px solid #c4b5fd;
+      margin-bottom: 12px;
+    }
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.2;
+      margin: 5px 0;
+    }
+    .grade-badge-lg {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 15px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+    .res-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .res-stat {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .res-stat .k { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    .res-stat .v { font-size: 0.92rem; color: #0f172a; font-weight: 900; }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) { .breakdown-grid { grid-template-columns: 1fr; } }
+    .bd-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+    }
+    .bd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .bd-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bd-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #16a34a); border-radius: 999px; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .action-row .btn { flex: 1; min-width: 175px; }
+
+    .review-wrap { margin-top: 13px; border-top: 1.5px dashed var(--border-strong); padding-top: 11px; }
+    .review-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rev-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .rev-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .rev-item {
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+    }
+    .rev-item.ok { background: #f0fdf4; border-color: #86efac; }
+    .rev-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .rev-q { font-size: 0.87rem; font-weight: 900; margin-bottom: 4px; }
+    .rev-a { font-size: 0.81rem; font-weight: 800; margin-top: 3px; }
+
+    /* CUSTOM CONFIRM MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 410px;
+      width: 100%;
+      padding: 20px 17px;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary-light);
+    }
+    .modal-box h3 { font-size: 1.05rem; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+    .modal-box p { font-size: 0.86rem; font-weight: 700; color: #475569; margin-bottom: 15px; line-height: 1.65; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .occasion-banner-wrap { margin-bottom: 11px; text-align: center; }
+    .occasion-banner-wrap img { max-width: 100%; max-height: 165px; border-radius: 15px; object-fit: cover; border: 2px solid #fde68a; }
+
+    .closed-card { text-align: center; padding: 28px 18px; }
+    .closed-ico { font-size: 2.8rem; margin-bottom: 8px; }
+
+    /* DARK MODE COMPAT */
+    body.fz-dark .exam-topbar { background: rgba(30, 41, 59, 0.96) !important; border-color: #475569 !important; }
+    body.fz-dark .opt-btn { background: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    body.fz-dark .opt-btn.selected { background: #3b0764 !important; border-color: #c084fc !important; color: #fff !important; }
+    body.fz-dark .meta-pill, body.fz-dark .res-stat, body.fz-dark .bd-card, body.fz-dark .score-hero, body.fz-dark .auto-grade-box { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    body.fz-dark .qmap-dot { background: #0f172a; color: #cbd5e1; border-color: #475569; }
+    body.fz-dark .qmap-dot.answered { background: #14532d; color: #dcfce7; border-color: #22c55e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CLASSIC CENTERED FAYROZ HERO HEADER -->
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="hero-top-row">
+          <div id="heroAvatarWrap" class="hero-avatar">👨‍🏫</div>
+          <div class="hero-brand-col">
+            <div id="heroBrandEl" class="hero-brand">الفيروز في العلوم والكيمياء</div>
+            <div id="heroTeacherEl" class="hero-teacher">
+              <span>الأستاذ يحيى علي الزيادي</span>
+              <span>•</span>
+              <span dir="ltr">01004999884</span>
+            </div>
+          </div>
+        </div>
+        <h1 id="heroSubtitleEl" class="hero-title-pill">اختبار الباب الأول: العناصر الانتقالية — كيمياء 3 ثانوي</h1>
+      </div>
+    </header>
+
+    <div id="occasionBannerWrap" class="occasion-banner-wrap hidden">
+      <img id="occasionBannerImg" alt="تهنئة" />
+    </div>
+
+    <!-- CLOSED / SCHEDULED SCREEN -->
+    <section id="closedScreen" class="card closed-card hidden">
+      <div id="closedIcon" class="closed-ico">🔒</div>
+      <h2 id="closedTitle" style="color:#b91c1c; font-weight:900; margin-bottom:7px;">الاختبار مغلق حالياً</h2>
+      <p id="closedDesc" style="color:#475569; font-weight:700; font-size:0.9rem; margin-bottom:15px;">تم إغلاق هذا الاختبار من قِبل المعلم. تواصل مع الأستاذ لمعرفة موعد الفتح القادم.</p>
+      <a id="closedWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 تواصل مع الأستاذ عبر واتساب</a>
+    </section>
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card">
+      <div id="autoGradeBox" class="auto-grade-box">
+        <span>⚗️ الصف الثالث الثانوي — الباب الأول (العناصر الانتقالية)</span>
+        <span class="grade-pill">U1 • الباب الأول</span>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-pill">
+          <div class="k">📝 عدد الأسئلة</div>
+          <div id="metaCount" class="v">30 سؤالاً</div>
+          <div id="metaCountSub" class="sub">متوسط + أفكار عليا</div>
+        </div>
+        <div class="meta-pill">
+          <div class="k">⏱️ الزمن المحدد</div>
+          <div id="metaTime" class="v">45 دقيقة</div>
+          <div class="sub">الدرجة من 30</div>
+        </div>
+      </div>
+
+      <p id="startInstructionText" class="intro-line">
+        اختر مجموعتك وأدخل اسمك ثلاثياً وكودك (أو رقم الموبايل) لبدء الاختبار.
+      </p>
+
+      <div class="rules-box">
+        <h3>⚠️ تعليمات هامة قبل الدخول:</h3>
+        <ul>
+          <li>يتكوّن الاختبار من <strong>30 سؤال اختيار من متعدد</strong> متدرّج ومتوازن بين <strong>المتوسط والأفكار العليا</strong> بإجمالي <strong>30 درجة</strong>.</li>
+          <li>يُصحَّح الاختبار تلقائياً وتُحفَظ درجتك وورقة إجابتك مباشرةً في لوحة الأستاذ فور التسليم.</li>
+          <li>يُمنع الخروج من الصفحة أو تقسيم الشاشة أو نسخ الأسئلة أثناء الحل حتى لا يُغلق الاختبار تلقائياً.</li>
+        </ul>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="studentGroup" class="field-lbl">👥 اختر مجموعتك:</label>
+          <select id="studentGroup" class="input">
+            <option value="">— اختر مجموعتك —</option>
+            <option value="أولاد">أولاد</option>
+            <option value="بنات">بنات</option>
+          </select>
+        </div>
+
+        <div id="manualGroupWrap" class="hidden">
+          <label for="manualGroupInput" class="field-lbl">✏️ اكتب اسم مجموعتك:</label>
+          <input type="text" id="manualGroupInput" class="input" placeholder="اكتب اسم المجموعة..." />
+        </div>
+
+        <div>
+          <label for="studentName" class="field-lbl">👤 اسم الطالب ثلاثياً:</label>
+          <input type="text" id="studentName" class="input" placeholder="مثال: أحمد محمد علي" autocomplete="name" />
+        </div>
+
+        <div>
+          <label for="studentPhone" class="field-lbl">🆔 كود الطالب أو رقم الموبايل:</label>
+          <input type="text" id="studentPhone" class="input" dir="ltr" style="text-align:right;" placeholder="أدخل الكود أو رقم الموبايل..." />
+        </div>
+      </div>
+
+      <div id="startError" class="error-box hidden"></div>
+      <button id="startBtn" type="button" class="btn btn-primary btn-full">🚀 ابدأ الاختبار الآن</button>
+    </section>
+
+    <!-- EXAM SCREEN -->
+    <section id="examScreen" class="hidden">
+      <div class="exam-topbar">
+        <div class="exam-topbar-row">
+          <span id="qCounter" class="q-counter">السؤال 1 من 30</span>
+          <span id="answeredBadge" style="font-size:0.79rem; font-weight:800; color:#475569;">تم حل: 0 / 30</span>
+          <span id="timerDisplay" class="timer-pill">⏱️ 45:00</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="q-head-badges">
+          <span id="qLessonTag" class="lesson-tag">الدرس الأول</span>
+          <span id="qLevelTag" class="level-tag med">📘 مستوى متوسط</span>
+        </div>
+        <div id="questionText" class="question-text"></div>
+        <div id="optionsContainer" class="options-grid"></div>
+
+        <div class="nav-row">
+          <button id="prevBtn" type="button" class="btn btn-outline">→ السابق</button>
+          <button id="nextBtn" type="button" class="btn btn-primary">التالي ←</button>
+          <button id="submitBtn" type="button" class="btn btn-success hidden">✅ تسليم الاختبار</button>
+        </div>
+
+        <div id="qMapWrap" class="qmap-wrap">
+          <div class="qmap-head">
+            <span>🧭 خريطة الأسئلة (اضغط للانتقال):</span>
+            <button id="toggleMapBtn" type="button" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:2px 9px;font-family:inherit;font-size:0.74rem;font-weight:800;cursor:pointer;">إخفاء / إظهار</button>
+          </div>
+          <div id="qMapGrid" class="qmap-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card hidden">
+      <div class="score-hero">
+        <div style="font-size:0.88rem; font-weight:800; color:#6d28d9;">🎉 أحسنت! تم تسليم الاختبار بنجاح</div>
+        <div id="resStudentName" style="font-size:1.06rem; font-weight:900; color:#0f172a; margin-top:4px;"></div>
+        <div id="finalScore" class="score-big">0 / 30</div>
+        <div id="finalPct" style="font-size:1.02rem; font-weight:900; color:#6d28d9;">0%</div>
+        <div id="finalGradeBadge" class="grade-badge-lg">—</div>
+      </div>
+
+      <div class="res-stats-grid">
+        <div class="res-stat">
+          <div class="k">✅ الصحيحة</div>
+          <div id="resCorrectCnt" class="v" style="color:#16a34a;">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="k">❌ الأخطاء</div>
+          <div id="resWrongCnt" class="v" style="color:#dc2626;">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="k">⏱️ الزمن</div>
+          <div id="resTimeSpent" class="v">—</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.86rem; font-weight:900; color:#0f172a; margin-bottom:7px;">📊 تحليل مستواك في دروس الباب الأول:</div>
+      <div id="breakdownGrid" class="breakdown-grid"></div>
+
+      <div class="action-row">
+        <button id="certBtn" type="button" class="btn btn-amber">🏅 تحميل شهادة التقدير HD</button>
+        <a id="waTeacherBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 تأكيد التسليم للأستاذ واتساب</a>
+        <button id="retryExamBtn" type="button" class="btn btn-primary hidden">🔄 محاولة جديدة</button>
+      </div>
+
+      <div id="reviewNoticeBox" class="hidden" style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:13px; padding:10px 12px; text-align:center; font-size:0.82rem; font-weight:800; color:#475569; margin-top:10px;">
+        🔒 مراجعة نموذج الإجابة مخفية حالياً بإعدادات المعلم، وستظهر لك فور تفعيلها من لوحة التحكم.
+      </div>
+
+      <div id="reviewWrap" class="review-wrap hidden">
+        <div style="font-size:0.9rem; font-weight:900; color:#0f172a; margin-bottom:8px;">📝 مراجعة إجاباتك التفصيلية:</div>
+        <div class="review-pills">
+          <button type="button" id="revAllBtn" class="rev-pill active">الكل (30)</button>
+          <button type="button" id="revWrongBtn" class="rev-pill">الأخطاء فقط</button>
+        </div>
+        <div id="reviewList"></div>
+      </div>
+
+      <canvas id="certCanvas" width="1200" height="850" class="hidden"></canvas>
+    </section>
+  </div>
+
+  <!-- CUSTOM SUBMIT CONFIRM MODAL -->
+  <div id="confirmSubmitModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="font-size:2.2rem; margin-bottom:6px;">📋</div>
+      <h3>تأكيد تسليم الاختبار</h3>
+      <p id="confirmSubmitMsg">هل أنت متأكد من إنهاء وتسليم الاختبار الآن؟</p>
+      <div class="modal-btns">
+        <button id="confirmSubmitYesBtn" type="button" class="btn btn-success">✅ نعم، تسليم</button>
+        <button id="confirmSubmitNoBtn" type="button" class="btn btn-outline">↩️ رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EXAM METADATA & HIDDEN 210-QUESTION BANK (FARAHEXAME v21 COMPATIBLE)
+    // =========================================================================
+    var EXAM_META = {
+      examId: "sec3_u1_exam1",
+      stageId: "sec",
+      gradeId: "sec3",
+      gradeName: "الصف الثالث الثانوي",
+      termId: "term1",
+      termName: "الترم الأول",
+      unitId: "U1",
+      unitName: "U1 • الباب الأول: العناصر الانتقالية",
+      examTitle: "اختبار الباب الأول: العناصر الانتقالية — كيمياء 3 ثانوي",
+      filePath: "Sec3/exam1.html",
+      fileName: "exam1.html",
+      defaultDurationMinutes: 45,
+      defaultMaxAttempts: 1,
+      drawTotalQuestions: 30
+    };
+
+    var RAW_QUESTIONS = [{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تقع العناصر الانتقالية الرئيسية في الفئة .......... من الجدول الدوري الحديث.","options":["d","s","p","f"],"correct":0,"maxScore":1,"id":1},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يتتابع امتلاء المستوى الفرعي (3d) في عناصر السلسلة الانتقالية ..........","options":["الأولى","الثانية","الثالثة","الرابعة"],"correct":0,"maxScore":1,"id":2},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تبدأ السلسلة الانتقالية الأولى بعنصر السكانديوم (₂₁Sc) وتنتهي بعنصر ..........","options":["الخارصين (₃₀Zn)","النحاس (₂₉Cu)","الكادميوم (₄₈Cd)","الزئبق (₈₀Hg)"],"correct":0,"maxScore":1,"id":3},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تقع السلسلة الانتقالية الثانية في الدورة .......... ويتتابع فيها امتلاء المستوى الفرعي (4d).","options":["الخامسة","الرابعة","السادسة","السابعة"],"correct":0,"maxScore":1,"id":4},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"ما العنصر الذي يُضاف بنسبة ضئيلة إلى الألومنيوم لصناعة سبيكة تمتاز بخفتها وشدة صلابتها وتُستخدم في طائرات الميج المقاتلة؟","options":["السكانديوم","المنجنيز","الكروم","الخارصين"],"correct":0,"maxScore":1,"id":5},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُضاف السكانديوم إلى مصابيح أبخرة الزئبق لإنتاج ضوء عالي الكفاءة يشبه ضوء الشمس يُستخدم في ..........","options":["التصوير التلفزيوني أثناء الليل","الكشف عن شقوق اللحام","تعقيم المواد الغذائية","الكشف عن سكر الجلوكوز"],"correct":0,"maxScore":1,"id":6},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُستخدم عنصر .......... في عمليات زراعة الأسنان والمفاصل الصناعية لأنه غير سام ولا يلفظه الجسم.","options":["التيتانيوم","الفاناديوم","الكروم","المنجنيز"],"correct":0,"maxScore":1,"id":7},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"ما المركب الذي يدخل في تركيب مستحضرات الحماية من أشعة الشمس لأن دقائقه النانوية تمنع وصول الأشعة فوق البنفسجية للجلد؟","options":["TiO₂","V₂O₅","Cr₂O₃","MnO₂"],"correct":0,"maxScore":1,"id":8},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُستخدم سبيكة الفاناديوم مع الصلب في صناعة زنبركات السيارات بسبب ..........","options":["قساوتها العالية وقدرتها الكبيرة على مقاومة التآكل","خفتها الشديدة مقارنة بالألومنيوم","قدرتها على التمغنط الدائم","انخفاض درجة انصهارها"],"correct":0,"maxScore":1,"id":9},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُستخدم خامس أكسيد الفاناديوم (V₂O₅) كعامل حفاز في تحضير حمض الكبريتيك بطريقة ..........","options":["التلامس","هابر - بوش","فيشر - تروبش","التلبيد"],"correct":0,"maxScore":1,"id":10},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُستخدم عنصر الكروم في طلاء المعادن و..........","options":["دباغة الجلود","صناعة عبوات المشروبات الغازية","صناعة الكابلات الكهربائية","حفظ المنتجات الغذائية"],"correct":0,"maxScore":1,"id":11},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي المركبات التالية يُستخدم كمادة مؤكسدة ومطهرة في الوقت نفسه؟","options":["KMnO₄","Cr₂O₃","ZnS","CuSO₄"],"correct":0,"maxScore":1,"id":12},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُستخدم سبيكة الحديد مع المنجنيز في صناعة خطوط السكك الحديدية لأنها ..........","options":["أصلب من الصلب","أخف من الألومنيوم","غير قابلة للتمغنط","سهلة الانصهار"],"correct":0,"maxScore":1,"id":13},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي من الآتي يُعد من استخدامات الحديد المجزأ كعامل حفاز في الصناعة؟","options":["تحضير غاز النشادر بطريقة هابر - بوش","هدرجة الزيوت النباتية","تحضير حمض الكبريتيك بطريقة التلامس","انحلال فوق أكسيد الهيدروجين"],"correct":0,"maxScore":1,"id":14},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُستخدم نظير الكوبلت - 60 المشع في الطب والصناعة لأنه يصدر أشعة .......... ذات قدرة عالية على النفاذ.","options":["جاما","ألفا","بيتا فقط","تحت حمراء"],"correct":0,"maxScore":1,"id":15},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُستخدم النيكل المجزأ كعامل حفاز في عملية ..........","options":["هدرجة الزيوت","تحضير غاز النشادر","تحويل الغاز المائي إلى وقود سائل","أكسدة ثاني أكسيد الكبريت"],"correct":0,"maxScore":1,"id":16},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُستخدم سبائك النيكل مع الكروم في صناعة ملفات التسخين والأفران الكهربائية لأنها ..........","options":["تقاوم التآكل حتى وهي مسخنة لدرجة الاحمرار","تتميز بانخفاض درجة انصهارها","تمنع مرور التيار الكهربائي","تُصدر أشعة جاما عند التسخين"],"correct":0,"maxScore":1,"id":17},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"ما أول فلز عرفه الإنسان تاريخياً وتُصنع منه سبيكة البرونز مع القصدير؟","options":["النحاس","الحديد","الخارصين","النيكل"],"correct":0,"maxScore":1,"id":18},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُستخدم محلول فهلنج (أحد مركبات النحاس) في الكشف عن سكر الجلوكوز حيث يتحول لونه من الأزرق إلى ..........","options":["البرتقالي","الأخضر","البنفسجي","الأسود"],"correct":0,"maxScore":1,"id":19},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُعرف عملية تغطية الفلزات بطبقة من الخارصين لحمايتها من الصدأ بعملية ..........","options":["الجلفنة","التحميص","الدباغة","التلبيد"],"correct":0,"maxScore":1,"id":20},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي المركبات التالية يدخل في صناعة الطلاءات المضيئة وشاشات الأشعة السينية؟","options":["كبريتيد الخارصين (ZnS)","أكسيد الخارصين (ZnO)","أكسيد الكروم الثلاثي (Cr₂O₃)","ثاني أكسيد التيتانيوم (TiO₂)"],"correct":0,"maxScore":1,"id":21},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أكثر عناصر السلسلة الانتقالية الأولى انتشاراً في القشرة الأرضية هو الحديد، ويحتل الترتيب .......... بين جميع الفلزات في القشرة الأرضية.","options":["الثاني بعد الألومنيوم","الأول بين جميع العناصر","الرابع بين الفلزات","الثالث بعد الألومنيوم والسيليكون"],"correct":0,"maxScore":1,"id":22},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"تتكون الفئة (d) من 10 أعمدة رأسية، بينما تضم .......... مجموعات فقط في الترقيم التقليدي للجدول الدوري.","options":["8 مجموعات لأن المجموعة الثامنة تتكون من 3 أعمدة رأسية","10 مجموعات متساوية تماماً","7 مجموعات فقط بعد استبعاد 2B","9 مجموعات لأن 1B و 2B مجموعة واحدة"],"correct":0,"maxScore":1,"id":23},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"إذا كان العنصر الانتقالي يقع في الدورة (n)، فإن الإلكترونات تتتابع في ملء المستوى الفرعي ..........","options":["(n - 1)d","(n - 2)d","nd","(n + 1)d"],"correct":0,"maxScore":1,"id":24},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصران من السلسلة الانتقالية الأولى يتشابهان في إمكانية خلط كل منهما مع الألومنيوم لصناعة هياكل الطائرات، وهما ..........","options":["السكانديوم والتيتانيوم","الفاناديوم والكروم","المنجنيز والنحاس","الكوبلت والنيكل"],"correct":0,"maxScore":1,"id":25},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا يُفضل استخدام سبيكة التيتانيوم مع الألومنيوم في صناعة المركبات الفضائية بدلاً من استخدام الألومنيوم النقي بمفرده؟","options":["لأن التيتانيوم يحافظ على متانته في درجات الحرارة المرتفعة بينما تقل متانة الألومنيوم","لأن التيتانيوم أقل كثافة من الألومنيوم","لأن الألومنيوم يتبخر عند درجة حرارة الغرفة","لأن التيتانيوم لا يتفاعل مع الأكسجين نهائياً"],"correct":0,"maxScore":1,"id":26},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي الأزواج التالية من المركبات يُستخدم كلاهما كمبيد للفطريات في الزراعة أو تنقية المياه؟","options":["MnSO₄ و CuSO₄","KMnO₄ و K₂Cr₂O₇","TiO₂ و ZnO","V₂O₅ و Cr₂O₃"],"correct":0,"maxScore":1,"id":27},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي الأزواج التالية من الأكاسيد يدخل كلاهما في صناعة الأصباغ (تلوين السيراميك والزجاج أو الدهانات)؟","options":["V₂O₅ و Cr₂O₃","MnO₂ و ZnS","TiO₂ و Fe₃O₄","MnO₂ و CuO"],"correct":0,"maxScore":1,"id":28},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي عنصرين من السلسلة الانتقالية الأولى يشتركان في تكوين سبائك مع الألومنيوم تدخل في صناعة عبوات المشروبات الغازية وطائرات الميج على الترتيب؟","options":["المنجنيز ثم السكانديوم","السكانديوم ثم المنجنيز","الكروم ثم التيتانيوم","النيكل ثم النحاس"],"correct":0,"maxScore":1,"id":29},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"على الرغم من أن الكروم فلز على درجة عالية من النشاط الكيميائي، إلا أنه يقاوم فعل العوامل الجوية بسبب ..........","options":["تكون طبقة غير مسامية من الأكسيد حجم جزيئاتها أكبر من حجم ذرات الكروم تمنع استمرار التفاعل","وقوعه في مؤخرة سلسلة الجهود الكهربية مثل الذهب","عدم امتلاكه إلكترونات مفردة في المستوى 3d","تكون طبقة مسامية تسمح بمرور الأكسجين للداخل"],"correct":0,"maxScore":1,"id":30},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصران من المجموعة الثامنة في السلسلة الانتقالية الأولى يتشابهان في أن كليهما قابل للتمغنط ويدخلان في صناعة المغناطيسات، هما ..........","options":["الحديد والكوبلت","الكوبلت والنيكل","الحديد والمنجنيز","النيكل والنحاس"],"correct":0,"maxScore":1,"id":31},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"تُستخدم سبائك .......... في صناعة أوعية لحفظ الأحماض المركزة لمقاومتها الشديدة للأحماض والصدأ.","options":["النيكل مع الصلب","الألومنيوم مع السكانديوم","النحاس مع القصدير","المنجنيز مع الحديد"],"correct":0,"maxScore":1,"id":32},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي المركبات التالية يدخل في صناعة مستحضرات التجميل بالتوازي مع دور ثاني أكسيد التيتانيوم في هذا المجال؟","options":["أكسيد الخارصين (ZnO)","كبريتيد الخارصين (ZnS)","برمنجنات البوتاسيوم (KMnO₄)","ثاني كرومات البوتاسيوم (K₂Cr₂O₇)"],"correct":0,"maxScore":1,"id":33},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"الغاز المائي المستخدم في طريقة فيشر - تروبش (في وجود الحديد كعامل حفاز لإنتاج الوقود السائل) هو خليط من ..........","options":["أول أكسيد الكربون والهيدروجين (CO + H₂)","ثاني أكسيد الكربون والنيتروجين (CO₂ + N₂)","الميثان والأكسجين (CH₄ + O₂)","ثاني أكسيد الكبريت وبخار الماء (SO₂ + H₂O)"],"correct":0,"maxScore":1,"id":34},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"العنصر الانتقالي الذي يدخل في صناعة البطاريات القابلة لإعادة الشحن (مع الكادميوم) بينما العنصر الذي يسبقه مباشرة يدخل في صناعة البطاريات الجافة للسيارات الحديثة هما على الترتيب ..........","options":["النيكل والكوبلت","الكوبلت والنيكل","المنجنيز والحديد","النحاس والخارصين"],"correct":0,"maxScore":1,"id":35},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي مما يلي يُعد سبباً رئيسياً لعدم استخدام عنصر المنجنيز في حالته النقية في التطبيقات الصناعية؟","options":["شدة هشاشته في الحالة النقية","ندرته الشديدة في القشرة الأرضية مثل السكانديوم","سُمّيته الفائقة عند لمس الهواء","كونه سائلاً في درجة حرارة الغرفة"],"correct":0,"maxScore":1,"id":36},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"العنصر الذي يُستخدم أحد أكاسيده كعامل حفاز في صناعة المغناطيسات فائقة التوصيل وتحضير حمض البنزويك يقع في المجموعة ..........","options":["5B","4B","6B","7B"],"correct":0,"maxScore":1,"id":37},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"في التفاعل: 2H₂O₂ → 2H₂O + O₂، يُستخدم مركب .......... كعامل حفاز، ويُستخدم نفس المركب كعامل مؤكسد قوي في العمود الجاف.","options":["MnO₂","V₂O₅","Cr₂O₃","Fe₂O₃"],"correct":0,"maxScore":1,"id":38},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند فحص عينة بول لشخص يشتبه بإصابته بمرض السكري، يضاف إليها محلول فهلنج الأزرق، فإذا كان الشخص مصاباً يتحول اللون للبرتقالي نتيجة اختزال أيون ..........","options":["Cu²⁺ إلى Cu⁺ (على هيئة Cu₂O)","Fe³⁺ إلى Fe²⁺","Mn⁷⁺ إلى Mn²⁺","Cr⁶⁺ إلى Cr³⁺"],"correct":0,"maxScore":1,"id":39},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"تشترك عناصر المجموعة الثامنة (Fe, Co, Ni) في خاصية تميزها عن بقية مجموعات الجدول الدوري هي أن ..........","options":["التشابه بين عناصرها الأفقية أكبر من التشابه بين العناصر الرأسية في نفس العمود","التشابه الرأسي فيها فقط ولا يوجد تشابه أفقي","جميعها لا تكوّن سبائك مع الفلزات الأخرى","جميعها تعطي حالة تأكسد (+8) بسهولة"],"correct":0,"maxScore":1,"id":40},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصران من السلسلة الانتقالية الأولى يقع أحدهما في المجموعة (6B) والآخر في المجموعة (2B)، ويشتركان في استخدامهما في حماية المعادن من الصدأ والتآكل بطلائها، هما ..........","options":["الكروم والخارصين","التيتانيوم والفاناديوم","السكانديوم والمنجنيز","الحديد والنحاس"],"correct":0,"maxScore":1,"id":41},{"lesson":1,"lessonName":"الدرس الأول: الأهمية الاقتصادية لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"العنصر الانتقالي (X) يُستخدم أحد نظائره المشعة في الكشف عن مواقع الشقوق ولحام الوصلات المعدنية، فإن عدد البروتونات في نواة ذرته يساوي ..........","options":["27","26","28","25"],"correct":0,"maxScore":1,"id":42},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"التوزيع الإلكتروني الصحيح لذرة الكروم (₂₄Cr) هو ..........","options":["[Ar] 4s¹ 3d⁵","[Ar] 4s² 3d⁴","[Ar] 4s⁰ 3d⁶","[Ar] 4s² 3d⁵"],"correct":0,"maxScore":1,"id":43},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"التوزيع الإلكتروني الصحيح لذرة النحاس (₂₉Cu) هو ..........","options":["[Ar] 4s¹ 3d¹⁰","[Ar] 4s² 3d⁹","[Ar] 4s² 3d¹⁰","[Ar] 4s⁰ 3d¹⁰"],"correct":0,"maxScore":1,"id":44},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تأين ذرة عنصر من السلسلة الانتقالية الأولى، تُفقد الإلكترونات أولاً من المستوى الفرعي ..........","options":["4s ثم 3d","3d ثم 4s","3p ثم 4s","4p ثم 3d"],"correct":0,"maxScore":1,"id":45},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"العنصر الذي يعطي حالة تأكسد وحيدة فقط هي (+3) في جميع مركباته هو ..........","options":["السكانديوم (₂₁Sc)","التيتانيوم (₂₂Ti)","الحديد (₂₆Fe)","الخارصين (₃₀Zn)"],"correct":0,"maxScore":1,"id":46},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"العنصر الذي يعطي حالة تأكسد وحيدة فقط هي (+2) في جميع مركباته هو ..........","options":["الخارصين (₃₀Zn)","النحاس (₂₉Cu)","السكانديوم (₂₁Sc)","المنجنيز (₂₅Mn)"],"correct":0,"maxScore":1,"id":47},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"أعلى حالة تأكسد تصل إليها عناصر السلسلة الانتقالية الأولى هي (+7) وتظهر في عنصر ..........","options":["المنجنيز (₂₅Mn)","الكروم (₂₄Cr)","الحديد (₂₆Fe)","الفاناديوم (₂₃V)"],"correct":0,"maxScore":1,"id":48},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"المجموعة الوحيدة التي تتعدى فيها حالة تأكسد العنصر رقم مجموعته هي المجموعة ..........","options":["1B","3B","7B","2B"],"correct":0,"maxScore":1,"id":49},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"التوزيع الإلكتروني لأيون الحديد الثلاثي (₂₆Fe³⁺) هو ..........","options":["[Ar] 3d⁵","[Ar] 4s² 3d³","[Ar] 3d⁶","[Ar] 4s¹ 3d⁴"],"correct":0,"maxScore":1,"id":50},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"التوزيع الإلكتروني لأيون النحاس الثنائي (₂₉Cu²⁺) هو ..........","options":["[Ar] 3d⁹","[Ar] 4s¹ 3d⁸","[Ar] 3d¹⁰","[Ar] 4s² 3d⁷"],"correct":0,"maxScore":1,"id":51},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"عدد تأكسد المنجنيز في مركب برمنجنات البوتاسيوم (KMnO₄) يساوي ..........","options":["+7","+6","+4","+2"],"correct":0,"maxScore":1,"id":52},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"عدد تأكسد الكروم في مركب ثاني كرومات البوتاسيوم (K₂Cr₂O₇) يساوي ..........","options":["+6","+3","+7","+2"],"correct":0,"maxScore":1,"id":53},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"عدد تأكسد الفاناديوم في مركب خامس أكسيد الفاناديوم (V₂O₅) يساوي ..........","options":["+5","+4","+3","+2"],"correct":0,"maxScore":1,"id":54},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي العناصر التالية لا يُعتبر عنصراً انتقالياً طبقاً لتعريف العنصر الانتقالي؟","options":["الخارصين (₃₀Zn)","النحاس (₂₉Cu)","الفضة (₄₇Ag)","الذهب (₇₉Au)"],"correct":0,"maxScore":1,"id":55},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُعرف عناصر المجموعة (1B) وهي النحاس والفضة والذهب باسم ..........","options":["فلزات العملة (وهي عناصر انتقالية)","الفلزات غير الانتقالية","الأقلاء الأرضية","اللافلزات الانتقالية"],"correct":0,"maxScore":1,"id":56},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"العنصر الذي يمتلئ فيه المستوى الفرعي (3d) تماماً قبل أن يمتلئ المستوى الفرعي (4s) هو ..........","options":["النحاس (₂₉Cu)","الخارصين (₃₀Zn)","النيكل (₂₈Ni)","الكروم (₂₄Cr)"],"correct":0,"maxScore":1,"id":57},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"جميع عناصر السلسلة الانتقالية الأولى تعطي حالة التأكسد (+2) ما عدا عنصر ..........","options":["السكانديوم (₂₁Sc)","التيتانيوم (₂₂Ti)","الحديد (₂₆Fe)","النحاس (₂₉Cu)"],"correct":0,"maxScore":1,"id":58},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"يسهل أكسدة أيون الحديد الثنائي (Fe²⁺) إلى أيون الحديد الثلاثي (Fe³⁺) لأن ..........","options":["المستوى الفرعي 3d في Fe³⁺ يكون نصف ممتلئ (3d⁵) وأكثر استقراراً","المستوى الفرعي 3d في Fe²⁺ يكون فارغاً","ذرة الحديد تفقد إلكتروناً من 4s عند التحول من Fe²⁺ إلى Fe³⁺","أيون Fe²⁺ أكثر استقراراً من Fe³⁺"],"correct":0,"maxScore":1,"id":59},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"تتدرج جهود التأين المتتالية لعناصر السلسلة الانتقالية الأولى بزيادة تدريجية بسبب ..........","options":["تقارب طاقة المستويين الفرعيين 4s و 3d","كبر نصف قطرها الذري جداً","امتلاء المستوى 3d قبل 4s دائماً","تساوي أعدادها الذرية"],"correct":0,"maxScore":1,"id":60},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"التوزيع الإلكتروني العام لعناصر السلسلة الانتقالية الأولى هو ..........","options":["[Ar] 4s¹⁻² 3d¹⁻¹⁰","[Ar] 4s² 3d¹⁻⁹","[Kr] 5s¹⁻² 4d¹⁻¹⁰","[Ne] 3s² 3d¹⁻¹⁰"],"correct":0,"maxScore":1,"id":61},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"عدد الأوربيتالات النصف ممتلئة في أيون المنجنيز الثنائي (₂₅Mn²⁺) يساوي ..........","options":["5","4","3","6"],"correct":0,"maxScore":1,"id":62},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"medium","type":"mcq","isTrueFalse":false,"text":"عدد تأكسد التيتانيوم في المركب (TiO₂) يساوي ..........","options":["+4","+2","+3","+5"],"correct":0,"maxScore":1,"id":63},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي التحولات التالية يصعب حدوثه في الظروف العادية نظراً لانتقال الأيون من حالة أكثر استقراراً إلى حالة أقل استقراراً؟","options":["Mn²⁺ → Mn³⁺","Fe²⁺ → Fe³⁺","Ti³⁺ → Ti⁴⁺","Mn³⁺ → Mn²⁺"],"correct":0,"maxScore":1,"id":64},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"أيون لعنصر انتقالي من السلسلة الأولى تركيبه الإلكتروني [Ar] 3d⁴ وعدد تأكسده (+3)، فإن العدد الذري لهذا العنصر يساوي ..........","options":["25 (المنجنيز)","24 (الكروم)","26 (الحديد)","23 (الفاناديوم)"],"correct":0,"maxScore":1,"id":65},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصر انتقالي (X) يظهر زيادة مفاجئة وكبيرة جداً في جهد تأينه السادس (IE₆)، فإن أعلى حالة تأكسد شائعة له في مركباته تكون في المركب ..........","options":["X₂O₅","XO₂","X₂O₃","XO₃"],"correct":0,"maxScore":1,"id":66},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"إذا كان التركيب الإلكتروني لأيون العنصر (M³⁺) ينتهي بـ 3d⁶، فإن العنصر (M) يقع في المجموعة ..........","options":["الثامنة (VIII) — وهو الكوبلت ₂₇Co","الثامنة (VIII) — وهو الحديد ₂₆Fe","الثامنة (VIII) — وهو النيكل ₂₈Ni","السابعة (7B) — وهو المنجنيز ₂₅Mn"],"correct":0,"maxScore":1,"id":67},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا لا تتعدى حالة تأكسد الحديد (+6) ولا يصل إلى (+8) مثل رقم مجموعته؟","options":["لأن بعد المنجنيز يحدث ازدواج للإلكترونات في أوربيتالات 3d فيصعب فقدها جميعاً","لأن الحديد لا يحتوي إلا على 6 إلكترونات فقط في 4s و 3d","لأن نصف قطر الحديد أكبر من السكانديوم","لأن الحديد عنصر غير انتقالي"],"correct":0,"maxScore":1,"id":68},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصران من السلسلة الانتقالية الأولى يتساوى فيهما عدد الإلكترونات المفردة في المستوى الفرعي (3d) في الحالة الذرية (5 إلكترونات مفردة)، هما ..........","options":["الكروم (₂₄Cr) والمنجنيز (₂₅Mn)","المنجنيز (₂₅Mn) والحديد (₂₆Fe)","الكروم (₂₄Cr) والحديد (₂₆Fe)","الفاناديوم (₂₃V) والكوبلت (₂₇Co)"],"correct":0,"maxScore":1,"id":69},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"التركيب الإلكتروني [Ar] 3d⁵ يطابق التركيب الإلكتروني لكل من الأيونين ..........","options":["Fe³⁺ و Mn²⁺","Cr³⁺ و Mn²⁺","Fe²⁺ و Co³⁺","Mn³⁺ و Cr²⁺"],"correct":0,"maxScore":1,"id":70},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا تُعد فلزات العملة (Cu, Ag, Au) عناصر انتقالية رغم امتلاء المستوى الفرعي (d) بـ 10 إلكترونات في حالتها الذرية؟","options":["لأن المستوى الفرعي (d) يكون مشغولاً وغير تام الامتلاء في حالات التأكسد (+2) أو (+3)","لأن المستوى الفرعي (s) يحتوي على إلكترون واحد فقط","لأنها تقع في منتصف الجدول الدوري فقط","لأنها لا تفقد أي إلكترونات من المستوى (d)"],"correct":0,"maxScore":1,"id":71},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند مقارنة جهد التأين الرابع لكل من السكانديوم (₂₁Sc) والتيتانيوم (₂₂Ti)، نجد أن ..........","options":["جهد التأين الرابع للسكانديوم أكبر بكثير لأنه يتسبب في كسر مستوى طاقة مكتمل ([Ar])","جهد التأين الرابع للتيتانيوم أكبر بكثير لأنه يكسر نظام الغاز الخامل","كلاهما متساوٍ تقريباً","جهد التأين الرابع للسكانديوم أقل من جهد تأينه الثالث"],"correct":0,"maxScore":1,"id":72},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي الأيونات التالية يحتوي على نفس عدد الإلكترونات الموجودة في المستوى الفرعي (3d) لأيون الكوبلت الثنائي (₂₇Co²⁺)؟","options":["أيون النيكل الثلاثي (₂₈Ni³⁺)","أيون الحديد الثلاثي (₂₆Fe³⁺)","أيون الحديد الثنائي (₂₆Fe²⁺)","أيون النحاس الثنائي (₂₉Cu²⁺)"],"correct":0,"maxScore":1,"id":73},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"مركب (K₂MnO₄) ومركب (KMnO₄): الفرق بين عدد تأكسد المنجنيز في المركبين يساوي ..........","options":["1 (حيث يكون +6 في الأول و +7 في الثاني)","2 (حيث يكون +4 في الأول و +6 في الثاني)","3 (حيث يكون +4 في الأول و +7 في الثاني)","صفر (متساويان في المركبين)"],"correct":0,"maxScore":1,"id":74},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصر انتقالي من السلسلة الأولى يكون عدد الإلكترونات في المستوى الفرعي (3d) لذرته ثلاثة أضعاف عدد الإلكترونات في المستوى (4s)، فإن هذا العنصر هو ..........","options":["الحديد (₂₆Fe) — حيث توزيعه [Ar] 4s² 3d⁶","الكوبلت (₂₇Co) — حيث توزيعه [Ar] 4s² 3d⁷","النيكل (₂₈Ni) — حيث توزيعه [Ar] 4s² 3d⁸","الكروم (₂₄Cr) — حيث توزيعه [Ar] 4s¹ 3d⁵"],"correct":0,"maxScore":1,"id":75},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"أيون (X²⁺) ينتهي توزيعه الإلكتروني بـ 3d¹⁰، فإن العنصر (X) يمكن أن يكون ..........","options":["الخارصين (₃₀Zn) وهو غير انتقالي","النحاس (₂₉Cu) وهو انتقالي","النيكل (₂₈Ni) وهو انتقالي","الكوبلت (₂₇Co) وهو انتقالي"],"correct":0,"maxScore":1,"id":76},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"في التفاعل: 2KMnO₄ + 5H₂O₂ + 3H₂SO₄ → K₂SO₄ + 2MnSO₄ + 5O₂ + 8H₂O، ما عدد الإلكترونات التي يكتسبها كل أيون منجنيز؟","options":["5 إلكترونات (يتحول من +7 إلى +2)","3 إلكترونات (يتحول من +7 إلى +4)","2 إلكترون (يتحول من +4 إلى +2)","إلكترون واحد فقط"],"correct":0,"maxScore":1,"id":77},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي أزواج العناصر التالية تحتوي ذراتها في الحالة المستقرة على نفس عدد الإلكترونات المفردة في المستوى الفرعي (3d) وهو (3 إلكترونات مفردة)؟","options":["الفاناديوم (₂₃V) والكوبلت (₂₇Co)","التيتانيوم (₂₂Ti) والنيكل (₂₈Ni)","الكروم (₂₄Cr) والحديد (₂₆Fe)","السكانديوم (₂₁Sc) والنحاس (₂₉Cu)"],"correct":0,"maxScore":1,"id":78},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"العنصر الذي يمتلك أعلى عدد من الإلكترونات المفردة في حالته الذرية المستقرة بين جميع عناصر السلسلة الانتقالية الأولى هو ..........","options":["الكروم (₂₄Cr) ويمتلك 6 إلكترونات مفردة (4s¹ 3d⁵)","المنجنيز (₂₅Mn) ويمتلك 5 إلكترونات مفردة","الحديد (₂₆Fe) ويمتلك 4 إلكترونات مفردة","النحاس (₂₉Cu) ويمتلك إلكتروناً مفرداً واحداً"],"correct":0,"maxScore":1,"id":79},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"إذا أعطى العنصر الانتقالي (Y) مركبات صيغتها (YO) و (Y₂O₃) و (YO₂) و (Y₂O₅)، فإن جميع مركباته التالية ممكنة ما عدا ..........","options":["YCl₆ (لأن أقصى حالة تأكسد للفاناديوم هي +5)","YCl₃","YSO₄","YCl₄"],"correct":0,"maxScore":1,"id":80},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي الجسيمات التالية له التركيب الإلكتروني [Ar] 3d⁰ (جميع إلكترونات 4s و 3d مفقودة)؟","options":["Sc³⁺ و Ti⁴⁺ و V⁵⁺","Fe³⁺ و Mn²⁺ و Cr⁺","Cu⁺ و Zn²⁺ و Ga³⁺","Ti²⁺ و V³⁺ و Cr⁴⁺"],"correct":0,"maxScore":1,"id":81},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند أكسدة أيون التيتانيوم الثلاثي (Ti³⁺) إلى أيون التيتانيوم الرباعي (Ti⁴⁺)، يتغير عدد الإلكترونات المفردة من ..........","options":["1 إلى 0 (فيصبح 3d⁰ أكثر استقراراً)","2 إلى 1","3 إلى 0","1 إلى 2"],"correct":0,"maxScore":1,"id":82},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"مجموع أعداد تأكسد الكروم في (Cr₂O₃) والمنجنيز في (MnO₂) والفاناديوم في (V₂O₅) يساوي ..........","options":["+12 (3 + 4 + 5)","+14 (6 + 4 + 4)","+10 (2 + 4 + 4)","+15 (6 + 4 + 5)"],"correct":0,"maxScore":1,"id":83},{"lesson":2,"lessonName":"الدرس الثاني: التركيب الإلكتروني وحالات التأكسد","level":"hots","type":"mcq","isTrueFalse":false,"text":"أيونان (A²⁺) و (B³⁺) لكليهما التوزيع الإلكتروني [Ar] 3d³، فإن العدد الذري للعنصرين (A) و (B) على الترتيب هو ..........","options":["23 (V) و 24 (Cr)","22 (Ti) و 23 (V)","24 (Cr) و 25 (Mn)","25 (Mn) و 26 (Fe)"],"correct":0,"maxScore":1,"id":84},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تزداد الكتلة الذرية لعناصر السلسلة الانتقالية الأولى تدريجياً بزيادة العدد الذري ويشذ عن ذلك عنصر ..........","options":["النيكل (₂₈Ni)","الكوبلت (₂₇Co)","الكروم (₂₄Cr)","النحاس (₂₉Cu)"],"correct":0,"maxScore":1,"id":85},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يرجع شذوذ الكتلة الذرية لعنصر النيكل إلى وجود .......... نظائر مستقرة له متوسطها الحسابي 58.7 u.","options":["خمسة","ثلاثة","اثني عشر","نظيرين فقط"],"correct":0,"maxScore":1,"id":86},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُلاحظ ثبات نسبي في نصف القطر الذري لعناصر السلسلة الانتقالية الأولى بدءاً من عنصر .......... حتى عنصر النحاس.","options":["الكروم (₂₄Cr)","السكانديوم (₂₁Sc)","المنجنيز (₂₅Mn)","الحديد (₂₆Fe)"],"correct":0,"maxScore":1,"id":87},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أدى الثبات النسبي لأنصاف أقطار عناصر السلسلة الانتقالية الأولى إلى استخدامها بنجاح في صناعة ..........","options":["السبائك الاستبدالية","السبائك البينية فقط","المحاليل المائية الحمضية","الغازات الخاملة"],"correct":0,"maxScore":1,"id":88},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"ترتفع درجات انصهار وغليان عناصر السلسلة الانتقالية الأولى بسبب قوة الرابطة الفلزية الناتجة عن اشتراك إلكترونات المستويين ..........","options":["4s و 3d","3s و 3p","4s فقط","4p و 3d"],"correct":0,"maxScore":1,"id":89},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تزداد كثافة عناصر السلسلة الانتقالية الأولى بزيادة العدد الذري بسبب زيادة .......... مع ثبات الحجم الذري تقريباً.","options":["الكتلة الذرية","نصف القطر الذري","عدد مستويات الطاقة الرئيسية","عدد إلكترونات 4s"],"correct":0,"maxScore":1,"id":90},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أكثر عناصر السلسلة الانتقالية الأولى نشاطاً كيميائياً بحيث يحل محل هيدروجين الماء بنشاط شديد هو ..........","options":["السكانديوم","الحديد","النحاس","النيكل"],"correct":0,"maxScore":1,"id":91},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"المادة التي تنجذب نحو المجال المغناطيسي الخارجي لوجود إلكترونات مفردة في أوربيتالاتها تُسمى مادة ..........","options":["بارامغناطيسية","دايامغناطيسية","مشعة","عازلة"],"correct":0,"maxScore":1,"id":92},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"المادة التي تتنافر مع المجال المغناطيسي الخارجي لكون جميع إلكتروناتها في حالة ازدواج تُسمى مادة ..........","options":["دايامغناطيسية","بارامغناطيسية","حفازة","ملونة"],"correct":0,"maxScore":1,"id":93},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يتناسب العزم المغناطيسي للمادة البارامغناطيسية طردياً مع ..........","options":["عدد الإلكترونات المفردة","الكتلة الذرية","عدد البروتونات الكلي","درجة الانصهار"],"correct":0,"maxScore":1,"id":94},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي الأيونات التالية دايامغناطيسي وغير ملون؟","options":["Sc³⁺ و Zn²⁺","Fe²⁺ و Fe³⁺","Cr³⁺ و Mn²⁺","Cu²⁺ و Ni²⁺"],"correct":0,"maxScore":1,"id":95},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تعمل العناصر الانتقالية كعوامل حفز مثالية لأنها تعمل على ..........","options":["تقليل طاقة التنشيط وزيادة سرعة التفاعل الكيميائي","زيادة طاقة التنشيط وإبطاء التفاعل","تغيير قيمة المحتوى الحراري (ΔH) للتفاعل","زيادة كمية النواتج النهائية للضعف"],"correct":0,"maxScore":1,"id":96},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يظهر أيون الكروم الثلاثي (Cr³⁺) باللون الأخضر لأنه يمتص اللون .......... من الضوء الأبيض.","options":["الأحمر","الأصفر","الأزرق","البنفسجي"],"correct":0,"maxScore":1,"id":97},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"اللون المتمم للون الأصفر (Y) عند امتصاصه من الضوء الأبيض هو اللون ..........","options":["البنفسجي (V)","الأخضر (G)","البرتقالي (O)","الأحمر (R)"],"correct":0,"maxScore":1,"id":98},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"اللون المتمم للون الأزرق (B) هو اللون ..........","options":["البرتقالي (O)","الأخضر (G)","الأصفر (Y)","الأحمر (R)"],"correct":0,"maxScore":1,"id":99},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي المركبات التالية محلوله المائي غير ملون؟","options":["ZnSO₄","CuSO₄","FeCl₃","CrCl₃"],"correct":0,"maxScore":1,"id":100},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"يعود سبب تلون معظم أيونات العناصر الانتقالية إلى ..........","options":["الامتلاء الجزئي لأوربيتالات المستوى الفرعي (d) بالإلكترونات (d¹ – d⁹)","امتلاء المستوى الفرعي (d) تماماً بـ 10 إلكترونات","خلو المستوى الفرعي (d) من الإلكترونات تماماً","ارتفاع كثافة العنصر الانتقالي"],"correct":0,"maxScore":1,"id":101},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"ما العزم المغناطيسي (بوحدة عدد الإلكترونات المفردة) لأيون النحاس الثنائي (₂₉Cu²⁺)؟","options":["1","0","2","5"],"correct":0,"maxScore":1,"id":102},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُعد ذرة الخارصين (₃₀Zn) وأيون الخارصين (₃₀Zn²⁺) مواد ..........","options":["دايامغناطيسية وغير ملونة","بارامغناطيسية وملونة","بارامغناطيسية وغير ملونة","دايامغناطيسية وملونة"],"correct":0,"maxScore":1,"id":103},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي الأيونات التالية يمتلك أكبر عزم مغناطيسي؟","options":["Fe³⁺ (3d⁵)","Fe²⁺ (3d⁶)","Cu²⁺ (3d⁹)","Ti³⁺ (3d¹)"],"correct":0,"maxScore":1,"id":104},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"medium","type":"mcq","isTrueFalse":false,"text":"عنصر من السلسلة الانتقالية الأولى متوسط النشاط يصدأ عند تعرضه للهواء الرطب هو ..........","options":["الحديد","السكانديوم","النحاس","الخارصين"],"correct":0,"maxScore":1,"id":105},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما العاملان المتعاكسان المسؤولان عن الثبات النسبي لنصف القطر الذري من الكروم (₂₄Cr) إلى النحاس (₂₉Cu)؟","options":["زيادة الشحنة الفعالة للنواة (تقلل نصف القطر) وزيادة التنافر بين إلكترونات 3d (تزيد نصف القطر)","زيادة الكتلة الذرية وزيادة عدد مستويات الطاقة الرئيسية","قوة الرابطة الفلزية وزيادة الكثافة","تناقص عدد الإلكترونات المفردة وتناقص العدد الذري"],"correct":0,"maxScore":1,"id":106},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"في تفاعل طارد للحرارة كانت طاقة تنشيط التفاعل الطردي بدون عامل حفاز 150 kJ، وباستخدام عامل حفاز أصبحت 110 kJ، وكانت ΔH = -40 kJ، فما طاقة تنشيط التفاعل العكسي في وجود العامل الحفاز؟","options":["150 kJ","110 kJ","70 kJ","190 kJ"],"correct":0,"maxScore":1,"id":107},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند استخدام عامل حفاز في تفاعل كيميائي انعكاسي، فإن قيمة التغير في المحتوى الحراري (ΔH) ..........","options":["تظل ثابتة لأن العامل الحفاز يخفض طاقة التنشيط الطردي والعكسي بنفس المقدار","تقل بمقدار الانخفاض في طاقة التنشيط","تزداد بمقدار الضعف","تنعدم وتصبح مساوية للصفر"],"correct":0,"maxScore":1,"id":108},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"رتب الأيونات التالية تصاعدياً حسب عزمها المغناطيسي: (₂₆Fe²⁺ ، ₂₅Mn²⁺ ، ₂₂Ti³⁺ ، ₂₁Sc³⁺).","options":["Sc³⁺ < Ti³⁺ < Fe²⁺ < Mn²⁺","Mn²⁺ < Fe²⁺ < Ti³⁺ < Sc³⁺","Ti³⁺ < Sc³⁺ < Mn²⁺ < Fe²⁺","Sc³⁺ < Fe²⁺ < Ti³⁺ < Mn²⁺"],"correct":0,"maxScore":1,"id":109},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند وضع أنبوبة اختبار تحتوي على مركب (Fe₂(SO₄)₃) في ميزان حساس متصل بمغناطيس قوي، فإن قراءة الميزان ..........","options":["تزداد بأكبر مقدار لوجود 5 إلكترونات مفردة في Fe³⁺ تجعله ينجذب بقوة للأسفل","تقل لأن المركب دايامغناطيسي يتنافر مع المغناطيس","لا تتغير نهائياً","تصبح صفراً"],"correct":0,"maxScore":1,"id":110},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي المركبات التالية يتسبب في زيادة وزن الأنبوبة عند وضعها في مجال مغناطيسي خارجي ولكن بدرجة أقل من مركب (MnCl₂)؟","options":["FeCl₂ (4 إلكترونات مفردة) أو NiCl₂ (2 إلكترون مفرد)","ZnCl₂ (0 إلكترون مفرد)","ScCl₃ (0 إلكترون مفرد)","TiO₂ (0 إلكترون مفرد)"],"correct":0,"maxScore":1,"id":111},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أيونان لعنصرين متتاليين في السلسلة الانتقالية الأولى: (X²⁺) بارامغناطيسي وملون، و(Y²⁺) دايامغناطيسي وغير ملون، فإن (X) و (Y) هما ..........","options":["النحاس (₂₉Cu) والخارصين (₃₀Zn)","الحديد (₂₆Fe) والكوبلت (₂₇Co)","الكروم (₂₄Cr) والمنجنيز (₂₅Mn)","الفاناديوم (₂₃V) والكروم (₂₄Cr)"],"correct":0,"maxScore":1,"id":112},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي من الأزواج التالية يتساوى فيه الأيونان في قيمة العزم المغناطيسي (عدد الإلكترونات المفردة = 3)؟","options":["Cr³⁺ و Co²⁺","Fe²⁺ و Mn²⁺","Ni²⁺ و Cu²⁺","Ti³⁺ و V³⁺"],"correct":0,"maxScore":1,"id":113},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"إذا امتصت مادة جميع ألوان الطيف المرئي (الضوء الأبيض) فإنها تظهر للعين باللون ..........، وإذا عكستها جميعاً تظهر باللون ..........","options":["الأسود — الأبيض","الأبيض — الأسود","الأخضر — الأحمر","البنفسجي — الأصفر"],"correct":0,"maxScore":1,"id":114},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"العنصر الانتقالي في السلسلة الأولى الذي له أكبر كثافة (تقريباً 8.92 g/cm³) من بين العناصر الانتقالية الحقيقية في السلسلة هو ..........","options":["النحاس (₂₉Cu)","السكانديوم (₂₁Sc)","التيتانيوم (₂₂Ti)","الفاناديوم (₂₃V)"],"correct":0,"maxScore":1,"id":115},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند مقارنة مركبي النحاس (CuCl) و (CuCl₂) من حيث اللون والخاصية المغناطيسية، نجد أن ..........","options":["CuCl دايامغناطيسي وغير ملون (3d¹⁰)، بينما CuCl₂ بارامغناطيسي وملون (3d⁹)","كليهما بارامغناطيسي وملون","كليهما دايامغناطيسي وغير ملون","CuCl بارامغناطيسي وملون بينما CuCl₂ دايامغناطيسي"],"correct":0,"maxScore":1,"id":116},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي الأيونات التالية يظهر ملوناً في محلوله المائي رغم أنه يحتوي على إلكترون واحد فقط في المستوى الفرعي (3d)؟","options":["Ti³⁺ (في مركب TiCl₃)","Ti⁴⁺ (في مركب TiO₂)","Sc³⁺ (في مركب ScCl₃)","Zn²⁺ (في مركب ZnCl₂)"],"correct":0,"maxScore":1,"id":117},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصران من السلسلة الانتقالية الأولى يمتلكان نفس عدد الإلكترونات المفردة (إلكترونان مفردان) في أيونيهما الثنائيين (M²⁺)، وهما ..........","options":["التيتانيوم (₂₂Ti²⁺: 3d²) والنيكل (₂₈Ni²⁺: 3d⁸)","الحديد (₂₆Fe²⁺) والكوبلت (₂₇Co²⁺)","الكروم (₂₄Cr²⁺) والمنجنيز (₂₅Mn²⁺)","الفاناديوم (₂₃V²⁺) والنحاس (₂₉Cu²⁺)"],"correct":0,"maxScore":1,"id":118},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"في التفاعل الماص للحرارة، تكون طاقة تنشيط التفاعل الطردي .......... طاقة تنشيط التفاعل العكسي.","options":["أكبر من","أقل من","مساوية لـ","نصف"],"correct":0,"maxScore":1,"id":119},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا تكون العناصر الانتقالية عوامل حفز مثالية مقارنة بالفلزات الممثلة؟","options":["لقدرة إلكترونات (4s و 3d) على تكوين روابط مؤقتة مع جزيئات المتفاعلات فتتركز على السطح وتضعف الروابط فيها","لأنها تذوب بسرعة في المتفاعلات وتتحول لنواتج","لأن أنصاف أقطارها كبيرة جداً مثل الصوديوم","لأنها ترفع درجة حرارة التفاعل تلقائياً"],"correct":0,"maxScore":1,"id":120},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي مجموعات المركبات التالية جميعها غير ملونة ودايامغناطيسية في المحاليل المائية؟","options":["ScCl₃ و TiO₂ و ZnSO₄ و CuCl","FeSO₄ و Cr₂(SO₄)₃ و CuSO₄ و NiCl₂","MnSO₄ و CoCl₂ و NiSO₄ و FeCl₃","VCl₃ و FeCl₃ و CuCl₂ و CrCl₃"],"correct":0,"maxScore":1,"id":121},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما الترتيب الصحيح للعناصر (Sc ، Fe ، Cu) تنازلياً حسب درجة نشاطها الكيميائي؟","options":["Sc > Fe > Cu","Cu > Fe > Sc","Fe > Sc > Cu","Sc > Cu > Fe"],"correct":0,"maxScore":1,"id":122},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"الأيون الذي يُحدث أقل زيادة في قراءة الميزان الحساس (أقل انجذاب للمغناطيس) من بين الأيونات البارامغناطيسية التالية هو ..........","options":["Cu²⁺ (إلكترون مفرد واحد)","Ni²⁺ (إلكترونان مفردان)","Co²⁺ (3 إلكترونات مفردة)","Fe²⁺ (4 إلكترونات مفردة)"],"correct":0,"maxScore":1,"id":123},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"إذا كانت طاقة المتفاعلات = 50 kJ وطاقة النواتج = 20 kJ وطاقة التنشيط بدون عامل حفاز = 80 kJ، ووفّر العامل الحفاز 25 kJ، فإن طاقة التنشيط الطردي المحفَّز وقيمة ΔH هما على الترتيب ..........","options":["55 kJ و -30 kJ","55 kJ و +30 kJ","105 kJ و -30 kJ","25 kJ و -30 kJ"],"correct":0,"maxScore":1,"id":124},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند انتقالنا من السكانديوم (₂₁Sc) إلى التيتانيوم (₂₂Ti) إلى الفاناديوم (₂₃V)، فإن الكتلة الذرية .......... والكثافة ..........","options":["تزداد — تزداد","تقل — تزداد","تزداد — تقل","تبقى ثابتة — تقل"],"correct":0,"maxScore":1,"id":125},{"lesson":3,"lessonName":"الدرس الثالث: الخواص العامة لعناصر السلسلة الانتقالية الأولى","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي من المركبات التالية يكون فيه العزم المغناطيسي لأيون العنصر الانتقالي مساوياً للصفر؟","options":["V₂O₅ (حيث V⁵⁺: 3d⁰)","V₂O₃ (حيث V³⁺: 3d²)","VO₂ (حيث V⁴⁺: 3d¹)","VCl₂ (حيث V²⁺: 3d³)"],"correct":0,"maxScore":1,"id":126},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"يوجد الحديد بشكل حر نقي تقريباً (حوالي 90%) فقط في ..........","options":["النيازك","خام الهيماتيت","خام الليمونيت","خام السيدريت"],"correct":0,"maxScore":1,"id":127},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"الصيغة الكيميائية لخام الهيماتيت (أكسيد الحديد الثلاثي أحمر اللون) هي ..........","options":["Fe₂O₃","Fe₃O₄","FeCO₃","2Fe₂O₃·3H₂O"],"correct":0,"maxScore":1,"id":128},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"الصيغة الكيميائية لخام الماجنتيت (أكسيد الحديد المغناطيسي أسود اللون) هي ..........","options":["Fe₃O₄","Fe₂O₃","FeO","FeCO₃"],"correct":0,"maxScore":1,"id":129},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"الصيغة الكيميائية لخام الليمونيت (أكسيد الحديد الثلاثي المتهدرت أصفر اللون) هي ..........","options":["2Fe₂O₃·3H₂O","Fe₂O₃","Fe₃O₄","FeCO₃"],"correct":0,"maxScore":1,"id":130},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"الصيغة الكيميائية لخام السيدريت (كربونات الحديد الثنائي) هي ..........","options":["FeCO₃","Fe₂O₃","Fe₃O₄","FeSO₄"],"correct":0,"maxScore":1,"id":131},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"عملية تجميع حبيبات خام الحديد الناعمة الناتجة من التكسير وتنظيف الأفران في أحجام أكبر ومتماثلة تُسمى ..........","options":["التلبيد","التكسير","التحميص","الاختزال"],"correct":0,"maxScore":1,"id":132},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُجرى عملية تركيز خامات الحديد لزيادة نسبة الحديد بها باستخدام خاصية التوتر السطحي أو الفصل المغناطيسي أو ..........","options":["الفصل الكهربي","التسخين الشديد في الهواء","الاختزال بغاز CO","التسخين بمعزل عن الهواء"],"correct":0,"maxScore":1,"id":133},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"عملية تسخين خامات الحديد بشدة في الهواء لتجفيفها ورفع نسبة الحديد وأكسدة الشوائب تُسمى ..........","options":["التحميص","التلبيد","التركيز","التكسير"],"correct":0,"maxScore":1,"id":134},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"العامل المختزل في الفرن العالي هو ..........","options":["غاز أول أكسيد الكربون (CO)","الغاز المائي (CO + H₂)","غاز الأكسجين (O₂)","غاز الميثان (CH₄)"],"correct":0,"maxScore":1,"id":135},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"مصدر العامل المختزل في الفرن العالي هو ..........","options":["فحم الكوك (C)","الغاز الطبيعي (CH₄)","خام السيدريت","الحجر الجيري"],"correct":0,"maxScore":1,"id":136},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"العامل المختزل في فرن مدركس هو ..........","options":["الغاز المائي (خليط من CO + H₂)","فحم الكوك الصلب","غاز ثاني أكسيد الكربون (CO₂)","غاز النيتروجين (N₂)"],"correct":0,"maxScore":1,"id":137},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"مصدر العامل المختزل في فرن مدركس هو ..........","options":["الغاز الطبيعي (نسبة الميثان فيه 93%)","فحم الكوك","خام الليمونيت","الهواء الجوي"],"correct":0,"maxScore":1,"id":138},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"تتم عملية إنتاج الصلب في ثلاثة أنواع من الأفران هي: المحول الأكسجيني، والفرن المفتوح، و..........","options":["الفرن الكهربي","الفرن العالي","فرن مدركس","فرن التحميص"],"correct":0,"maxScore":1,"id":139},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"تُحضر سبيكة النحاس الأصفر (نحاس + خارصين) لتغطية المقابض الحديدية بطريقة ..........","options":["الترسيب الكهربي","التحميص","التلبيد","الاختزال الغازي"],"correct":0,"maxScore":1,"id":140},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"سبيكة الحديد والصلب (حديد + كربون) تُعد مثالاً على السبائك ..........","options":["البينية","الاستبدالية","البينفلزية","السائلة"],"correct":0,"maxScore":1,"id":141},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"سبيكة الصلب الذي لا يصدأ (الستانلس ستيل) تتكون من الحديد والكروم وتُعد من السبائك ..........","options":["الاستبدالية","البينية","البينفلزية","الأيونية"],"correct":0,"maxScore":1,"id":142},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"مركب السيمنتيت (Fe₃C) يُعد مثالاً على السبائك ..........","options":["البينفلزية","البينية","الاستبدالية","الغازية"],"correct":0,"maxScore":1,"id":143},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"تتكون سبيكة الديورألومين (من السبائك البينفلزية) من الألومنيوم مع النيكل أو الألومنيوم مع ..........","options":["النحاس","الرصاص","الكربون","الحديد"],"correct":0,"maxScore":1,"id":144},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"الهدف الرئيسي من عملية التكسير في مرحلة تجهيز خام الحديد هو ..........","options":["تحويل الخام إلى أحجام أصغر تناسب عملية الاختزال","أكسدة شوائب الكبريت والفوسفور","تحويل السيدريت إلى هيماتيت","فصل الشوائب بالمغناطيس"],"correct":0,"maxScore":1,"id":145},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تحميص خام الليمونيت (2Fe₂O₃·3H₂O) يتكون ..........","options":["أكسيد الحديد الثلاثي (Fe₂O₃) وبخار الماء","أكسيد الحديد الثنائي (FeO) فقط","الحديد النقي مباشرة","غاز ثاني أكسيد الكربون"],"correct":0,"maxScore":1,"id":146},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُعد عنصر .......... من الشوائب التي تتأكسد أثناء عملية تحميص خام الحديد وتخرج على هيئة غاز (SO₂).","options":["الكبريت (S)","الكربون (C)","النيتروجين (N)","الألومنيوم (Al)"],"correct":0,"maxScore":1,"id":147},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما العامل الذي يُرجّح صلاحية خام الحديد للاستخلاص الاقتصادي إلى جانب نسبة الحديد وتركيب الشوائب؟","options":["نوعية العناصر الضارة المختلطة به (مثل الكبريت والفوسفور والزرنيخ)","لون الخام فقط دون النظر لنسبة الحديد","درجة غليان الحديد النقي","تأثير الخام على ورقة عباد الشمس"],"correct":0,"maxScore":1,"id":148},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"أثناء العمليات الفيزيائية لتجهيز خام الحديد (التكسير والتلبيد)، فإن كتلة الحديد في العينة .......... ونسبة الحديد في الخام ..........","options":["تظل ثابتة — تظل ثابتة","تزداد — تزداد","تقل — تزداد","تظل ثابتة — تقل"],"correct":0,"maxScore":1,"id":149},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"في عملية التركيز (بالفصل المغناطيسي أو التوتر السطحي)، فإن الكتلة الكلية للخام .......... بينما نسبة الحديد فيه ..........","options":["تقل (بسبب التخلص من الشوائب) — تزداد","تزداد — تزداد","تظل ثابتة — تقل","تقل — تقل"],"correct":0,"maxScore":1,"id":150},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند تسخين خام السيدريت (FeCO₃) بشدة في الهواء (التحميص)، يتغير عدد تأكسد الحديد من .......... إلى ..........","options":["+2 إلى +3 (لأن FeO الناتج يتأكسد فوراً في الهواء إلى Fe₂O₃)","+3 إلى +2","+2 إلى صفر","لا يتغير عدد التأكسد (+2 يظل +2)"],"correct":0,"maxScore":1,"id":151},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما وجه التشابه بين نواتج تحميص خام الليمونيت وتحميص خام السيدريت في الهواء؟","options":["كلاهما يعطي أكسيد الحديد الثلاثي (Fe₂O₃) وترتفع نسبة الحديد فيهما إلى 69.6%","كلاهما يعطي غاز ثاني أكسيد الكربون (CO₂)","كلاهما يعطي بخار الماء (H₂O)","كلاهما يعطي أكسيد الحديد المغناطيسي (Fe₃O₄)"],"correct":0,"maxScore":1,"id":152},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما الدور الكيميائي لغاز ثاني أكسيد الكربون (CO₂) داخل الفرن العالي بعد تكونه من احتراق فحم الكوك؟","options":["يُختزل بواسطة الزيادة من فحم الكوك الساخن لتكوين العامل المختزل (CO)","يؤكسد الحديد الناتج إلى هيماتيت","يخرج مباشرة دون الدخول في أي تفاعل","يتحد مع الهيدروجين لتكوين غاز الميثان"],"correct":0,"maxScore":1,"id":153},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"في فرن مدركس، ما دور الغازين (CO₂ و H₂O) الناتجين عن اختزال خام الهيماتيت؟","options":["يعاد تدويرهما للتفاعل مع غاز الميثان (CH₄) لتوليد الغاز المائي من جديد (دورة مغلقة)","يُطردان بالكامل خارج المصنع دون استفادة","يتفاعلان مع الحديد المنصهر لإنتاج الصلب","يُستخدمان في تبريد فحم الكوك"],"correct":0,"maxScore":1,"id":154},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"أثناء اختزال الهيماتيت في الفرن العالي عند درجة حرارة أعلى من 700°C، يحدث لأيون الحديد الثلاثي .......... ويحدث لذرة الكربون في (CO) ..........","options":["اختزال (من +3 إلى صفر) — أكسدة (من +2 إلى +4)","أكسدة (من +3 إلى +6) — اختزال (من +2 إلى صفر)","اختزال (من +3 إلى +2) — أكسدة (من +4 إلى +2)","لا يحدث تغير في أعداد التأكسد"],"correct":0,"maxScore":1,"id":155},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا تُكسب السبيكة البينية (مثل الحديد والصلب) الفلز النقي صلابة أعلى مقارنة بالفلز النقي؟","options":["لأن الذرات الصغيرة الداخلة في المسافات البينية تعيق انزلاق طبقات ذرات الفلز الأصلي فوق بعضها","لأنها تتحد كيميائياً وتكوّن مركباً لا يخضع لقوانين التكافؤ","لأنها تزيد من المسافات البينية بين ذرات الحديد","لأنها تحوّل الشبكة البلورية إلى حالة سائلة"],"correct":0,"maxScore":1,"id":156},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما الفرق الجوهري بين سبيكة الحديد والصلب (Fe + C) وسبيكة السيمنتيت (Fe₃C)؟","options":["الحديد والصلب سبيكة بينية (خلط فيزيائي)، بينما السيمنتيت سبيكة بينفلزية (اتحاد كيميائي)","الحديد والصلب سبيكة استبدالية بينما السيمنتيت سبيكة بينية","كلاهما سبيكة بينفلزية لها نفس الخواص تماماً","السيمنتيت يتكون من الحديد والكروم بينما الصلب من الحديد والكربون"],"correct":0,"maxScore":1,"id":157},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند إضافة حمض الهيدروكلوريك المخفف إلى سبيكة النحاس الأصفر (Cu + Zn)، ماذا تلاحظ؟","options":["يذوب الخارصين ويتصاعد غاز الهيدروجين بينما يترسب النحاس الأحمر دون تفاعل","يذوب النحاس ويترسب الخارصين","يذوب العنصران تماماً دون أي راسب","لا يحدث أي تفاعل مطلقاً"],"correct":0,"maxScore":1,"id":158},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند إضافة حمض الهيدروكلوريك المخفف إلى سبيكة الحديد والكربون (سبيكة بينية)، ماذا يحدث؟","options":["يذوب الحديد مكوناً FeCl₂ ويتصاعد H₂ ويترسب الكربون الأسود دون ذوبان","يذوب الكربون ويترسب الحديد","لا يتفاعل أي منهما مع الحمض","يتكون راسب أحمر من الهيماتيت"],"correct":0,"maxScore":1,"id":159},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"عنصران (A) و (B) من السلسلة الانتقالية الأولى لهما نفس نصف القطر والشبكة البلورية والخواص الكيميائية (مثل الحديد والنيكل)، فما نوع السبيكة المتكونة عند صهرهما معاً؟","options":["سبيكة استبدالية","سبيكة بينية","سبيكة بينفلزية","مركب أيوني"],"correct":0,"maxScore":1,"id":160},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي العبارات التالية تصف السبائك البينفلزية (مثل Au₂Pb و Fe₃C) وصفاً دقيقاً؟","options":["تتكون باتحاد كيميائي بين عناصر لا تقع في مجموعة واحدة ولا تخضع صيغتها لقوانين التكافؤ المعروفة","تتكون دائماً بين عناصر من نفس المجموعة الرأسية في الجدول الدوري","تتكون بخلط فيزيائي دون أي اتحاد كيميائي","تخضع صيغتها دائماً لقوانين التكافؤ العادية"],"correct":0,"maxScore":1,"id":161},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند تحميص شائبة الفوسفور الموجودة في خام الحديد في الهواء، تتصاعد أبخرة مركب صيغته ..........","options":["P₂O₅ (خامس أكسيد الفوسفور)","PH₃","PCl₃","H₃PO₄"],"correct":0,"maxScore":1,"id":162},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي المراحل التالية تتضمن عمليات فيزيائية وكيميائية معاً قبل دخول الخام إلى أفران الاختزال؟","options":["مرحلة تجهيز خامات الحديد","مرحلة إنتاج الصلب فقط","مرحلة الاختزال في الفرن العالي فقط","مرحلة الترسيب الكهربي فقط"],"correct":0,"maxScore":1,"id":163},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"أكبر نسبة للحديد نظرياً من بين الخامات الطبيعية الأربعة توجد في خام ..........","options":["الماجنتيت (حتى 70%)","السيدريت (30 – 42%)","الليمونيت (20 – 60%)","البيريت"],"correct":0,"maxScore":1,"id":164},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا يُختزل الحديد في كل من الفرن العالي وفرن مدركس من خام الهيماتيت تحديداً؟","options":["لأن جميع الخامات الأخرى تتحول بالتسخين في الهواء (التحميص) إلى أكسيد الحديد الثلاثي (الهيماتيت) سهل الاختزال","لأن الهيماتيت هو الخام الوحيد الموجود في مصر","لأن الماجنتيت لا يمكن اختزاله نهائياً","لأن الهيماتيت لا يحتوي على الأكسجين"],"correct":0,"maxScore":1,"id":165},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"في فرن مدركس، يتفاعل 2 مول من الهيماتيت (Fe₂O₃) مع 3 مول من CO و 3 مول من H₂ لإنتاج .......... مول من الحديد.","options":["4 مول","2 مول","3 مول","6 مول"],"correct":0,"maxScore":1,"id":166},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا يُضاف الكربون أو عناصر أخرى (مثل المنجنيز أو الكروم أو الفاناديوم) في مرحلة إنتاج الصلب؟","options":["لأن الحديد النقي لين نسبياً وليس شديد الصلابة، وإضافة تلك العناصر تكسبه الخواص المطلوبة صناعياً","لتخفيض نسبة الحديد دون أي فائدة ميكانيكية","لتحويل الحديد مرة أخرى إلى خام هيماتيت","لمنع الحديد من التوصيل الكهربي تماماً"],"correct":0,"maxScore":1,"id":167},{"lesson":4,"lessonName":"الدرس الرابع: الحديد واستخلاصه والسبائك","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي أزواج السبائك التالية يتبع كلاهما نفس نوع السبائك (السبائك الاستبدالية)؟","options":["(الذهب والنحاس) و (الحديد والكروم)","(الحديد والكربون) و (السيمنتيت Fe₃C)","(الديورألومين) و (الحديد والنيكل)","(الذهب والرصاص Au₂Pb) و (الصلب الذي لا يصدأ)"],"correct":0,"maxScore":1,"id":168},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تسخين الحديد المسخن لدرجة الاحمرار (500°C) في الهواء أو الأكسجين يتكون ..........","options":["أكسيد الحديد المغناطيسي (Fe₃O₄)","أكسيد الحديد الثنائي (FeO)","أكسيد الحديد الثلاثي (Fe₂O₃)","هيدروكسيد الحديد الثلاثي"],"correct":0,"maxScore":1,"id":169},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند إمرار بخار الماء الساخن فوق حديد مسخن لدرجة الاحمرار (500°C) يتكون أكسيد الحديد المغناطيسي ويتصاعد غاز ..........","options":["الهيدروجين (H₂)","الأكسجين (O₂)","ثاني أكسيد الكبريت (SO₂)","أول أكسيد الكربون (CO)"],"correct":0,"maxScore":1,"id":170},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند إمرار غاز الكلور فوق حديد مسخن يتكون ..........","options":["كلوريد الحديد الثلاثي (FeCl₃)","كلوريد الحديد الثنائي (FeCl₂)","خليط من FeCl₂ و FeCl₃","أكسيد الحديد الثلاثي"],"correct":0,"maxScore":1,"id":171},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تسخين برادة الحديد مع مسحوق الكبريت يتكون ..........","options":["كبريتيد الحديد الثنائي (FeS)","كبريتيد الحديد الثلاثي (Fe₂S₃)","كبريتات الحديد الثنائي (FeSO₄)","ثاني أكسيد الكبريت (SO₂)"],"correct":0,"maxScore":1,"id":172},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تفاعل الحديد مع حمض الهيدروكلوريك المخفف (HCl) يتكون ..........","options":["FeCl₂ + H₂","FeCl₃ + H₂","FeCl₂ + H₂O","FeCl₃ + Cl₂"],"correct":0,"maxScore":1,"id":173},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تفاعل الحديد مع حمض الكبريتيك المخفف (H₂SO₄) يتكون ..........","options":["FeSO₄ + H₂","Fe₂(SO₄)₃ + H₂","FeSO₄ + SO₂ + H₂O","Fe₂(SO₄)₃ + SO₂ + H₂O"],"correct":0,"maxScore":1,"id":174},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"ما الحمض المركز الذي يسبب ظاهرة الخمول الكيميائي للحديد عند إضافته إليه؟","options":["حمض النيتريك المركز (HNO₃)","حمض الهيدروكلوريك المخفف (HCl)","حمض الكبريتيك المخفف (H₂SO₄)","حمض الكبريتيك المركز الساخن"],"correct":0,"maxScore":1,"id":175},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"يمكن إزالة طبقة الأكسيد المسببة لخمول الحديد الكيميائي عن طريق الحك أو باستخدام ..........","options":["حمض الهيدروكلوريك المخفف","الماء المقطر","حمض النيتريك المركز","محلول هيدروكسيد الأمونيوم"],"correct":0,"maxScore":1,"id":176},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تسخين أوكسالات الحديد الثنائي (COO)₂Fe بمعزل عن الهواء يتكون ..........","options":["FeO + CO + CO₂","Fe₂O₃ + CO + CO₂","Fe₃O₄ + CO₂","Fe + CO₂"],"correct":0,"maxScore":1,"id":177},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تسخين كبريتات الحديد الثنائي (FeSO₄) بشدة يتكون أكسيد الحديد الثلاثي ويتصاعد غازا ..........","options":["SO₂ و SO₃","CO و CO₂","H₂ و O₂","SO₂ و H₂"],"correct":0,"maxScore":1,"id":178},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تسخين هيدروكسيد الحديد الثلاثي Fe(OH)₃ عند درجة حرارة أعلى من 200°C يتكون ..........","options":["Fe₂O₃ + H₂O","FeO + H₂O","Fe₃O₄ + H₂O","Fe + O₂ + H₂O"],"correct":0,"maxScore":1,"id":179},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"يتكون راسب بني محمر من هيدروكسيد الحديد الثلاثي Fe(OH)₃ عند إضافة محلول قلوي (مثل NH₄OH) إلى محلول ..........","options":["كلوريد الحديد الثلاثي (FeCl₃)","كلوريد الحديد الثنائي (FeCl₂)","كبريتات الحديد الثنائي (FeSO₄)","أكسيد الحديد الثنائي (FeO)"],"correct":0,"maxScore":1,"id":180},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي أكاسيد الحديد التالية يتفاعل مع الأحماض المخففة مكوناً أملاح الحديد الثنائي وماء؟","options":["أكسيد الحديد الثنائي (FeO)","أكسيد الحديد الثلاثي (Fe₂O₃)","أكسيد الحديد المغناطيسي (Fe₃O₄)","جميع أكاسيد الحديد الثلاثة"],"correct":0,"maxScore":1,"id":181},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تفاعل أكسيد الحديد الثلاثي (Fe₂O₃) مع حمض الكبريتيك المركز الساخن يتكون ..........","options":["كبريتات الحديد الثلاثي وماء","كبريتات الحديد الثنائي وماء","خليط من كبريتات الحديد (II) و (III) وماء","كبريتات الحديد الثلاثي وغاز الهيدروجين"],"correct":0,"maxScore":1,"id":182},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند تفاعل أكسيد الحديد المغناطيسي (Fe₃O₄) مع حمض الكبريتيك المركز الساخن يتكون ..........","options":["خليط من أملاح الحديد (II) و (III) وماء","أملاح الحديد الثنائي وماء فقط","أملاح الحديد الثلاثي وماء فقط","أملاح الحديد الثنائي وغاز الهيدروجين"],"correct":0,"maxScore":1,"id":183},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"لا تذوب جميع أكاسيد الحديد في ..........","options":["الماء","الأحماض المركزة الساخنة","حمض الكبريتيك المركز الساخن","حمض الهيدروكلوريك المركز الساخن"],"correct":0,"maxScore":1,"id":184},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُستخدم أكسيد الحديد الثلاثي (Fe₂O₃) كلون أحمر في ..........","options":["الدهانات","شاشات الأشعة السينية","مستحضرات الوقاية من الشمس","العمود الجاف"],"correct":0,"maxScore":1,"id":185},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند اختزال أكسيد الحديد الثلاثي (Fe₂O₃) بأول أكسيد الكربون عند درجة حرارة (230 – 300°C) يتكون ..........","options":["Fe₃O₄","FeO","Fe","FeCO₃"],"correct":0,"maxScore":1,"id":186},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"عند اختزال أكسيد الحديد الثلاثي أو المغناطيسي بالهيدروجين عند درجة حرارة (400 – 700°C) يتكون ..........","options":["FeO","Fe₃O₄","Fe","Fe(OH)₃"],"correct":0,"maxScore":1,"id":187},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"يتأكسد كل من (FeO) و (Fe₃O₄) بسهولة عند التسخين في الهواء الجوي ليتحول كلاهما إلى ..........","options":["Fe₂O₃","Fe","FeSO₄","Fe(OH)₃"],"correct":0,"maxScore":1,"id":188},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"medium","type":"mcq","isTrueFalse":false,"text":"الغاز الناتج مع أملاح الحديد عند تفاعل الحديد مع حمض الكبريتيك المركز الساخن وله رائحة نفاذة ويخضّر ورقة مبللة بثاني كرومات البوتاسيوم المحمضة هو ..........","options":["ثاني أكسيد الكبريت (SO₂)","الهيدروجين (H₂)","ثاني أكسيد الكربون (CO₂)","ثالث أكسيد الكبريت (SO₃)"],"correct":0,"maxScore":1,"id":189},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا ينتج كلوريد الحديد الثلاثي (FeCl₃) عند تفاعل الحديد مع غاز الكلور، بينما ينتج كلوريد الحديد الثنائي (FeCl₂) عند تفاعل الحديد مع حمض HCl المخفف؟","options":["لأن غاز الكلور عامل مؤكسد قوي يؤكسد FeCl₂ إلى FeCl₃، بينما غاز H₂ الناتج مع HCl عامل مختزل يمنع أكسدة FeCl₂","لأن غاز الكلور عامل مختزل قوي بينما الهيدروجين عامل مؤكسد","لأن حمض HCl لا يتفاعل مع الحديد إلا عند 500°C","لأن FeCl₃ لا يذوب في الأحماض المخففة"],"correct":0,"maxScore":1,"id":190},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند تسخين أوكسالات الحديد الثنائي (COO)₂Fe في الهواء (وليس بمعزل عن الهواء)، فإن الناتج الصلب النهائي يكون ..........","options":["أكسيد الحديد الثلاثي (Fe₂O₃) لأن FeO الناتج يتأكسد فوراً في الهواء","أكسيد الحديد الثنائي (FeO) دون أي تغير","الحديد النقي (Fe)","أكسيد الحديد المغناطيسي (Fe₃O₄)"],"correct":0,"maxScore":1,"id":191},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما التفاعل الذي يثبت عملياً أن أكسيد الحديد المغناطيسي (Fe₃O₄) هو أكسيد مختلط يتكون من (FeO·Fe₂O₃)؟","options":["تفاعله مع الأحماض المركزة الساخنة معطياً خليطاً من أملاح الحديد (II) وأملاح الحديد (III) وماء","تفاعله مع الأحماض المخففة معطياً أملاح الحديد الثنائي فقط","ذوبانه السريع في الماء البارد","أكسدته في الهواء ليعطي FeO"],"correct":0,"maxScore":1,"id":192},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"كيف يمكنك التمييز عملياً باستخدام كاشف واحد بين أكسيد الحديد الثنائي (FeO) وأكسيد الحديد المغناطيسي (Fe₃O₄) وكلاهما مسحوق أسود؟","options":["بإضافة حمض هيدروكلوريك (أو كبريتيك) مخفف: يتفاعل FeO ويذوب، بينما لا يتفاعل Fe₃O₄ مع الحمض المخفف","بإضافة الماء المقطر لكل منهما","بتعريضهما للهواء البارد","بإضافة محلول هيدروكسيد الصوديوم مباشرة"],"correct":0,"maxScore":1,"id":193},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"للحصول على كلوريد الحديد الثنائي (FeCl₂) من كلوريد الحديد الثلاثي (FeCl₃)، فإن الترتيب الصحيح للخطوات هو ..........","options":["إضافة قلوي (NH₄OH) ← تسخين > 200°C ← اختزال عند 400–700°C ← تفاعل مع HCl مخفف","تسخين مباشر ← إضافة HCl مركز ← أكسدة في الهواء","إضافة حمض كبريتيك مركز ← تسخين ← إضافة ماء","تفاعل مباشر مع غاز الكلور ← إضافة ماء"],"correct":0,"maxScore":1,"id":194},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"للحصول على أكسيد الحديد المغناطيسي (Fe₃O₄) من كبريتات الحديد الثنائي (FeSO₄)، نقوم بـ ..........","options":["التسخين الشديد (الانحلال الحراري ليعطي Fe₂O₃) ثم الاختزال بغاز CO عند 230 – 300°C","التفاعل مع حمض HCl المخفف ثم الأكسدة","إضافة NH₄OH ثم التسخين عند 100°C","الاختزال المباشر عند 500°C ثم الأكسدة في الهواء"],"correct":0,"maxScore":1,"id":195},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند تفاعل الحديد مع حمض الكبريتيك المركز الساخن، يتصاعد غاز (SO₂) وتنتج أملاح للحديد عدد تأكسد الحديد فيها هو ..........","options":["+2 و +3 معاً (خليط من FeSO₄ و Fe₂(SO₄)₃)","+2 فقط (FeSO₄)","+3 فقط (Fe₂(SO₄)₃)","+6 فقط"],"correct":0,"maxScore":1,"id":196},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"في التفاعل: 2FeSO₄ →(Δ) Fe₂O₃ + SO₂ + SO₃، ما الغاز الذي نتج نتيجة عملية اختزال داخلية لأحد أيونات الكبريتات (أكسدة واختزال ذاتي)؟","options":["غاز SO₂ (حيث اختُزل الكبريت من +6 إلى +4 بينما تأكسد الحديد من +2 إلى +3)","غاز SO₃ فقط","غاز O₂","غاز H₂S"],"correct":0,"maxScore":1,"id":197},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"لماذا ينتج كبريتيد الحديد الثنائي (FeS) وليس (Fe₂S₃) عند تسخين الحديد مع الكبريت؟","options":["لأن الكبريت عامل مؤكسد ضعيف (أضعف من الكلور) فلا يستطيع أكسدة الحديد الثنائي إلى ثلاثي","لأن الحديد لا يكون حالة التأكسد +3 مع اللافلزات","لأن Fe₂S₃ غاز يتطاير فوراً","لأن الكبريت عامل مختزل أقوى من الهيدروجين"],"correct":0,"maxScore":1,"id":198},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي المعادلات التالية يعتمد فيها ناتج اختزال أكسيد الحديد الثلاثي على درجة الحرارة بحيث يعطي حديداً نقياً؟","options":["الاختزال بغاز CO أو H₂ عند درجة حرارة أعلى من 700°C","الاختزال عند درجة حرارة 230 – 300°C","الاختزال عند درجة حرارة 400 – 700°C","التسخين الشديد في الهواء عند 500°C"],"correct":0,"maxScore":1,"id":199},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"للحصول على كبريتات الحديد الثلاثي Fe₂(SO₄)₃ من أوكسالات الحديد الثنائي (COO)₂Fe، ما الخطوات الصحيحة؟","options":["التسخين في الهواء (لتكوين Fe₂O₃) ثم التفاعل مع حمض H₂SO₄ المركز الساخن","التسخين بمعزل عن الهواء ثم التفاعل مع H₂SO₄ المخفف","إضافة H₂SO₄ المخفف مباشرة ثم التسخين","التسخين بمعزل عن الهواء ثم الاختزال عند 500°C"],"correct":0,"maxScore":1,"id":200},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند وضع قطعة حديد في حمض النيتريك المركز ثم نقلها بعد غسلها إلى حمض الهيدروكلوريك المخفف، فإنها ..........","options":["تتفاعل مع حمض HCl المخفف لأن الحمض يزيل طبقة الأكسيد الرقيقة المسببة للخمول ثم يتفاعل مع الحديد","لا تتفاعل أبداً مع أي حمض بعد ذلك","تتحول فوراً إلى هيدروكسيد الحديد الثلاثي","تذوب في الماء المقطر فقط"],"correct":0,"maxScore":1,"id":201},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"كم عدد مولات الماء الناتجة عند تفاعل 1 مول من أكسيد الحديد المغناطيسي (Fe₃O₄) تماماً مع حمض الكبريتيك المركز الساخن؟","options":["4 مول (Fe₃O₄ + 4H₂SO₄ → FeSO₄ + Fe₂(SO₄)₃ + 4H₂O)","3 مول","2 مول","8 مول"],"correct":0,"maxScore":1,"id":202},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند إمرار غاز أول أكسيد الكربون على مسحوق الهيماتيت الساخن عند 500°C ثم إضافة حمض الكبريتيك المخفف إلى الناتج الصلب، يتكون ..........","options":["محلول كبريتات الحديد الثنائي (FeSO₄) وماء","محلول كبريتات الحديد الثلاثي وماء","خليط من كبريتات الحديد (II) و (III)","لا يحدث تفاعل مع الحمض المخفف"],"correct":0,"maxScore":1,"id":203},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند تسخين الحديد في الهواء لدرجة 500°C يتكون مركب (A)، وعند استمرار تسخين المركب (A) في الهواء (الأكسدة) يتكون المركب (B)، فإن (A) و (B) هما على الترتيب ..........","options":["Fe₃O₄ ثم Fe₂O₃","FeO ثم Fe₃O₄","Fe₂O₃ ثم Fe₃O₄","FeO ثم Fe"],"correct":0,"maxScore":1,"id":204},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"للحصول على هيدروكسيد الحديد الثلاثي Fe(OH)₃ من الحديد، يمكن اتباع المسار المختصر التالي ..........","options":["تفاعل الحديد مع غاز الكلور بالتسخين (لتكوين FeCl₃) ثم إضافة محلول NH₄OH أو NaOH","تفاعل الحديد مع HCl المخفف ثم إضافة NH₄OH مباشرة","تسخين الحديد مع الكبريت ثم إضافة الماء","تسخين الحديد مع بخار الماء ثم إضافة HCl المخفف"],"correct":0,"maxScore":1,"id":205},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"ما عدد الإلكترونات المفردة في أيون الحديد الناتج من تسخين كبريتات الحديد الثنائي (FeSO₄) بشدة؟","options":["5 إلكترونات مفردة (لأن الناتج Fe₂O₃ وفيه Fe³⁺: 3d⁵)","4 إلكترونات مفردة (لأن الناتج FeO وفيه Fe²⁺: 3d⁶)","6 إلكترونات مفردة","صفر"],"correct":0,"maxScore":1,"id":206},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"أثناء التسخين الشديد لأوكسالات الحديد الثنائي بمعزل عن الهواء، ما الغاز الذي يمنع أكسدة (FeO) الناتج؟","options":["أول أكسيد الكربون (CO) لأنه غاز مختزل","ثاني أكسيد الكربون (CO₂)","ثاني أكسيد الكبريت (SO₂)","الأكسجين (O₂)"],"correct":0,"maxScore":1,"id":207},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي الأزواج التالية ينتج عن تفاعلها غاز يشتعل بفرقعة (غاز الهيدروجين H₂)؟","options":["(الحديد + بخار الماء عند 500°C) و (الحديد + حمض HCl المخفف)","(أكسيد الحديد الثنائي + HCl مخفف) و (الحديد + H₂SO₄ مركز)","(Fe₂O₃ + H₂SO₄ مركز) و (Fe₃O₄ + HCl مركز)","(الحديد + غاز الكلور) و (الحديد + حمض HNO₃ مركز)"],"correct":0,"maxScore":1,"id":208},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند اختزال مول واحد من (Fe₂O₃) عند 250°C ثم تفاعل الناتج مع حمض الهيدروكلوريك المركز الساخن، فإن المحلول الناتج يحتوي على ..........","options":["أيونات Fe²⁺ وأيونات Fe³⁺ معاً","أيونات Fe²⁺ فقط","أيونات Fe³⁺ فقط","راسب أحمر من الهيماتيت"],"correct":0,"maxScore":1,"id":209},{"lesson":5,"lessonName":"الدرس الخامس: خواص الحديد وأكاسيده وتفاعلاته","level":"hots","type":"mcq","isTrueFalse":false,"text":"عند إضافة حمض الكبريتيك المخفف إلى خليط صلب من (FeO) و (Fe₂O₃) ثم ترشيح المخلوط، فإن المادة المتبقية على ورقة الترشيح هي .......... والمحلول الراشح يحتوي على ..........","options":["أكسيد الحديد الثلاثي (Fe₂O₃) — كبريتات الحديد الثنائي (FeSO₄)","أكسيد الحديد الثنائي (FeO) — كبريتات الحديد الثلاثي","لا يتبقى أي راسب على ورقة الترشيح","يتبقى كلا الأكسيدين دون تفاعل"],"correct":0,"maxScore":1,"id":210}];
+
+    var isTeacherPreview = false;
+    var liveCatalog = {
+      examId: EXAM_META.examId,
+      durationMinutes: EXAM_META.defaultDurationMinutes,
+      timerMode: "total",
+      questionTimeSeconds: 90,
+      defaultMaxAttempts: EXAM_META.defaultMaxAttempts,
+      isClosed: false,
+      showReviewToStudents: false,
+      scheduleStart: "",
+      scheduleEnd: "",
+      mcqLimit: 0,
+      essayLimit: 0,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      avoidRepeatQuestions: true,
+      balancedByLesson: true
+    };
+    var liveBranding = {};
+    var activeQuestions = [];
+    var currentIdx = 0;
+
+    (function () {
+      "use strict";
+
+      var CFG = window.FAYROZ_EXAM_CONFIG || {};
+      var COLS = CFG.collections || {
+        settings: "fayroz_exam_settings",
+        catalog: "fayroz_exams_catalog",
+        submissions: "fayroz_exam_submissions"
+      };
+
+      var db = null;
+      var answers = {};
+      var examRunning = false;
+      var examFinished = false;
+      var startedAtMs = 0;
+      var remainingSeconds = 45 * 60;
+      var qRemainingSeconds = 90;
+      var timerInterval = null;
+      var currentStudent = { name: "", phone: "", key: "", group: "" };
+      var existingSubDoc = null;
+      var lastResultObj = null;
+
+      var AR_LETTERS = ["أ", "ب", "جـ", "د", "هـ"];
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, function (c) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+        });
+      }
+
+      function normKey(raw) {
+        var ar = "٠١٢٣٤٥٦٧٨٩";
+        return String(raw || "").trim()
+          .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+          .replace(/[\s\-_\/\\.#$[\]]+/g, "")
+          .toUpperCase();
+      }
+
+      function shuffleArr(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function getGradeText(pct) {
+        if (pct >= 90) return "🏆 عبقري كيمياء (امتياز)";
+        if (pct >= 80) return "🌟 ممتاز جداً";
+        if (pct >= 70) return "👍 جيد جداً";
+        if (pct >= 60) return "📘 جيد";
+        return "💪 يحتاج لمراجعة الأفكار العليا";
+      }
+
+      function fmtMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+      }
+
+      function fmtDurationArabic(sec) {
+        var s = Math.max(1, Math.round(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m === 0) return r + " ثانية";
+        if (r === 0) return m + " دقيقة";
+        return m + " دقيقة و " + r + " ثانية";
+      }
+
+      function getStateStorageKey() { return "fayroz_exam_state_" + EXAM_META.examId; }
+      function getSeenStorageKey()  { return "fayroz_seen_qids_" + EXAM_META.examId; }
+
+      function resolveBrand() {
+        return (liveBranding.brandName && liveBranding.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء";
+      }
+      function resolveTeacher() {
+        return (liveBranding.teacherName && liveBranding.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي";
+      }
+      function resolvePhone() {
+        return (liveBranding.teacherPhone && liveBranding.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884";
+      }
+      function resolveWaNum() {
+        var p = resolvePhone().replace(/\D+/g, "");
+        if (/^01\d{9}$/.test(p)) p = "2" + p;
+        return p || String(CFG.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      }
+
+      function getTargetTotalCount() {
+        var bankLen = RAW_QUESTIONS.length;
+        var limit = Number(liveCatalog.mcqLimit) || 0;
+        return limit > 0 ? Math.min(limit, bankLen) : Math.min(EXAM_META.drawTotalQuestions, bankLen);
+      }
+
+      function applyIdentityUI() {
+        document.getElementById("heroBrandEl").textContent = resolveBrand();
+        document.getElementById("heroTeacherEl").innerHTML =
+          '<span>' + esc(resolveTeacher()) + '</span><span>•</span><span dir="ltr">' + esc(resolvePhone()) + '</span>';
+        var avWrap = document.getElementById("heroAvatarWrap");
+        if (liveBranding.teacherAvatar) {
+          avWrap.innerHTML = '<img src="' + esc(liveBranding.teacherAvatar) + '" alt="الأستاذ" />';
+        } else {
+          avWrap.textContent = "👨‍🏫";
+        }
+        var banWrap = document.getElementById("occasionBannerWrap");
+        var banImg = document.getElementById("occasionBannerImg");
+        if (liveBranding.showGreeting === true && liveBranding.occasionBanner) {
+          banImg.src = liveBranding.occasionBanner;
+          banWrap.classList.remove("hidden");
+        } else {
+          banWrap.classList.add("hidden");
+        }
+      }
+
+      window.refreshStartMetaDisplay = function refreshStartMetaDisplay() {
+        var totalCnt = getTargetTotalCount();
+        var mcEl = document.getElementById("metaCount");
+        if (mcEl) {
+          var customText = liveCatalog.uiOverrides && liveCatalog.uiOverrides.customMetaCountText;
+          if (!customText) mcEl.textContent = totalCnt + " سؤالاً";
+        }
+        var mtEl = document.getElementById("metaTime");
+        if (mtEl) {
+          var customTime = liveCatalog.uiOverrides && liveCatalog.uiOverrides.customMetaTimeText;
+          if (!customTime) {
+            if (liveCatalog.timerMode === "per_question") {
+              var qs = Number(liveCatalog.questionTimeSeconds) || 90;
+              mtEl.textContent = qs % 60 === 0 ? ((qs / 60) + " دقيقة/سؤال") : (qs + " ثانية/سؤال");
+            } else {
+              mtEl.textContent = (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) + " دقيقة";
+            }
+          }
+        }
+      };
+
+      // Guard #metaCount against exam-config.js overwriting it with RAW_QUESTIONS.length
+      (function guardMetaCountAgainstBankLeak() {
+        var mcEl = document.getElementById("metaCount");
+        if (!mcEl || typeof MutationObserver === "undefined") return;
+        var fixing = false;
+        var obs = new MutationObserver(function () {
+          if (fixing) return;
+          var txt = (mcEl.textContent || "").trim();
+          var bankLen = RAW_QUESTIONS.length;
+          if (bankLen > EXAM_META.drawTotalQuestions && (txt === (bankLen + " سؤالاً") || /\b210\b/.test(txt))) {
+            fixing = true;
+            mcEl.textContent = getTargetTotalCount() + " سؤالاً";
+            setTimeout(function () { fixing = false; }, 10);
+          }
+        });
+        obs.observe(mcEl, { childList: true, characterData: true, subtree: true });
+      })();
+
+      function showStartErr(msg) {
+        var el = document.getElementById("startError");
+        if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      function checkClosedOrScheduledUI() {
+        if (isTeacherPreview) return false;
+        var now = Date.now();
+        var closedReason = "";
+        var closedTitle = "الاختبار مغلق حالياً";
+        var closedIcon = "🔒";
+
+        if (liveCatalog.isClosed === true) {
+          closedReason = "قام المعلم بإغلاق هذا الاختبار حالياً. تواصل مع الأستاذ لمعرفة موعد إعادة الفتح.";
+        } else if (liveCatalog.scheduleStart && !isNaN(Date.parse(liveCatalog.scheduleStart)) && now < Date.parse(liveCatalog.scheduleStart)) {
+          closedIcon = "⏰";
+          closedTitle = "لم يبدأ موعد الاختبار بعد";
+          closedReason = "سيُفتح الاختبار تلقائياً في: " + new Date(Date.parse(liveCatalog.scheduleStart)).toLocaleString("ar-EG");
+        } else if (liveCatalog.scheduleEnd && !isNaN(Date.parse(liveCatalog.scheduleEnd)) && now > Date.parse(liveCatalog.scheduleEnd)) {
+          closedIcon = "⏱️";
+          closedTitle = "انتهى موعد الاختبار";
+          closedReason = "انتهت الفترة المحددة لأداء هذا الاختبار. تواصل مع الأستاذ إن كان لديك عذر.";
+        }
+
+        if (closedReason && !examRunning && !examFinished) {
+          document.getElementById("closedIcon").textContent = closedIcon;
+          document.getElementById("closedTitle").textContent = closedTitle;
+          document.getElementById("closedDesc").textContent = closedReason;
+          document.getElementById("closedWaBtn").href = "https://wa.me/" + resolveWaNum() + "?text=" + encodeURIComponent("السلام عليكم يا أستاذ، أستفسر عن موعد فتح اختبار: " + EXAM_META.examTitle);
+          document.getElementById("startScreen").classList.add("hidden");
+          document.getElementById("closedScreen").classList.remove("hidden");
+          return true;
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // STRATIFIED 30-QUESTION DRAWER WITH STRICT ALTERNATION:
+      // [متوسط, أفكار عليا, متوسط, أفكار عليا, ...]
+      // Balanced across all 5 lessons (3 Medium + 3 HOTS per lesson = 30)
+      // =========================================================================
+      function cloneAndShuffleOptions(q) {
+        var copy = {
+          id: q.id,
+          type: q.type || "mcq",
+          level: q.level === "hots" ? "hots" : "medium",
+          lesson: Number(q.lesson) || 1,
+          lessonName: q.lessonName || ("الدرس " + (q.lesson || 1)),
+          text: q.text || q.q || "",
+          options: Array.isArray(q.options) ? q.options.slice() : [],
+          correct: Number(q.correct) || 0,
+          maxScore: Number(q.maxScore) || 1
+        };
+        if (copy.options.length >= 3) {
+          var pairs = copy.options.map(function (txt, idx) {
+            return { txt: txt, ok: idx === copy.correct };
+          });
+          pairs = shuffleArr(pairs);
+          copy.options = pairs.map(function (p) { return p.txt; });
+          copy.correct = pairs.findIndex(function (p) { return p.ok; });
+          if (copy.correct < 0) copy.correct = 0;
+        }
+        return copy;
+      }
+
+      function drawAlternatingExamQuestions() {
+        var pool = Array.isArray(RAW_QUESTIONS) ? RAW_QUESTIONS.slice() : [];
+        var seenSet = {};
+        var prevSeen = [];
+        try {
+          var rawSeen = JSON.parse(localStorage.getItem(getSeenStorageKey()) || "[]");
+          if (Array.isArray(rawSeen)) {
+            prevSeen = rawSeen.map(String);
+            prevSeen.forEach(function (id) { seenSet[id] = true; });
+          }
+        } catch (e) {}
+
+        var avoidRepeat = (liveCatalog.avoidRepeatQuestions !== false);
+        function pickFromList(list, count) {
+          if (count <= 0 || !list.length) return [];
+          var priority = [], unseen = [], seen = [];
+          list.forEach(function (q) {
+            if (q.__fzAdded || q.__fzEdited) priority.push(q);
+            else if (avoidRepeat && seenSet[String(q.id)]) seen.push(q);
+            else unseen.push(q);
+          });
+          var ordered = shuffleArr(priority).concat(shuffleArr(unseen)).concat(shuffleArr(seen));
+          return ordered.slice(0, count);
+        }
+
+        var targetTotal = getTargetTotalCount();
+        var targetMed = Math.ceil(targetTotal / 2);
+        var targetHots = targetTotal - targetMed;
+
+        var allMed  = pool.filter(function (q) { return q.level !== "hots"; });
+        var allHots = pool.filter(function (q) { return q.level === "hots"; });
+
+        var lessons = [];
+        var lsSet = {};
+        pool.forEach(function (q) {
+          var l = Number(q.lesson) || 1;
+          if (!lsSet[l]) { lsSet[l] = true; lessons.push(l); }
+        });
+        lessons.sort(function (a, b) { return a - b; });
+
+        var drawnMed = [];
+        var drawnHots = [];
+        var usedIds = {};
+
+        function addPicked(arr, targetArr) {
+          arr.forEach(function (q) {
+            if (!usedIds[String(q.id)]) {
+              usedIds[String(q.id)] = true;
+              targetArr.push(q);
+            }
+          });
+        }
+
+        if (lessons.length >= 2) {
+          var perLsMed  = Math.floor(targetMed / lessons.length);
+          var perLsHots = Math.floor(targetHots / lessons.length);
+          lessons.forEach(function (l) {
+            var lMeds  = allMed.filter(function (q) { return (Number(q.lesson) || 1) === l; });
+            var lHots  = allHots.filter(function (q) { return (Number(q.lesson) || 1) === l; });
+            addPicked(pickFromList(lMeds, perLsMed), drawnMed);
+            addPicked(pickFromList(lHots, perLsHots), drawnHots);
+          });
+        }
+
+        if (drawnMed.length < targetMed) {
+          var remMed = allMed.filter(function (q) { return !usedIds[String(q.id)]; });
+          addPicked(pickFromList(remMed, targetMed - drawnMed.length), drawnMed);
+        }
+        if (drawnHots.length < targetHots) {
+          var remHots = allHots.filter(function (q) { return !usedIds[String(q.id)]; });
+          addPicked(pickFromList(remHots, targetHots - drawnHots.length), drawnHots);
+        }
+
+        // Shuffle each tier independently, then strictly interleave: Medium, HOTS, Medium, HOTS...
+        drawnMed  = shuffleArr(drawnMed);
+        drawnHots = shuffleArr(drawnHots);
+
+        var interleaved = [];
+        var maxLen = Math.max(drawnMed.length, drawnHots.length);
+        for (var i = 0; i < maxLen; i++) {
+          if (i < drawnMed.length)  interleaved.push(drawnMed[i]);
+          if (i < drawnHots.length) interleaved.push(drawnHots[i]);
+        }
+
+        var finalQs = interleaved.map(cloneAndShuffleOptions);
+
+        if (avoidRepeat) {
+          try {
+            var newIds = finalQs.map(function (q) { return String(q.id); });
+            var merged = prevSeen.concat(newIds);
+            if (merged.length >= pool.length) merged = newIds;
+            localStorage.setItem(getSeenStorageKey(), JSON.stringify(merged));
+          } catch (e) {}
+        }
+
+        return finalQs;
+      }
+
+      // =========================================================================
+      // EXAM UI RENDERING & TIMERS
+      // =========================================================================
+      function getAnsweredCount() {
+        var c = 0;
+        activeQuestions.forEach(function (q) { if (answers[q.id] !== undefined) c++; });
+        return c;
+      }
+
+      function computePartialScore() {
+        var sc = 0;
+        activeQuestions.forEach(function (q) {
+          if (answers[q.id] !== undefined && Number(answers[q.id]) === Number(q.correct)) {
+            sc += (Number(q.maxScore) || 1);
+          }
+        });
+        return sc;
+      }
+
+      function persistLocalExamState() {
+        if (!examRunning || isTeacherPreview) return;
+        try {
+          localStorage.setItem(getStateStorageKey(), JSON.stringify({
+            student: currentStudent,
+            startedAtMs: startedAtMs,
+            remainingSeconds: remainingSeconds,
+            currentIdx: currentIdx,
+            answers: answers,
+            questions: activeQuestions
+          }));
+        } catch (e) {}
+      }
+
+      function renderQuestionMap() {
+        var grid = document.getElementById("qMapGrid");
+        if (!grid) return;
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        document.getElementById("qMapWrap").classList.toggle("hidden", isPerQ);
+        if (isPerQ) return;
+
+        var html = "";
+        for (var i = 0; i < activeQuestions.length; i++) {
+          var q = activeQuestions[i];
+          var cls = "qmap-dot" + (i === currentIdx ? " current" : (answers[q.id] !== undefined ? " answered" : ""));
+          html += '<button type="button" class="' + cls + '" data-qidx="' + i + '">' + (i + 1) + '</button>';
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderCurrentQuestion() {
+        if (!activeQuestions.length) return;
+        if (currentIdx < 0) currentIdx = 0;
+        if (currentIdx >= activeQuestions.length) currentIdx = activeQuestions.length - 1;
+
+        var q = activeQuestions[currentIdx];
+        var total = activeQuestions.length;
+        var ansCnt = getAnsweredCount();
+
+        document.getElementById("qCounter").textContent = "السؤال " + (currentIdx + 1) + " من " + total;
+        document.getElementById("answeredBadge").textContent = "تم حل: " + ansCnt + " / " + total;
+        document.getElementById("progressFill").style.width = Math.round(((currentIdx + 1) / total) * 100) + "%";
+
+        document.getElementById("qLessonTag").textContent = q.lessonName || ("الدرس " + q.lesson);
+        var lvlTag = document.getElementById("qLevelTag");
+        if (q.level === "hots") {
+          lvlTag.textContent = "🔥 أفكار عليا";
+          lvlTag.className = "level-tag hots";
+        } else {
+          lvlTag.textContent = "📘 مستوى متوسط";
+          lvlTag.className = "level-tag med";
+        }
+
+        document.getElementById("questionText").textContent = (currentIdx + 1) + ") " + q.text;
+
+        var optsBox = document.getElementById("optionsContainer");
+        optsBox.innerHTML = "";
+        q.options.forEach(function (optTxt, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn" + (answers[q.id] === idx ? " selected" : "");
+          var badge = AR_LETTERS[idx] || String(idx + 1);
+          btn.innerHTML = '<span class="opt-letter">' + esc(badge) + '</span><span>' + esc(optTxt) + '</span>';
+          btn.addEventListener("click", function () {
+            answers[q.id] = idx;
+            persistLocalExamState();
+            renderCurrentQuestion();
+            syncLiveProgressToCloud();
+          });
+          optsBox.appendChild(btn);
+        });
+
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        var prevBtn = document.getElementById("prevBtn");
+        var nextBtn = document.getElementById("nextBtn");
+        var submitBtn = document.getElementById("submitBtn");
+
+        prevBtn.disabled = (currentIdx === 0) || isPerQ;
+        prevBtn.classList.toggle("hidden", isPerQ);
+        nextBtn.classList.toggle("full-span", isPerQ);
+        submitBtn.classList.toggle("full-span", isPerQ);
+
+        if (currentIdx === total - 1) {
+          nextBtn.classList.add("hidden");
+          submitBtn.classList.remove("hidden");
+        } else {
+          nextBtn.classList.remove("hidden");
+          submitBtn.classList.add("hidden");
+        }
+
+        renderQuestionMap();
+      }
+
+      var lastCloudSyncTs = 0;
+      function syncLiveProgressToCloud(force) {
+        if (!db || isTeacherPreview || !currentStudent.key || !examRunning) return;
+        var now = Date.now();
+        if (!force && (now - lastCloudSyncTs) < 6000) return;
+        lastCloudSyncTs = now;
+        var docId = EXAM_META.examId + "__" + currentStudent.key;
+        db.collection(COLS.submissions).doc(docId).set({
+          answeredCount: getAnsweredCount(),
+          partialScore: computePartialScore(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function () {});
+      }
+
+      function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        var timerEl = document.getElementById("timerDisplay");
+
+        if (isPerQ) {
+          qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 90);
+        }
+
+        function updateDisplay() {
+          var sec = isPerQ ? qRemainingSeconds : remainingSeconds;
+          timerEl.textContent = "⏱️ " + fmtMMSS(sec);
+          timerEl.classList.toggle("urgent", sec <= (isPerQ ? 10 : 120));
+        }
+        updateDisplay();
+
+        timerInterval = setInterval(function () {
+          if (!examRunning || examFinished) {
+            clearInterval(timerInterval);
+            return;
+          }
+          if (isPerQ) {
+            qRemainingSeconds--;
+            updateDisplay();
+            if (qRemainingSeconds <= 0) {
+              if (currentIdx < activeQuestions.length - 1) {
+                currentIdx++;
+                qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 90);
+                renderCurrentQuestion();
+                updateDisplay();
+              } else {
+                finishExam("انتهاء وقت السؤال الأخير");
+              }
+            }
+          } else {
+            remainingSeconds--;
+            updateDisplay();
+            if (remainingSeconds % 15 === 0) persistLocalExamState();
+            if (remainingSeconds <= 0) {
+              finishExam("انتهاء الوقت المحدد للاختبار");
+            }
+          }
+        }, 1000);
+      }
+
+      // =========================================================================
+      // FINISH EXAM, SCORE, FIRESTORE SAVE, REVIEW & HD CERTIFICATE
+      // =========================================================================
+      function finishExam(reason) {
+        if (examFinished) return;
+        examRunning = false;
+        examFinished = true;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        document.getElementById("confirmSubmitModal").classList.add("hidden");
+
+        var finishedAtMs = Date.now();
+        var spentSec = startedAtMs ? Math.max(1, Math.round((finishedAtMs - startedAtMs) / 1000)) : 1;
+        var timeSpentStr = fmtDurationArabic(spentSec);
+        var dateStr = new Date(finishedAtMs).toLocaleString("ar-EG", {
+          year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+        });
+
+        var score = 0, total = 0, wrongIds = [], reviewItems = [], lsMap = {};
+
+        activeQuestions.forEach(function (q) {
+          var mx = Number(q.maxScore) || 1;
+          total += mx;
+          var chosenIdx = answers[q.id];
+          var isCorr = (chosenIdx !== undefined && Number(chosenIdx) === Number(q.correct));
+          if (isCorr) score += mx;
+          else wrongIds.push(q.id);
+
+          var lsId = Number(q.lesson) || 1;
+          if (!lsMap[lsId]) lsMap[lsId] = { id: lsId, name: q.lessonName || ("الدرس " + lsId), got: 0, max: 0 };
+          lsMap[lsId].max += mx;
+          if (isCorr) lsMap[lsId].got += mx;
+
+          reviewItems.push({
+            id: q.id,
+            type: "mcq",
+            level: q.level || "medium",
+            lessonName: q.lessonName || "",
+            text: q.text,
+            userAnswer: (chosenIdx !== undefined && q.options[chosenIdx] !== undefined) ? q.options[chosenIdx] : "لم يُجب",
+            correctAnswer: q.options[q.correct] || "",
+            score: isCorr ? mx : 0,
+            maxScore: mx,
+            isCorrect: isCorr
+          });
+        });
+
+        var pct = total > 0 ? Math.round((score / total) * 100) : 0;
+        var gradeTxt = getGradeText(pct);
+        var breakdownArr = Object.keys(lsMap).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return lsMap[k]; });
+
+        lastResultObj = {
+          score: score, total: total, percentage: pct, grade: gradeTxt,
+          timeSpent: timeSpentStr, dateStr: dateStr, reason: reason || "إتمام الاختبار",
+          breakdown: breakdownArr, reviewItems: reviewItems
+        };
+
+        try { localStorage.removeItem(getStateStorageKey()); } catch (e) {}
+
+        var prevHist = (existingSubDoc && Array.isArray(existingSubDoc.attemptsHistory)) ? existingSubDoc.attemptsHistory.slice() : [];
+        var attemptNum = prevHist.length + 1;
+        prevHist.push({
+          attemptNumber: attemptNum, score: score, total: total, percentage: pct,
+          grade: gradeTxt, timeSpent: timeSpentStr, reason: reason || "إتمام الاختبار",
+          dateStr: dateStr, finishedAtMs: finishedAtMs
+        });
+        var effMax = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc && existingSubDoc.maxAttempts) || 1, 1);
+        var cleanTitle = liveCatalog.examTitle || EXAM_META.examTitle;
+
+        if (db && !isTeacherPreview && currentStudent.key) {
+          var docId = EXAM_META.examId + "__" + currentStudent.key;
+          db.collection(COLS.submissions).doc(docId).set({
+            examId: EXAM_META.examId,
+            stageId: EXAM_META.stageId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: cleanTitle,
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: window.location.href.split("?")[0].split("#")[0],
+            studentName: currentStudent.name,
+            studentPhone: currentStudent.phone,
+            studentKey: currentStudent.key,
+            studentGroup: currentStudent.group,
+            status: "completed",
+            score: score,
+            total: total,
+            percentage: pct,
+            grade: gradeTxt,
+            partialScore: score,
+            answeredCount: getAnsweredCount(),
+            timeSpent: timeSpentStr,
+            dateStr: dateStr,
+            reason: reason || "إتمام الاختبار",
+            startedAtMs: startedAtMs,
+            finishedAtMs: finishedAtMs,
+            attemptsUsed: attemptNum,
+            maxAttempts: effMax,
+            attemptsHistory: prevHist,
+            lessonsBreakdown: breakdownArr,
+            reviewItems: reviewItems,
+            wrongQuestionIds: wrongIds,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        document.getElementById("resStudentName").textContent = currentStudent.name + (currentStudent.group ? (" — " + currentStudent.group) : "");
+        document.getElementById("finalScore").textContent = score + " / " + total;
+        document.getElementById("finalPct").textContent = pct + "%";
+        document.getElementById("finalGradeBadge").textContent = gradeTxt;
+        document.getElementById("resCorrectCnt").textContent = String(score);
+        document.getElementById("resWrongCnt").textContent = String(Math.max(0, total - score));
+        document.getElementById("resTimeSpent").textContent = timeSpentStr;
+
+        var bdGrid = document.getElementById("breakdownGrid");
+        bdGrid.innerHTML = breakdownArr.map(function (b) {
+          var bp = b.max > 0 ? Math.round((b.got / b.max) * 100) : 0;
+          return '<div class="bd-card">' +
+            '<div class="bd-top"><span>' + esc(b.name) + '</span><span style="color:#6d28d9;">' + b.got + ' / ' + b.max + ' (' + bp + '%)</span></div>' +
+            '<div class="bd-bar"><div class="bd-fill" style="width:' + bp + '%;"></div></div>' +
+          '</div>';
+        }).join("");
+
+        var waMsg = "✅ أتممت اختبار: " + cleanTitle +
+          "\n👤 الاسم: " + currentStudent.name + " (" + currentStudent.group + ")" +
+          "\n🎯 الدرجة: " + score + " / " + total + " (" + pct + "%)";
+        document.getElementById("waTeacherBtn").href = "https://wa.me/" + resolveWaNum() + "?text=" + encodeURIComponent(waMsg);
+
+        var retryBtn = document.getElementById("retryExamBtn");
+        retryBtn.classList.toggle("hidden", !(isTeacherPreview || attemptNum < effMax));
+
+        var canShowReview = isTeacherPreview || (liveCatalog.showReviewToStudents === true);
+        document.getElementById("reviewWrap").classList.toggle("hidden", !canShowReview);
+        document.getElementById("reviewNoticeBox").classList.toggle("hidden", canShowReview);
+        if (canShowReview) renderReviewItems("all");
+      }
+
+      window.finishExam = finishExam;
+
+      function renderReviewItems(filter) {
+        if (!lastResultObj) return;
+        var items = lastResultObj.reviewItems || [];
+        var list = filter === "wrong" ? items.filter(function (x) { return !x.isCorrect; }) : items;
+        document.getElementById("revAllBtn").classList.toggle("active", filter === "all");
+        document.getElementById("revWrongBtn").classList.toggle("active", filter === "wrong");
+        document.getElementById("revAllBtn").textContent = "الكل (" + items.length + ")";
+        document.getElementById("revWrongBtn").textContent = "الأخطاء فقط (" + items.filter(function (x) { return !x.isCorrect; }).length + ")";
+
+        var box = document.getElementById("reviewList");
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center;padding:14px;font-weight:900;color:#16a34a;">🏆 ممتاز! لا توجد أي أخطاء في هذا الاختبار!</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (it, idx) {
+          var lvlBadge = it.level === "hots" ? "🔥 أفكار عليا" : "📘 متوسط";
+          return '<div class="rev-item ' + (it.isCorrect ? "ok" : "bad") + '">' +
+            '<div style="display:flex;justify-content:space-between;gap:6px;font-size:0.72rem;font-weight:800;color:#64748b;margin-bottom:3px;"><span>' + esc(it.lessonName) + '</span><span>' + lvlBadge + '</span></div>' +
+            '<div class="rev-q">' + (idx + 1) + ') ' + esc(it.text) + '</div>' +
+            '<div class="rev-a" style="color:' + (it.isCorrect ? "#15803d" : "#b91c1c") + ';">' + (it.isCorrect ? "✅" : "❌") + ' إجابتك: ' + esc(it.userAnswer) + '</div>' +
+            (!it.isCorrect ? '<div class="rev-a" style="color:#15803d;">✔️ الإجابة الصحيحة: ' + esc(it.correctAnswer) + '</div>' : '') +
+          '</div>';
+        }).join("");
+      }
+
+      function generateAndDownloadCertificate() {
+        if (!lastResultObj) return;
+        var canvas = document.getElementById("certCanvas");
+        var ctx = canvas.getContext("2d");
+        var W = 1200, H = 850;
+        canvas.width = W; canvas.height = H;
+
+        var grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#f5f3ff");
+        grad.addColorStop(0.5, "#ffffff");
+        grad.addColorStop(1, "#ecfdf5");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "#6d28d9";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(42, 42, W - 84, H - 84);
+
+        var hdrGrad = ctx.createLinearGradient(120, 68, W - 120, 148);
+        hdrGrad.addColorStop(0, "#6d28d9");
+        hdrGrad.addColorStop(1, "#4c1d95");
+        ctx.fillStyle = hdrGrad;
+        ctx.fillRect(140, 68, W - 280, 74);
+
+        ctx.direction = "rtl";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 34px Cairo, Tahoma, Arial";
+        ctx.fillText(resolveBrand(), W / 2, 105);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "900 50px Cairo, Tahoma, Arial";
+        ctx.fillText("🏅 شهادة تقدير وتفوق 🏅", W / 2, 205);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 24px Cairo, Tahoma, Arial";
+        ctx.fillText("تُمنح هذه الشهادة للطالب / الطالبة:", W / 2, 275);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 48px Cairo, Tahoma, Arial";
+        ctx.fillText(currentStudent.name || "الطالب المتفوق", W / 2, 345);
+
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 260, 386);
+        ctx.lineTo(W / 2 + 260, 386);
+        ctx.stroke();
+
+        var certExamTitle = liveCatalog.examTitle || EXAM_META.examTitle;
+        ctx.fillStyle = "#6d28d9";
+        ctx.font = "800 26px Cairo, Tahoma, Arial";
+        ctx.fillText("لإتمامه: " + certExamTitle, W / 2, 442);
+
+        ctx.fillStyle = "#f5f3ff";
+        ctx.strokeStyle = "#7c3aed";
+        ctx.lineWidth = 3;
+        ctx.fillRect(W / 2 - 310, 488, 620, 96);
+        ctx.strokeRect(W / 2 - 310, 488, 620, 96);
+
+        ctx.fillStyle = "#4c1d95";
+        ctx.font = "900 36px Cairo, Tahoma, Arial";
+        ctx.fillText("الدرجة: " + lastResultObj.score + " / " + lastResultObj.total + "   (" + lastResultObj.percentage + "%)", W / 2, 524);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "800 24px Cairo, Tahoma, Arial";
+        ctx.fillText("التقدير: " + lastResultObj.grade + (currentStudent.group ? ("  •  المجموعة: " + currentStudent.group) : ""), W / 2, 563);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 21px Cairo, Tahoma, Arial";
+        ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", W / 2, 645);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 22px Cairo, Tahoma, Arial";
+        ctx.fillText("توقيع المعلم: " + resolveTeacher(), W - 95, 735);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 18px Cairo, Tahoma, Arial";
+        ctx.fillText("التاريخ: " + lastResultObj.dateStr + "  •  هاتف: " + resolvePhone(), W - 95, 772);
+
+        function exportNow() {
+          var dataUrl = canvas.toDataURL("image/png");
+          var a = document.createElement("a");
+          a.download = "شهادة_" + (currentStudent.name || "الطالب").replace(/\s+/g, "_") + ".png";
+          a.href = dataUrl;
+          document.body.appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }
+
+        if (liveBranding.teacherSignature) {
+          var sig = new Image();
+          sig.crossOrigin = "anonymous";
+          sig.onload = function () {
+            var r = Math.min(180 / sig.width, 90 / sig.height, 1.4);
+            ctx.drawImage(sig, 110, 695, sig.width * r, sig.height * r);
+            exportNow();
+          };
+          sig.onerror = exportNow;
+          sig.src = liveBranding.teacherSignature;
+        } else {
+          exportNow();
+        }
+      }
+
+      // =========================================================================
+      // START EXAM FLOW
+      // =========================================================================
+      function beginExamSession(resumedState) {
+        if (resumedState && Array.isArray(resumedState.questions) && resumedState.questions.length) {
+          activeQuestions = resumedState.questions;
+          answers = resumedState.answers || {};
+          currentIdx = Number(resumedState.currentIdx) || 0;
+          startedAtMs = Number(resumedState.startedAtMs) || Date.now();
+          remainingSeconds = Math.max(10, Number(resumedState.remainingSeconds) || (Number(liveCatalog.durationMinutes) || 45) * 60);
+        } else {
+          activeQuestions = drawAlternatingExamQuestions();
+          answers = {};
+          currentIdx = 0;
+          startedAtMs = Date.now();
+          remainingSeconds = Math.max(60, (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) * 60);
+        }
+
+        examRunning = true;
+        examFinished = false;
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("closedScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        persistLocalExamState();
+        renderCurrentQuestion();
+        startTimer();
+
+        var cleanTitle = liveCatalog.examTitle || EXAM_META.examTitle;
+
+        if (db && !isTeacherPreview && currentStudent.key) {
+          var docId = EXAM_META.examId + "__" + currentStudent.key;
+          var effMax = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc && existingSubDoc.maxAttempts) || 1, 1);
+          db.collection(COLS.submissions).doc(docId).set({
+            examId: EXAM_META.examId,
+            stageId: EXAM_META.stageId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: cleanTitle,
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: window.location.href.split("?")[0].split("#")[0],
+            studentName: currentStudent.name,
+            studentPhone: currentStudent.phone,
+            studentKey: currentStudent.key,
+            studentGroup: currentStudent.group,
+            status: "in_progress",
+            total: activeQuestions.length,
+            partialScore: computePartialScore(),
+            answeredCount: getAnsweredCount(),
+            startedAtMs: startedAtMs,
+            maxAttempts: effMax,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+      }
+
+      function handleStartClick() {
+        showStartErr("");
+        if (!isTeacherPreview && checkClosedOrScheduledUI()) return;
+
+        var gSel = document.getElementById("studentGroup");
+        var manualInp = document.getElementById("manualGroupInput");
+        var nameInp = document.getElementById("studentName");
+        var phoneInp = document.getElementById("studentPhone");
+
+        var grpVal = (gSel && gSel.value === "__other__") ? (manualInp.value || "").trim() : (gSel ? gSel.value.trim() : "");
+        var nameVal = (nameInp ? nameInp.value : "").trim();
+        var phoneVal = (phoneInp ? phoneInp.value : "").trim();
+        var keyVal = normKey(phoneVal);
+
+        if (!grpVal) { showStartErr("⚠️ من فضلك اختر مجموعتك أولاً."); return; }
+        if (nameVal.length < 3) { showStartErr("⚠️ من فضلك اكتب اسمك ثلاثياً بشكل صحيح."); return; }
+        if (keyVal.length < 1) { showStartErr("⚠️ من فضلك اكتب كود الطالب أو رقم الموبايل."); return; }
+
+        currentStudent = { name: nameVal, phone: phoneVal, key: keyVal, group: grpVal };
+
+        if (isTeacherPreview || !db) {
+          beginExamSession(null);
+          return;
+        }
+
+        var savedLocal = null;
+        try {
+          var rawSt = JSON.parse(localStorage.getItem(getStateStorageKey()) || "null");
+          if (rawSt && rawSt.student && rawSt.student.key === keyVal && Array.isArray(rawSt.questions) && rawSt.questions.length) {
+            savedLocal = rawSt;
+          }
+        } catch (e) {}
+
+        var startBtn = document.getElementById("startBtn");
+        var origTxt = startBtn.textContent;
+        startBtn.disabled = true;
+        startBtn.textContent = "⏳ جاري فتح الاختبار...";
+
+        var docId = EXAM_META.examId + "__" + keyVal;
+        db.collection(COLS.submissions).doc(docId).get().then(function (doc) {
+          startBtn.disabled = false;
+          startBtn.textContent = origTxt;
+          existingSubDoc = doc.exists ? (doc.data() || {}) : null;
+
+          if (existingSubDoc) {
+            var used = typeof existingSubDoc.attemptsUsed === "number"
+              ? existingSubDoc.attemptsUsed
+              : (Array.isArray(existingSubDoc.attemptsHistory) ? existingSubDoc.attemptsHistory.length : (existingSubDoc.status === "completed" ? 1 : 0));
+            var maxAtt = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc.maxAttempts) || 1, 1);
+
+            if (existingSubDoc.status === "completed" && used >= maxAtt) {
+              showStartErr("🔒 لقد أتممت جميع المحاولات المسموحة لك في هذا الاختبار (" + used + " من " + maxAtt + "). درجتك المسجلة: " + (existingSubDoc.score || 0) + " / " + (existingSubDoc.total || 30) + " (" + (existingSubDoc.percentage || 0) + "%).");
+              return;
+            }
+            if (existingSubDoc.status === "in_progress" && savedLocal) {
+              beginExamSession(savedLocal);
+              return;
+            }
+          }
+          beginExamSession(null);
+        }).catch(function () {
+          startBtn.disabled = false;
+          startBtn.textContent = origTxt;
+          beginExamSession(savedLocal);
+        });
+      }
+
+      // =========================================================================
+      // FIREBASE INIT & AUTO-REGISTRATION IN fayroz_exams_catalog
+      // =========================================================================
+      function initCloudSync() {
+        try {
+          if (typeof firebase === "undefined" || !CFG.firebaseConfig || !CFG.firebaseConfig.apiKey) return;
+          if (!firebase.apps.length) firebase.initializeApp(CFG.firebaseConfig);
+          db = firebase.firestore();
+
+          db.collection(COLS.settings).doc("branding_v1").get().then(function (doc) {
+            if (doc.exists) {
+              liveBranding = doc.data() || {};
+              applyIdentityUI();
+            }
+          }).catch(function () {});
+
+          var catRef = db.collection(COLS.catalog).doc(EXAM_META.examId);
+          catRef.get().then(function (doc) {
+            var baseUrl = window.location.href.split("?")[0].split("#")[0];
+            var lightKey = RAW_QUESTIONS.map(function (q) {
+              return {
+                id: q.id, type: "mcq", level: q.level || "medium",
+                lesson: q.lesson, lessonName: q.lessonName,
+                text: q.text, options: q.options, correct: q.correct
+              };
+            });
+
+            if (!doc.exists) {
+              catRef.set({
+                examId: EXAM_META.examId,
+                stageId: EXAM_META.stageId,
+                gradeId: EXAM_META.gradeId,
+                gradeName: EXAM_META.gradeName,
+                termId: EXAM_META.termId,
+                termName: EXAM_META.termName,
+                unitId: EXAM_META.unitId,
+                unitName: EXAM_META.unitName,
+                examTitle: EXAM_META.examTitle,
+                filePath: EXAM_META.filePath,
+                fileName: EXAM_META.fileName,
+                examUrl: baseUrl,
+                totalQuestions: EXAM_META.drawTotalQuestions,
+                bankSize: RAW_QUESTIONS.length,
+                durationMinutes: EXAM_META.defaultDurationMinutes,
+                timerMode: "total",
+                questionTimeSeconds: 90,
+                defaultMaxAttempts: EXAM_META.defaultMaxAttempts,
+                isClosed: false,
+                showReviewToStudents: false,
+                shuffleQuestions: true,
+                shuffleOptions: true,
+                avoidRepeatQuestions: true,
+                balancedByLesson: true,
+                answerKey: lightKey,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(function () {});
+            } else {
+              var d = doc.data() || {};
+              liveCatalog = Object.assign({}, liveCatalog, d);
+              if (d.examTitle) {
+                document.getElementById("heroSubtitleEl").textContent = d.examTitle;
+                document.title = d.examTitle + " | " + resolveBrand();
+              }
+              if (!Array.isArray(d.answerKey) || d.answerKey.length === 0) {
+                catRef.set({
+                  answerKey: lightKey,
+                  bankSize: RAW_QUESTIONS.length,
+                  filePath: d.filePath || EXAM_META.filePath,
+                  fileName: d.fileName || EXAM_META.fileName,
+                  examUrl: d.examUrl || baseUrl
+                }, { merge: true }).catch(function () {});
+              }
+              window.refreshStartMetaDisplay();
+              checkClosedOrScheduledUI();
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // EVENTS
+      // =========================================================================
+      document.getElementById("studentGroup").addEventListener("change", function (e) {
+        document.getElementById("manualGroupWrap").classList.toggle("hidden", e.target.value !== "__other__");
+      });
+
+      document.getElementById("startBtn").addEventListener("click", handleStartClick);
+
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        if (currentIdx > 0) {
+          currentIdx--;
+          persistLocalExamState();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        if (currentIdx < activeQuestions.length - 1) {
+          currentIdx++;
+          if (liveCatalog.timerMode === "per_question") {
+            qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 90);
+          }
+          persistLocalExamState();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("submitBtn").addEventListener("click", function () {
+        var total = activeQuestions.length;
+        var ans = getAnsweredCount();
+        var unans = total - ans;
+        document.getElementById("confirmSubmitMsg").textContent = unans > 0
+          ? ("لقد أجبت عن " + ans + " من " + total + " سؤالاً، وتوجد " + unans + " أسئلة لم تُجب عنها بعد. هل تريد التسليم الآن أم الرجوع لمراجعتها؟")
+          : ("رائع! لقد أجبت عن جميع الأسئلة (" + total + " / " + total + "). هل تريد إنهاء وتسليم الاختبار الآن؟");
+        document.getElementById("confirmSubmitModal").classList.remove("hidden");
+      });
+
+      document.getElementById("confirmSubmitYesBtn").addEventListener("click", function () { finishExam("إتمام الاختبار"); });
+      document.getElementById("confirmSubmitNoBtn").addEventListener("click", function () { document.getElementById("confirmSubmitModal").classList.add("hidden"); });
+
+      document.getElementById("qMapGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-qidx]");
+        if (!btn || liveCatalog.timerMode === "per_question") return;
+        currentIdx = parseInt(btn.getAttribute("data-qidx"), 10) || 0;
+        persistLocalExamState();
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("toggleMapBtn").addEventListener("click", function () {
+        document.getElementById("qMapGrid").classList.toggle("hidden");
+      });
+
+      document.getElementById("revAllBtn").addEventListener("click", function () { renderReviewItems("all"); });
+      document.getElementById("revWrongBtn").addEventListener("click", function () { renderReviewItems("wrong"); });
+      document.getElementById("certBtn").addEventListener("click", generateAndDownloadCertificate);
+      document.getElementById("retryExamBtn").addEventListener("click", function () { beginExamSession(null); });
+
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get("reset") === "fayroz") localStorage.removeItem(getStateStorageKey());
+      } catch (e) {}
+
+      applyIdentityUI();
+      window.refreshStartMetaDisplay();
+      initCloudSync();
+    })();
+  </script>
+</body>
+</html>
