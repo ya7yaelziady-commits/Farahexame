@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>النموذج (9) — علوم الصف السادس الابتدائي (الترم الأول) | الفيروز في العلوم والكيمياء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../../exam-config.js?v=29"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #0d9488;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, #e6f7f5 0%, #f1f5f9 290px, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 44px;
+      line-height: 1.58;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* ================= CLASSIC FAYROZ CENTERED HERO HEADER ================= */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 58%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 26px rgba(15, 118, 110, 0.22);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .hero::before { width: 140px; height: 140px; top: -48px; right: -36px; }
+    .hero::after  { width: 110px; height: 110px; bottom: -40px; left: -28px; }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+    }
+    .hero-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2.5px solid #fef08a;
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      overflow: hidden;
+    }
+    .hero-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-brand-col { text-align: right; }
+    .hero-brand {
+      font-size: 1.04rem;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #ffffff;
+    }
+    .hero-teacher {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fef9c3;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .hero-title-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 14px;
+      padding: 6px 14px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      line-height: 1.45;
+      color: #ffffff;
+      margin-top: 2px;
+      max-width: 100%;
+    }
+
+    /* ================= CARDS ================= */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px 15px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+    }
+
+    /* ================= START SCREEN (CLEAN & COMPACT) ================= */
+    .auto-grade-box {
+      background: linear-gradient(135deg, #f0fdfa, #f8fafc);
+      border: 1.5px solid var(--primary-light);
+      border-radius: 13px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+      font-size: 0.83rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+    .grade-pill {
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ALWAYS 2 COMPACT SIDE-BY-SIDE PILLS ON MOBILE & DESKTOP */
+    .meta-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .meta-pill {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .meta-pill .k {
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .meta-pill .v {
+      font-size: 0.98rem;
+      color: var(--primary-dark);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .meta-pill .sub {
+      font-size: 0.7rem;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .intro-line {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #334155;
+      text-align: center;
+      margin-bottom: 11px;
+      line-height: 1.6;
+    }
+
+    .rules-box {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 13px;
+    }
+    .rules-box h3 {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 5px;
+    }
+    .rules-box ul {
+      padding-right: 17px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #78350f;
+      line-height: 1.72;
+    }
+
+    .form-grid { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .field-lbl { display: block; font-size: 0.81rem; font-weight: 800; color: #1e293b; margin-bottom: 3px; }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: 0.15s;
+    }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.13); }
+
+    .error-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.95); }
+    .btn-success { background: linear-gradient(135deg, #15803d, #16a34a); color: #fff; }
+    .btn-amber   { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
+    .btn-outline { background: #fff; color: #1e293b; border: 1.5px solid var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: #f8fafc; }
+    .btn-full { width: 100%; }
+
+    /* ================= EXAM SCREEN ================= */
+    .exam-topbar {
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 9px 12px;
+      margin-bottom: 11px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .exam-topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .q-counter {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0f172a;
+      color: #fef08a;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      direction: ltr;
+    }
+    .timer-pill.urgent {
+      background: #dc2626;
+      color: #fff;
+      animation: pulseRed 1s infinite;
+    }
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .progress-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .q-head-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .lesson-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+    .type-tag {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.73rem;
+      font-weight: 900;
+    }
+    .type-tag.tf { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .badges-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .level-tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .level-tag.easy  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .level-tag.med   { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .level-tag.above { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .level-tag.hots  { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.75;
+      margin-bottom: 13px;
+    }
+    .options-grid { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      width: 100%;
+      text-align: right;
+      background: #f8fafc;
+      border: 2px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.14s;
+    }
+    .opt-btn:hover { border-color: var(--primary); background: #f0fdfa; }
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
+    }
+    .opt-letter {
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-letter {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .nav-row .btn { width: 100%; padding: 10px 12px; }
+    .nav-row .btn.full-span { grid-column: span 2; }
+
+    .qmap-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1.5px dashed var(--border-strong);
+    }
+    .qmap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .qmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+      gap: 5px;
+    }
+    .qmap-dot {
+      height: 33px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .qmap-dot.answered { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .qmap-dot.current { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 3px 8px rgba(15, 118, 110, 0.28); }
+
+    /* ================= RESULT SCREEN ================= */
+    .score-hero {
+      text-align: center;
+      padding: 16px 14px;
+      border-radius: 17px;
+      background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%);
+      border: 2px solid #99f6e4;
+      margin-bottom: 12px;
+    }
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.2;
+      margin: 5px 0;
+    }
+    .grade-badge-lg {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 15px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+    .res-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .res-stat {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .res-stat .k { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    .res-stat .v { font-size: 0.92rem; color: #0f172a; font-weight: 900; }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) { .breakdown-grid { grid-template-columns: 1fr; } }
+    .bd-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+    }
+    .bd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .bd-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bd-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #16a34a); border-radius: 999px; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .action-row .btn { flex: 1; min-width: 175px; }
+
+    .review-wrap { margin-top: 13px; border-top: 1.5px dashed var(--border-strong); padding-top: 11px; }
+    .review-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .rev-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .rev-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .rev-item {
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--border);
+    }
+    .rev-item.ok { background: #f0fdf4; border-color: #86efac; }
+    .rev-item.bad { background: #fef2f2; border-color: #fca5a5; }
+    .rev-q { font-size: 0.87rem; font-weight: 900; margin-bottom: 4px; }
+    .rev-a { font-size: 0.81rem; font-weight: 800; margin-top: 3px; }
+
+    /* CUSTOM CONFIRM MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 410px;
+      width: 100%;
+      padding: 20px 17px;
+      text-align: center;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.3);
+      border: 2px solid var(--primary-light);
+    }
+    .modal-box h3 { font-size: 1.05rem; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+    .modal-box p { font-size: 0.86rem; font-weight: 700; color: #475569; margin-bottom: 15px; line-height: 1.65; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .occasion-banner-wrap { margin-bottom: 11px; text-align: center; }
+    .occasion-banner-wrap img { max-width: 100%; max-height: 165px; border-radius: 15px; object-fit: cover; border: 2px solid #fde68a; }
+
+    .closed-card { text-align: center; padding: 28px 18px; }
+    .closed-ico { font-size: 2.8rem; margin-bottom: 8px; }
+
+    /* DARK MODE COMPAT */
+    body.fz-dark .exam-topbar { background: rgba(30, 41, 59, 0.96) !important; border-color: #475569 !important; }
+    body.fz-dark .opt-btn { background: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; }
+    body.fz-dark .opt-btn.selected { background: #134e4a !important; border-color: #2dd4bf !important; color: #fff !important; }
+    body.fz-dark .meta-pill, body.fz-dark .res-stat, body.fz-dark .bd-card, body.fz-dark .score-hero, body.fz-dark .auto-grade-box { background: #0f172a !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    body.fz-dark .qmap-dot { background: #0f172a; color: #cbd5e1; border-color: #475569; }
+    body.fz-dark .qmap-dot.answered { background: #14532d; color: #dcfce7; border-color: #22c55e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CLASSIC CENTERED FAYROZ HERO HEADER -->
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="hero-top-row">
+          <div id="heroAvatarWrap" class="hero-avatar">👨‍🏫</div>
+          <div class="hero-brand-col">
+            <div id="heroBrandEl" class="hero-brand">الفيروز في العلوم والكيمياء</div>
+            <div id="heroTeacherEl" class="hero-teacher">
+              <span>الأستاذ يحيى علي الزيادي</span>
+              <span>•</span>
+              <span dir="ltr">01004999884</span>
+            </div>
+          </div>
+        </div>
+        <h1 id="heroSubtitleEl" class="hero-title-pill">النموذج (9) — علوم الصف السادس الابتدائي (الترم الأول)</h1>
+      </div>
+    </header>
+
+    <div id="occasionBannerWrap" class="occasion-banner-wrap hidden">
+      <img id="occasionBannerImg" alt="تهنئة" />
+    </div>
+
+    <!-- CLOSED / SCHEDULED SCREEN -->
+    <section id="closedScreen" class="card closed-card hidden">
+      <div id="closedIcon" class="closed-ico">🔒</div>
+      <h2 id="closedTitle" style="color:#b91c1c; font-weight:900; margin-bottom:7px;">الاختبار مغلق حالياً</h2>
+      <p id="closedDesc" style="color:#475569; font-weight:700; font-size:0.9rem; margin-bottom:15px;">تم إغلاق هذا الاختبار من قِبل المعلم. تواصل مع الأستاذ لمعرفة موعد الفتح القادم.</p>
+      <a id="closedWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 تواصل مع الأستاذ عبر واتساب</a>
+    </section>
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card">
+      <div id="autoGradeBox" class="auto-grade-box">
+        <span>🎓 الصف السادس الابتدائي — النموذج (9) من 10</span>
+        <span class="grade-pill">الترم الأول</span>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-pill">
+          <div class="k">📝 عدد الأسئلة</div>
+          <div id="metaCount" class="v">30 سؤالاً</div>
+          <div id="metaCountSub" class="sub">20 اختر + 10 صح وخطأ</div>
+        </div>
+        <div class="meta-pill">
+          <div class="k">⏱️ الزمن المحدد</div>
+          <div id="metaTime" class="v">40 دقيقة</div>
+          <div class="sub">الدرجة من 30</div>
+        </div>
+      </div>
+
+      <p id="startInstructionText" class="intro-line">
+        اختر مجموعتك وأدخل اسمك ثلاثياً وكودك (أو رقم الموبايل) لبدء الاختبار.
+      </p>
+
+      <div class="rules-box">
+        <h3>⚠️ تعليمات هامة قبل الدخول:</h3>
+        <ul>
+          <li>يتكوّن الاختبار من <strong>30 سؤالاً متدرّجاً</strong> (20 سؤال اختيار من متعدد + 10 أسئلة صح وخطأ) من السهل حتى الأفكار العليا للمتفوقين بإجمالي <strong>30 درجة</strong>.</li>
+          <li>يُصحَّح الاختبار تلقائياً وتُحفَظ درجتك وورقة إجابتك مباشرةً في لوحة الأستاذ فور التسليم.</li>
+          <li>يُمنع الخروج من الصفحة أو تقسيم الشاشة أو نسخ الأسئلة أثناء الحل حتى لا يُغلق الاختبار تلقائياً.</li>
+        </ul>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="studentGroup" class="field-lbl">👥 اختر مجموعتك:</label>
+          <select id="studentGroup" class="input">
+            <option value="">— اختر مجموعتك —</option>
+            <option value="أولاد">أولاد</option>
+            <option value="بنات">بنات</option>
+          </select>
+        </div>
+
+        <div id="manualGroupWrap" class="hidden">
+          <label for="manualGroupInput" class="field-lbl">✏️ اكتب اسم مجموعتك:</label>
+          <input type="text" id="manualGroupInput" class="input" placeholder="اكتب اسم المجموعة..." />
+        </div>
+
+        <div>
+          <label for="studentName" class="field-lbl">👤 اسم الطالب ثلاثياً:</label>
+          <input type="text" id="studentName" class="input" placeholder="مثال: أحمد محمد علي" autocomplete="name" />
+        </div>
+
+        <div>
+          <label for="studentPhone" class="field-lbl">🆔 كود الطالب أو رقم الموبايل:</label>
+          <input type="text" id="studentPhone" class="input" dir="ltr" style="text-align:right;" placeholder="أدخل الكود أو رقم الموبايل..." />
+        </div>
+      </div>
+
+      <div id="startError" class="error-box hidden"></div>
+      <button id="startBtn" type="button" class="btn btn-primary btn-full">🚀 ابدأ الاختبار الآن</button>
+    </section>
+
+    <!-- EXAM SCREEN -->
+    <section id="examScreen" class="hidden">
+      <div class="exam-topbar">
+        <div class="exam-topbar-row">
+          <span id="qCounter" class="q-counter">السؤال 1 من 30</span>
+          <span id="answeredBadge" style="font-size:0.79rem; font-weight:800; color:#475569;">تم حل: 0 / 30</span>
+          <span id="timerDisplay" class="timer-pill">⏱️ 40:00</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="q-head-badges">
+          <span id="qLessonTag" class="lesson-tag">الفصل الأول</span>
+          <div class="badges-group"><span id="qLevelTag" class="level-tag easy">🟢 سهل</span><span id="qTypeTag" class="type-tag">اختر الإجابة الصحيحة</span></div>
+        </div>
+        <div id="questionText" class="question-text"></div>
+        <div id="optionsContainer" class="options-grid"></div>
+
+        <div class="nav-row">
+          <button id="prevBtn" type="button" class="btn btn-outline">→ السابق</button>
+          <button id="nextBtn" type="button" class="btn btn-primary">التالي ←</button>
+          <button id="submitBtn" type="button" class="btn btn-success hidden">✅ تسليم الاختبار</button>
+        </div>
+
+        <div id="qMapWrap" class="qmap-wrap">
+          <div class="qmap-head">
+            <span>🧭 خريطة الأسئلة (اضغط للانتقال):</span>
+            <button id="toggleMapBtn" type="button" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:2px 9px;font-family:inherit;font-size:0.74rem;font-weight:800;cursor:pointer;">إخفاء / إظهار</button>
+          </div>
+          <div id="qMapGrid" class="qmap-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card hidden">
+      <div class="score-hero">
+        <div style="font-size:0.88rem; font-weight:800; color:#0f766e;">🎉 أحسنت! تم تسليم الاختبار بنجاح</div>
+        <div id="resStudentName" style="font-size:1.06rem; font-weight:900; color:#0f172a; margin-top:4px;"></div>
+        <div id="finalScore" class="score-big">0 / 30</div>
+        <div id="finalPct" style="font-size:1.02rem; font-weight:900; color:#0f766e;">0%</div>
+        <div id="finalGradeBadge" class="grade-badge-lg">—</div>
+      </div>
+
+      <div class="res-stats-grid">
+        <div class="res-stat">
+          <div class="k">✅ الصحيحة</div>
+          <div id="resCorrectCnt" class="v" style="color:#16a34a;">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="k">❌ الأخطاء</div>
+          <div id="resWrongCnt" class="v" style="color:#dc2626;">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="k">⏱️ الزمن</div>
+          <div id="resTimeSpent" class="v">—</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.86rem; font-weight:900; color:#0f172a; margin-bottom:7px;">📊 تحليل مستواك في فصول المنهج:</div>
+      <div id="breakdownGrid" class="breakdown-grid"></div>
+
+      <div class="action-row">
+        <button id="certBtn" type="button" class="btn btn-amber">🏅 تحميل شهادة التقدير HD</button>
+        <a id="waTeacherBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success">📲 تأكيد التسليم للأستاذ واتساب</a>
+        <button id="retryExamBtn" type="button" class="btn btn-primary hidden">🔄 محاولة جديدة</button>
+      </div>
+
+      <div id="reviewNoticeBox" class="hidden" style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:13px; padding:10px 12px; text-align:center; font-size:0.82rem; font-weight:800; color:#475569; margin-top:10px;">
+        🔒 مراجعة نموذج الإجابة مخفية حالياً بإعدادات المعلم، وستظهر لك فور تفعيلها من لوحة التحكم.
+      </div>
+
+      <div id="reviewWrap" class="review-wrap hidden">
+        <div style="font-size:0.9rem; font-weight:900; color:#0f172a; margin-bottom:8px;">📝 مراجعة إجاباتك التفصيلية:</div>
+        <div class="review-pills">
+          <button type="button" id="revAllBtn" class="rev-pill active">الكل (30)</button>
+          <button type="button" id="revWrongBtn" class="rev-pill">الأخطاء فقط</button>
+        </div>
+        <div id="reviewList"></div>
+      </div>
+
+      <canvas id="certCanvas" width="1200" height="850" class="hidden"></canvas>
+    </section>
+  </div>
+
+  <!-- CUSTOM SUBMIT CONFIRM MODAL -->
+  <div id="confirmSubmitModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div style="font-size:2.2rem; margin-bottom:6px;">📋</div>
+      <h3>تأكيد تسليم الاختبار</h3>
+      <p id="confirmSubmitMsg">هل أنت متأكد من إنهاء وتسليم الاختبار الآن؟</p>
+      <div class="modal-btns">
+        <button id="confirmSubmitYesBtn" type="button" class="btn btn-success">✅ نعم، تسليم</button>
+        <button id="confirmSubmitNoBtn" type="button" class="btn btn-outline">↩️ رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EXAM METADATA & 30 PROGRESSIVE QUESTIONS — Prim6/Sh1/model9.html (exam-config.js v29)
+    // =========================================================================
+    var EXAM_META = {
+      examId: "prim6_sh1_model9",
+      stageId: "primary",
+      gradeId: "prim6",
+      gradeName: "الصف السادس الابتدائي",
+      termId: "term1",
+      termName: "الترم الأول",
+      unitId: "SH1",
+      unitName: "SH1 • شامل الترم الأول",
+      examTitle: "النموذج (9) — علوم الصف السادس الابتدائي (الترم الأول)",
+      filePath: "Prim6/Sh1/model9.html",
+      fileName: "model9.html",
+      defaultDurationMinutes: 40,
+      defaultMaxAttempts: 1,
+      drawMcqPerChapter: 2,
+      drawTfPerChapter: 1,
+      drawTotalQuestions: 30
+    };
+
+    var RAW_QUESTIONS = [{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","level":"easy","type":"mcq","isTrueFalse":false,"text":"أي الغازات التالية لا يساعد على الاحتراق؟","options":["الأكسجين","النيتروجين","الأكسجين النقي","هواء متجدد غني بالأكسجين"],"correct":1,"maxScore":1,"id":1},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","level":"easy","type":"mcq","isTrueFalse":false,"text":"تُعد الرئتان والقلب من الأعضاء الموجودة داخل ..........","options":["البطن","الصدر","أسفل الظهر","الرقبة"],"correct":1,"maxScore":1,"id":2},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","level":"easy","type":"mcq","isTrueFalse":false,"text":"ما الكاشف المستخدم للتحقق من وجود النشا في أوراق النبات؟","options":["ماء الجير","محلول اليود المخفف","ورقة عباد الشمس","حمض الهيدروكلوريك"],"correct":1,"maxScore":1,"id":3},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","level":"medium","type":"mcq","isTrueFalse":false,"text":"كل مما يلي يحتاجه النبات لصنع غذائه في البناء الضوئي ما عدا ..........","options":["ضوء الشمس","الماء","ثاني أكسيد الكربون","الأكسجين"],"correct":3,"maxScore":1,"id":4},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي مما يلي يُعد وصفاً صحيحاً لمسار التخلص من البول خارج الجسم؟","options":["المثانة ← الحالب ← الكلية","الكليتان ← الحالبان ← المثانة ← خارج الجسم","الكبد ← الكلية ← المعدة","الرئتان ← الحالبان ← المثانة"],"correct":1,"maxScore":1,"id":5},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","level":"medium","type":"mcq","isTrueFalse":false,"text":"يُعد .......... مثالاً لمحلول مائي له القدرة على إذابة بعض الفلزات مثل الألومنيوم والحديد.","options":["الماء المقطر","الماء السكري","حمض الهيدروكلوريك المخفف","الماء المالح"],"correct":2,"maxScore":1,"id":6},{"lesson":7,"lessonName":"الفصل السابع: السلسلة الغذائية","level":"medium","type":"mcq","isTrueFalse":false,"text":"أي الكائنات التالية يأكل النباتات والحيوانات معاً؟","options":["الأرنب","الإنسان","النسر","الجرادة"],"correct":1,"maxScore":1,"id":7},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","level":"medium","type":"mcq","isTrueFalse":false,"text":"كل مما يلي من التراكيب التي يمر بها الطعام في القناة الهضمية ما عدا ..........","options":["المريء","المعدة","القصبة الهوائية","الأمعاء الدقيقة"],"correct":2,"maxScore":1,"id":8},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","level":"above","type":"mcq","isTrueFalse":false,"text":"جميع العبارات الآتية تصف عملية التنفس وصفاً صحيحاً ما عدا ..........","options":["يحتوي هواء الشهيق على أكسجين أكثر من هواء الزفير","يحتوي هواء الزفير على ثاني أكسيد الكربون أكثر من الشهيق","يحتوي هواء الزفير على بعض الأكسجين أيضاً","لا يحتوي هواء الزفير على أي أكسجين مطلقاً"],"correct":3,"maxScore":1,"id":9},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","level":"above","type":"mcq","isTrueFalse":false,"text":"جميع العبارات الآتية عن دخول الهواء للجسم صحيحة ما عدا ..........","options":["يمر من الأنف للقصبة الهوائية ثم الرئتين","ينتقل الأكسجين من الهواء إلى الدم","ينتقل ثاني أكسيد الكربون من الهواء إلى الدم","ينتقل ثاني أكسيد الكربون من الدم إلى الهواء"],"correct":2,"maxScore":1,"id":10},{"lesson":6,"lessonName":"الفصل السادس: انتقال الماء في النبات","level":"above","type":"mcq","isTrueFalse":false,"text":"أي العبارات التالية تصف عملية النتح وصفاً علمياً دقيقاً؟","options":["تحدث بشكل أساسي من السيقان وليس الأوراق","هي عملية إطلاق النبات لغاز الأكسجين","تحدث عبر الثغور الموجودة غالباً على السطح السفلي للأوراق كمخارج لبخار الماء","تحدث في الجذور تحت التربة"],"correct":2,"maxScore":1,"id":11},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","level":"above","type":"mcq","isTrueFalse":false,"text":"أي العبارات الآتية تصف مواقع الأعضاء في جسم الإنسان وصفاً صحيحاً؟","options":["توجد الكليتان في أعلى الظهر داخل الصدر","المعدة متصلة بالمريء وتقع في الجزء العلوي من البطن","الأمعاء الدقيقة تحيط بالأمعاء الغليظة","القلب يقع أسفل المعدة"],"correct":1,"maxScore":1,"id":12},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","level":"above","type":"mcq","isTrueFalse":false,"text":"قال تلميذ: «بمجرد دخول الهواء إلى الرئتين يكون الجسم كله قد حصل على الأكسجين»؛ لماذا تُعد عبارته غير دقيقة؟","options":["لأن الهواء لا يدخل الرئتين","لأن الحصول الفعلي يتطلب تبادل الغازات في الحويصلات الهوائية ثم نقل الدم للأكسجين بضخ القلب لجميع الخلايا","لأن الأكسجين يخرج مع الزفير كله","لأن المريء ينقل الأكسجين"],"correct":1,"maxScore":1,"id":13},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","level":"above","type":"mcq","isTrueFalse":false,"text":"قال تلميذ آخر: «النبات لا يتنفس نهاراً لأنه يطلق الأكسجين»؛ ما التصويب العلمي الصحيح؟","options":["عبارته صحيحة تماماً","النبات يتنفس نهاراً وليلاً، لكن البناء الضوئي نهاراً أنشط فيطلق أكسجيناً أكثر مما يستهلكه في التنفس","النبات لا يتنفس ليلاً ولا نهاراً","النبات يصنع الأكسجين بالتنفس"],"correct":1,"maxScore":1,"id":14},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي من العبارات الآتية تفسر بدقة ما يحدث بين النبات والهواء أثناء النهار؟","options":["تستمر النباتات في إطلاق الأكسجين فقط دون استهلاكه","تأخذ النباتات ثاني أكسيد الكربون للبناء الضوئي بنسبة أكبر مما تطلقه أثناء التنفس","تتوقف الثغور عن العمل نهاراً","تستهلك النباتات أكسجيناً أكثر مما تنتجه في الشمس الساطعة"],"correct":1,"maxScore":1,"id":15},{"lesson":8,"lessonName":"الفصل الثامن: السلاسل الغذائية في مصر","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي العبارات التالية خاطئة بخصوص السلاسل الغذائية في مصر؟","options":["تختلف السلاسل الغذائية باختلاف البيئة","تبدأ السلسلة في نهر النيل بالطحالب","يتغذى ثعلب الفنك في الصحراء على حيوانات أصغر منه","الجراد والثعابين كلاهما من الحيوانات العاشبة"],"correct":3,"maxScore":1,"id":16},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","level":"hots","type":"mcq","isTrueFalse":false,"text":"في تجربة لتصنيف المحاليل، أعطى محلول ما لوناً أزرق مع ورقة عباد الشمس الحمراء ولم يبقَ منه أي راسب بعد تبخيره؛ ما هو هذا المحلول على الأرجح؟","options":["الماء المالح","محلول صودا الخبز","محلول الأمونيا المخفف (قلوي ومادته المذابة غازية)","عصير الليمون"],"correct":2,"maxScore":1,"id":17},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","level":"hots","type":"mcq","isTrueFalse":false,"text":"رتب الأحداث التالية وفق حدوثها الزمني أثناء احتراق شمعة داخل وعاء زجاجي مغلق: (1) ينطفئ اللهب – (2) وضع الشمعة المشتعلة داخل الوعاء وإغلاقه – (3) يُستهلك الأكسجين – (4) يزداد ثاني أكسيد الكربون.","options":["2 ← 3 ← 4 ← 1","1 ← 2 ← 3 ← 4","4 ← 3 ← 2 ← 1","2 ← 1 ← 3 ← 4"],"correct":0,"maxScore":1,"id":18},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي الاستنتاجات التالية صحيح تماماً عند عدم ظهور أي بقايا صلبة في قاع طبق التبخير بعد تبخير سائل شفاف؟","options":["السائل ماء نقي بنسبة 100%","السائل إما ماء نقي أو محلول لمادة غازية مذابة تطايرت بالتسخين","السائل كان ماءً مالحاً","التجربة فشلت بسبب عدم غليان الماء"],"correct":1,"maxScore":1,"id":19},{"lesson":10,"lessonName":"الفصل العاشر: تفاعل المحاليل مع الفلزات","level":"hots","type":"mcq","isTrueFalse":false,"text":"أي العبارات التالية تصوّب المقولة الخاطئة: «المادة البيضاء المتبقية بعد تبخير محلول الألومنيوم في حمض الهيدروكلوريك هي الألومنيوم نفسه ولكن تغير شكله»؟","options":["بل هي الألومنيوم ولكن بلون أبيض فقط","بل هي مادة جديدة كلياً تختلف في خواصها الكيميائية والفيزيائية عن الألومنيوم ولا تتفاعل مع الحمض مرة أخرى","بل هي حمض الهيدروكلوريك المتجمد","بل هي ملح الطعام"],"correct":1,"maxScore":1,"id":20},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","level":"easy","type":"mcq","isTrueFalse":true,"text":"يتكون الهواء الجوي من غازات متنوعة بنسب متساوية تماماً.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":21},{"lesson":4,"lessonName":"الفصل الرابع: الدورة الدموية والإخراج","level":"medium","type":"mcq","isTrueFalse":true,"text":"يُعد القلب عضواً عضلياً يضخ الدم باستمرار طوال حياة الإنسان دون توقف.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":22},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","level":"medium","type":"mcq","isTrueFalse":true,"text":"يُستخدم الإيثانول في تجربة الكشف عن النشا لإزالة المادة الخضراء من الورقة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":23},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","level":"above","type":"mcq","isTrueFalse":true,"text":"ينتقل الطعام من الفم إلى المعدة مباشرةً دون المرور بالبلعوم والمريء.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":24},{"lesson":3,"lessonName":"الفصل الثالث: الهضم","level":"above","type":"mcq","isTrueFalse":true,"text":"تُعد العصارة الهاضمة هي السائل الذي يساعد على تكسير الطعام وتسهيل هضمه.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":25},{"lesson":2,"lessonName":"الفصل الثاني: التنفس","level":"above","type":"mcq","isTrueFalse":true,"text":"تتنفس القطط والكلاب بالرئتين مثل الإنسان، بينما تتنفس الأسماك بالخياشيم.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":26},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","level":"hots","type":"mcq","isTrueFalse":true,"text":"استمرار تسخين المحلول على نار قوية بعد بقاء كمية قليلة منه يعطي نتائج أكثر دقة وأماناً.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":27},{"lesson":9,"lessonName":"الفصل التاسع: خصائص المحاليل","level":"hots","type":"mcq","isTrueFalse":true,"text":"يمكن الاعتماد على ورقة عباد الشمس الحمراء للتمييز بين الخل والماء المقطر.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":28},{"lesson":5,"lessonName":"الفصل الخامس: البناء الضوئي","level":"hots","type":"mcq","isTrueFalse":true,"text":"في تجربة اختبار ضوء الشمس والنشا، يُعد «تعرض الورقة لضوء الشمس» هو الشرط المتغير في التجربة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":0,"maxScore":1,"id":29},{"lesson":1,"lessonName":"الفصل الأول: شروط الاحتراق","level":"hots","type":"mcq","isTrueFalse":true,"text":"يتكون الأكسجين كناتج أساسي لعملية احتراق الشمعة.","options":["✔️ صح (العبارة صحيحة)","❌ خطأ (العبارة خاطئة)"],"correct":1,"maxScore":1,"id":30}];
+
+    var isTeacherPreview = false;
+    var liveCatalog = {
+      examId: EXAM_META.examId,
+      durationMinutes: EXAM_META.defaultDurationMinutes,
+      timerMode: "total",
+      questionTimeSeconds: 60,
+      defaultMaxAttempts: EXAM_META.defaultMaxAttempts,
+      isClosed: false,
+      showReviewToStudents: false,
+      scheduleStart: "",
+      scheduleEnd: "",
+      mcqLimit: 0,
+      essayLimit: 0,
+      shuffleQuestions: false,
+      shuffleOptions: true,
+      avoidRepeatQuestions: true,
+      balancedByLesson: true
+    };
+    var liveBranding = {};
+    var activeQuestions = [];
+    var currentIdx = 0;
+
+    (function () {
+      "use strict";
+
+      var CFG = window.FAYROZ_EXAM_CONFIG || {};
+      var COLS = CFG.collections || {
+        settings: "fayroz_exam_settings",
+        catalog: "fayroz_exams_catalog",
+        submissions: "fayroz_exam_submissions"
+      };
+
+      var db = null;
+      var answers = {};
+      var examRunning = false;
+      var examFinished = false;
+      var startedAtMs = 0;
+      var remainingSeconds = 40 * 60;
+      var qRemainingSeconds = 60;
+      var timerInterval = null;
+      var currentStudent = { name: "", phone: "", key: "", group: "" };
+      var existingSubDoc = null;
+      var lastResultObj = null;
+
+      var AR_LETTERS = ["أ", "ب", "جـ", "د", "هـ"];
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, function (c) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+        });
+      }
+
+      function normKey(raw) {
+        var ar = "٠١٢٣٤٥٦٧٨٩";
+        return String(raw || "").trim()
+          .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+          .replace(/[\s\-_\/\\.#$[\]]+/g, "")
+          .toUpperCase();
+      }
+
+      function normArSimple(str) {
+        var ar = "٠١٢٣٤٥٦٧٨٩";
+        return String(str || "").trim()
+          .replace(/[٠-٩]/g, function (d) { return String(ar.indexOf(d)); })
+          .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+          .replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function isTfQuestion(q) {
+        if (!q || !Array.isArray(q.options) || q.options.length !== 2) return false;
+        if (q.isTrueFalse === true) return true;
+        var a = normArSimple(q.options[0]), b = normArSimple(q.options[1]);
+        return (/صح|صواب|صحيح/.test(a) || /صح|صواب|صحيح/.test(b)) && (/خطا|خطأ|غلط/.test(a) || /خطا|خطأ|غلط/.test(b));
+      }
+
+      function shuffleArr(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function getGradeText(pct) {
+        if (pct >= 90) return "🏆 عبقري متفوق (امتياز)";
+        if (pct >= 80) return "🌟 ممتاز جداً";
+        if (pct >= 70) return "👍 جيد جداً";
+        if (pct >= 60) return "📘 جيد";
+        return "💪 يحتاج لمراجعة المنهج";
+      }
+
+      function fmtMMSS(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+      }
+
+      function fmtDurationArabic(sec) {
+        var s = Math.max(1, Math.round(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        if (m === 0) return r + " ثانية";
+        if (r === 0) return m + " دقيقة";
+        return m + " دقيقة و " + r + " ثانية";
+      }
+
+      function getStateStorageKey() { return "fayroz_exam_state_" + EXAM_META.examId; }
+      function getSeenStorageKey()  { return "fayroz_seen_qids_" + EXAM_META.examId; }
+
+      function resolveBrand() {
+        return (liveBranding.brandName && liveBranding.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء";
+      }
+      function resolveTeacher() {
+        return (liveBranding.teacherName && liveBranding.teacherName.trim()) || CFG.teacherName || "الأستاذ يحيى علي الزيادي";
+      }
+      function resolvePhone() {
+        return (liveBranding.teacherPhone && liveBranding.teacherPhone.trim()) || CFG.teacherPhoneDisplay || "01004999884";
+      }
+      function resolveWaNum() {
+        var p = resolvePhone().replace(/\D+/g, "");
+        if (/^01\d{9}$/.test(p)) p = "2" + p;
+        return p || String(CFG.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      }
+
+      function getTargetDisplayCounts() {
+        var bankLen = RAW_QUESTIONS.length;
+        var limit = Number(liveCatalog.mcqLimit) || 0;
+        var total = limit > 0 ? Math.min(limit, bankLen) : Math.min(EXAM_META.drawTotalQuestions, bankLen);
+        var tfCnt = (limit > 0 && limit !== 30) ? Math.max(1, Math.round(total * (1 / 3))) : 10;
+        var mcqCnt = Math.max(0, total - tfCnt);
+        return { total: total, mcq: mcqCnt, tf: tfCnt };
+      }
+
+      function applyIdentityUI() {
+        document.getElementById("heroBrandEl").textContent = resolveBrand();
+        document.getElementById("heroTeacherEl").innerHTML =
+          '<span>' + esc(resolveTeacher()) + '</span><span>•</span><span dir="ltr">' + esc(resolvePhone()) + '</span>';
+        var avWrap = document.getElementById("heroAvatarWrap");
+        if (liveBranding.teacherAvatar) {
+          avWrap.innerHTML = '<img src="' + esc(liveBranding.teacherAvatar) + '" alt="الأستاذ" />';
+        } else {
+          avWrap.textContent = "👨‍🏫";
+        }
+        var banWrap = document.getElementById("occasionBannerWrap");
+        var banImg = document.getElementById("occasionBannerImg");
+        if (liveBranding.showGreeting === true && liveBranding.occasionBanner) {
+          banImg.src = liveBranding.occasionBanner;
+          banWrap.classList.remove("hidden");
+        } else {
+          banWrap.classList.add("hidden");
+        }
+      }
+
+      // Always keep student-facing count at 40 (never leak the internal 300 bank size!)
+      window.refreshStartMetaDisplay = function refreshStartMetaDisplay() {
+        var cnts = getTargetDisplayCounts();
+        var mcEl = document.getElementById("metaCount");
+        var mcSub = document.getElementById("metaCountSub");
+        if (mcEl) {
+          var customText = liveCatalog.uiOverrides && liveCatalog.uiOverrides.customMetaCountText;
+          if (!customText) mcEl.textContent = cnts.total + " سؤالاً";
+        }
+        if (mcSub) {
+          mcSub.textContent = cnts.mcq + " اختر + " + cnts.tf + " صح وخطأ";
+        }
+        var mtEl = document.getElementById("metaTime");
+        if (mtEl) {
+          var customTime = liveCatalog.uiOverrides && liveCatalog.uiOverrides.customMetaTimeText;
+          if (!customTime) {
+            if (liveCatalog.timerMode === "per_question") {
+              var qs = Number(liveCatalog.questionTimeSeconds) || 60;
+              mtEl.textContent = qs % 60 === 0 ? ((qs / 60) + " دقيقة/سؤال") : (qs + " ثانية/سؤال");
+            } else {
+              mtEl.textContent = (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) + " دقيقة";
+            }
+          }
+        }
+      };
+
+      // Guard #metaCount against exam-config.js overwriting it with RAW_QUESTIONS.length ("300 سؤالاً")
+      (function guardMetaCountAgainstBankLeak() {
+        var mcEl = document.getElementById("metaCount");
+        if (!mcEl || typeof MutationObserver === "undefined") return;
+        var fixing = false;
+        var obs = new MutationObserver(function () {
+          if (fixing) return;
+          var txt = (mcEl.textContent || "").trim();
+          var bankLen = RAW_QUESTIONS.length;
+          if (bankLen > EXAM_META.drawTotalQuestions && (txt === (bankLen + " سؤالاً"))) {
+            fixing = true;
+            var cnts = getTargetDisplayCounts();
+            mcEl.textContent = cnts.total + " سؤالاً";
+            setTimeout(function () { fixing = false; }, 10);
+          }
+        });
+        obs.observe(mcEl, { childList: true, characterData: true, subtree: true });
+      })();
+
+      function showStartErr(msg) {
+        var el = document.getElementById("startError");
+        if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+
+      function checkClosedOrScheduledUI() {
+        if (isTeacherPreview) return false;
+        var now = Date.now();
+        var closedReason = "";
+        var closedTitle = "الاختبار مغلق حالياً";
+        var closedIcon = "🔒";
+
+        if (liveCatalog.isClosed === true) {
+          closedReason = "قام المعلم بإغلاق هذا الاختبار حالياً. تواصل مع الأستاذ لمعرفة موعد إعادة الفتح.";
+        } else if (liveCatalog.scheduleStart && !isNaN(Date.parse(liveCatalog.scheduleStart)) && now < Date.parse(liveCatalog.scheduleStart)) {
+          closedIcon = "⏰";
+          closedTitle = "لم يبدأ موعد الاختبار بعد";
+          closedReason = "سيُفتح الاختبار تلقائياً في: " + new Date(Date.parse(liveCatalog.scheduleStart)).toLocaleString("ar-EG");
+        } else if (liveCatalog.scheduleEnd && !isNaN(Date.parse(liveCatalog.scheduleEnd)) && now > Date.parse(liveCatalog.scheduleEnd)) {
+          closedIcon = "⏱️";
+          closedTitle = "انتهى موعد الاختبار";
+          closedReason = "انتهت الفترة المحددة لأداء هذا الاختبار. تواصل مع الأستاذ إن كان لديك عذر.";
+        }
+
+        if (closedReason && !examRunning && !examFinished) {
+          document.getElementById("closedIcon").textContent = closedIcon;
+          document.getElementById("closedTitle").textContent = closedTitle;
+          document.getElementById("closedDesc").textContent = closedReason;
+          document.getElementById("closedWaBtn").href = "https://wa.me/" + resolveWaNum() + "?text=" + encodeURIComponent("السلام عليكم يا أستاذ، أستفسر عن موعد فتح اختبار: " + EXAM_META.examTitle);
+          document.getElementById("startScreen").classList.add("hidden");
+          document.getElementById("closedScreen").classList.remove("hidden");
+          return true;
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // PROGRESSIVE 30-QUESTION LOADER (20 MCQ + 10 T/F — EASY TO HOTS)
+      // =========================================================================
+      function cloneAndShuffleOptions(q) {
+        var copy = {
+          id: q.id,
+          type: q.type || "mcq",
+          level: q.level || "medium",
+          isTrueFalse: isTfQuestion(q),
+          lesson: Number(q.lesson) || 1,
+          lessonName: q.lessonName || ("الفصل " + (q.lesson || 1)),
+          text: q.text || q.q || "",
+          options: Array.isArray(q.options) ? q.options.slice() : [],
+          correct: Number(q.correct) || 0,
+          maxScore: Number(q.maxScore) || 1
+        };
+        if (!copy.isTrueFalse && copy.options.length >= 3 && liveCatalog.shuffleOptions !== false) {
+          var pairs = copy.options.map(function (txt, idx) {
+            return { txt: txt, ok: idx === copy.correct };
+          });
+          pairs = shuffleArr(pairs);
+          copy.options = pairs.map(function (p) { return p.txt; });
+          copy.correct = pairs.findIndex(function (p) { return p.ok; });
+          if (copy.correct < 0) copy.correct = 0;
+        }
+        return copy;
+      }
+
+      function drawBalancedExamQuestions() {
+        var pool = Array.isArray(RAW_QUESTIONS) ? RAW_QUESTIONS.slice() : [];
+        var cnts = getTargetDisplayCounts();
+        var levelRank = { easy: 1, medium: 2, above: 3, hots: 4 };
+
+        var allMcq = pool.filter(function (q) { return !isTfQuestion(q); });
+        var allTf  = pool.filter(function (q) { return isTfQuestion(q); });
+
+        function sortProgressive(arr) {
+          return arr.slice().sort(function (a, b) {
+            var ra = levelRank[a.level] || 2;
+            var rb = levelRank[b.level] || 2;
+            if (ra !== rb) return ra - rb;
+            return (Number(a.id) || 0) - (Number(b.id) || 0);
+          });
+        }
+
+        var drawnMcq, drawnTf;
+        if (liveCatalog.shuffleQuestions === true) {
+          drawnMcq = shuffleArr(allMcq).slice(0, cnts.mcq);
+          drawnTf  = shuffleArr(allTf).slice(0, cnts.tf);
+        } else {
+          drawnMcq = sortProgressive(allMcq).slice(0, cnts.mcq);
+          drawnTf  = sortProgressive(allTf).slice(0, cnts.tf);
+        }
+
+        return drawnMcq.concat(drawnTf).map(cloneAndShuffleOptions);
+      }
+
+      // =========================================================================
+      // EXAM UI RENDERING & TIMERS
+      // =========================================================================
+      function getAnsweredCount() {
+        var c = 0;
+        activeQuestions.forEach(function (q) { if (answers[q.id] !== undefined) c++; });
+        return c;
+      }
+
+      function computePartialScore() {
+        var sc = 0;
+        activeQuestions.forEach(function (q) {
+          if (answers[q.id] !== undefined && Number(answers[q.id]) === Number(q.correct)) {
+            sc += (Number(q.maxScore) || 1);
+          }
+        });
+        return sc;
+      }
+
+      function persistLocalExamState() {
+        if (!examRunning || isTeacherPreview) return;
+        try {
+          localStorage.setItem(getStateStorageKey(), JSON.stringify({
+            student: currentStudent,
+            startedAtMs: startedAtMs,
+            remainingSeconds: remainingSeconds,
+            currentIdx: currentIdx,
+            answers: answers,
+            questions: activeQuestions
+          }));
+        } catch (e) {}
+      }
+
+      function renderQuestionMap() {
+        var grid = document.getElementById("qMapGrid");
+        if (!grid) return;
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        document.getElementById("qMapWrap").classList.toggle("hidden", isPerQ);
+        if (isPerQ) return;
+
+        var html = "";
+        for (var i = 0; i < activeQuestions.length; i++) {
+          var q = activeQuestions[i];
+          var cls = "qmap-dot" + (i === currentIdx ? " current" : (answers[q.id] !== undefined ? " answered" : ""));
+          html += '<button type="button" class="' + cls + '" data-qidx="' + i + '">' + (i + 1) + '</button>';
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderCurrentQuestion() {
+        if (!activeQuestions.length) return;
+        if (currentIdx < 0) currentIdx = 0;
+        if (currentIdx >= activeQuestions.length) currentIdx = activeQuestions.length - 1;
+
+        var q = activeQuestions[currentIdx];
+        var total = activeQuestions.length;
+        var ansCnt = getAnsweredCount();
+
+        document.getElementById("qCounter").textContent = "السؤال " + (currentIdx + 1) + " من " + total;
+        document.getElementById("answeredBadge").textContent = "تم حل: " + ansCnt + " / " + total;
+        document.getElementById("progressFill").style.width = Math.round(((currentIdx + 1) / total) * 100) + "%";
+
+        document.getElementById("qLessonTag").textContent = q.lessonName || ("الفصل " + q.lesson);
+        var lvlTag = document.getElementById("qLevelTag");
+        if (lvlTag) {
+          if (q.level === "easy") {
+            lvlTag.textContent = "🟢 سهل";
+            lvlTag.className = "level-tag easy";
+          } else if (q.level === "above") {
+            lvlTag.textContent = "🟠 فوق المتوسط";
+            lvlTag.className = "level-tag above";
+          } else if (q.level === "hots") {
+            lvlTag.textContent = "🔥 أفكار عليا";
+            lvlTag.className = "level-tag hots";
+          } else {
+            lvlTag.textContent = "🔵 متوسط";
+            lvlTag.className = "level-tag med";
+          }
+        }
+        var typeTag = document.getElementById("qTypeTag");
+        if (q.isTrueFalse) {
+          typeTag.textContent = "✔️ صح أم ❌ خطأ";
+          typeTag.className = "type-tag tf";
+        } else {
+          typeTag.textContent = "📝 اختر الإجابة الصحيحة";
+          typeTag.className = "type-tag";
+        }
+
+        document.getElementById("questionText").textContent = (currentIdx + 1) + ") " + q.text;
+
+        var optsBox = document.getElementById("optionsContainer");
+        optsBox.innerHTML = "";
+        q.options.forEach(function (optTxt, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn" + (answers[q.id] === idx ? " selected" : "");
+          var badge = q.isTrueFalse ? (idx === 0 ? "✓" : "✕") : (AR_LETTERS[idx] || String(idx + 1));
+          btn.innerHTML = '<span class="opt-letter">' + esc(badge) + '</span><span>' + esc(optTxt) + '</span>';
+          btn.addEventListener("click", function () {
+            answers[q.id] = idx;
+            persistLocalExamState();
+            renderCurrentQuestion();
+            syncLiveProgressToCloud();
+          });
+          optsBox.appendChild(btn);
+        });
+
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        var prevBtn = document.getElementById("prevBtn");
+        var nextBtn = document.getElementById("nextBtn");
+        var submitBtn = document.getElementById("submitBtn");
+
+        prevBtn.disabled = (currentIdx === 0) || isPerQ;
+        prevBtn.classList.toggle("hidden", isPerQ);
+        nextBtn.classList.toggle("full-span", isPerQ);
+        submitBtn.classList.toggle("full-span", isPerQ);
+
+        if (currentIdx === total - 1) {
+          nextBtn.classList.add("hidden");
+          submitBtn.classList.remove("hidden");
+        } else {
+          nextBtn.classList.remove("hidden");
+          submitBtn.classList.add("hidden");
+        }
+
+        renderQuestionMap();
+      }
+
+      var lastCloudSyncTs = 0;
+      function syncLiveProgressToCloud(force) {
+        if (!db || isTeacherPreview || !currentStudent.key || !examRunning) return;
+        var now = Date.now();
+        if (!force && (now - lastCloudSyncTs) < 6000) return;
+        lastCloudSyncTs = now;
+        var docId = EXAM_META.examId + "__" + currentStudent.key;
+        db.collection(COLS.submissions).doc(docId).set({
+          answeredCount: getAnsweredCount(),
+          partialScore: computePartialScore(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function () {});
+      }
+
+      function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        var isPerQ = liveCatalog.timerMode === "per_question";
+        var timerEl = document.getElementById("timerDisplay");
+
+        if (isPerQ) {
+          qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+        }
+
+        function updateDisplay() {
+          var sec = isPerQ ? qRemainingSeconds : remainingSeconds;
+          timerEl.textContent = "⏱️ " + fmtMMSS(sec);
+          timerEl.classList.toggle("urgent", sec <= (isPerQ ? 10 : 120));
+        }
+        updateDisplay();
+
+        timerInterval = setInterval(function () {
+          if (!examRunning || examFinished) {
+            clearInterval(timerInterval);
+            return;
+          }
+          if (isPerQ) {
+            qRemainingSeconds--;
+            updateDisplay();
+            if (qRemainingSeconds <= 0) {
+              if (currentIdx < activeQuestions.length - 1) {
+                currentIdx++;
+                qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+                renderCurrentQuestion();
+                updateDisplay();
+              } else {
+                finishExam("انتهاء وقت السؤال الأخير");
+              }
+            }
+          } else {
+            remainingSeconds--;
+            updateDisplay();
+            if (remainingSeconds % 15 === 0) persistLocalExamState();
+            if (remainingSeconds <= 0) {
+              finishExam("انتهاء الوقت المحدد للاختبار");
+            }
+          }
+        }, 1000);
+      }
+
+      // =========================================================================
+      // FINISH EXAM, SCORE, FIRESTORE SAVE, REVIEW & HD CERTIFICATE
+      // =========================================================================
+      function finishExam(reason) {
+        if (examFinished) return;
+        examRunning = false;
+        examFinished = true;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        document.getElementById("confirmSubmitModal").classList.add("hidden");
+
+        var finishedAtMs = Date.now();
+        var spentSec = startedAtMs ? Math.max(1, Math.round((finishedAtMs - startedAtMs) / 1000)) : 1;
+        var timeSpentStr = fmtDurationArabic(spentSec);
+        var dateStr = new Date(finishedAtMs).toLocaleString("ar-EG", {
+          year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
+        });
+
+        var score = 0, total = 0, wrongIds = [], reviewItems = [], chMap = {};
+
+        activeQuestions.forEach(function (q) {
+          var mx = Number(q.maxScore) || 1;
+          total += mx;
+          var chosenIdx = answers[q.id];
+          var isCorr = (chosenIdx !== undefined && Number(chosenIdx) === Number(q.correct));
+          if (isCorr) score += mx;
+          else wrongIds.push(q.id);
+
+          var chId = Number(q.lesson) || 1;
+          if (!chMap[chId]) chMap[chId] = { id: chId, name: q.lessonName || ("الفصل " + chId), got: 0, max: 0 };
+          chMap[chId].max += mx;
+          if (isCorr) chMap[chId].got += mx;
+
+          reviewItems.push({
+            id: q.id,
+            type: "mcq",
+            lessonName: q.lessonName || "",
+            text: q.text,
+            userAnswer: (chosenIdx !== undefined && q.options[chosenIdx] !== undefined) ? q.options[chosenIdx] : "لم يُجب",
+            correctAnswer: q.options[q.correct] || "",
+            score: isCorr ? mx : 0,
+            maxScore: mx,
+            isCorrect: isCorr
+          });
+        });
+
+        var pct = total > 0 ? Math.round((score / total) * 100) : 0;
+        var gradeTxt = getGradeText(pct);
+        var breakdownArr = Object.keys(chMap).map(Number).sort(function (a, b) { return a - b; }).map(function (k) { return chMap[k]; });
+
+        lastResultObj = {
+          score: score, total: total, percentage: pct, grade: gradeTxt,
+          timeSpent: timeSpentStr, dateStr: dateStr, reason: reason || "إتمام الاختبار",
+          breakdown: breakdownArr, reviewItems: reviewItems
+        };
+
+        try { localStorage.removeItem(getStateStorageKey()); } catch (e) {}
+
+        var prevHist = (existingSubDoc && Array.isArray(existingSubDoc.attemptsHistory)) ? existingSubDoc.attemptsHistory.slice() : [];
+        var attemptNum = prevHist.length + 1;
+        prevHist.push({
+          attemptNumber: attemptNum, score: score, total: total, percentage: pct,
+          grade: gradeTxt, timeSpent: timeSpentStr, reason: reason || "إتمام الاختبار",
+          dateStr: dateStr, finishedAtMs: finishedAtMs
+        });
+        var effMax = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc && existingSubDoc.maxAttempts) || 1, 1);
+
+        var cleanTitle = (liveCatalog.examTitle && !/بنك\s*300/.test(liveCatalog.examTitle)) ? liveCatalog.examTitle : EXAM_META.examTitle;
+
+        if (db && !isTeacherPreview && currentStudent.key) {
+          var docId = EXAM_META.examId + "__" + currentStudent.key;
+          db.collection(COLS.submissions).doc(docId).set({
+            examId: EXAM_META.examId,
+            stageId: EXAM_META.stageId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: cleanTitle,
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: window.location.href.split("?")[0].split("#")[0],
+            studentName: currentStudent.name,
+            studentPhone: currentStudent.phone,
+            studentKey: currentStudent.key,
+            studentGroup: currentStudent.group,
+            status: "completed",
+            score: score,
+            total: total,
+            percentage: pct,
+            grade: gradeTxt,
+            partialScore: score,
+            answeredCount: getAnsweredCount(),
+            timeSpent: timeSpentStr,
+            dateStr: dateStr,
+            reason: reason || "إتمام الاختبار",
+            startedAtMs: startedAtMs,
+            finishedAtMs: finishedAtMs,
+            attemptsUsed: attemptNum,
+            maxAttempts: effMax,
+            attemptsHistory: prevHist,
+            lessonsBreakdown: breakdownArr,
+            reviewItems: reviewItems,
+            wrongQuestionIds: wrongIds,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        document.getElementById("resStudentName").textContent = currentStudent.name + (currentStudent.group ? (" — " + currentStudent.group) : "");
+        document.getElementById("finalScore").textContent = score + " / " + total;
+        document.getElementById("finalPct").textContent = pct + "%";
+        document.getElementById("finalGradeBadge").textContent = gradeTxt;
+        document.getElementById("resCorrectCnt").textContent = String(score);
+        document.getElementById("resWrongCnt").textContent = String(Math.max(0, total - score));
+        document.getElementById("resTimeSpent").textContent = timeSpentStr;
+
+        var bdGrid = document.getElementById("breakdownGrid");
+        bdGrid.innerHTML = breakdownArr.map(function (b) {
+          var bp = b.max > 0 ? Math.round((b.got / b.max) * 100) : 0;
+          return '<div class="bd-card">' +
+            '<div class="bd-top"><span>' + esc(b.name) + '</span><span style="color:#0f766e;">' + b.got + ' / ' + b.max + ' (' + bp + '%)</span></div>' +
+            '<div class="bd-bar"><div class="bd-fill" style="width:' + bp + '%;"></div></div>' +
+          '</div>';
+        }).join("");
+
+        var waMsg = "✅ أتممت اختبار: " + cleanTitle +
+          "\n👤 الاسم: " + currentStudent.name + " (" + currentStudent.group + ")" +
+          "\n🎯 الدرجة: " + score + " / " + total + " (" + pct + "%)";
+        document.getElementById("waTeacherBtn").href = "https://wa.me/" + resolveWaNum() + "?text=" + encodeURIComponent(waMsg);
+
+        var retryBtn = document.getElementById("retryExamBtn");
+        retryBtn.classList.toggle("hidden", !(isTeacherPreview || attemptNum < effMax));
+
+        var canShowReview = isTeacherPreview || (liveCatalog.showReviewToStudents === true);
+        document.getElementById("reviewWrap").classList.toggle("hidden", !canShowReview);
+        document.getElementById("reviewNoticeBox").classList.toggle("hidden", canShowReview);
+        if (canShowReview) renderReviewItems("all");
+      }
+
+      window.finishExam = finishExam;
+
+      function renderReviewItems(filter) {
+        if (!lastResultObj) return;
+        var items = lastResultObj.reviewItems || [];
+        var list = filter === "wrong" ? items.filter(function (x) { return !x.isCorrect; }) : items;
+        document.getElementById("revAllBtn").classList.toggle("active", filter === "all");
+        document.getElementById("revWrongBtn").classList.toggle("active", filter === "wrong");
+        document.getElementById("revAllBtn").textContent = "الكل (" + items.length + ")";
+        document.getElementById("revWrongBtn").textContent = "الأخطاء فقط (" + items.filter(function (x) { return !x.isCorrect; }).length + ")";
+
+        var box = document.getElementById("reviewList");
+        if (!list.length) {
+          box.innerHTML = '<div style="text-align:center;padding:14px;font-weight:900;color:#16a34a;">🏆 ممتاز! لا توجد أي أخطاء في هذا الاختبار!</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (it, idx) {
+          return '<div class="rev-item ' + (it.isCorrect ? "ok" : "bad") + '">' +
+            '<div style="font-size:0.72rem;font-weight:800;color:#64748b;margin-bottom:3px;">' + esc(it.lessonName) + '</div>' +
+            '<div class="rev-q">' + (idx + 1) + ') ' + esc(it.text) + '</div>' +
+            '<div class="rev-a" style="color:' + (it.isCorrect ? "#15803d" : "#b91c1c") + ';">' + (it.isCorrect ? "✅" : "❌") + ' إجابتك: ' + esc(it.userAnswer) + '</div>' +
+            (!it.isCorrect ? '<div class="rev-a" style="color:#15803d;">✔️ الإجابة الصحيحة: ' + esc(it.correctAnswer) + '</div>' : '') +
+          '</div>';
+        }).join("");
+      }
+
+      function generateAndDownloadCertificate() {
+        if (!lastResultObj) return;
+        var canvas = document.getElementById("certCanvas");
+        var ctx = canvas.getContext("2d");
+        var W = 1200, H = 850;
+        canvas.width = W; canvas.height = H;
+
+        var grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#f0fdfa");
+        grad.addColorStop(0.5, "#ffffff");
+        grad.addColorStop(1, "#ecfdf5");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(42, 42, W - 84, H - 84);
+
+        var hdrGrad = ctx.createLinearGradient(120, 68, W - 120, 148);
+        hdrGrad.addColorStop(0, "#0f766e");
+        hdrGrad.addColorStop(1, "#0d9488");
+        ctx.fillStyle = hdrGrad;
+        ctx.fillRect(140, 68, W - 280, 74);
+
+        ctx.direction = "rtl";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "900 34px Cairo, Tahoma, Arial";
+        ctx.fillText(resolveBrand(), W / 2, 105);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "900 50px Cairo, Tahoma, Arial";
+        ctx.fillText("🏅 شهادة تقدير وتفوق 🏅", W / 2, 205);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 24px Cairo, Tahoma, Arial";
+        ctx.fillText("تُمنح هذه الشهادة للطالب / الطالبة:", W / 2, 275);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "900 48px Cairo, Tahoma, Arial";
+        ctx.fillText(currentStudent.name || "الطالب المتفوق", W / 2, 345);
+
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 260, 386);
+        ctx.lineTo(W / 2 + 260, 386);
+        ctx.stroke();
+
+        var certExamTitle = (liveCatalog.examTitle && !/بنك\s*300/.test(liveCatalog.examTitle)) ? liveCatalog.examTitle : EXAM_META.examTitle;
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "800 26px Cairo, Tahoma, Arial";
+        ctx.fillText("لإتمامه: " + certExamTitle, W / 2, 442);
+
+        ctx.fillStyle = "#f0fdfa";
+        ctx.strokeStyle = "#0d9488";
+        ctx.lineWidth = 3;
+        ctx.fillRect(W / 2 - 310, 488, 620, 96);
+        ctx.strokeRect(W / 2 - 310, 488, 620, 96);
+
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "900 36px Cairo, Tahoma, Arial";
+        ctx.fillText("الدرجة: " + lastResultObj.score + " / " + lastResultObj.total + "   (" + lastResultObj.percentage + "%)", W / 2, 524);
+
+        ctx.fillStyle = "#b45309";
+        ctx.font = "800 24px Cairo, Tahoma, Arial";
+        ctx.fillText("التقدير: " + lastResultObj.grade + (currentStudent.group ? ("  •  المجموعة: " + currentStudent.group) : ""), W / 2, 563);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 21px Cairo, Tahoma, Arial";
+        ctx.fillText("مع أطيب التمنيات بدوام التفوق والنجاح", W / 2, 645);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 22px Cairo, Tahoma, Arial";
+        ctx.fillText("توقيع المعلم: " + resolveTeacher(), W - 95, 735);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 18px Cairo, Tahoma, Arial";
+        ctx.fillText("التاريخ: " + lastResultObj.dateStr + "  •  هاتف: " + resolvePhone(), W - 95, 772);
+
+        function exportNow() {
+          var dataUrl = canvas.toDataURL("image/png");
+          var a = document.createElement("a");
+          a.download = "شهادة_" + (currentStudent.name || "الطالب").replace(/\s+/g, "_") + ".png";
+          a.href = dataUrl;
+          document.body.appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }
+
+        if (liveBranding.teacherSignature) {
+          var sig = new Image();
+          sig.crossOrigin = "anonymous";
+          sig.onload = function () {
+            var r = Math.min(180 / sig.width, 90 / sig.height, 1.4);
+            ctx.drawImage(sig, 110, 695, sig.width * r, sig.height * r);
+            exportNow();
+          };
+          sig.onerror = exportNow;
+          sig.src = liveBranding.teacherSignature;
+        } else {
+          exportNow();
+        }
+      }
+
+      // =========================================================================
+      // START EXAM FLOW
+      // =========================================================================
+      function beginExamSession(resumedState) {
+        if (resumedState && Array.isArray(resumedState.questions) && resumedState.questions.length) {
+          activeQuestions = resumedState.questions;
+          answers = resumedState.answers || {};
+          currentIdx = Number(resumedState.currentIdx) || 0;
+          startedAtMs = Number(resumedState.startedAtMs) || Date.now();
+          remainingSeconds = Math.max(10, Number(resumedState.remainingSeconds) || (Number(liveCatalog.durationMinutes) || 40) * 60);
+        } else {
+          activeQuestions = drawBalancedExamQuestions();
+          answers = {};
+          currentIdx = 0;
+          startedAtMs = Date.now();
+          remainingSeconds = Math.max(60, (Number(liveCatalog.durationMinutes) || EXAM_META.defaultDurationMinutes) * 60);
+        }
+
+        examRunning = true;
+        examFinished = false;
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("closedScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("examScreen").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        persistLocalExamState();
+        renderCurrentQuestion();
+        startTimer();
+
+        var cleanTitle = (liveCatalog.examTitle && !/بنك\s*300/.test(liveCatalog.examTitle)) ? liveCatalog.examTitle : EXAM_META.examTitle;
+
+        if (db && !isTeacherPreview && currentStudent.key) {
+          var docId = EXAM_META.examId + "__" + currentStudent.key;
+          var effMax = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc && existingSubDoc.maxAttempts) || 1, 1);
+          db.collection(COLS.submissions).doc(docId).set({
+            examId: EXAM_META.examId,
+            stageId: EXAM_META.stageId,
+            gradeId: EXAM_META.gradeId,
+            gradeName: EXAM_META.gradeName,
+            termId: EXAM_META.termId,
+            termName: EXAM_META.termName,
+            unitId: EXAM_META.unitId,
+            unitName: EXAM_META.unitName,
+            examTitle: cleanTitle,
+            filePath: EXAM_META.filePath,
+            fileName: EXAM_META.fileName,
+            examUrl: window.location.href.split("?")[0].split("#")[0],
+            studentName: currentStudent.name,
+            studentPhone: currentStudent.phone,
+            studentKey: currentStudent.key,
+            studentGroup: currentStudent.group,
+            status: "in_progress",
+            total: activeQuestions.length,
+            partialScore: computePartialScore(),
+            answeredCount: getAnsweredCount(),
+            startedAtMs: startedAtMs,
+            maxAttempts: effMax,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+        }
+      }
+
+      function handleStartClick() {
+        showStartErr("");
+        if (!isTeacherPreview && checkClosedOrScheduledUI()) return;
+
+        var gSel = document.getElementById("studentGroup");
+        var manualInp = document.getElementById("manualGroupInput");
+        var nameInp = document.getElementById("studentName");
+        var phoneInp = document.getElementById("studentPhone");
+
+        var grpVal = (gSel && gSel.value === "__other__") ? (manualInp.value || "").trim() : (gSel ? gSel.value.trim() : "");
+        var nameVal = (nameInp ? nameInp.value : "").trim();
+        var phoneVal = (phoneInp ? phoneInp.value : "").trim();
+        var keyVal = normKey(phoneVal);
+
+        if (!grpVal) { showStartErr("⚠️ من فضلك اختر مجموعتك أولاً."); return; }
+        if (nameVal.length < 3) { showStartErr("⚠️ من فضلك اكتب اسمك ثلاثياً بشكل صحيح."); return; }
+        if (keyVal.length < 1) { showStartErr("⚠️ من فضلك اكتب كود الطالب أو رقم الموبايل."); return; }
+
+        currentStudent = { name: nameVal, phone: phoneVal, key: keyVal, group: grpVal };
+
+        if (isTeacherPreview || !db) {
+          beginExamSession(null);
+          return;
+        }
+
+        var savedLocal = null;
+        try {
+          var rawSt = JSON.parse(localStorage.getItem(getStateStorageKey()) || "null");
+          if (rawSt && rawSt.student && rawSt.student.key === keyVal && Array.isArray(rawSt.questions) && rawSt.questions.length) {
+            savedLocal = rawSt;
+          }
+        } catch (e) {}
+
+        var startBtn = document.getElementById("startBtn");
+        var origTxt = startBtn.textContent;
+        startBtn.disabled = true;
+        startBtn.textContent = "⏳ جاري فتح الاختبار...";
+
+        var docId = EXAM_META.examId + "__" + keyVal;
+        db.collection(COLS.submissions).doc(docId).get().then(function (doc) {
+          startBtn.disabled = false;
+          startBtn.textContent = origTxt;
+          existingSubDoc = doc.exists ? (doc.data() || {}) : null;
+
+          if (existingSubDoc) {
+            var used = typeof existingSubDoc.attemptsUsed === "number"
+              ? existingSubDoc.attemptsUsed
+              : (Array.isArray(existingSubDoc.attemptsHistory) ? existingSubDoc.attemptsHistory.length : (existingSubDoc.status === "completed" ? 1 : 0));
+            var maxAtt = Math.max(Number(liveCatalog.defaultMaxAttempts) || 1, Number(existingSubDoc.maxAttempts) || 1, 1);
+
+            if (existingSubDoc.status === "completed" && used >= maxAtt) {
+              showStartErr("🔒 لقد أتممت جميع المحاولات المسموحة لك في هذا الاختبار (" + used + " من " + maxAtt + "). درجتك المسجلة: " + (existingSubDoc.score || 0) + " / " + (existingSubDoc.total || 30) + " (" + (existingSubDoc.percentage || 0) + "%).");
+              return;
+            }
+            if (existingSubDoc.status === "in_progress" && savedLocal) {
+              beginExamSession(savedLocal);
+              return;
+            }
+          }
+          beginExamSession(null);
+        }).catch(function () {
+          startBtn.disabled = false;
+          startBtn.textContent = origTxt;
+          beginExamSession(savedLocal);
+        });
+      }
+
+      // =========================================================================
+      // FIREBASE INIT & AUTO-CLEANUP OF OLD TITLE IN CATALOG
+      // =========================================================================
+      function initCloudSync() {
+        try {
+          if (typeof firebase === "undefined" || !CFG.firebaseConfig || !CFG.firebaseConfig.apiKey) return;
+          if (!firebase.apps.length) firebase.initializeApp(CFG.firebaseConfig);
+          db = firebase.firestore();
+
+          db.collection(COLS.settings).doc("branding_v1").get().then(function (doc) {
+            if (doc.exists) {
+              liveBranding = doc.data() || {};
+              applyIdentityUI();
+            }
+          }).catch(function () {});
+
+          var catRef = db.collection(COLS.catalog).doc(EXAM_META.examId);
+          catRef.get().then(function (doc) {
+            var baseUrl = window.location.href.split("?")[0].split("#")[0];
+            var lightKey = RAW_QUESTIONS.map(function (q) {
+              return {
+                id: q.id, type: q.type || "mcq", isTrueFalse: !!q.isTrueFalse,
+                lesson: q.lesson, lessonName: q.lessonName,
+                text: q.text, options: q.options, correct: q.correct
+              };
+            });
+
+            if (!doc.exists) {
+              catRef.set({
+                examId: EXAM_META.examId,
+                stageId: EXAM_META.stageId,
+                gradeId: EXAM_META.gradeId,
+                gradeName: EXAM_META.gradeName,
+                termId: EXAM_META.termId,
+                termName: EXAM_META.termName,
+                unitId: EXAM_META.unitId,
+                unitName: EXAM_META.unitName,
+                examTitle: EXAM_META.examTitle,
+                filePath: EXAM_META.filePath,
+                fileName: EXAM_META.fileName,
+                examUrl: baseUrl,
+                totalQuestions: EXAM_META.drawTotalQuestions,
+                bankSize: RAW_QUESTIONS.length,
+                durationMinutes: EXAM_META.defaultDurationMinutes,
+                timerMode: "total",
+                questionTimeSeconds: 60,
+                defaultMaxAttempts: EXAM_META.defaultMaxAttempts,
+                isClosed: false,
+                showReviewToStudents: false,
+                shuffleQuestions: false,
+                shuffleOptions: true,
+                avoidRepeatQuestions: true,
+                balancedByLesson: true,
+                answerKey: lightKey,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(function () {});
+            } else {
+              var d = doc.data() || {};
+              liveCatalog = Object.assign({}, liveCatalog, d);
+
+              // Auto-clean old title if it previously saved "(بنك 300 سؤال)" in Firestore
+              var patchObj = {};
+              if (d.examTitle && /بنك\s*300/.test(d.examTitle)) {
+                liveCatalog.examTitle = EXAM_META.examTitle;
+                patchObj.examTitle = EXAM_META.examTitle;
+              }
+              if (!Array.isArray(d.answerKey) || d.answerKey.length === 0) {
+                patchObj.answerKey = lightKey;
+                patchObj.bankSize = RAW_QUESTIONS.length;
+                patchObj.filePath = d.filePath || EXAM_META.filePath;
+                patchObj.fileName = d.fileName || EXAM_META.fileName;
+                patchObj.examUrl = d.examUrl || baseUrl;
+              }
+              if (Object.keys(patchObj).length > 0) {
+                catRef.set(patchObj, { merge: true }).catch(function () {});
+              }
+
+              var titleToShow = (liveCatalog.examTitle && !/بنك\s*300/.test(liveCatalog.examTitle)) ? liveCatalog.examTitle : EXAM_META.examTitle;
+              document.getElementById("heroSubtitleEl").textContent = titleToShow;
+              document.title = titleToShow + " | " + resolveBrand();
+
+              window.refreshStartMetaDisplay();
+              checkClosedOrScheduledUI();
+            }
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // EVENTS
+      // =========================================================================
+      document.getElementById("studentGroup").addEventListener("change", function (e) {
+        document.getElementById("manualGroupWrap").classList.toggle("hidden", e.target.value !== "__other__");
+      });
+
+      document.getElementById("startBtn").addEventListener("click", handleStartClick);
+
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        if (currentIdx > 0) {
+          currentIdx--;
+          persistLocalExamState();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        if (currentIdx < activeQuestions.length - 1) {
+          currentIdx++;
+          if (liveCatalog.timerMode === "per_question") {
+            qRemainingSeconds = Math.max(15, Number(liveCatalog.questionTimeSeconds) || 60);
+          }
+          persistLocalExamState();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      document.getElementById("submitBtn").addEventListener("click", function () {
+        var total = activeQuestions.length;
+        var ans = getAnsweredCount();
+        var unans = total - ans;
+        document.getElementById("confirmSubmitMsg").textContent = unans > 0
+          ? ("لقد أجبت عن " + ans + " من " + total + " سؤالاً، وتوجد " + unans + " أسئلة لم تُجب عنها بعد. هل تريد التسليم الآن أم الرجوع لمراجعتها؟")
+          : ("رائع! لقد أجبت عن جميع الأسئلة (" + total + " / " + total + "). هل تريد إنهاء وتسليم الاختبار الآن؟");
+        document.getElementById("confirmSubmitModal").classList.remove("hidden");
+      });
+
+      document.getElementById("confirmSubmitYesBtn").addEventListener("click", function () { finishExam("إتمام الاختبار"); });
+      document.getElementById("confirmSubmitNoBtn").addEventListener("click", function () { document.getElementById("confirmSubmitModal").classList.add("hidden"); });
+
+      document.getElementById("qMapGrid").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-qidx]");
+        if (!btn || liveCatalog.timerMode === "per_question") return;
+        currentIdx = parseInt(btn.getAttribute("data-qidx"), 10) || 0;
+        persistLocalExamState();
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("toggleMapBtn").addEventListener("click", function () {
+        document.getElementById("qMapGrid").classList.toggle("hidden");
+      });
+
+      document.getElementById("revAllBtn").addEventListener("click", function () { renderReviewItems("all"); });
+      document.getElementById("revWrongBtn").addEventListener("click", function () { renderReviewItems("wrong"); });
+      document.getElementById("certBtn").addEventListener("click", generateAndDownloadCertificate);
+      document.getElementById("retryExamBtn").addEventListener("click", function () { beginExamSession(null); });
+
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        if (sp.get("reset") === "fayroz") localStorage.removeItem(getStateStorageKey());
+      } catch (e) {}
+
+      applyIdentityUI();
+      window.refreshStartMetaDisplay();
+      initCloudSync();
+    })();
+  </script>
+</body>
+</html>
