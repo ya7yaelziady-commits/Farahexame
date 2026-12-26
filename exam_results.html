@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=28"></script>
-  <script src="fayroz-certs.js?v=28" defer></script>
+  <script src="exam-config.js?v=29"></script>
+  <script src="fayroz-certs.js?v=29" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -455,6 +455,115 @@
     .pq-ans.stu-part { background: #fef3c7; color: #92400e; }
     .pq-ans.model-ok { background: #ffffff; border: 1px solid #86efac; color: #15803d; }
     .paper-q-item.info { background: #f8fafc; border-color: #cbd5e1; }
+    /* ================= V29: PAPER TEACHER CONTROLS & REGRADE PROTECTION ================= */
+    .paper-q-item.excluded { background: #f1f5f9 !important; border-color: #cbd5e1 !important; border-style: dashed !important; opacity: 0.72; }
+    .paper-q-item.hidden-card { border-style: dashed; }
+    .pq-teacher-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .pq-tbtn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: 0.14s;
+    }
+    .pq-tbtn:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .pq-tbtn.make-ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .pq-tbtn.make-bad { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .pq-tbtn.make-excl { background: #f8fafc; border-color: #94a3b8; color: #475569; }
+    .pq-tbtn.make-restore { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+    .pq-tbtn.make-hide { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .pq-tbtn.make-hide.is-on { background: #d97706; border-color: #b45309; color: #ffffff; }
+    .pq-score-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f5f3ff;
+      border: 1px solid #c4b5fd;
+      border-radius: 8px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #5b21b6;
+    }
+    .pq-score-inline input {
+      width: 52px;
+      padding: 2px 4px;
+      border: 1px solid #a78bfa;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-align: center;
+      background: #fff;
+      color: #0f172a;
+    }
+    .paper-save-footer {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border: 2px solid #5eead4;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .paper-save-footer.has-changes {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border-color: #f59e0b;
+    }
+    .paper-save-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #0f766e;
+    }
+    .paper-save-footer.has-changes .paper-save-top { color: #92400e; }
+    .paper-save-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .qe-regrade-box {
+      background: linear-gradient(135deg, #fffbeb, #fefce8);
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .qe-regrade-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    body.dash-dark .paper-save-footer { background: #0f2928 !important; border-color: #0d9488 !important; }
+    body.dash-dark .paper-save-footer.has-changes { background: #29200e !important; border-color: #d97706 !important; }
+    body.dash-dark .pq-tbtn { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+    body.dash-dark .qe-regrade-box { background: #1e293b !important; border-color: #b45309 !important; }
+
     .paper-breakdown-box { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 13px; padding: 10px 12px; margin-bottom: 9px; }
     .paper-bd-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.81rem; font-weight: 800; color: #0f172a; margin-top: 5px; }
     .paper-bd-bar { height: 7px; background: #ccfbf1; border-radius: 999px; overflow: hidden; margin-top: 3px; }
@@ -3879,7 +3988,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v28 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v29 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -5332,6 +5441,17 @@
         <button id="printStudentPaperBtn" type="button" class="btn btn-primary btn-sm">🖨️ طباعة / PDF</button>
       </div>
       <div id="spPaperList" class="paper-list"></div>
+      <div id="spPaperSaveFooter" class="paper-save-footer hidden">
+        <div class="paper-save-top">
+          <span id="spPaperDeltaText">🎛️ يمكنك تحويل أي سؤال إلى صح أو خطأ أو حذفه أو إخفائه من البطاقة مباشرةً.</span>
+          <span id="spPaperUnsavedPill" class="badge b-prog hidden">● توجد تعديلات غير محفوظة</span>
+        </div>
+        <div class="paper-save-btns">
+          <button id="spPaperSaveChangesBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">💾 حفظ التعديلات وتحديث الدرجة والشهادة</button>
+          <button id="spPaperOpenCardBtn" type="button" class="btn btn-amber btn-sm" style="flex:1;">🖼️ فتح البطاقة / الشهادة المحدّثة</button>
+          <button id="spPaperResetDraftBtn" type="button" class="btn btn-soft btn-sm hidden">↩️ تراجع</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -5656,10 +5776,22 @@
         <button id="closeQuestionEditorBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
 
-      <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px;">
+      <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:8px;">
         <button id="qeToggleAddBtn" type="button" class="btn btn-primary btn-sm">➕ إضافة سؤال جديد</button>
         <button id="qeSaveAllBtn" type="button" class="btn btn-success btn-sm">💾 حفظ التعديلات في السحابة</button>
-        <button id="qeRegradeBtn" type="button" class="btn btn-amber btn-sm">🔄 إعادة تصحيح درجات الطلاب السابقين</button>
+      </div>
+      <div class="qe-regrade-box">
+        <div class="qe-regrade-row">
+          <label for="qeRegradeModeSel" style="font-size:0.78rem; font-weight:900; color:#92400e; white-space:nowrap;">🛡️ نظام إعادة التصحيح:</label>
+          <select id="qeRegradeModeSel" class="nav-select" style="flex:1; min-width:190px; padding:5px 9px; font-size:0.79rem;">
+            <option value="protect" selected>🛡️ حماية الطلاب (رفع الدرجات فقط — لا ينقص أي طالب سابق)</option>
+            <option value="exact">⚖️ تصحيح دقيق (حسب الإجابة الجديدة بالضبط لكل الطلاب)</option>
+          </select>
+          <button id="qeRegradeBtn" type="button" class="btn btn-amber btn-sm">🔄 حفظ وإعادة تصحيح الدرجات والشهادات</button>
+        </div>
+        <div style="font-size:0.72rem; font-weight:800; color:#78350f; line-height:1.5;">
+          💡 يفهم تلقائياً كل صيغ «صح وخطأ» بالرموز والأقواس + يحدّث الدرجة والنسبة والمحاولات وتحليل الدروس والبطاقة/الشهادة معاً بضغطة واحدة.
+        </div>
       </div>
 
       <div id="qeAddForm" class="qe-edit-form hidden" style="margin-bottom:12px; background:#f0fdf4; border-color:#86efac;">
@@ -7589,6 +7721,75 @@
         .replace(/[٠-٩]/g, d => String(arabicNums.indexOf(d)))
         .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
         .replace(/[\u064B-\u065F]/g, "").replace(/\s+/g, " ").toLowerCase();
+    }
+
+    // ================= V29: مطابقة ذكية لأسئلة صح/خطأ والاختيارات وإعادة بناء تحليل الدروس =================
+    function cleanAnswerDecorations(str) {
+      return normalizeArabic(String(str || "")
+        .replace(/[✔️✓✔✅❌✘✖×✗☑️🔘⭕🔴🟢🟡🔵⬜⬛•·▪▫►◄]/g, " ")
+        .replace(/[()\[\]{}«»"':؛،,.!؟\-–—]/g, " "));
+    }
+
+    function extractTrueFalseVal(str) {
+      const s = cleanAnswerDecorations(str);
+      if (!s) return "";
+      const hasTrue = /(?:^|\s)(?:صح|صحيحه|صحيح|صواب|نعم|true)(?:\s|$)/.test(s) || /^صح(?:\s|$)/.test(s);
+      const hasFalse = /(?:^|\s)(?:خطا|خاطئه|خاطئ|غلط|لا|false)(?:\s|$)/.test(s) || /^(?:خطا|غلط)(?:\s|$)/.test(s);
+      if (hasTrue && !hasFalse) return "true";
+      if (hasFalse && !hasTrue) return "false";
+      if (s.includes("العباره صحيحه") || s.includes("الاجابه صحيحه")) return "true";
+      if (s.includes("العباره خاطئه") || s.includes("الاجابه خاطئه")) return "false";
+      return "";
+    }
+
+    function answersMatchSmart(studentAns, correctAns, isTfHint, extraAcceptedList) {
+      const stuRaw = String(studentAns || "").trim();
+      if (!stuRaw || normalizeArabic(stuRaw) === normalizeArabic("لم يُجب")) return false;
+
+      const candidates = [correctAns].concat(Array.isArray(extraAcceptedList) ? extraAcceptedList : []).filter(Boolean);
+      const stuClean = cleanAnswerDecorations(stuRaw);
+      const stuTf = extractTrueFalseVal(stuRaw);
+
+      for (let i = 0; i < candidates.length; i++) {
+        const cand = String(candidates[i] || "").trim();
+        if (!cand) continue;
+        if (normalizeArabic(stuRaw) === normalizeArabic(cand)) return true;
+        const candClean = cleanAnswerDecorations(cand);
+        if (stuClean && candClean && stuClean === candClean) return true;
+        const candTf = extractTrueFalseVal(cand);
+        if ((isTfHint || candTf) && stuTf && candTf && stuTf === candTf) return true;
+      }
+      return false;
+    }
+
+    function rebuildLessonsBreakdownFromReviewItems(reviewItems, examIdVal) {
+      if (!Array.isArray(reviewItems) || !reviewItems.length) return [];
+      const cat = catalogById[examIdVal] || {};
+      const keyMap = {};
+      (Array.isArray(cat.answerKey) ? cat.answerKey : []).forEach((q) => {
+        if (q && q.id !== undefined) keyMap[String(q.id)] = String(q.lessonName || "").trim();
+      });
+      const edMap = (cat.questionOverrides && cat.questionOverrides.edited) ? cat.questionOverrides.edited : {};
+      const order = [];
+      const byName = {};
+      reviewItems.forEach((it) => {
+        if (!it || it.excluded === true) return;
+        const ed = edMap[String(it.id)] || null;
+        const lName = String((ed && ed.lessonName) || it.lessonName || keyMap[String(it.id)] || "").trim();
+        if (!lName) return;
+        if (!byName[lName]) { byName[lName] = { name: lName, got: 0, max: 0 }; order.push(lName); }
+        const mx = Number(it.maxScore) || 1;
+        const sc = (it.type === "essay")
+          ? (typeof it.earnedScore === "number" ? it.earnedScore : (typeof it.score === "number" ? it.score : (it.isCorrect ? mx : 0)))
+          : (it.isCorrect ? mx : 0);
+        byName[lName].max += mx;
+        byName[lName].got += sc;
+      });
+      return order.map((n) => ({
+        name: n,
+        got: Math.round(byName[n].got * 10) / 10,
+        max: Math.round(byName[n].max * 10) / 10
+      }));
     }
 
     function normalizeDigitsOnly(str) {
@@ -11709,11 +11910,21 @@
     // =========================================================================
     const studentPaperModal = document.getElementById("studentPaperModal");
 
+    let paperDraftItems = [];
+    let paperDraftMode = "none";
+    let paperDraftDirty = false;
+    let paperDraftBaseline = { score: 0, total: 30, pct: 0 };
+
     function buildNormalizedPaperItems(r) {
       const essayMap = {};
       (Array.isArray(r.essayAnswers) ? r.essayAnswers : []).forEach((es) => {
         essayMap[String(es.id)] = es;
       });
+      const cat = catalogById[r.examId];
+      const keyLessonMap = {};
+      if (cat && Array.isArray(cat.answerKey)) {
+        cat.answerKey.forEach(q => { if (q && q.id !== undefined) keyLessonMap[String(q.id)] = q.lessonName || ""; });
+      }
 
       // 1) المصدر الأساسي: reviewItems المحفوظة مع النتيجة
       if (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) {
@@ -11721,23 +11932,37 @@
           mode: "full",
           items: r.reviewItems.map((it) => {
             const es = essayMap[String(it.id)];
-            let status = it.isCorrect ? "ok" : "bad";
-            let scoreTag = it.isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة";
-            if (it.type === "essay" && es) {
-              const maxS = Number(es.maxScore) || 1;
-              const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
-              if (got >= maxS) { status = "ok"; scoreTag = `✅ مقالي (${got}/${maxS})`; }
-              else if (got > 0) { status = "partial"; scoreTag = `🟡 مقالي (${got}/${maxS})`; }
-              else { status = "bad"; scoreTag = `❌ مقالي (0/${maxS})`; }
-            } else if (it.type === "essay") {
-              scoreTag = it.isCorrect ? "✅ مقالي صحيح" : "❌ مقالي خاطئ";
+            const maxS = Number(it.maxScore || (es && es.maxScore)) || 1;
+            const isExcluded = it.excluded === true;
+            const isHiddenFromCard = it.hiddenFromCard === true;
+            let earnedScore = it.isCorrect ? maxS : 0;
+            let status = isExcluded ? "excluded" : (it.isCorrect ? "ok" : "bad");
+            let scoreTag = isExcluded ? "🚫 مستثنى من الدرجة" : (it.isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة");
+            if (it.type === "essay") {
+              const got = (typeof it.earnedScore === "number")
+                ? it.earnedScore
+                : ((typeof it.score === "number")
+                  ? it.score
+                  : (es ? (typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0)) : (it.isCorrect ? maxS : 0)));
+              earnedScore = Math.max(0, Math.min(maxS, Number(got) || 0));
+              if (!isExcluded) {
+                if (earnedScore >= maxS) { status = "ok"; scoreTag = `✅ مقالي (${earnedScore}/${maxS})`; }
+                else if (earnedScore > 0) { status = "partial"; scoreTag = `🟡 مقالي (${earnedScore}/${maxS})`; }
+                else { status = "bad"; scoreTag = `❌ مقالي (0/${maxS})`; }
+              }
             }
             return {
               id: it.id,
               type: it.type || "mcq",
+              lessonName: it.lessonName || keyLessonMap[String(it.id)] || "",
               text: it.text || "",
               userAnswer: it.userAnswer || "لم يُجب",
               correctAnswer: it.correctAnswer || "",
+              maxScore: maxS,
+              earnedScore,
+              excluded: isExcluded,
+              hiddenFromCard: isHiddenFromCard,
+              manualOverride: it.manualOverride === true,
               status,
               scoreTag
             };
@@ -11746,7 +11971,6 @@
       }
 
       // 2) احتياطي للامتحانات الأقدم: إعادة بناء الورقة من answerKey + wrongQuestionIds
-      const cat = catalogById[r.examId];
       if (cat && Array.isArray(cat.answerKey) && cat.answerKey.length > 0 && Array.isArray(r.wrongQuestionIds)) {
         const wrongSet = new Set(r.wrongQuestionIds.map(String));
         return {
@@ -11759,19 +11983,27 @@
               const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
               const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : `❌ مقالي (0/${maxS})`);
               return {
-                id: q.id, type: "essay", text: q.text || es.text || "",
+                id: q.id, type: "essay", lessonName: q.lessonName || "", text: q.text || es.text || "",
                 userAnswer: es.studentAnswer || "لم يُجب",
                 correctAnswer: q.correctAnswer || es.modelAnswer || "",
+                maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
                 status, scoreTag
               };
             }
             const isWrong = wrongSet.has(String(q.id));
+            const maxS = Number(q.maxScore) || 1;
             return {
               id: q.id,
               type: q.type || "mcq",
+              lessonName: q.lessonName || "",
               text: q.text || "",
               userAnswer: isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة"),
               correctAnswer: q.correctAnswer || "",
+              maxScore: maxS,
+              earnedScore: isWrong ? 0 : maxS,
+              excluded: false,
+              hiddenFromCard: false,
+              manualOverride: false,
               status: isWrong ? "bad" : "ok",
               scoreTag: isWrong ? "❌ إجابة خاطئة" : "✅ إجابة صحيحة"
             };
@@ -11779,7 +12011,7 @@
         };
       }
 
-      // 3) احتياطي للمحاولات القديمة جداً (بدون reviewItems وبدون wrongQuestionIds): عرض المقالي + نموذج إجابة الامتحان
+      // 3) احتياطي للمحاولات القديمة جداً (بدون reviewItems وبدون wrongQuestionIds)
       if (cat && Array.isArray(cat.answerKey) && cat.answerKey.length > 0) {
         return {
           mode: "key_only",
@@ -11791,18 +12023,25 @@
               const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
               const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : `❌ مقالي (0/${maxS})`);
               return {
-                id: q.id, type: "essay", text: q.text || es.text || "",
+                id: q.id, type: "essay", lessonName: q.lessonName || "", text: q.text || es.text || "",
                 userAnswer: es.studentAnswer || "لم يُجب",
                 correctAnswer: q.correctAnswer || es.modelAnswer || "",
+                maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
                 status, scoreTag
               };
             }
             return {
               id: q.id,
               type: q.type || "mcq",
+              lessonName: q.lessonName || "",
               text: q.text || "",
               userAnswer: "",
               correctAnswer: q.correctAnswer || "",
+              maxScore: Number(q.maxScore) || 1,
+              earnedScore: 0,
+              excluded: false,
+              hiddenFromCard: false,
+              manualOverride: false,
               status: "info",
               scoreTag: "📘 الإجابة النموذجية"
             };
@@ -11819,9 +12058,10 @@
             const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
             const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
             return {
-              id: es.id, type: "essay", text: es.text || "",
+              id: es.id, type: "essay", lessonName: "", text: es.text || "",
               userAnswer: es.studentAnswer || "لم يُجب",
               correctAnswer: es.modelAnswer || "",
+              maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
               status,
               scoreTag: `✍️ مقالي (${got}/${maxS})`
             };
@@ -11832,41 +12072,200 @@
       return { mode: "none", items: [] };
     }
 
+    function computePaperDraftTotals(itemsList) {
+      let score = 0, total = 0, okCount = 0, partCount = 0, badCount = 0, exclCount = 0;
+      (itemsList || []).forEach((it) => {
+        if (it.excluded === true) { exclCount++; return; }
+        const mx = Number(it.maxScore) || 1;
+        total += mx;
+        if (it.type === "essay") {
+          const got = Math.max(0, Math.min(mx, Number(it.earnedScore) || 0));
+          score += got;
+          if (got >= mx) okCount++;
+          else if (got > 0) partCount++;
+          else badCount++;
+        } else {
+          if (it.status === "ok") { score += mx; okCount++; }
+          else badCount++;
+        }
+      });
+      score = Math.round(score * 2) / 2;
+      total = Math.round(total * 2) / 2;
+      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      return { score, total, pct, okCount, partCount, badCount, exclCount };
+    }
+
+    function recalcPaperItemDisplayStatus(it) {
+      const mx = Number(it.maxScore) || 1;
+      if (it.excluded === true) {
+        it.status = "excluded";
+        it.scoreTag = "🚫 مستثنى من الدرجة";
+        return;
+      }
+      if (it.type === "essay") {
+        const got = Math.max(0, Math.min(mx, Number(it.earnedScore) || 0));
+        it.earnedScore = got;
+        if (got >= mx) { it.status = "ok"; it.scoreTag = `✅ مقالي (${got}/${mx})`; }
+        else if (got > 0) { it.status = "partial"; it.scoreTag = `🟡 مقالي (${got}/${mx})`; }
+        else { it.status = "bad"; it.scoreTag = `❌ مقالي (0/${mx})`; }
+      } else {
+        if (it.status === "ok") { it.earnedScore = mx; it.scoreTag = it.manualOverride ? "✅ صح (بقرار المعلم)" : "✅ إجابة صحيحة"; }
+        else { it.earnedScore = 0; it.scoreTag = it.manualOverride ? "❌ خطأ (بقرار المعلم)" : "❌ إجابة خاطئة"; }
+      }
+    }
+
+    async function savePaperDraftChangesToCloud(silentSuccess) {
+      if (!db || !activePaperRow) return false;
+      if (paperDraftMode !== "full" && paperDraftMode !== "reconstructed") return false;
+      const r = activePaperRow;
+      const calc = computePaperDraftTotals(paperDraftItems);
+      const newGrade = getGradeLabelDash(calc.pct);
+      const newWrong = [];
+      const newRev = paperDraftItems.map((it) => {
+        const mx = Number(it.maxScore) || 1;
+        const isOk = !it.excluded && (it.status === "ok");
+        const got = it.excluded ? 0 : (it.type === "essay" ? Math.max(0, Math.min(mx, Number(it.earnedScore) || 0)) : (isOk ? mx : 0));
+        if (!it.excluded && got < mx) newWrong.push(it.id);
+        const obj = {
+          id: it.id,
+          type: it.type || "mcq",
+          lessonName: it.lessonName || "",
+          text: it.text || "",
+          userAnswer: it.userAnswer || "لم يُجب",
+          correctAnswer: it.correctAnswer || "",
+          isCorrect: isOk,
+          maxScore: mx,
+          excluded: it.excluded === true,
+          hiddenFromCard: it.hiddenFromCard === true,
+          manualOverride: it.manualOverride === true
+        };
+        if (it.type === "essay") {
+          obj.score = got;
+          obj.earnedScore = got;
+        }
+        return obj;
+      });
+
+      const updatedEssays = Array.isArray(r.essayAnswers) ? JSON.parse(JSON.stringify(r.essayAnswers)) : [];
+      newRev.filter(x => x.type === "essay").forEach((revEs) => {
+        const match = updatedEssays.find(e => String(e.id) === String(revEs.id));
+        if (match) {
+          match.teacherScore = revEs.excluded ? 0 : (Number(revEs.earnedScore) || 0);
+          match.score = match.teacherScore;
+          match.reviewed = true;
+        }
+      });
+
+      const newBd = rebuildLessonsBreakdownFromReviewItems(newRev, r.examId);
+      const hist = getAttemptsHistory(r).slice();
+      if (hist.length) {
+        hist[hist.length - 1] = {
+          ...hist[hist.length - 1],
+          score: calc.score,
+          total: calc.total,
+          percentage: calc.pct,
+          grade: newGrade
+        };
+      }
+
+      const patch = {
+        score: calc.score,
+        total: calc.total,
+        percentage: calc.pct,
+        grade: newGrade,
+        wrongQuestionIds: newWrong,
+        reviewItems: newRev,
+        attemptsHistory: hist,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (newBd.length) patch.lessonsBreakdown = newBd;
+      if (updatedEssays.length) patch.essayAnswers = updatedEssays;
+
+      const btn = document.getElementById("spPaperSaveChangesBtn");
+      const origTxt = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ جاري الحفظ وتحديث الدرجة..."; }
+      try {
+        await db.collection(r._col || COLS.submissions).doc(r._docId).set(patch, { merge: true });
+        Object.assign(r, {
+          score: calc.score,
+          total: calc.total,
+          percentage: calc.pct,
+          grade: newGrade,
+          wrongQuestionIds: newWrong,
+          reviewItems: newRev,
+          attemptsHistory: hist
+        });
+        if (newBd.length) r.lessonsBreakdown = newBd;
+        if (updatedEssays.length) r.essayAnswers = updatedEssays;
+
+        paperDraftDirty = false;
+        paperDraftMode = "full";
+        paperDraftBaseline = { score: calc.score, total: calc.total, pct: calc.pct };
+        renderStudentPaperModalContent();
+        renderKPIsAndTable();
+        if (!silentSuccess) {
+          showToast(`✅ تم تحديث ورقة «${r.studentName}» إلى ${calc.score}/${calc.total} (${calc.pct}%) وتحديث الشهادة فوراً!`, "success", 4000);
+        }
+        return true;
+      } catch (err) {
+        showToast("⚠️ تعذر حفظ التعديلات: " + err.message, "error");
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt || "💾 حفظ التعديلات وتحديث الدرجة والشهادة"; }
+      }
+    }
+
     function renderStudentPaperModalContent() {
       if (!activePaperRow) return;
       const r = activePaperRow;
-      const built = buildNormalizedPaperItems(r);
-      const items = built.items || [];
-      const mode = built.mode || "none";
-      const okCount = items.filter(x => x.status === "ok").length;
-      const partCount = items.filter(x => x.status === "partial").length;
-      const badCount = items.filter(x => x.status === "bad").length;
-      const total = Number(r.total) || 30;
-      const scoreVal = typeof r.score === "number" ? r.score : (Number(r.score) || 0);
+      const canEditPaper = (paperDraftMode === "full" || paperDraftMode === "reconstructed");
+      const items = paperDraftItems || [];
+      const mode = paperDraftMode || "none";
+      const calc = computePaperDraftTotals(items);
+      const effR = getEffectiveRowResult(r);
+      const total = canEditPaper ? calc.total : effR.total;
+      const scoreVal = canEditPaper ? calc.score : effR.score;
+      const pctVal = canEditPaper ? calc.pct : effR.percentage;
 
       document.getElementById("spPaperTitle").textContent = `📝 كراسة إجابة: ${r.studentName || "—"}`;
       const paperDev = r.deviceModel || r.deviceLabel || "";
       document.getElementById("spPaperSub").textContent = `${r.examTitle || ""} • ${r.studentGroup || ""} • ${r.dateStr || ""}${paperDev ? ` • 📱 ${paperDev}` : ""}`;
 
-      const hasPerQStats = (mode === "full" || mode === "reconstructed");
-      const displayOk = hasPerQStats ? okCount : `${scoreVal}`;
-      const displayBad = hasPerQStats ? `${badCount}${partCount ? ` (+${partCount} جزئي)` : ""}` : `${Math.max(0, Math.round((total - scoreVal) * 10) / 10)}`;
+      const displayOk = canEditPaper ? calc.okCount : `${scoreVal}`;
+      const displayBad = canEditPaper ? `${calc.badCount}${calc.partCount ? ` (+${calc.partCount} جزئي)` : ""}` : `${Math.max(0, Math.round((total - scoreVal) * 10) / 10)}`;
 
       document.getElementById("spPaperSummary").innerHTML = `
-        <div class="paper-stat"><div class="k">الدرجة</div><div class="v">${r.score ?? "—"}/${total} (${r.percentage ?? 0}%)</div></div>
-        <div class="paper-stat ok"><div class="k">${hasPerQStats ? "صحيحة ✅" : "درجات صحيحة ✅"}</div><div class="v">${displayOk}</div></div>
-        <div class="paper-stat bad"><div class="k">${hasPerQStats ? "خاطئة ❌" : "درجات مفقودة ❌"}</div><div class="v">${displayBad}</div></div>
+        <div class="paper-stat"><div class="k">الدرجة</div><div class="v">${scoreVal}/${total} (${pctVal}%)</div></div>
+        <div class="paper-stat ok"><div class="k">${canEditPaper ? "صحيحة ✅" : "درجات صحيحة ✅"}</div><div class="v">${displayOk}</div></div>
+        <div class="paper-stat bad"><div class="k">${canEditPaper ? "خاطئة ❌" : "درجات مفقودة ❌"}</div><div class="v">${displayBad}</div></div>
         <div class="paper-stat"><div class="k">الوقت المستغرق</div><div class="v" style="font-size:0.8rem;">${escapeHtml(r.timeSpent || "—")}</div></div>
       `;
 
+      const footerEl = document.getElementById("spPaperSaveFooter");
+      if (footerEl) {
+        footerEl.classList.toggle("hidden", !canEditPaper);
+        footerEl.classList.toggle("has-changes", paperDraftDirty);
+        const deltaTxt = document.getElementById("spPaperDeltaText");
+        const unsavedPill = document.getElementById("spPaperUnsavedPill");
+        const resetBtn = document.getElementById("spPaperResetDraftBtn");
+        if (unsavedPill) unsavedPill.classList.toggle("hidden", !paperDraftDirty);
+        if (resetBtn) resetBtn.classList.toggle("hidden", !paperDraftDirty);
+        if (deltaTxt) {
+          deltaTxt.innerHTML = paperDraftDirty
+            ? `⚡ <strong>الدرجة بعد تعديلاتك:</strong> ${paperDraftBaseline.score}/${paperDraftBaseline.total} (${paperDraftBaseline.pct}%)  ⬅️  <span style="color:#15803d;">${calc.score}/${calc.total} (${calc.pct}%)</span>${calc.exclCount ? ` • 🚫 مستثنى: ${calc.exclCount}` : ""}`
+            : `🎛️ تحكم كامل بالأخطاء: اضغط على أي سؤال لتحويله إلى (صح / خطأ / استثناء / إخفاء من البطاقة).`;
+        }
+      }
+
       const pillsEl = document.getElementById("spPaperFilterPills");
       pillsEl.innerHTML = "";
-      if (hasPerQStats && items.length > 0) {
+      if (canEditPaper && items.length > 0) {
         const filterDefs = [
           { id: "all", label: `الكل (${items.length})` },
-          { id: "bad", label: `❌ الأخطاء (${badCount + partCount})` },
-          { id: "ok",  label: `✅ الصحيحة (${okCount})` }
+          { id: "bad", label: `❌ الأخطاء (${calc.badCount + calc.partCount})` },
+          { id: "ok",  label: `✅ الصحيحة (${calc.okCount})` }
         ];
+        if (calc.exclCount > 0) filterDefs.push({ id: "excluded", label: `🚫 المستثناة (${calc.exclCount})` });
         filterDefs.forEach((f) => {
           const b = document.createElement("button");
           b.type = "button";
@@ -11898,7 +12297,6 @@
         `;
       }
 
-      // سجل الأجهزة ومحاولات اختراق الكود بالكامل داخل كراسة الطالب
       const pDevModel = String(r.deviceModel || r.deviceLabel || "").trim();
       const pDevHist = Array.isArray(r.deviceHistory) ? r.deviceHistory.filter(Boolean) : [];
       const pDupList = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts.filter(Boolean) : [];
@@ -11923,7 +12321,6 @@
         `;
       }
 
-      // عرض تحليل الدرجات حسب الدروس/الأقسام دائماً للمحاولات القديمة والجديدة إذا كان متاحاً
       const bdList = Array.isArray(r.lessonsBreakdown) ? r.lessonsBreakdown : [];
       if (bdList.length > 0 && mode !== "full") {
         headerExtraHtml += `
@@ -11940,7 +12337,7 @@
       if (mode === "key_only") {
         headerExtraHtml += `<div class="paper-legacy-note">ℹ️ هذه المحاولة قديمة (مسجلة قبل تفعيل حفظ اختيارات الطالب الفردية) — تم عرض <strong>تحليل درجات الطالب بالأقسام</strong> أعلاه + <strong>نموذج إجابات الامتحان الكامل</strong> بالأسفل للمراجعة.</div>`;
       } else if (mode === "reconstructed") {
-        headerExtraHtml += `<div class="paper-legacy-note">ℹ️ تم إعادة بناء ورقة أخطاء الطالب من سجل الامتحان القديم تلقائياً.</div>`;
+        headerExtraHtml += `<div class="paper-legacy-note">ℹ️ تم إعادة بناء ورقة أخطاء الطالب من سجل الامتحان — يمكنك تعديل أي سؤال وحفظه مباشرةً.</div>`;
       }
 
       if (!items.length) {
@@ -11957,10 +12354,11 @@
         return;
       }
 
-      const shown = hasPerQStats
+      const shown = canEditPaper
         ? items.filter((it) => {
-            if (activePaperFilter === "ok") return it.status === "ok";
-            if (activePaperFilter === "bad") return it.status !== "ok";
+            if (activePaperFilter === "ok") return !it.excluded && it.status === "ok";
+            if (activePaperFilter === "bad") return !it.excluded && (it.status === "bad" || it.status === "partial");
+            if (activePaperFilter === "excluded") return it.excluded === true;
             return true;
           })
         : items;
@@ -11971,7 +12369,8 @@
       }
 
       listEl.innerHTML = headerExtraHtml + shown.map((it) => {
-        const origNum = items.indexOf(it) + 1;
+        const origIdx = items.indexOf(it);
+        const origNum = origIdx + 1;
         if (it.status === "info") {
           return `
             <div class="paper-q-item info">
@@ -11983,36 +12382,153 @@
             </div>
           `;
         }
-        const badgeCls = it.status === "ok" ? "b-done" : (it.status === "partial" ? "b-prog" : "b-weak");
-        const stuAnsCls = it.status === "ok" ? "stu-ok" : (it.status === "partial" ? "stu-part" : "stu-bad");
+        const badgeCls = it.excluded ? "b-soft" : (it.status === "ok" ? "b-done" : (it.status === "partial" ? "b-prog" : "b-weak"));
+        const stuAnsCls = it.excluded ? "stu-part" : (it.status === "ok" ? "stu-ok" : (it.status === "partial" ? "stu-part" : "stu-bad"));
+
+        let controlsHtml = "";
+        if (canEditPaper) {
+          const toggleOkBtn = !it.excluded
+            ? (it.status === "ok"
+              ? `<button type="button" class="pq-tbtn make-bad pq-act-toggle" data-idx="${origIdx}">❌ احسبه خطأ</button>`
+              : `<button type="button" class="pq-tbtn make-ok pq-act-toggle" data-idx="${origIdx}">✅ احسبه صح</button>`)
+            : "";
+          const exclBtn = it.excluded
+            ? `<button type="button" class="pq-tbtn make-restore pq-act-excl" data-idx="${origIdx}">↩️ استرجاع للورقة</button>`
+            : `<button type="button" class="pq-tbtn make-excl pq-act-excl" data-idx="${origIdx}" title="يحذف السؤال من ورقة الطالب ويعدّل الدرجة العظمى والنسبة تلقائياً">🗑️ شيل السؤال</button>`;
+          const hideBtn = (!it.excluded && it.status !== "ok")
+            ? `<button type="button" class="pq-tbtn make-hide ${it.hiddenFromCard ? "is-on" : ""} pq-act-hide" data-idx="${origIdx}" title="إخفاء أو إظهار هذا السؤال داخل بطاقة النتيجة المرسلة لولي الأمر دون تغيير الدرجة">${it.hiddenFromCard ? "👁️ إظهار بالبطاقة" : "🙈 إخفاء من البطاقة"}</button>`
+            : "";
+          const essayInp = (!it.excluded && it.type === "essay")
+            ? `<span class="pq-score-inline"><span>درجة:</span><input type="number" step="0.5" min="0" max="${it.maxScore || 1}" value="${it.earnedScore ?? 0}" class="pq-essay-score-inp" data-idx="${origIdx}" /><span>/ ${it.maxScore || 1}</span></span>`
+            : "";
+          controlsHtml = `<div class="pq-teacher-bar">${toggleOkBtn}${essayInp}${hideBtn}${exclBtn}</div>`;
+        }
+
+        const hiddenTag = (it.hiddenFromCard && !it.excluded) ? `<span class="badge b-prog">🙈 مخفي من البطاقة</span>` : "";
         return `
-          <div class="paper-q-item ${it.status}">
+          <div class="paper-q-item ${it.status} ${it.hiddenFromCard ? "hidden-card" : ""}">
             <div class="pq-top">
               <div class="pq-txt">${origNum}) ${escapeHtml(it.text)}</div>
-              <span class="badge ${badgeCls}">${it.scoreTag}</span>
+              <div style="display:flex; gap:4px; flex-wrap:wrap; flex-shrink:0;">
+                ${hiddenTag}
+                <span class="badge ${badgeCls}">${it.scoreTag}</span>
+              </div>
             </div>
             <div class="pq-ans ${stuAnsCls}">
-              ${it.status === "ok" ? "✅" : (it.status === "partial" ? "🟡" : "❌")} <strong>إجابة الطالب:</strong> ${escapeHtml(it.userAnswer)}
+              ${it.excluded ? "🚫" : (it.status === "ok" ? "✅" : (it.status === "partial" ? "🟡" : "❌"))} <strong>إجابة الطالب:</strong> ${escapeHtml(it.userAnswer)}
             </div>
-            ${it.status !== "ok" ? `<div class="pq-ans model-ok">✔️ <strong>الإجابة الصحيحة:</strong> ${escapeHtml(it.correctAnswer)}</div>` : ""}
+            ${(!it.excluded && it.status !== "ok") ? `<div class="pq-ans model-ok">✔️ <strong>الإجابة الصحيحة:</strong> ${escapeHtml(it.correctAnswer)}</div>` : ""}
+            ${controlsHtml}
           </div>
         `;
       }).join("");
+
+      if (canEditPaper) {
+        listEl.querySelectorAll(".pq-act-toggle").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.getAttribute("data-idx"), 10);
+            const it = paperDraftItems[i];
+            if (!it || it.excluded) return;
+            const mx = Number(it.maxScore) || 1;
+            const makeOk = (it.status !== "ok");
+            it.manualOverride = true;
+            if (it.type === "essay") {
+              it.earnedScore = makeOk ? mx : 0;
+            } else {
+              it.status = makeOk ? "ok" : "bad";
+              it.earnedScore = makeOk ? mx : 0;
+            }
+            if (makeOk) it.hiddenFromCard = false;
+            recalcPaperItemDisplayStatus(it);
+            paperDraftDirty = true;
+            renderStudentPaperModalContent();
+          });
+        });
+        listEl.querySelectorAll(".pq-act-excl").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.getAttribute("data-idx"), 10);
+            const it = paperDraftItems[i];
+            if (!it) return;
+            it.excluded = !it.excluded;
+            it.manualOverride = true;
+            if (!it.excluded) {
+              const mx = Number(it.maxScore) || 1;
+              it.status = (Number(it.earnedScore) >= mx) ? "ok" : (Number(it.earnedScore) > 0 ? "partial" : "bad");
+            }
+            recalcPaperItemDisplayStatus(it);
+            paperDraftDirty = true;
+            renderStudentPaperModalContent();
+          });
+        });
+        listEl.querySelectorAll(".pq-act-hide").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const i = parseInt(btn.getAttribute("data-idx"), 10);
+            const it = paperDraftItems[i];
+            if (!it) return;
+            it.hiddenFromCard = !it.hiddenFromCard;
+            paperDraftDirty = true;
+            renderStudentPaperModalContent();
+          });
+        });
+        listEl.querySelectorAll(".pq-essay-score-inp").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const i = parseInt(inp.getAttribute("data-idx"), 10);
+            const it = paperDraftItems[i];
+            if (!it) return;
+            const mx = Number(it.maxScore) || 1;
+            it.earnedScore = Math.max(0, Math.min(mx, parseFloat(inp.value) || 0));
+            it.manualOverride = true;
+            recalcPaperItemDisplayStatus(it);
+            paperDraftDirty = true;
+            renderStudentPaperModalContent();
+          });
+        });
+      }
     }
 
     function openStudentPaperModal(r) {
       activePaperRow = r;
       activePaperFilter = "all";
+      const built = buildNormalizedPaperItems(r);
+      paperDraftMode = built.mode || "none";
+      paperDraftItems = JSON.parse(JSON.stringify(built.items || []));
+      paperDraftDirty = false;
+      const eff = getEffectiveRowResult(r);
+      paperDraftBaseline = { score: eff.score, total: eff.total, pct: eff.percentage };
       renderStudentPaperModalContent();
       studentPaperModal.classList.remove("hidden");
     }
+
+    document.getElementById("spPaperSaveChangesBtn").addEventListener("click", async () => {
+      if (!paperDraftDirty) {
+        showToast("ℹ️ لا توجد تعديلات جديدة لحفظها — عدّل أي سؤال أولاً ثم اضغط حفظ.", "info");
+        return;
+      }
+      await savePaperDraftChangesToCloud(false);
+    });
+
+    document.getElementById("spPaperResetDraftBtn").addEventListener("click", () => {
+      if (!activePaperRow) return;
+      openStudentPaperModal(activePaperRow);
+      showToast("↩️ تم التراجع عن التعديلات غير المحفوظة.", "info");
+    });
+
+    document.getElementById("spPaperOpenCardBtn").addEventListener("click", async () => {
+      if (!activePaperRow) return;
+      if (paperDraftDirty) {
+        const saved = await savePaperDraftChangesToCloud(true);
+        if (!saved) return;
+      }
+      studentPaperModal.classList.add("hidden");
+      openStudentCardModal(activePaperRow);
+    });
 
     document.getElementById("closeStudentPaperBtn").addEventListener("click", () => studentPaperModal.classList.add("hidden"));
     document.getElementById("printStudentPaperBtn").addEventListener("click", () => {
       if (!activePaperRow) return;
       const r = activePaperRow;
       const built = buildNormalizedPaperItems(r);
-      const items = built.items || [];
+      const items = (built.items || []).filter(it => !it.excluded);
       if (!items.length) { showToast("لا توجد تفاصيل لطباعتها.", "warn"); return; }
       const win = window.open("", "_blank");
       if (!win) { showToast("يرجى السماح بالنوافذ المنبثقة للطباعة.", "warn"); return; }
@@ -12805,14 +13321,15 @@
       const th = resolveCardTheme(activeScTheme, 'turquoise');
       const built = buildNormalizedPaperItems(r);
       const items = built.items || [];
-      const mistakes = items.filter(it => it.status === "bad" || it.status === "partial");
+      const mistakes = items.filter(it => !it.excluded && !it.hiddenFromCard && (it.status === "bad" || it.status === "partial"));
       const hasPerQ = (built.mode === "full" || built.mode === "reconstructed");
       const effCard = getEffectiveRowResult(r);
       const total = effCard.total;
       const score = effCard.score;
       const pct = effCard.percentage;
-      const okCount = hasPerQ ? items.filter(it => it.status === "ok").length : score;
-      const badCount = hasPerQ ? mistakes.length : Math.max(0, Math.round((total - score) * 10) / 10);
+      const okCount = hasPerQ ? items.filter(it => !it.excluded && it.status === "ok").length : score;
+      const realBadAll = hasPerQ ? items.filter(it => !it.excluded && (it.status === "bad" || it.status === "partial")).length : Math.max(0, Math.round((total - score) * 10) / 10);
+      const badCount = realBadAll;
       const delta = findStudentProgressDelta(r);
 
       const W = 1080;
@@ -12870,12 +13387,12 @@
       }
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff"; ctx.font = "900 38px Cairo, Tahoma, Arial";
-      ctx.fillText(getBrandName(), W / 2 - 20, 96);
-      ctx.fillStyle = th.accent; ctx.font = "800 23px Cairo, Tahoma, Arial";
-      ctx.fillText(`إعداد: ${getTeacherName()}   |   📞 ${getTeacherPhone()}`, W / 2 - 20, 140);
-      ctx.fillStyle = th.sub; ctx.font = "700 20px Cairo, Tahoma, Arial";
-      ctx.fillText("بطاقة النتيجة التفصيلية ومراجعة الأخطاء", W / 2 - 20, 176);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 37px Cairo, Tahoma, Arial";
+      ctx.fillText(getBrandName(), W / 2 - 20, 102);
+      ctx.fillStyle = th.accent; ctx.font = "800 22px Cairo, Tahoma, Arial";
+      ctx.fillText(`إعداد: ${getTeacherName()}   |   📞 ${getTeacherPhone()}`, W / 2 - 20, 144);
+      ctx.fillStyle = th.sub; ctx.font = "700 19px Cairo, Tahoma, Arial";
+      ctx.fillText("بطاقة النتيجة التفصيلية ومراجعة الأخطاء", W / 2 - 20, 178);
 
       ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 2;
       ctx.fillRect(52, 218, W - 104, 150); ctx.strokeRect(52, 218, W - 104, 150);
@@ -13045,6 +13562,7 @@
         lastStudentCardFile = `نتيجة_${(currentScRow.studentName || "طالب").replace(/\s+/g, "_")}.png`;
         lastStudentCardUrl = await generateStudentCardPng(currentScRow);
         stage.innerHTML = `<img src="${lastStudentCardUrl}" alt="بطاقة النتيجة" />`;
+        stage.scrollTop = 0;
       }
     }
 
@@ -13876,10 +14394,14 @@
                   <label style="font-size:0.78rem; font-weight:800;">الإجابة الصحيحة:</label>
                   <select class="input qe-ed-corr" style="width:auto; padding:4px 8px;">
                     ${initMode === "tf"
-                      ? `<option value="0" ${curCorr === 0 ? "selected" : ""}>✔️ صح</option><option value="1" ${curCorr === 1 ? "selected" : ""}>❌ خطأ</option>`
+                      ? `<option value="0" ${curCorr === 0 ? "selected" : ""}>${escapeHtml(curOpts[0] || "✔️ صح")}</option><option value="1" ${curCorr === 1 ? "selected" : ""}>${escapeHtml(curOpts[1] || "❌ خطأ")}</option>`
                       : `<option value="0" ${curCorr === 0 ? "selected" : ""}>أ</option><option value="1" ${curCorr === 1 ? "selected" : ""}>ب</option><option value="2" ${curCorr === 2 ? "selected" : ""}>جـ</option><option value="3" ${curCorr === 3 ? "selected" : ""}>د</option>`}
                   </select>
                 </div>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:800; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:9px; padding:5px 8px; cursor:pointer;">
+                  <input type="checkbox" class="qe-ed-accept-both" ${(ed && ed.acceptBothAnswers) ? "checked" : ""} style="width:15px;height:15px;accent-color:#0f766e;" />
+                  <span>🤝 احتساب الإجابة القديمة والجديدة معاً للطلاب السابقين (حماية عند وجود لبس في السؤال)</span>
+                </label>
               </div>
 
               <!-- قسم المقالي الذكي (مرادفات + تسامح إملائي + اختبار مباشر) -->
@@ -13966,11 +14488,13 @@
             const o3 = form.querySelector(".qe-ed-o3");
             const corrSel = form.querySelector(".qe-ed-corr");
             if (targetT === "tf") {
-              o0.value = "✔️ صح"; o0.readOnly = true;
-              o1.value = "❌ خطأ"; o1.readOnly = true;
+              if (!extractTrueFalseVal(o0.value)) o0.value = "✔️ صح";
+              if (!extractTrueFalseVal(o1.value)) o1.value = "❌ خطأ";
+              o0.readOnly = true;
+              o1.readOnly = true;
               o2.value = ""; o2.classList.add("hidden");
               o3.value = ""; o3.classList.add("hidden");
-              corrSel.innerHTML = `<option value="0">✔️ صح</option><option value="1">❌ خطأ</option>`;
+              corrSel.innerHTML = `<option value="0">${escapeHtml(o0.value)}</option><option value="1">${escapeHtml(o1.value)}</option>`;
               corrSel.value = "0";
             } else {
               if (o0.value === "✔️ صح") o0.value = "";
@@ -14060,11 +14584,18 @@
           }
 
           const isTfMode = (mode === "tf");
+          const baseQOrig = qeBaseQuestions.find(bq => String(bq.id) === sid) || null;
+          const origBaseOpts = (baseQOrig && Array.isArray(baseQOrig.options)) ? baseQOrig.options : [];
+          const origCorrectAns = (baseQOrig && (baseQOrig.correctAnswer || (origBaseOpts[baseQOrig.correct]))) || "";
+          const rawTf0 = (card.querySelector(".qe-ed-o0").value || "").trim();
+          const rawTf1 = (card.querySelector(".qe-ed-o1").value || "").trim();
           const opts = isTfMode
-            ? ["✔️ صح", "❌ خطأ"]
+            ? [(rawTf0 || "✔️ صح"), (rawTf1 || "❌ خطأ")]
             : [0,1,2,3].map(i => card.querySelector(`.qe-ed-o${i}`).value.trim()).filter(Boolean);
           const corr = Math.min(Math.max(0, opts.length - 1), Math.max(0, parseInt(card.querySelector(".qe-ed-corr").value, 10) || 0));
           if (!isTfMode && opts.length < 2) { showToast("⚠️ أدخل اختيارين على الأقل أو حوّل السؤال لـ صح وخطأ", "warn"); return; }
+          const acceptBothChk = card.querySelector(".qe-ed-accept-both");
+          const oldOptAtSameIdx = (!isTfMode && origBaseOpts[corr]) ? String(origBaseOpts[corr]).trim() : "";
           const mcqObj = {
             type: "mcq",
             text: txt,
@@ -14072,7 +14603,10 @@
             options: opts,
             correct: corr,
             isTrueFalse: isTfMode,
-            correctAnswer: opts[corr] || ""
+            correctAnswer: opts[corr] || "",
+            oldCorrectAnswer: origCorrectAns,
+            oldOptionTextAtCorrect: oldOptAtSameIdx,
+            acceptBothAnswers: Boolean(acceptBothChk && acceptBothChk.checked)
           };
           if (addedItem) Object.assign(addedItem, mcqObj);
           else { draftQOverrides.edited = draftQOverrides.edited || {}; draftQOverrides.edited[sid] = mcqObj; }
@@ -14275,45 +14809,159 @@
       if (!db || !activeExamId) return;
       const rows = allSubmissions.filter(s => s.examId === activeExamId && s.status === "completed" && Array.isArray(s.reviewItems) && s.reviewItems.length > 0);
       if (!rows.length) { showToast("لا توجد تسليمات مكتملة بتفاصيل أسئلة لإعادة تصحيحها.", "info"); return; }
-      const ok = await showConfirm({ title: "إعادة تصحيح درجات الطلاب السابقين", message: `سيتم إعادة حساب درجات (${rows.length}) طالب بناءً على الأسئلة المحذوفة والإجابات المعدّلة والمرادفات المقالية الجديدة. هل تريد المتابعة؟`, confirmText: "🔄 إعادة التصحيح الآن", icon: "🔄" });
+
+      const modeSel = document.getElementById("qeRegradeModeSel");
+      const regradeMode = modeSel ? modeSel.value : "protect";
+      const isProtectMode = (regradeMode === "protect");
+
+      const ok = await showConfirm({
+        title: isProtectMode ? "🛡️ حفظ وإعادة التصحيح (بوضع حماية الطلاب)" : "⚖️ حفظ وإعادة التصحيح الدقيق",
+        message: isProtectMode
+          ? `سيتم حفظ تعديلات الأسئلة في السحابة ثم إعادة تصحيح (${rows.length}) طالب بوضع «حماية الطلاب»: يرفع درجة كل من أصبحت إجابته صحيحة بدون إنقاص أي طالب سابق، ويحدّث الجدول والشهادات والبطاقات وتحليل الدروس معاً. هل تريد المتابعة؟`
+          : `سيتم حفظ تعديلات الأسئلة في السحابة ثم إعادة تصحيح (${rows.length}) طالب بدقة كاملة حسب الإجابات الجديدة، وتحديث الجدول والشهادات والبطاقات وتحليل الدروس معاً. هل تريد المتابعة؟`,
+        confirmText: "🔄 حفظ وإعادة التصحيح الآن",
+        icon: isProtectMode ? "🛡️" : "⚖️"
+      });
       if (!ok) return;
-      const delSet = new Set((draftQOverrides.deletedIds || []).map(String));
-      const edMap = draftQOverrides.edited || {};
+
+      const cleanPayload = {
+        deletedIds: Array.isArray(draftQOverrides.deletedIds) ? draftQOverrides.deletedIds : [],
+        edited: (draftQOverrides.edited && typeof draftQOverrides.edited === "object") ? draftQOverrides.edited : {},
+        added: Array.isArray(draftQOverrides.added) ? draftQOverrides.added : []
+      };
+      try {
+        await db.collection(COLS.catalog).doc(activeExamId).set({
+          questionOverrides: cleanPayload,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        if (catalogById[activeExamId]) catalogById[activeExamId].questionOverrides = cleanPayload;
+      } catch (exCat) {
+        showToast("⚠️ تعذر حفظ تعديلات الأسئلة في الكتالوج: " + exCat.message, "error");
+        return;
+      }
+
+      const delSet = new Set(cleanPayload.deletedIds.map(String));
+      const edMap = cleanPayload.edited || {};
+      const edByOrigText = {};
+      Object.values(edMap).forEach((edObj) => {
+        if (edObj && edObj.originalText) edByOrigText[normalizeArabic(edObj.originalText)] = edObj;
+        if (edObj && edObj.text) edByOrigText[normalizeArabic(edObj.text)] = edObj;
+      });
+      const delTextSet = new Set();
+      qeBaseQuestions.forEach((bq) => {
+        if (bq && delSet.has(String(bq.id)) && bq.text) delTextSet.add(normalizeArabic(bq.text));
+      });
+
+      let changedStudents = 0;
+      let raisedStudents = 0;
       try {
         for (let i = 0; i < rows.length; i += 400) {
           const batch = db.batch();
           rows.slice(i, i + 400).forEach((r) => {
-            let newScore = 0, newTotal = 0; const newWrong = [];
-            const newRev = (r.reviewItems || []).filter(it => !delSet.has(String(it.id))).map((it) => {
-              const ed = edMap[String(it.id)];
+            const oldEff = getEffectiveRowResult(r);
+            let newScore = 0, newTotal = 0;
+            const newWrong = [];
+            const newRev = (r.reviewItems || []).filter((it) => {
+              if (!it) return false;
+              if (delSet.has(String(it.id))) return false;
+              if (it.text && delTextSet.has(normalizeArabic(it.text))) return false;
+              return true;
+            }).map((it) => {
+              if (it.excluded === true) return { ...it };
+              const ed = edMap[String(it.id)] || (it.text ? edByOrigText[normalizeArabic(it.text)] : null) || null;
               const isEss = (it.type === "essay") || (ed && ed.type === "essay");
               if (isEss) {
                 const maxSc = Number((ed && ed.maxScore) || it.maxScore) || 1;
+                const prevSc = (typeof it.earnedScore === "number") ? it.earnedScore : ((typeof it.score === "number") ? it.score : (it.isCorrect ? maxSc : 0));
                 const resE = ed
                   ? gradeFlexibleEssayDash(it.userAnswer || "", ed)
-                  : { score: (it.score !== undefined ? Number(it.score) : (it.isCorrect ? maxSc : 0)), maxScore: maxSc, isCorrect: !!it.isCorrect };
+                  : { score: prevSc, maxScore: maxSc, isCorrect: prevSc >= maxSc };
+                const finalSc = isProtectMode ? Math.max(prevSc, resE.score) : resE.score;
+                const finalOk = finalSc >= resE.maxScore;
                 newTotal += resE.maxScore;
-                newScore += resE.score;
-                if (resE.score < resE.maxScore) newWrong.push(it.id);
-                return { ...it, type: "essay", correctAnswer: (ed && ed.modelAnswer) || it.correctAnswer, score: resE.score, maxScore: resE.maxScore, isCorrect: resE.isCorrect };
+                newScore += finalSc;
+                if (finalSc < resE.maxScore) newWrong.push(it.id);
+                return {
+                  ...it,
+                  type: "essay",
+                  text: (ed && ed.text) || it.text,
+                  correctAnswer: (ed && ed.modelAnswer) || it.correctAnswer,
+                  score: finalSc,
+                  earnedScore: finalSc,
+                  maxScore: resE.maxScore,
+                  isCorrect: finalOk
+                };
               }
-              const corrAns = (ed && ed.correctAnswer) ? ed.correctAnswer : it.correctAnswer;
-              const isOk = (normalizeArabic(it.userAnswer) === normalizeArabic(corrAns));
+
+              const corrAns = (ed && ed.correctAnswer)
+                ? ed.correctAnswer
+                : ((ed && Array.isArray(ed.options) && ed.options[ed.correct]) ? ed.options[ed.correct] : it.correctAnswer);
+              const isTfQ = Boolean((ed && ed.isTrueFalse) || extractTrueFalseVal(corrAns) || extractTrueFalseVal(it.userAnswer));
+              const extraAccepted = [];
+              if (ed) {
+                if (ed.oldOptionTextAtCorrect) extraAccepted.push(ed.oldOptionTextAtCorrect);
+                if (ed.acceptBothAnswers && ed.oldCorrectAnswer) extraAccepted.push(ed.oldCorrectAnswer);
+              }
+              let isOk = answersMatchSmart(it.userAnswer, corrAns, isTfQ, extraAccepted);
+              if (isProtectMode && it.isCorrect === true && !isOk) {
+                isOk = true;
+              }
               const mx = Number(it.maxScore) || 1;
-              newTotal += mx; if (isOk) newScore += mx; else newWrong.push(it.id);
-              return { ...it, correctAnswer: corrAns, isCorrect: isOk };
+              newTotal += mx;
+              if (isOk) newScore += mx; else newWrong.push(it.id);
+              return {
+                ...it,
+                text: (ed && ed.text) || it.text,
+                correctAnswer: corrAns,
+                isCorrect: isOk
+              };
             });
+
             newScore = Math.round(newScore * 2) / 2;
+            newTotal = Math.round(newTotal * 2) / 2;
             const newPct = newTotal > 0 ? Math.round((newScore / newTotal) * 100) : 0;
-            batch.set(db.collection(r._col || COLS.submissions).doc(r._docId), {
-              score: newScore, total: newTotal, percentage: newPct, grade: getGradeLabelDash(newPct),
-              wrongQuestionIds: newWrong, reviewItems: newRev, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
+            const newGrade = getGradeLabelDash(newPct);
+            const newBd = rebuildLessonsBreakdownFromReviewItems(newRev, r.examId);
+            const hist = getAttemptsHistory(r).slice();
+            if (hist.length) {
+              hist[hist.length - 1] = {
+                ...hist[hist.length - 1],
+                score: newScore,
+                total: newTotal,
+                percentage: newPct,
+                grade: newGrade
+              };
+            }
+
+            if (newScore !== oldEff.score || newTotal !== oldEff.total) changedStudents++;
+            if (newScore > oldEff.score) raisedStudents++;
+
+            const patchDoc = {
+              score: newScore,
+              total: newTotal,
+              percentage: newPct,
+              grade: newGrade,
+              wrongQuestionIds: newWrong,
+              reviewItems: newRev,
+              attemptsHistory: hist,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (newBd.length) patchDoc.lessonsBreakdown = newBd;
+
+            batch.set(db.collection(r._col || COLS.submissions).doc(r._docId), patchDoc, { merge: true });
+            Object.assign(r, {
+              score: newScore, total: newTotal, percentage: newPct, grade: newGrade,
+              wrongQuestionIds: newWrong, reviewItems: newRev, attemptsHistory: hist
+            });
+            if (newBd.length) r.lessonsBreakdown = newBd;
           });
           await batch.commit();
         }
-        showToast(`✅ تمت إعادة تصحيح درجات (${rows.length}) طالب بنجاح!`, "success", 4200);
-      } catch (err) { showToast("⚠️ تعذر إعادة التصحيح: " + err.message, "error"); }
+        renderKPIsAndTable();
+        showToast(`✅ تمت إعادة تصحيح (${rows.length}) طالب وتحديث الشهادات والبطاقات بنجاح! (تغيّرت درجات ${changedStudents} طالب — ارتفعت ${raisedStudents})`, "success", 5200);
+      } catch (err) {
+        showToast("⚠️ تعذر إعادة التصحيح: " + err.message, "error");
+      }
     });
 
     // ---------- 5) EXAM INTERFACE & COLORED WORDS EDITOR (WITH GRADE/EXAM FILTERS) ----------
@@ -15361,11 +16009,16 @@
         (cat.answerKey || []).forEach(q => { keyMap[String(q.id)] = q.lessonName || ""; });
         const byL = {};
         r.reviewItems.forEach((it) => {
+          if (!it || it.excluded === true) return;
           const ln = (it.lessonName || keyMap[String(it.id)] || "").trim();
           if (!ln) return;
           byL[ln] = byL[ln] || { got: 0, max: 0 };
-          byL[ln].max += 1;
-          if (it.isCorrect) byL[ln].got += 1;
+          const mx = Number(it.maxScore) || 1;
+          const got = (it.type === "essay")
+            ? (typeof it.earnedScore === "number" ? it.earnedScore : (typeof it.score === "number" ? it.score : (it.isCorrect ? mx : 0)))
+            : (it.isCorrect ? mx : 0);
+          byL[ln].max += mx;
+          byL[ln].got += got;
         });
         Object.entries(byL).forEach(([name, v]) => {
           if (v.max > 0) stats.push({ name, pct: Math.round((v.got / v.max) * 100) });
@@ -20696,7 +21349,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v28";
+    const DASH_VERSION = "v29";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

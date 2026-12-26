@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v28",
+  runtimeVersion: "v29",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v28";
+  var FZ_RUNTIME_VERSION = "v29";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -4657,7 +4657,14 @@ window.FAYROZ_EXAM_CONFIG = {
             runtimeState.essayOverridesById[sid] = q;
           } else if (Array.isArray(ed.options) && ed.options.length >= 2) {
             q.type = "mcq";
-            setQOptions(q, ed.options, Number(ed.correct) || 0);
+            var useOpts = ed.options.slice();
+            var origOpts = q.options || q.opts || q.choices || [];
+            if (ed.isTrueFalse && Array.isArray(origOpts) && origOpts.length === 2 && isTrueFalseQuestion(q)) {
+              var o0T = /صح|صواب|صحيح|true/.test(normAr(origOpts[0])) && !/خطا|خطأ|غلط|false/.test(normAr(origOpts[0]));
+              var e0T = /صح|صواب|صحيح|true/.test(normAr(useOpts[0])) && !/خطا|خطأ|غلط|false/.test(normAr(useOpts[0]));
+              if (o0T === e0T) useOpts = origOpts.slice();
+            }
+            setQOptions(q, useOpts, Number(ed.correct) || 0);
             q.isTrueFalse = (typeof ed.isTrueFalse === "boolean") ? ed.isTrueFalse : isTrueFalseQuestion(q);
           }
         }
