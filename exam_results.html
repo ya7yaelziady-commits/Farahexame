@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=29"></script>
-  <script src="fayroz-certs.js?v=29" defer></script>
+  <script src="exam-config.js?v=30"></script>
+  <script src="fayroz-certs.js?v=30" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3946,6 +3946,32 @@
       border-color: #b45309 !important;
       color: #fde68a !important;
     }
+
+    /* ================= V30: CLICKABLE ENDED BADGE -> INSTANT EXTEND SAME LINK ================= */
+    .badge-extend-click {
+      cursor: pointer !important;
+      transition: transform 0.14s, box-shadow 0.14s, filter 0.14s;
+      border: 1.5px solid #f87171 !important;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.18);
+    }
+    .badge-extend-click:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.95);
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.28);
+    }
+    .qh-sched-pill.closed.badge-extend-click {
+      border-style: dashed !important;
+    }
+    .sl-exp-click {
+      cursor: pointer !important;
+      border: 1.5px dashed #d97706 !important;
+      background: #fffbeb !important;
+      color: #92400e !important;
+    }
+    .sl-exp-click:hover {
+      background: #fef3c7 !important;
+      transform: translateY(-1px);
+    }
   </style>
 </head>
 <body>
@@ -3988,7 +4014,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v29 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v30 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -7059,11 +7085,12 @@
     <div class="modal" style="max-width:580px;">
       <div class="modal-head">
         <div>
-          <h3 style="color:#0f766e;">⚡ إعادة تنشيط الامتحانات المنتهية بمدة محددة</h3>
-          <div id="trModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">اختر الامتحان والمدة المطلوبة فيُفتح فوراً ويُغلق تلقائياً بانتهاء الوقت</div>
+          <h3 style="color:#0f766e;">⏱️ تمديد الامتحان (بنفس المستوى والرابط القديم)</h3>
+          <div id="trModalSub" style="font-size:0.76rem; color:#64748b; font-weight:700;">اختر المدة (ساعة / ساعتين / يوم / مخصص) فيُفتح الامتحان فوراً ويعمل بنفس الرابط القديم المرسل للطلاب</div>
         </div>
         <button id="closeTimedReactivateBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
+      <div id="trSmartLinkTargetBanner" class="hidden" style="background:#fffbeb; border:1.5px solid #f59e0b; color:#92400e; border-radius:11px; padding:7px 10px; margin-bottom:9px; font-size:0.79rem; font-weight:900;"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
         <strong style="font-size:0.82rem; color:#0f172a;">1) حدّد الامتحان (أو الامتحانات) المراد إعادة تنشيطها:</strong>
@@ -7089,6 +7116,7 @@
           <select id="trCustomDurUnit" class="nav-select" style="width:auto;">
             <option value="minutes">دقيقة</option>
             <option value="hours" selected>ساعة</option>
+            <option value="days">يوم</option>
           </select>
           <button type="button" id="trApplyCustomDurBtn" class="btn btn-soft btn-sm">✓ استخدام المخصص</button>
         </div>
@@ -7096,6 +7124,10 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:11px;">
+        <label class="chk-row" style="margin:0; background:#ecfdf5; border-color:#86efac; color:#166534;">
+          <input type="checkbox" id="trExtendOldLinksChk" checked />
+          <span>🔗 <strong>تمديد نفس الروابط الذكية القديمة تلقائياً</strong> (يعمل نفس الرابط المرسل للطلاب بنفس المستوى بدون رابط جديد)</span>
+        </label>
         <label class="chk-row" style="margin:0; background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">
           <input type="checkbox" id="trBumpAttemptsChk" />
           <span>🔢 رفع المحاولات المسموحة (+1 محاولة إضافية) لمن دخل سابقاً ويريد الإعادة</span>
@@ -7209,7 +7241,7 @@
       const stName = String((gObj && gObj.stageName) || "").trim();
       const gName = String((gObj && gObj.name) || (gObj && gObj.shortName) || (ex && ex.gradeName) || "").trim();
       if (stId.includes("sec") || stId.includes("high") || stId.includes("thanaw")) return true;
-      if (/sec|high|thanaw|^s[123]$/.test(gid)) return true;
+      if (/sec|sce|high|thanaw|^s[123]$/.test(gid)) return true;
       if (/ثانو/.test(stName) || /ثانو/.test(gName)) return true;
       return false;
     }
@@ -7856,7 +7888,7 @@
       if (/(^|[\/_\-\s])(u1|unit1|unit_1|w1|y1)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:الاولي|الاول|1)\b/.test(norm)) return "U1";
 
       // 3) شامل عام
-      if (/(?:شامل|المنهج كامل|مراجعه عامه|نهايه العام)/.test(norm) || /(^|[\/_\-\s])(sh\d*|shamel|comprehensive|full|final)([\/_\-\.\s]|$)/.test(rawLow)) {
+      if (/(?:شامل|المنهج كامل|مراجعه عامه|نهايه العام)/.test(norm) || /(^|[\/_\-\s])(sh\d*|she|shamel|comprehensive|full|final)([\/_\-\.\s]|$)/.test(rawLow)) {
         return /(?:الترم الثاني|الترم التاني|ترم ثاني|ترم تاني|term2|t2)/.test(norm + " " + rawLow) ? "SH2" : "SH1";
       }
 
@@ -8092,14 +8124,47 @@
       return typeof r.attemptsUsed === "number" ? r.attemptsUsed : getAttemptsHistory(r).length;
     }
 
+    function getDashboardBaseDirInfo() {
+      const baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+      let basePath = "";
+      try { basePath = new URL(baseDir).pathname.replace(/^\/+/, ""); } catch (e) {}
+      return { baseDir, basePath };
+    }
+
+    function normalizeRelativePathAgainstBase(rawPath) {
+      let rel = String(rawPath || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+      if (!rel) return "";
+      const { baseDir, basePath } = getDashboardBaseDirInfo();
+      if (/^https?:\/\//i.test(rel)) {
+        const cleanAbs = rel.split("#")[0];
+        if (cleanAbs.toLowerCase().startsWith(baseDir.toLowerCase())) {
+          rel = cleanAbs.slice(baseDir.length).replace(/^\/+/, "");
+        } else {
+          return cleanAbs;
+        }
+      }
+      if (basePath && rel.toLowerCase().startsWith(basePath.toLowerCase())) {
+        rel = rel.slice(basePath.length).replace(/^\/+/, "");
+      }
+      return rel;
+    }
+
     function resolveExamHref(ex) {
       if (!ex) return "";
+      const { baseDir, basePath } = getDashboardBaseDirInfo();
       let base = "";
-      if (ex.examUrl && /^https?:\/\//i.test(ex.examUrl)) base = ex.examUrl;
-      else {
-        const rel = ex.filePath || ex.fileName || "";
+      if (ex.examUrl && /^https?:\/\//i.test(ex.examUrl)) {
+        base = String(ex.examUrl).trim();
+        if (basePath) {
+          const dup = "/" + basePath + basePath;
+          if (base.toLowerCase().includes(dup.toLowerCase())) {
+            base = base.replace(new RegExp(dup.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "/" + basePath);
+          }
+        }
+      } else {
+        const rel = normalizeRelativePathAgainstBase(ex.filePath || ex.fileName || "");
         if (!rel) return "";
-        base = /^https?:\/\//i.test(rel) ? rel : (window.location.href.replace(/[^/]*$/, "") + rel.replace(/^\/+/, ""));
+        base = /^https?:\/\//i.test(rel) ? rel : (baseDir + rel);
       }
       if (ex.isVirtualCopy && ex.examId && !base.includes("eid=")) {
         base += (base.includes("?") ? "&" : "?") + "eid=" + encodeURIComponent(ex.examId);
@@ -8778,14 +8843,22 @@
           }
           const card = document.createElement("div");
           card.className = "exam-mini-card" + (activeExamId === ex.examId ? " active" : "");
+          const isMiniEnded = isExamEndedNow(ex);
           card.innerHTML = `
             <div class="emc-head">
               <span class="badge b-react">${escapeHtml(cat.unitId)}</span>
-              <span class="badge ${st.cls}">${st.label}</span>
+              <span class="badge ${st.cls} ${isMiniEnded ? "badge-extend-click emc-extend-badge" : ""}" title="${isMiniEnded ? "اضغط لتمديد الامتحان بنفس الرابط القديم" : ""}">${st.label}${isMiniEnded ? " ⏱️" : ""}</span>
             </div>
             <div class="emc-title">${escapeHtml(ex.examTitle || ex.examId)}</div>
             <div class="emc-meta">${metaHtml}</div>
           `;
+          const emcExtBadge = card.querySelector(".emc-extend-badge");
+          if (emcExtBadge) {
+            emcExtBadge.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              openTimedReactivateModal([ex.examId]);
+            });
+          }
           card.addEventListener("click", () => {
             activeExamId = ex.examId;
             examStripGridMode = false;
@@ -8810,10 +8883,13 @@
       if (selectedEx) {
         ctrlBtn.classList.remove("hidden");
         const st = getExamLiveStatus(selectedEx);
+        const isEndedSel = isExamEndedNow(selectedEx);
         const qBadge = document.getElementById("quickStatusBadge");
-        qBadge.className = "badge " + st.cls;
+        qBadge.className = "badge " + st.cls + (isEndedSel ? " badge-extend-click" : "");
         const pVisTxt = (selectedEx.portalVisibility && selectedEx.portalVisibility !== "hidden") ? " • 🏫 على البوابة" : "";
-        qBadge.textContent = `${st.label} • ${getExamTimerBadgeText(selectedEx)}${pVisTxt}${selectedEx.requireSmartLink === true ? " • 🔒 رابط ذكي فقط" : ""}`;
+        const extHint = isEndedSel ? " (اضغط للتمديد ⏱️)" : "";
+        qBadge.textContent = `${st.label}${extHint} • ${getExamTimerBadgeText(selectedEx)}${pVisTxt}${selectedEx.requireSmartLink === true ? " • 🔒 رابط ذكي فقط" : ""}`;
+        qBadge.title = isEndedSel ? "اضغط هنا لتمديد الامتحان بنفس المستوى وبنفس الرابط القديم (ساعة / ساعتين / يوم / مخصص)" : "حالة الاختبار الحالية";
         qBadge.classList.remove("hidden");
         quickBar.classList.remove("hidden");
         if (examControlModal.classList.contains("hidden")) {
@@ -8844,7 +8920,12 @@
       if (!ex) return;
       const st = getExamLiveStatus(ex);
       const badge = document.getElementById("examStatusBadge");
-      if (badge) { badge.className = "badge " + st.cls; badge.textContent = st.label; }
+      if (badge) {
+        const isE1 = isExamEndedNow(ex);
+        badge.className = "badge " + st.cls + (isE1 ? " badge-extend-click" : "");
+        badge.textContent = isE1 ? `${st.label} (اضغط للتمديد ⏱️)` : st.label;
+        badge.title = isE1 ? "اضغط لتمديد الامتحان بنفس المستوى والرابط القديم" : "";
+      }
       const tCloseBtn = document.getElementById("toggleExamClosedBtn");
       if (tCloseBtn) tCloseBtn.textContent = ex.isClosed === true ? "🔓 فتح الاختبار" : "🔒 إغلاق الاختبار";
       const showRev = ex.showReviewToStudents === true;
@@ -8866,8 +8947,10 @@
       document.getElementById("cpExamTitle").textContent = `⚙️ ${ex.examTitle || ex.examId}`;
       document.getElementById("cpExamSub").textContent = `📁 ${ex.filePath || ex.fileName || "—"}`;
       const badge = document.getElementById("examStatusBadge");
-      badge.className = "badge " + st.cls;
-      badge.textContent = st.label;
+      const isE2 = isExamEndedNow(ex);
+      badge.className = "badge " + st.cls + (isE2 ? " badge-extend-click" : "");
+      badge.textContent = isE2 ? `${st.label} (اضغط للتمديد ⏱️)` : st.label;
+      badge.title = isE2 ? "اضغط لتمديد الامتحان بنفس المستوى والرابط القديم" : "";
       document.getElementById("toggleExamClosedBtn").textContent = ex.isClosed === true ? "🔓 فتح الاختبار" : "🔒 إغلاق الاختبار";
 
       setTimerModeUI(ex.timerMode || "total");
@@ -9179,15 +9262,15 @@
       const pPrep = "(?:ال)?(?:اعدادي|اعداد|ع(?:\\s|$))";
       const pSec  = "(?:ال)?(?:ثانوي|ثانو|ث(?:\\s|$))";
 
-      if (new RegExp("\\bprim4\\b|(?:4|الرابع|رابع|رابعه)\\s*" + pPrim).test(s)) return "prim4";
-      if (new RegExp("\\bprim5\\b|(?:5|الخامس|خامس|خامسه)\\s*" + pPrim).test(s)) return "prim5";
-      if (new RegExp("\\bprim6\\b|(?:6|السادس|سادس|سادسه)\\s*" + pPrim).test(s)) return "prim6";
+      if (new RegExp("\\b(?:prim4|primary4)\\b|(?:4|الرابع|رابع|رابعه)\\s*" + pPrim).test(s)) return "prim4";
+      if (new RegExp("\\b(?:prim5|primary5)\\b|(?:5|الخامس|خامس|خامسه)\\s*" + pPrim).test(s)) return "prim5";
+      if (new RegExp("\\b(?:prim6|primary6)\\b|(?:6|السادس|سادس|سادسه)\\s*" + pPrim).test(s)) return "prim6";
       if (new RegExp("\\bprep1\\b|(?:1|الاول|اول|اولي)\\s*" + pPrep).test(s)) return "prep1";
       if (new RegExp("\\bprep2\\b|(?:2|الثاني|ثاني|ثانيه|تاني|تانيه)\\s*" + pPrep).test(s)) return "prep2";
       if (new RegExp("\\bprep3\\b|(?:3|الثالث|ثالث|ثالثه|تالت|تالته)\\s*" + pPrep).test(s)) return "prep3";
-      if (new RegExp("\\bsec1\\b|(?:1|الاول|اول|اولي)\\s*" + pSec).test(s)) return "sec1";
-      if (new RegExp("\\bsec2\\b|(?:2|الثاني|ثاني|ثانيه|تاني|تانيه)\\s*" + pSec).test(s)) return "sec2";
-      if (new RegExp("\\bsec3\\b|(?:3|الثالث|ثالث|ثالثه|تالت|تالته)\\s*" + pSec).test(s)) return "sec3";
+      if (new RegExp("\\b(?:sec1|sce1)\\b|(?:1|الاول|اول|اولي)\\s*" + pSec).test(s)) return "sec1";
+      if (new RegExp("\\b(?:sec2|sce2)\\b|(?:2|الثاني|ثاني|ثانيه|تاني|تانيه)\\s*" + pSec).test(s)) return "sec2";
+      if (new RegExp("\\b(?:sec3|sce3)\\b|(?:3|الثالث|ثالث|ثالثه|تالت|تالته)\\s*" + pSec).test(s)) return "sec3";
       return "";
     }
 
@@ -11613,7 +11696,7 @@
         <div class="dir-exam-item">
           <div class="dir-exam-top">
             <strong class="dir-exam-title">${escapeHtml(ex.examTitle || ex.examId)}</strong>
-            <span class="badge ${st.cls}" style="flex-shrink:0;">${st.label}</span>
+            <span class="badge ${st.cls} ${isExamEndedNow(ex) ? "badge-extend-click dir-ext-badge" : ""}" data-eid="${escapeHtml(ex.examId)}" style="flex-shrink:0;" title="${isExamEndedNow(ex) ? "اضغط لتمديد الامتحان بنفس الرابط القديم" : ""}">${st.label}${isExamEndedNow(ex) ? " ⏱️" : ""}</span>
           </div>
           <div class="dir-exam-path-row">
             ${gradeBadge ? `<span class="badge b-react">${escapeHtml(gradeBadge)}</span>` : ""}
@@ -11636,6 +11719,12 @@
           navigator.clipboard.writeText(b.getAttribute("data-url"))
             .then(() => showToast("📋 تم نسخ الرابط بنجاح!", "success"))
             .catch(() => showToast("تعذر النسخ التلقائي", "error"));
+        });
+      });
+      container.querySelectorAll(".dir-ext-badge").forEach((b) => {
+        b.addEventListener("click", () => {
+          const eid = b.getAttribute("data-eid");
+          if (eid) openTimedReactivateModal([eid]);
         });
       });
       container.querySelectorAll(".short-qr-dir").forEach((b) => {
@@ -18358,7 +18447,7 @@
       const cat = classifyExamTermAndUnit(ex, ex.gradeId);
       if (cat && (cat.unitId === "SH1" || cat.unitId === "SH2")) return true;
       const raw = `${ex.unitId || ""} ${ex.filePath || ""} ${ex.fileName || ""} ${ex.examTitle || ""}`.toLowerCase();
-      return /(^|[\/_\-\s])sh[12]?([\/_\-\.\s]|$)/.test(raw) || /شامل|المنهج كامل/.test(normalizeArabic(raw));
+      return /(^|[\/_\-\s])(sh[12]?|she)([\/_\-\.\s]|$)/.test(raw) || /شامل|المنهج كامل/.test(normalizeArabic(raw));
     }
 
     function formatOtpDurationLabel(mins) {
@@ -18709,15 +18798,88 @@
 
     function buildExamRelativePathForShortLink(ex) {
       if (!ex) return "";
-      let rel = (ex.filePath || ex.fileName || "").trim().replace(/^\/+/, "");
-      if (!rel && ex.examUrl) {
-        const baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
-        rel = ex.examUrl.startsWith(baseDir) ? ex.examUrl.slice(baseDir.length) : ex.examUrl;
-      }
+      const relFromFp = normalizeRelativePathAgainstBase(ex.filePath || "");
+      const relFromUrl = ex.examUrl ? normalizeRelativePathAgainstBase(ex.examUrl) : "";
+      const relFromFn = normalizeRelativePathAgainstBase(ex.fileName || "");
+
+      let rel = "";
+      if (relFromFp && relFromFp.includes("/") && !/^https?:\/\//i.test(relFromFp)) rel = relFromFp;
+      else if (relFromUrl && relFromUrl.includes("/") && !/^https?:\/\//i.test(relFromUrl)) rel = relFromUrl;
+      else rel = relFromFp || relFromUrl || relFromFn;
+
       if (rel && ex.isVirtualCopy && ex.examId && !rel.includes("eid=")) {
         rel += (rel.includes("?") ? "&" : "?") + "eid=" + encodeURIComponent(ex.examId);
       }
       return rel;
+    }
+
+    async function resolveVerifiedExamPathsForLink(ex) {
+      let relativePath = buildExamRelativePathForShortLink(ex);
+      let targetUrl = resolveExamHref(ex);
+      if (!ex) return { relativePath, targetUrl };
+
+      const { baseDir } = getDashboardBaseDirInfo();
+      const candidates = [];
+      const pushCand = (u) => {
+        if (!u) return;
+        const clean = String(u).split("?")[0].split("#")[0];
+        if (!candidates.includes(clean)) candidates.push(clean);
+        if (/\/Sec2\//i.test(clean)) { const v = clean.replace(/\/Sec2\//i, "/Sce2/"); if (!candidates.includes(v)) candidates.push(v); }
+        if (/\/Sce2\//i.test(clean)) { const v = clean.replace(/\/Sce2\//i, "/Sec2/"); if (!candidates.includes(v)) candidates.push(v); }
+        if (/\/Sec3\//i.test(clean)) { const v = clean.replace(/\/Sec3\//i, "/Sce3/"); if (!candidates.includes(v)) candidates.push(v); }
+        if (/\/Sce3\//i.test(clean)) { const v = clean.replace(/\/Sce3\//i, "/Sec3/"); if (!candidates.includes(v)) candidates.push(v); }
+        if (/\/Sh1\//i.test(clean))  { const v = clean.replace(/\/Sh1\//i, "/She/");  if (!candidates.includes(v)) candidates.push(v); }
+        if (/\/She\//i.test(clean))  { const v = clean.replace(/\/She\//i, "/Sh1/");  if (!candidates.includes(v)) candidates.push(v); }
+      };
+
+      if (targetUrl && /^https?:\/\//i.test(targetUrl)) pushCand(targetUrl);
+      if (relativePath) pushCand(/^https?:\/\//i.test(relativePath) ? relativePath : (baseDir + relativePath.replace(/^\/+/, "")));
+
+      const rawFile = (relativePath.split("?")[0].split("/").pop() || (ex.fileName || "")).trim();
+      let gid = String(ex.gradeId || "").toLowerCase();
+      if (gid === "sce2") gid = "sec2";
+      if (gid === "sce3") gid = "sec3";
+      if (gid === "sce1") gid = "sec1";
+      const folderMap = {
+        sec2:  ["Sce2/Sh1/", "Sce2/She/", "Sce2/", "Sce2/U1/", "Sce2/U2/", "Sce2/U3/", "Sce2/U4/", "Sec2/Sh1/", "Sec2/"],
+        sec3:  ["Sce3/", "Sce3/Sh1/", "Sce3/She/", "Sce3/U1/", "Sce3/U2/", "Sce3/U3/", "Sce3/U4/", "Sec3/"],
+        sec1:  ["Sec1/Sh1/", "Sec1/She/", "Sec1/", "Sec1/U1/", "Sec1/U2/", "Sec1/U3/", "Sec1/U4/"],
+        prim5: ["Prim5/She/", "Prim5/Sh1/", "Prim5/", "Prim5/U1/", "Prim5/U2/", "Prim5/U3/", "Prim5/U4/"],
+        prim6: ["Prim6/Sh1/", "Prim6/She/", "Prim6/", "Prim6/U1/", "Prim6/U2/", "Prim6/U3/", "Prim6/U4/"],
+        prim4: ["Prim4/Sh1/", "Prim4/She/", "Prim4/", "Prim4/U1/", "Prim4/U2/", "Prim4/U3/", "Prim4/U4/"],
+        prep1: ["Prep1/Sh1/", "Prep1/Sh2/", "Prep1/U1/", "Prep1/U2/", "Prep1/U3/", "Prep1/U4/", "Prep1/"],
+        prep2: ["Prep2/Sh1/", "Prep2/Sh2/", "Prep2/U1/", "Prep2/U2/", "Prep2/U3/", "Prep2/U4/", "Prep2/"],
+        prep3: ["Prep3/Sh1/", "Prep3/Sh2/", "Prep3/U1/", "Prep3/U2/", "Prep3/U3/", "Prep3/U4/", "Prep3/"]
+      };
+      if (rawFile && /\.html$/i.test(rawFile) && folderMap[gid]) {
+        folderMap[gid].forEach(f => pushCand(baseDir + f + rawFile));
+      }
+
+      for (const u of candidates) {
+        try {
+          const uObj = new URL(u, window.location.href);
+          if (uObj.origin === window.location.origin) {
+            const resp = await fetch(uObj.pathname, { method: "HEAD", cache: "no-store" });
+            if (resp && resp.ok) {
+              let verifiedRel = u.toLowerCase().startsWith(baseDir.toLowerCase()) ? u.slice(baseDir.length).replace(/^\/+/, "") : u;
+              let verifiedTarget = u;
+              if (ex.isVirtualCopy && ex.examId) {
+                if (!verifiedRel.includes("eid=")) verifiedRel += (verifiedRel.includes("?") ? "&" : "?") + "eid=" + encodeURIComponent(ex.examId);
+                if (!verifiedTarget.includes("eid=")) verifiedTarget += (verifiedTarget.includes("?") ? "&" : "?") + "eid=" + encodeURIComponent(ex.examId);
+              }
+              if (db && ex.examId && !ex.isVirtualCopy && verifiedRel && !verifiedRel.includes("?") && verifiedRel !== ex.filePath) {
+                db.collection(COLS.catalog).doc(ex.examId).set({
+                  filePath: verifiedRel,
+                  fileName: verifiedRel.split("/").pop(),
+                  examUrl: u
+                }, { merge: true }).catch(() => {});
+              }
+              return { relativePath: verifiedRel, targetUrl: verifiedTarget };
+            }
+          }
+        } catch (e) {}
+      }
+      return { relativePath, targetUrl };
     }
 
     function pickNextFreeShortCode() {
@@ -18744,8 +18906,9 @@
         throw new Error(`الكود (${code}) مستخدم بالفعل لامتحان آخر: ${conflict.examTitle || conflict.examId}`);
       }
 
-      const targetUrl = resolveExamHref(ex);
-      const relativePath = buildExamRelativePathForShortLink(ex);
+      const verifiedPaths = await resolveVerifiedExamPathsForLink(ex);
+      const targetUrl = verifiedPaths.targetUrl;
+      const relativePath = verifiedPaths.relativePath;
       if (!targetUrl && !relativePath) throw new Error("لا يوجد مسار ملف مسجّل لهذا الامتحان بعد.");
 
       const gName = ex.gradeName || (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].name) || "";
@@ -19186,7 +19349,7 @@
         const isFull = !isRevoked && !isExpired && maxDev > 0 && usedCnt >= maxDev;
         const stCls = isRevoked ? "is-revoked" : ((isExpired || isFull) ? "is-expired" : "is-active");
         const stBadge = isRevoked ? `<span class="badge b-closed">🚫 موقوف</span>`
-          : (isExpired ? `<span class="badge b-soft">⏰ منتهي</span>`
+          : (isExpired ? `<span class="badge b-soft sl-exp-click sl-act-extend" data-code="${escapeHtml(d.code)}" title="اضغط هنا لتمديد نفس هذا الرابط القديم فوراً">⏰ منتهي (اضغط للتمديد ⏱️)</span>`
           : (isFull ? `<span class="badge b-prog">📱 اكتمل</span>` : `<span class="badge b-done">🟢 نشط</span>`));
         const stMs = Number(d.startsAtMs) || 0;
         const stTxt = stMs > 0 ? new Date(stMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
@@ -19216,6 +19379,7 @@
               <button type="button" class="btn btn-success btn-sm sl-act-wa" data-code="${escapeHtml(d.code)}">📲 واتس</button>
               <a href="${escapeHtml(buildStudentSimHref(linkUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-sim-sm btn-sm" title="تجربة الرابط كطالب حقيقي (مسجّلة كتجربة معلم بدون خصم جهاز)">🧪 تجربة</a>
               <a href="${escapeHtml(buildTeacherPreviewHref(linkUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-profile-sm btn-sm" title="معاينة كمدرس بدون حفظ وبدون خصم جهاز">👑 معاينة</a>
+              ${!isRevoked ? `<button type="button" class="btn btn-amber btn-sm sl-act-extend" data-code="${escapeHtml(d.code)}" title="تمديد مدة نفس هذا الرابط القديم وإعادة فتح امتحانه">⏱️ تمديد نفس الرابط</button>` : ""}
               ${!isRevoked ? `<button type="button" class="btn btn-danger btn-sm sl-act-revoke" data-code="${escapeHtml(d.code)}">🔥 إبطال فوري</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm sl-act-hide" data-code="${escapeHtml(d.code)}">🗑️ إخفاء</button>
             </div>
@@ -19248,6 +19412,12 @@
       wrap.querySelectorAll(".sl-act-wa").forEach(b => b.addEventListener("click", () => {
         const d = smartLinksByCode[b.getAttribute("data-code")]; if (!d) return;
         navigator.clipboard.writeText(makeWaTextForSmartDoc(d)).then(() => showToast("📲 تم نسخ رسالة واتساب جاهزة!", "success"));
+      }));
+      wrap.querySelectorAll(".sl-act-extend").forEach(b => b.addEventListener("click", () => {
+        const code = b.getAttribute("data-code");
+        const d = smartLinksByCode[code];
+        if (!d) return;
+        openTimedReactivateModal([d.examId], code);
       }));
       wrap.querySelectorAll(".sl-act-revoke").forEach(b => b.addEventListener("click", async () => {
         const code = b.getAttribute("data-code");
@@ -19325,8 +19495,9 @@
     document.getElementById("slGenerateSmartBtn").addEventListener("click", async () => {
       if (!db || !activeShortQrExam) return;
       const ex = activeShortQrExam;
-      const relativePath = buildExamRelativePathForShortLink(ex);
-      const targetUrl = resolveExamHref(ex);
+      const verifiedPaths = await resolveVerifiedExamPathsForLink(ex);
+      const relativePath = verifiedPaths.relativePath;
+      const targetUrl = verifiedPaths.targetUrl;
       if (!relativePath && !targetUrl) { showToast("⚠️ لا يوجد مسار ملف مسجّل لهذا الامتحان.", "error"); return; }
 
       const btn = document.getElementById("slGenerateSmartBtn");
@@ -19389,10 +19560,21 @@
 
         const batch = db.batch();
         batch.set(db.collection(COLS.settings).doc("smart_link_" + code), docObj);
-        batch.set(db.collection(COLS.catalog).doc(ex.examId), {
+        const catUpdatePatch = {
           requireSmartLink: !!requireSmartOnly,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
+        };
+        let autoReopenedEnded = false;
+        if (isExamEndedNow(ex)) {
+          autoReopenedEnded = true;
+          catUpdatePatch.isClosed = false;
+          catUpdatePatch.scheduleEnd = expiresAtMs > 0 ? toLocalDateTimeInputString(expiresAtMs) : "";
+          if (ex.scheduleStart && !isNaN(Date.parse(ex.scheduleStart)) && Date.parse(ex.scheduleStart) > nowMs && startsAtMs <= 0) {
+            catUpdatePatch.scheduleStart = "";
+          }
+          catUpdatePatch.pinnedActive = true;
+        }
+        batch.set(db.collection(COLS.catalog).doc(ex.examId), catUpdatePatch, { merge: true });
         await batch.commit();
 
         slLatestCreatedObj = docObj;
@@ -19406,7 +19588,7 @@
         if (simBtnEl) simBtnEl.href = buildStudentSimHref(smartUrl);
         if (prevBtnEl) prevBtnEl.href = buildTeacherPreviewHref(smartUrl);
         document.getElementById("slLatestGeneratedBox").classList.remove("hidden");
-        showToast(`⚡ تم توليد الرابط الذكي (${code}) بنجاح!`, "success", 3800);
+        showToast(autoReopenedEnded ? `⚡ تم توليد الرابط الذكي (${code}) وإعادة فتح الامتحان المنتهي تلقائياً!` : `⚡ تم توليد الرابط الذكي (${code}) بنجاح!`, "success", 4200);
         renderSmartLinksListUI();
       } catch (err) {
         showToast("⚠️ تعذر توليد الرابط: " + err.message, "error");
@@ -20323,7 +20505,7 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
               <span class="badge b-react">${escapeHtml(it.gradeShort)}</span>
               <span class="badge b-soft">${escapeHtml(it.unitId)}</span>
-              <span class="badge ${st.cls}">${st.label}</span>
+              <span class="badge ${st.cls} ${it.ended ? "badge-extend-click qh-ended-badge-click" : ""}" title="${it.ended ? "اضغط هنا لتمديد الامتحان بنفس المستوى والرابط القديم" : ""}">${st.label}${it.ended ? " (اضغط للتمديد ⏱️)" : ""}</span>
               ${it.pinned ? `<span class="badge b-prog">📌 مثبّت</span>` : ""}
               ${it.liveCount > 0 ? `<span class="badge b-done">⏳ ${it.liveCount} بيحل الآن</span>` : ""}
               ${it.cheatCnt > 0 ? `<span class="cheat-red-box">🚨 غش (${it.cheatCnt})</span>` : ""}
@@ -20344,7 +20526,7 @@
           <div class="qh-card-actions">
             <button type="button" class="btn btn-primary btn-sm qh-open-btn">📋 فتح السجل والأسماء</button>
             ${it.ended
-              ? `<button type="button" class="btn btn-amber btn-sm qh-timed-react-btn">⚡ تنشيط بمدة</button>`
+              ? `<button type="button" class="btn btn-amber btn-sm qh-timed-react-btn">⏱️ تمديد (نفس الرابط)</button>`
               : `<button type="button" class="btn btn-outline btn-sm qh-sched-btn">⏰ موعد الإغلاق</button>`}
             ${it.ended ? `<button type="button" class="btn btn-profile-sm btn-sm qh-report-btn">📊 تقرير المجموعة</button>` : ""}
             ${!it.ended ? `<button type="button" class="btn btn-soft btn-sm qh-pin-btn">${it.pinned ? "📌 إلغاء التثبيت" : "📌 تثبيت"}</button>` : ""}
@@ -20360,6 +20542,14 @@
         if (scBtn) scBtn.addEventListener("click", () => openExamScheduleQuick(it.examId, it.gradeId));
         const trBtn = card.querySelector(".qh-timed-react-btn");
         if (trBtn) trBtn.addEventListener("click", () => openTimedReactivateModal([it.examId]));
+        const qhEndBadge = card.querySelector(".qh-ended-badge-click");
+        if (qhEndBadge) qhEndBadge.addEventListener("click", () => openTimedReactivateModal([it.examId]));
+        const qhEndSched = it.ended ? card.querySelector(".qh-sched-pill.closed") : null;
+        if (qhEndSched) {
+          qhEndSched.classList.add("badge-extend-click");
+          qhEndSched.title = "اضغط هنا لتمديد الامتحان بنفس المستوى والرابط القديم";
+          qhEndSched.addEventListener("click", () => openTimedReactivateModal([it.examId]));
+        }
         const rpBtn = card.querySelector(".qh-report-btn");
         if (rpBtn) rpBtn.addEventListener("click", () => {
           jumpDirectlyToExam(it.examId, it.gradeId);
@@ -21147,6 +21337,7 @@
     let trDurationMinutes = 120;
     let trLastActivatedFirstId = "";
     let trLastActivatedFirstGrade = "";
+    let trTargetSmartLinkCode = "";
 
     function toLocalDateTimeInputString(ms) {
       const d = new Date(ms);
@@ -21163,9 +21354,11 @@
       }
       const endMs = Date.now() + trDurationMinutes * 60 * 1000;
       const endStr = new Date(endMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-      const durLbl = trDurationMinutes >= 60
-        ? (trDurationMinutes % 60 === 0 ? `${trDurationMinutes / 60} ساعة` : `${Math.floor(trDurationMinutes / 60)} س و ${trDurationMinutes % 60} د`)
-        : `${trDurationMinutes} دقيقة`;
+      const durLbl = trDurationMinutes >= 1440 && trDurationMinutes % 1440 === 0
+        ? (trDurationMinutes === 1440 ? "يوم كامل (24 ساعة)" : `${trDurationMinutes / 1440} أيام`)
+        : (trDurationMinutes >= 60
+            ? (trDurationMinutes % 60 === 0 ? `${trDurationMinutes / 60} ساعة` : `${Math.floor(trDurationMinutes / 60)} س و ${trDurationMinutes % 60} د`)
+            : `${trDurationMinutes} دقيقة`);
       pill.textContent = `⏰ لمدة (${durLbl}) — سيُغلق تلقائياً عند: ${endStr}`;
     }
 
@@ -21200,19 +21393,46 @@
       });
     }
 
-    function openTimedReactivateModal(preselectIds) {
+    function openTimedReactivateModal(preselectIds, specificSmartCode) {
       trSelectedExamIds.clear();
       (preselectIds || []).forEach(id => { if (id) trSelectedExamIds.add(id); });
+      trTargetSmartLinkCode = specificSmartCode ? String(specificSmartCode).toUpperCase() : "";
       trDurationMinutes = 120;
       trLastActivatedFirstId = "";
       trLastActivatedFirstGrade = "";
       document.querySelectorAll("#trDurGrid .tr-dur-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-hours") === "2"));
+      const extChk = document.getElementById("trExtendOldLinksChk");
+      if (extChk) extChk.checked = true;
       document.getElementById("trBumpAttemptsChk").checked = false;
       document.getElementById("trPinActiveChk").checked = true;
       document.getElementById("trDoneWaBox").classList.add("hidden");
+      const slBanner = document.getElementById("trSmartLinkTargetBanner");
+      if (slBanner) {
+        if (trTargetSmartLinkCode) {
+          slBanner.textContent = `🔗 تمديد مباشر لنفس الرابط الذكي القديم بكود (${trTargetSmartLinkCode}) + إعادة فتح امتحانه تلقائياً`;
+          slBanner.classList.remove("hidden");
+        } else {
+          slBanner.classList.add("hidden");
+        }
+      }
       renderTrChecklist();
       updateTrClosingPreview();
       timedReactivateModal.classList.remove("hidden");
+    }
+
+    const qStatusBadgeEl = document.getElementById("quickStatusBadge");
+    if (qStatusBadgeEl) {
+      qStatusBadgeEl.addEventListener("click", () => {
+        const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId) || catalogById[activeExamId];
+        if (ex && isExamEndedNow(ex)) openTimedReactivateModal([ex.examId]);
+      });
+    }
+    const cpStatusBadgeEl = document.getElementById("examStatusBadge");
+    if (cpStatusBadgeEl) {
+      cpStatusBadgeEl.addEventListener("click", () => {
+        const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId) || catalogById[activeExamId];
+        if (ex && isExamEndedNow(ex)) openTimedReactivateModal([ex.examId]);
+      });
     }
 
     document.getElementById("qhOpenTimedReactivateAllBtn").addEventListener("click", () => {
@@ -21234,7 +21454,7 @@
     document.getElementById("trApplyCustomDurBtn").addEventListener("click", () => {
       const val = Math.max(1, parseInt(document.getElementById("trCustomDurVal").value, 10) || 60);
       const unit = document.getElementById("trCustomDurUnit").value;
-      trDurationMinutes = unit === "hours" ? val * 60 : val;
+      trDurationMinutes = unit === "days" ? val * 1440 : (unit === "hours" ? val * 60 : val);
       document.querySelectorAll("#trDurGrid .tr-dur-btn").forEach(x => x.classList.remove("active"));
       updateTrClosingPreview();
       showToast("⏱️ تم ضبط المدة المخصصة بنجاح", "info");
@@ -21243,6 +21463,7 @@
     document.getElementById("trExecuteBtn").addEventListener("click", async () => {
       if (!db || !trSelectedExamIds.size) return;
       const ids = [...trSelectedExamIds];
+      const extendOldLinks = !!(document.getElementById("trExtendOldLinksChk") && document.getElementById("trExtendOldLinksChk").checked);
       const bumpAttempts = document.getElementById("trBumpAttemptsChk").checked;
       const pinActive = document.getElementById("trPinActiveChk").checked;
       const nowMs = Date.now();
@@ -21250,17 +21471,22 @@
       const schedEndVal = endMs > 0 ? toLocalDateTimeInputString(endMs) : "";
 
       const btn = document.getElementById("trExecuteBtn");
-      btn.disabled = true; btn.textContent = "⏳ جاري التنشيط وفتح الامتحان...";
+      btn.disabled = true; btn.textContent = "⏳ جاري التمديد وفتح الامتحان والروابط القديمة...";
       try {
         const waBlocks = [];
+        let extendedSmartLinksTotal = 0;
+        const endDateFmt = endMs > 0 ? new Date(endMs).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
         const durTxt = trDurationMinutes <= 0
-          ? "مفتوح حالياً"
-          : (trDurationMinutes >= 60 && trDurationMinutes % 60 === 0
-              ? `لمدة ${trDurationMinutes / 60} ساعة (حتى ${new Date(endMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })})`
-              : `لمدة ${trDurationMinutes} دقيقة (حتى ${new Date(endMs).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })})`);
+          ? "مفتوح حالياً بدون موعد إغلاق"
+          : (trDurationMinutes >= 1440 && trDurationMinutes % 1440 === 0
+              ? `لمدة ${trDurationMinutes === 1440 ? "يوم كامل (24 ساعة)" : (trDurationMinutes / 1440 + " أيام")} (حتى ${endDateFmt})`
+              : (trDurationMinutes >= 60 && trDurationMinutes % 60 === 0
+                  ? `لمدة ${trDurationMinutes / 60} ساعة (حتى ${endDateFmt})`
+                  : `لمدة ${trDurationMinutes} دقيقة (حتى ${endDateFmt})`));
 
         for (const eid of ids) {
           const ex = catalogById[eid] || getAllCatalogExamsFlat().find(x => x.examId === eid) || { examId: eid };
+          const verifiedPaths = await resolveVerifiedExamPathsForLink(ex);
           const curMax = Math.max(1, Number(ex.defaultMaxAttempts) || 1);
           const nextMax = bumpAttempts ? Math.min(20, curMax + 1) : curMax;
           const patch = {
@@ -21276,6 +21502,36 @@
             patch.scheduleStart = "";
           }
           await db.collection(COLS.catalog).doc(eid).set(patch, { merge: true });
+
+          let primaryExtendedOldSmartUrl = "";
+          if (extendOldLinks || trTargetSmartLinkCode) {
+            const candidateLinks = smartLinksList.filter((sl) => {
+              if (!sl || !sl.code || sl.examId !== eid) return false;
+              if (sl.status === "revoked" || sl.status === "deleted") return false;
+              if (trTargetSmartLinkCode) return String(sl.code).toUpperCase() === trTargetSmartLinkCode;
+              return true;
+            });
+            if (candidateLinks.length) {
+              const slBatch = db.batch();
+              candidateLinks.forEach((sl) => {
+                const slPatch = {
+                  status: "active",
+                  hiddenInUi: false,
+                  startsAtMs: 0,
+                  expiresAtMs: endMs,
+                  extendedAtMs: nowMs,
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                if (verifiedPaths.relativePath) slPatch.relativePath = verifiedPaths.relativePath;
+                if (verifiedPaths.targetUrl) slPatch.targetUrl = verifiedPaths.targetUrl;
+                slBatch.set(db.collection(COLS.settings).doc("smart_link_" + sl.code), slPatch, { merge: true });
+                extendedSmartLinksTotal++;
+              });
+              await slBatch.commit();
+              const latestSl = candidateLinks[0];
+              primaryExtendedOldSmartUrl = latestSl.smartUrl || buildSmartLinkUrl(latestSl.code, Number(latestSl.expiresAtMs) || 0, latestSl.liveMsgAfterExpiry === true, Number(latestSl.startsAtMs) || 0);
+            }
+          }
 
           if (bumpAttempts) {
             const subs = allSubmissions.filter(s => s.examId === eid);
@@ -21295,10 +21551,10 @@
           }
 
           const slRec = shortLinksByExamId[eid];
-          const linkStr = (slRec && slRec.code)
-            ? `${window.location.href.replace(/[^/]*$/, "")}e.html?c=${encodeURIComponent(slRec.code)}`
-            : resolveExamHref(ex);
-          waBlocks.push(`📋 *${ex.examTitle || eid}*\n🔗 ${linkStr || ""}`);
+          const linkStr = primaryExtendedOldSmartUrl
+            || ((slRec && slRec.code) ? `${window.location.href.replace(/[^/]*$/, "")}e.html?c=${encodeURIComponent(slRec.code)}` : verifiedPaths.targetUrl || resolveExamHref(ex));
+          const sameLinkNote = primaryExtendedOldSmartUrl ? "\n✅ *(نفس الرابط السابق يعمل الآن مجدداً)*" : "";
+          waBlocks.push(`📋 *${ex.examTitle || eid}*${sameLinkNote}\n🔗 ${linkStr || ""}`);
           if (!trLastActivatedFirstId) {
             trLastActivatedFirstId = eid;
             trLastActivatedFirstGrade = ex.gradeId || "";
@@ -21307,7 +21563,7 @@
 
         const waMsg = [
           `🔔 *تنبيه هام من ${getBrandName()}*`,
-          `تم إعادة فتح الاختبار استثنائياً *${durTxt}*${bumpAttempts ? " مع إتاحة محاولة إضافية" : ""}:`,
+          `تم تمديد وإعادة فتح الاختبار *${durTxt}* بنفس المستوى${bumpAttempts ? " مع إتاحة محاولة إضافية" : ""}:`,
           "",
           waBlocks.join("\n\n"),
           "",
@@ -21315,8 +21571,10 @@
         ].join("\n");
         document.getElementById("trDoneWaText").value = waMsg;
         document.getElementById("trDoneWaBox").classList.remove("hidden");
-        showToast(`✅ تم تنشيط (${ids.length}) امتحان بنجاح (${durTxt})!`, "success", 4500);
+        const extMsg = extendedSmartLinksTotal > 0 ? ` + تم تمديد (${extendedSmartLinksTotal}) رابط قديم بنفس العنوان!` : "";
+        showToast(`✅ تم تمديد (${ids.length}) امتحان بنجاح (${durTxt})${extMsg}`, "success", 5200);
         renderQuickExamsHubModal();
+        if (typeof renderSmartLinksListUI === "function" && !shortLinkQrModal.classList.contains("hidden")) renderSmartLinksListUI();
       } catch (err) {
         showToast("⚠️ تعذر التنشيط: " + err.message, "error");
       } finally {
@@ -21349,7 +21607,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v29";
+    const DASH_VERSION = "v30";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

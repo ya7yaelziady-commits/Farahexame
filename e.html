@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=29"></script>
+  <script src="exam-config.js?v=30"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -272,15 +272,107 @@
         btn.classList.remove("hidden");
       }
 
-      function resolveFinalUrl(d, extraParams) {
+      // V30: محرك بناء والتحقق الذكي من مسار الامتحان (يمنع 404 نهائياً في Sce2 / Sce3 / Sec1 / Prim4-6 / Prep1-3)
+      function buildCandidateUrls(d) {
         var baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
-        var dest = "";
-        if (d.relativePath && String(d.relativePath).trim()) {
-          var rel = String(d.relativePath).trim().replace(/^\/+/, "");
-          dest = /^https?:\/\//i.test(rel) ? rel : (baseDir + rel);
-        } else if (d.targetUrl && /^https?:\/\//i.test(d.targetUrl)) {
-          dest = d.targetUrl;
+        var basePath = "";
+        try { basePath = new URL(baseDir).pathname.replace(/^\/+/, ""); } catch (e) {}
+
+        function cleanAbsUrl(rawUrl) {
+          var u = String(rawUrl || "").trim();
+          if (!/^https?:\/\//i.test(u)) return "";
+          if (basePath) {
+            var dup = "/" + basePath + basePath;
+            if (u.toLowerCase().indexOf(dup.toLowerCase()) !== -1) {
+              u = u.replace(new RegExp(dup.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "/" + basePath);
+            }
+          }
+          return u;
         }
+
+        function cleanRelToUrl(rawRel) {
+          var rel = String(rawRel || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+          if (!rel) return "";
+          if (/^https?:\/\//i.test(rel)) return cleanAbsUrl(rel);
+          if (basePath && rel.toLowerCase().indexOf(basePath.toLowerCase()) === 0) {
+            rel = rel.slice(basePath.length).replace(/^\/+/, "");
+          }
+          return baseDir + rel;
+        }
+
+        var list = [];
+        function addOne(u) {
+          if (!u) return;
+          if (list.indexOf(u) === -1) list.push(u);
+        }
+        function pushWithVariants(u) {
+          if (!u) return;
+          addOne(u);
+          if (/\/Sec2\//i.test(u)) addOne(u.replace(/\/Sec2\//i, "/Sce2/"));
+          if (/\/Sce2\//i.test(u)) addOne(u.replace(/\/Sce2\//i, "/Sec2/"));
+          if (/\/Sec3\//i.test(u)) addOne(u.replace(/\/Sec3\//i, "/Sce3/"));
+          if (/\/Sce3\//i.test(u)) addOne(u.replace(/\/Sce3\//i, "/Sec3/"));
+          if (/\/Sh1\//i.test(u))  addOne(u.replace(/\/Sh1\//i, "/She/"));
+          if (/\/She\//i.test(u))  addOne(u.replace(/\/She\//i, "/Sh1/"));
+          var folderFixes = [
+            [/\/sec1\//gi, "/Sec1/"], [/\/sce2\//gi, "/Sce2/"], [/\/sce3\//gi, "/Sce3/"],
+            [/\/prim4\//gi, "/Prim4/"], [/\/prim5\//gi, "/Prim5/"], [/\/prim6\//gi, "/Prim6/"],
+            [/\/prep1\//gi, "/Prep1/"], [/\/prep2\//gi, "/Prep2/"], [/\/prep3\//gi, "/Prep3/"],
+            [/\/sh1\//gi, "/Sh1/"], [/\/sh2\//gi, "/Sh2/"], [/\/she\//gi, "/She/"],
+            [/\/u1\//gi, "/U1/"], [/\/u2\//gi, "/U2/"], [/\/u3\//gi, "/U3/"], [/\/u4\//gi, "/U4/"],
+            [/\/u5\//gi, "/U5/"], [/\/u6\//gi, "/U6/"], [/\/u7\//gi, "/U7/"], [/\/u8\//gi, "/U8/"]
+          ];
+          var fixed = u;
+          for (var i = 0; i < folderFixes.length; i++) fixed = fixed.replace(folderFixes[i][0], folderFixes[i][1]);
+          addOne(fixed);
+        }
+
+        var fromTarget = cleanAbsUrl(d.targetUrl || d.examUrl);
+        var relRaw = String(d.relativePath || d.filePath || d.fileName || "").trim().replace(/\\/g, "/").replace(/^\/+/, "");
+        var fromRel = cleanRelToUrl(relRaw);
+
+        if (fromTarget && (!fromRel || relRaw.indexOf("/") === -1)) {
+          pushWithVariants(fromTarget);
+          pushWithVariants(fromRel);
+        } else {
+          pushWithVariants(fromRel);
+          pushWithVariants(fromTarget);
+        }
+
+        var fileOnly = (relRaw.split("?")[0].split("/").pop() || "").trim();
+        if (!fileOnly && fromTarget) {
+          try { fileOnly = new URL(fromTarget).pathname.split("/").pop() || ""; } catch (e) {}
+        }
+        var gid = String(d.gradeId || "").toLowerCase();
+        if (gid === "sce2") gid = "sec2";
+        if (gid === "sce3") gid = "sec3";
+        if (gid === "sce1") gid = "sec1";
+
+        var probeFiles = [];
+        if (fileOnly && /\.html$/i.test(fileOnly)) probeFiles.push(fileOnly);
+        if (probeFiles.indexOf("exam1.html") === -1 && /exam1/i.test(String(d.examId || ""))) probeFiles.push("exam1.html");
+
+        var gradeFolders = {
+          sec2:  ["Sce2/Sh1/", "Sce2/She/", "Sce2/", "Sce2/U1/", "Sce2/U2/", "Sce2/U3/", "Sce2/U4/", "Sec2/Sh1/", "Sec2/She/", "Sec2/"],
+          sec3:  ["Sce3/", "Sce3/Sh1/", "Sce3/She/", "Sce3/U1/", "Sce3/U2/", "Sce3/U3/", "Sce3/U4/", "Sec3/", "Sec3/Sh1/"],
+          sec1:  ["Sec1/Sh1/", "Sec1/She/", "Sec1/", "Sec1/U1/", "Sec1/U2/", "Sec1/U3/", "Sec1/U4/"],
+          prim5: ["Prim5/She/", "Prim5/Sh1/", "Prim5/", "Prim5/U1/", "Prim5/U2/", "Prim5/U3/", "Prim5/U4/"],
+          prim6: ["Prim6/Sh1/", "Prim6/She/", "Prim6/", "Prim6/U1/", "Prim6/U2/", "Prim6/U3/", "Prim6/U4/"],
+          prim4: ["Prim4/Sh1/", "Prim4/She/", "Prim4/", "Prim4/U1/", "Prim4/U2/", "Prim4/U3/", "Prim4/U4/"],
+          prep1: ["Prep1/Sh1/", "Prep1/Sh2/", "Prep1/U1/", "Prep1/U2/", "Prep1/U3/", "Prep1/U4/", "Prep1/"],
+          prep2: ["Prep2/Sh1/", "Prep2/Sh2/", "Prep2/U1/", "Prep2/U2/", "Prep2/U3/", "Prep2/U4/", "Prep2/"],
+          prep3: ["Prep3/Sh1/", "Prep3/Sh2/", "Prep3/U1/", "Prep3/U2/", "Prep3/U3/", "Prep3/U4/", "Prep3/"]
+        };
+        var folders = gradeFolders[gid] || [];
+        for (var fi = 0; fi < probeFiles.length; fi++) {
+          for (var di = 0; di < folders.length; di++) {
+            addOne(baseDir + folders[di] + probeFiles[fi]);
+          }
+        }
+        return list;
+      }
+
+      function attachParamsToUrl(dest, d, extraParams) {
         if (!dest) return "";
         try {
           var destUrl = new URL(dest, window.location.href);
@@ -305,6 +397,67 @@
         }
       }
 
+      function resolveVerifiedFinalUrl(d, extraParams, dbInst, selfHealDocRef) {
+        var candidates = buildCandidateUrls(d);
+        var baseDir = window.location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "");
+
+        function testCandidates(arr, idx) {
+          if (idx >= arr.length) return Promise.resolve("");
+          var u = arr[idx];
+          try {
+            var uObj = new URL(u, window.location.href);
+            if (uObj.origin === window.location.origin && typeof fetch === "function") {
+              return fetch(uObj.pathname, { method: "HEAD", cache: "no-store" }).then(function (resp) {
+                if (resp && resp.ok) return u;
+                return testCandidates(arr, idx + 1);
+              }).catch(function () {
+                return idx === 0 ? u : testCandidates(arr, idx + 1);
+              });
+            }
+          } catch (e) {}
+          return Promise.resolve(u);
+        }
+
+        function healIfNeeded(foundUrl) {
+          if (!foundUrl || !selfHealDocRef) return;
+          try {
+            var cleanFound = foundUrl.split("?")[0].split("#")[0];
+            if (cleanFound.toLowerCase().indexOf(baseDir.toLowerCase()) === 0) {
+              var newRel = cleanFound.slice(baseDir.length).replace(/^\/+/, "");
+              if (newRel && newRel !== d.relativePath) {
+                selfHealDocRef.set({ relativePath: newRel, targetUrl: cleanFound }, { merge: true }).catch(function () {});
+              }
+            }
+          } catch (e) {}
+        }
+
+        return testCandidates(candidates, 0).then(function (hit) {
+          if (hit) {
+            healIfNeeded(hit);
+            return attachParamsToUrl(hit, d, extraParams);
+          }
+          if (!dbInst || !d.examId) return "";
+          return dbInst.collection(cols.catalog).doc(d.examId).get().then(function (cDoc) {
+            if (!cDoc.exists) return "";
+            var cd = cDoc.data() || {};
+            var more = buildCandidateUrls({
+              examId: d.examId,
+              gradeId: cd.gradeId || d.gradeId,
+              isVirtualCopy: !!(cd.isVirtualCopy || d.isVirtualCopy),
+              targetUrl: cd.examUrl || cd.targetUrl || "",
+              relativePath: cd.filePath || cd.fileName || ""
+            }).filter(function (x) { return candidates.indexOf(x) === -1; });
+            return testCandidates(more, 0).then(function (hit2) {
+              if (hit2) {
+                healIfNeeded(hit2);
+                return attachParamsToUrl(hit2, d, extraParams);
+              }
+              return "";
+            });
+          }).catch(function () { return ""; });
+        });
+      }
+
       var sp = new URLSearchParams(window.location.search);
       var rawSmart = sp.get("s") || "";
       var rawExpB36 = (sp.get("x") || "").trim().toUpperCase();
@@ -321,43 +474,7 @@
           return;
         }
 
-        var expMins = (rawExpB36 && rawExpB36 !== "0") ? parseInt(rawExpB36, 36) : 0;
-        var sigValid = (rawExpB36 && rawSig) ? (rawSig === makeSmartExpSig(sCode, rawExpB36)) : false;
-        var localCustomCache = null;
-        try { localCustomCache = JSON.parse(localStorage.getItem("fz_sl_msg_" + sCode) || "null"); } catch (e) {}
-
-        var isTeacherBypassEarly = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
-        var startMinsUrl = (rawStartB36 && rawStartB36 !== "0") ? parseInt(rawStartB36, 36) : 0;
-        if (!isTeacherBypassEarly && sigValid && startMinsUrl > 0 && Date.now() < (startMinsUrl * 60000) && !liveMsgFlag) {
-          var stDateStr0 = new Date(startMinsUrl * 60000).toLocaleString("ar-EG", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-          showErr({
-            icon: "⏳",
-            title: "لم يحن موعد الاختبار بعد",
-            codeLabel: "كود الرابط: " + sCode,
-            examTitle: localCustomCache && localCustomCache.examTitle,
-            msg: "تم جدولة هذا الاختبار ليفتح تلقائياً عند:\n" + stDateStr0 + "\n\nأعد فتح نفس الرابط عند حلول الموعد (لم يتم خصم أي محاولة أو جهاز).",
-            btnVisible: true,
-            btnLabel: "🔄 إعادة المحاولة الآن",
-            btnUrl: window.location.href
-          });
-          return;
-        }
-
-        // فحص محلي فوري للوقت (صفر قراءات من Firebase بعد انتهاء المدة!)
-        if (sigValid && expMins > 0 && Date.now() > (expMins * 60000) && !liveMsgFlag) {
-          var defs0 = getCachedDefaults();
-          showErr({
-            icon: "⏰",
-            title: "انتهت صلاحية هذا الرابط",
-            codeLabel: "كود الرابط: " + sCode,
-            examTitle: localCustomCache && localCustomCache.examTitle,
-            msg: (localCustomCache && localCustomCache.customMsg) || defs0.expiredMsg,
-            btnVisible: (localCustomCache && typeof localCustomCache.btnVisible === "boolean") ? localCustomCache.btnVisible : defs0.btnVisible,
-            btnLabel: (localCustomCache && localCustomCache.btnLabel) || defs0.btnLabel,
-            btnUrl: (localCustomCache && localCustomCache.btnUrl !== undefined) ? localCustomCache.btnUrl : defs0.btnUrl
-          });
-          return;
-        }
+        // V30: نتحقق من الموعد الحقيقي مباشرةً من Firestore حتى يعمل نفس الرابط القديم فوراً بعد تمديده من لوحة التحكم
 
         if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
           showErr({ icon: "⚠️", title: "تعذر تحميل إعدادات النظام", msg: "تأكد من وجود ملف exam-config.js بجانب e.html." });
@@ -422,7 +539,7 @@
             var stAt = Number(d.startsAtMs) || 0;
             if (!isTeacherBypass && stAt > 0 && Date.now() < stAt) return { _err: "not_started", d: d };
             var expAt = Number(d.expiresAtMs) || 0;
-            if (expAt > 0 && Date.now() > expAt) return { _err: "expired", d: d };
+            if (!isTeacherBypass && expAt > 0 && Date.now() > expAt) return { _err: "expired", d: d };
 
             var usedIds = Array.isArray(d.usedDeviceIds) ? d.usedDeviceIds.slice() : [];
             var usedFps = Array.isArray(d.usedFingerprints) ? d.usedFingerprints.slice() : [];
@@ -478,24 +595,31 @@
             s: makeSmartTicketSig(sCode, finalExpB36, d.examId || "", lockedGroup, reqReg)
           };
           var ticketToken = encodeBase64UrlUtf8(JSON.stringify(ticketObj));
-          var finalUrl = resolveFinalUrl(d, { sl_t: ticketToken });
-          if (!finalUrl) {
-            showErr({ icon: "⚠️", title: "رابط الاختبار غير مكتمل", msg: "لا يوجد مسار ملف مرتبط بهذا الرابط الذكي." });
-            return;
-          }
-          if (d.examTitle) {
-            document.getElementById("statusTitle").textContent = d.examTitle;
-            document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "تم التحقق من الرابط، جاري فتح الاختبار...";
-          }
-          if (lockedGroup) {
-            var gp = document.getElementById("statusGroupPill");
-            gp.textContent = "👥 مخصّص لمجموعة: " + lockedGroup;
-            gp.classList.remove("hidden");
-          }
-          var mBtn = document.getElementById("manualOpenBtn");
-          mBtn.href = finalUrl;
-          setTimeout(function () { mBtn.classList.remove("hidden"); }, 1400);
-          window.location.replace(finalUrl);
+          return resolveVerifiedFinalUrl(d, { sl_t: ticketToken }, db, sRef).then(function (finalUrl) {
+            if (!finalUrl) {
+              showErr({
+                icon: "⚠️",
+                title: "تعذر العثور على ملف الاختبار",
+                codeLabel: "كود الرابط: " + sCode,
+                examTitle: d.examTitle,
+                msg: "لم يتم العثور على ملف الاختبار على الخادم (تأكد من وجود الملف على GitHub أو افتح الاختبار مرة واحدة لتحديث مساره)."
+              });
+              return;
+            }
+            if (d.examTitle) {
+              document.getElementById("statusTitle").textContent = d.examTitle;
+              document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "تم التحقق من الرابط، جاري فتح الاختبار...";
+            }
+            if (lockedGroup) {
+              var gp = document.getElementById("statusGroupPill");
+              gp.textContent = "👥 مخصّص لمجموعة: " + lockedGroup;
+              gp.classList.remove("hidden");
+            }
+            var mBtn = document.getElementById("manualOpenBtn");
+            mBtn.href = finalUrl;
+            setTimeout(function () { mBtn.classList.remove("hidden"); }, 1400);
+            window.location.replace(finalUrl);
+          });
         }).catch(function () {
           showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول فتح الرابط مجدداً." });
         });
@@ -515,7 +639,8 @@
       if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
       var db2 = firebase.firestore();
 
-      db2.collection(cols.settings).doc("short_link_" + code).get().then(function (doc) {
+      var shortRef = db2.collection(cols.settings).doc("short_link_" + code);
+      shortRef.get().then(function (doc) {
         if (!doc.exists) {
           showErr({ icon: "🔗", title: "الرابط المختصر غير صالح أو تم حذفه", codeLabel: "كود: " + code, msg: getCachedDefaults().expiredMsg });
           return;
@@ -524,19 +649,20 @@
         var isTeacherBypass2 = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
 
         function proceedLegacy() {
-          var finalUrl = resolveFinalUrl(d, null);
-          if (!finalUrl) {
-            showErr({ icon: "⚠️", title: "رابط الاختبار غير مكتمل", msg: "المسار المرتبط بهذا الكود غير مكتمل." });
-            return;
-          }
-          if (d.examTitle) {
-            document.getElementById("statusTitle").textContent = d.examTitle;
-            document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "جاري الدخول للاختبار الآن...";
-          }
-          var mBtn = document.getElementById("manualOpenBtn");
-          mBtn.href = finalUrl;
-          setTimeout(function () { mBtn.classList.remove("hidden"); }, 1400);
-          window.location.replace(finalUrl);
+          resolveVerifiedFinalUrl(d, null, db2, shortRef).then(function (finalUrl) {
+            if (!finalUrl) {
+              showErr({ icon: "⚠️", title: "تعذر العثور على ملف الاختبار", codeLabel: "كود: " + code, examTitle: d.examTitle, msg: "المسار المرتبط بهذا الكود غير موجود على الخادم حالياً." });
+              return;
+            }
+            if (d.examTitle) {
+              document.getElementById("statusTitle").textContent = d.examTitle;
+              document.getElementById("statusSub").textContent = (d.gradeName ? (d.gradeName + " — ") : "") + "جاري الدخول للاختبار الآن...";
+            }
+            var mBtn = document.getElementById("manualOpenBtn");
+            mBtn.href = finalUrl;
+            setTimeout(function () { mBtn.classList.remove("hidden"); }, 1400);
+            window.location.replace(finalUrl);
+          });
         }
 
         if (!isTeacherBypass2 && d.examId) {

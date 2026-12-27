@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v29",
+  runtimeVersion: "v30",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v29";
+  var FZ_RUNTIME_VERSION = "v30";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -491,15 +491,15 @@ window.FAYROZ_EXAM_CONFIG = {
       var g = String(rawGid || "").trim().toLowerCase();
       if (/^(prim[456]|prep[123]|sec[123])$/.test(g)) return g;
       var hay = (String(window.location.pathname || "") + " " + String(examId || "") + " " + String(examMeta.gradeName || "") + " " + String(document.title || "")).toLowerCase();
-      if (/prim4|grade4|الرابع\s*الابتدائي|4\s*ابتدائي/.test(hay)) return "prim4";
-      if (/prim5|grade5|الخامس\s*الابتدائي|5\s*ابتدائي/.test(hay)) return "prim5";
-      if (/prim6|grade6|السادس\s*الابتدائي|6\s*ابتدائي/.test(hay)) return "prim6";
+      if (/prim4|primary4|grade4|الرابع\s*الابتدائي|4\s*ابتدائي/.test(hay)) return "prim4";
+      if (/prim5|primary5|grade5|الخامس\s*الابتدائي|5\s*ابتدائي/.test(hay)) return "prim5";
+      if (/prim6|primary6|grade6|السادس\s*الابتدائي|6\s*ابتدائي/.test(hay)) return "prim6";
       if (/prep1|ال[أا]ول\s*ال[إا]عدادي|1\s*[إا]عدادي/.test(hay)) return "prep1";
       if (/prep2|الثاني\s*ال[إا]عدادي|التاني\s*ال[إا]عدادي|2\s*[إا]عدادي/.test(hay)) return "prep2";
       if (/prep3|الثالث\s*ال[إا]عدادي|التالت\s*ال[إا]عدادي|3\s*[إا]عدادي/.test(hay)) return "prep3";
-      if (/sec1|ال[أا]ول\s*الثانوي|1\s*ثانوي/.test(hay)) return "sec1";
-      if (/sec2|الثاني\s*الثانوي|2\s*ثانوي/.test(hay)) return "sec2";
-      if (/sec3|الثالث\s*الثانوي|3\s*ثانوي/.test(hay)) return "sec3";
+      if (/sec1|sce1|ال[أا]ول\s*الثانوي|1\s*ثانوي/.test(hay)) return "sec1";
+      if (/sec2|sce2|الثاني\s*الثانوي|2\s*ثانوي/.test(hay)) return "sec2";
+      if (/sec3|sce3|الثالث\s*الثانوي|3\s*ثانوي/.test(hay)) return "sec3";
       return g;
     }
     var gradeId = detectGradeIdSmart(examMeta.gradeId);
@@ -938,7 +938,7 @@ window.FAYROZ_EXAM_CONFIG = {
       if (uid === "SH1" || uid === "SH2" || /^SH\d*/.test(uid)) return true;
       var raw = String((c.filePath || "") + " " + (c.fileName || "") + " " + (c.examTitle || examMeta.examTitle || "") + " " + examId + " " + window.location.pathname).toLowerCase();
       var ar = normAr(raw);
-      if (/(^|[\/_\-\s])sh[12]?([\/_\-\.\s]|$)/.test(raw)) return true;
+      if (/(^|[\/_\-\s])(sh[12]?|she)([\/_\-\.\s]|$)/.test(raw)) return true;
       if (/(?:شامل|المنهج كامل|مراجعه عامه|نهايه العام)/.test(ar)) return true;
       return false;
     }
@@ -7771,8 +7771,8 @@ window.FAYROZ_EXAM_CONFIG = {
               var tkt = runtimeState.smartTicket;
               var allowedViaPortal = !!(runtimeState.portalCtx && runtimeState.portalCtx.code && d.portalVisibility && d.portalVisibility !== "hidden");
               if (d.requireSmartLink === true && !allowedViaPortal) {
-                if (!tkt || tkt.expired) {
-                  showSmartLinkBlockOverlay({ kind: (tkt && tkt.expired) ? "expired" : "direct", msg: (tkt && tkt.expired) ? "" : (d.smartLinkBlockMsg || "") });
+                if (!tkt || !tkt.code) {
+                  showSmartLinkBlockOverlay({ kind: "direct", msg: d.smartLinkBlockMsg || "" });
                 } else if (tkt.examId && examId && tkt.examId !== examId) {
                   showSmartLinkBlockOverlay({ kind: "direct", title: "هذا الرابط مخصّص لاختبار آخر" });
                 } else {
@@ -7799,7 +7799,9 @@ window.FAYROZ_EXAM_CONFIG = {
                       runtimeState.requireRegisteredCode = true;
                       setupRegisteredCodeAutoFill();
                     }
-                  }).catch(function () {});
+                  }).catch(function () {
+                    if (tkt.expired) showSmartLinkBlockOverlay({ kind: "expired", msg: "" });
+                  });
                 }
               } else if (tkt && tkt.valid) {
                 // حتى لو كان الامتحان يقبل الرابط العادي، نتحقق إن كان الرابط الذكي نفسه مُبطَلاً
@@ -7813,6 +7815,29 @@ window.FAYROZ_EXAM_CONFIG = {
               }
             }
           }
+
+          // V30: تصحيح تلقائي لمسار الملف الحقيقي في الكتالوج عند فتح الامتحان على GitHub لمنع 404 نهائياً (Sce2/Sce3/Prim5/Prim6)
+          try {
+            if (d && examId && !d.isVirtualCopy && /^https?:/i.test(window.location.href || "") && FZ_ROOT_BASE_URL) {
+              var cleanHrefNow = window.location.href.split("?")[0].split("#")[0];
+              if (cleanHrefNow.toLowerCase().indexOf(FZ_ROOT_BASE_URL.toLowerCase()) === 0) {
+                var realRelPath = cleanHrefNow.slice(FZ_ROOT_BASE_URL.length).replace(/^\/+/, "");
+                var storedFp = String(d.filePath || "").trim().replace(/^\/+/, "");
+                var storedUrl = String(d.examUrl || "").split("?")[0].split("#")[0];
+                if (realRelPath && /\.html$/i.test(realRelPath) && (storedFp !== realRelPath || storedUrl !== cleanHrefNow)) {
+                  var healKey = "fz_cat_healed_" + examId + "_" + realRelPath;
+                  if (!sessionStorage.getItem(healKey)) {
+                    sessionStorage.setItem(healKey, "1");
+                    fdb.collection(cols.catalog).doc(examId).set({
+                      filePath: realRelPath,
+                      fileName: realRelPath.split("/").pop(),
+                      examUrl: cleanHrefNow
+                    }, { merge: true }).catch(function () {});
+                  }
+                }
+              }
+            }
+          } catch (exHeal) {}
 
           runtimeState.catalogReady = true;
           loadOfficialGroupsForGrade(gradeId);
