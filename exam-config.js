@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v32",
+  runtimeVersion: "v33",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v32";
+  var FZ_RUNTIME_VERSION = "v33";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -2070,6 +2070,21 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       } catch (e) {}
 
+      // V33: مسح الحالة المحلية المعلّقة التي تعيد فتح شاشة النتيجة، مع الحفاظ الكامل على كاش الاستكمال الدائم
+      try {
+        if (examId) localStorage.removeItem("fayroz_exam_state_" + examId);
+        localStorage.removeItem(getCompletedSnapKey());
+      } catch (eClrExt) {}
+      antiCheat.locked = false;
+      antiCheat.count = 0;
+      antiCheat.awayActive = false;
+      antiCheat.splitActive = false;
+
+      var startScr = document.getElementById("startScreen");
+      var examScr = document.getElementById("examScreen");
+      var resScr = document.getElementById("resultScreen");
+      var examNotRunning = (!examScr || examScr.classList.contains("hidden"));
+
       if (ext.bypassClosed !== false) {
         ["#closedScreen", "#examClosedScreen", "#examClosedBox", "#closedBanner", "#closedNotice", ".closed-screen", ".exam-closed-box"].forEach(function (sel) {
           document.querySelectorAll(sel).forEach(function (el) {
@@ -2079,20 +2094,25 @@ window.FAYROZ_EXAM_CONFIG = {
         });
         var extBtn = document.getElementById("fzClosedExtTriggerBtn");
         if (extBtn && extBtn.parentNode) extBtn.parentNode.removeChild(extBtn);
-        var startScr = document.getElementById("startScreen");
-        var examScr = document.getElementById("examScreen");
-        var resScr = document.getElementById("resultScreen");
-        if (startScr && (!examScr || examScr.classList.contains("hidden")) && (!resScr || resScr.classList.contains("hidden"))) {
+      }
+
+      if (examNotRunning) {
+        if (resScr) {
+          resScr.classList.add("hidden");
+          resScr.style.display = "none";
+        }
+        if (startScr) {
           startScr.classList.remove("hidden");
           startScr.style.display = "";
         }
-        var sb = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');
-        if (sb) {
-          sb.disabled = false;
-          sb.classList.remove("hidden");
-          sb.style.display = "";
-          sb.textContent = "⏱️ استكمال الامتحان الآن (+" + Math.round(Number(ext.extraMinutes) || 10) + " دقيقة)";
-        }
+      }
+
+      var sb = document.getElementById("startBtn") || document.querySelector('button[id*="start" i]');
+      if (sb) {
+        sb.disabled = false;
+        sb.classList.remove("hidden");
+        sb.style.display = "";
+        sb.textContent = "⏱️ استكمال الامتحان الآن (+" + Math.round(Number(ext.extraMinutes) || 10) + " دقيقة)";
       }
 
       var inputs = findStudentInputs();
@@ -2333,8 +2353,10 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function savePermanentResumeCache(forceCloudNow) {
-      if (!examId || isTeacherStudentSim || (teacherMaster.active && teacherMaster.mode === "silent")) return;
-      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      if (!examId || (teacherMaster.active && teacherMaster.mode === "silent")) return;
+      if (!isTeacherStudentSim) {
+        try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      }
       try {
         captureActiveStudentIdentity();
         var sKey = runtimeState.activeStudentKey || "";
@@ -2380,6 +2402,7 @@ window.FAYROZ_EXAM_CONFIG = {
         try {
           localStorage.setItem(getPermResumeKeyForCode(sKey), JSON.stringify(payload));
           localStorage.setItem(getPermResumeLastKey(), JSON.stringify(payload));
+          if (isTeacherStudentSim) localStorage.setItem("fz_last_sim_key_" + examId, sKey);
         } catch (eL) {}
 
         var keys = Object.keys(mergedAns);
@@ -2751,7 +2774,11 @@ window.FAYROZ_EXAM_CONFIG = {
         primaryArr.forEach(function (q, idx) {
           var sid = String(q.id);
           if (restoredMap[sid] !== undefined) {
-            state.answers[q.id] = restoredMap[sid];
+            var valR = restoredMap[sid];
+            if (q.type !== "essay" && typeof valR === "string" && /^\d+$/.test(valR.trim())) {
+              valR = parseInt(valR.trim(), 10);
+            }
+            state.answers[q.id] = valR;
             restoredCount++;
           } else if (!foundUnanswered) {
             firstUnansweredIdx = idx;
@@ -2762,8 +2789,20 @@ window.FAYROZ_EXAM_CONFIG = {
           firstUnansweredIdx = primaryArr.length - 1;
         }
         var targetIdx = firstUnansweredIdx;
-        if (fullResume.savedCurrentIdx > targetIdx && fullResume.savedCurrentIdx < primaryArr.length && restoredMap[String(primaryArr[fullResume.savedCurrentIdx].id)] === undefined) {
-          targetIdx = fullResume.savedCurrentIdx;
+        var resumeFloor = Math.max(Number(fullResume.savedCurrentIdx) || -1, Number(fullResume.savedHighestIdx) || -1);
+        if (resumeFloor >= 0 && resumeFloor < primaryArr.length) {
+          var nextUnansweredFromFloor = -1;
+          for (var ri = resumeFloor; ri < primaryArr.length; ri++) {
+            if (restoredMap[String(primaryArr[ri].id)] === undefined) {
+              nextUnansweredFromFloor = ri;
+              break;
+            }
+          }
+          if (nextUnansweredFromFloor >= 0) {
+            targetIdx = nextUnansweredFromFloor;
+          } else if (restoredMap[String(primaryArr[resumeFloor].id)] === undefined) {
+            targetIdx = resumeFloor;
+          }
         }
         state.currentIdx = targetIdx;
         runtimeState.highestQuestionIdxReached = Math.max(runtimeState.highestQuestionIdxReached || 0, targetIdx);
@@ -2792,18 +2831,24 @@ window.FAYROZ_EXAM_CONFIG = {
         finalTargetIdx = applyValuesToLiveState();
         setTimeout(function () {
           try {
-            if (isExamActiveNow() && typeof state !== "undefined" && state && state.currentIdx < finalTargetIdx) {
-              applyValuesToLiveState();
+            if (isExamActiveNow() && typeof state !== "undefined" && state) {
+              var ansCnt1 = (state.answers && typeof state.answers === "object") ? Object.keys(state.answers).length : 0;
+              if (state.currentIdx < finalTargetIdx || ansCnt1 < restoredCount) {
+                applyValuesToLiveState();
+              }
             }
           } catch (eV1) {}
         }, 350);
         setTimeout(function () {
           try {
-            if (isExamActiveNow() && typeof state !== "undefined" && state && state.currentIdx < finalTargetIdx) {
-              applyValuesToLiveState();
+            if (isExamActiveNow() && typeof state !== "undefined" && state) {
+              var ansCnt2 = (state.answers && typeof state.answers === "object") ? Object.keys(state.answers).length : 0;
+              if (state.currentIdx < finalTargetIdx || ansCnt2 < restoredCount) {
+                applyValuesToLiveState();
+              }
             }
           } catch (eV2) {}
-        }, 850);
+        }, 900);
       } catch (exApply) {}
 
       if (docId && !ext.isSmartLinkResume && typeof firebase !== "undefined" && firebase.apps.length) {
@@ -2839,7 +2884,7 @@ window.FAYROZ_EXAM_CONFIG = {
       var tries = 0;
       var iv = setInterval(function () {
         tries++;
-        if (!runtimeState.pendingTimeExtension || runtimeState.extensionAppliedOnce || tries > 30) {
+        if (!runtimeState.pendingTimeExtension || runtimeState.extensionAppliedOnce || tries > 60) {
           clearInterval(iv);
           return;
         }
@@ -2853,8 +2898,10 @@ window.FAYROZ_EXAM_CONFIG = {
       if (window.__fzAnsBackupTimer) return;
       armInstantAnswerCaptureAndFinishGuard();
       window.__fzAnsBackupTimer = setInterval(function () {
-        if (!isExamActiveNow() || isTeacherStudentSim || (teacherMaster.active && teacherMaster.mode === "silent")) return;
-        try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+        if (!isExamActiveNow() || (teacherMaster.active && teacherMaster.mode === "silent")) return;
+        if (!isTeacherStudentSim) {
+          try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+        }
         flushCurrentDomChoiceBeforeExpiry();
         restoreDroppedLiveAnswersIntoState();
         savePermanentResumeCache(false);
@@ -3047,6 +3094,9 @@ window.FAYROZ_EXAM_CONFIG = {
             if (isTimeExtensionDocActive(d)) {
               runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
               runtimeState.extensionAppliedOnce = false;
+              if (d.status === "in_progress") {
+                fdb.collection(cols.submissions).doc(docId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).catch(function () {});
+              }
               if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
               unlockExamTemporarilyForExtension(d.timeExtension, d);
               showSoftWarningToast("✅ تم تفعيل تمديد الوقت! اضغط زر الاستكمال الآن.", 4500);
@@ -3088,39 +3138,53 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function autoCheckStudentTimeExtensionOnLoad(fdb) {
-      if (!fdb || !examId || teacherMaster.active || isTeacherStudentSim) return;
-      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      if (!fdb || !examId || (teacherMaster.active && teacherMaster.mode === "silent")) return;
+      if (!isTeacherStudentSim) {
+        try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      }
       var candKey = "";
-      try {
-        var compRaw = localStorage.getItem(getCompletedSnapKey());
-        if (compRaw) {
-          var compObj = JSON.parse(compRaw);
-          if (compObj && compObj.studentKey) candKey = normCodeKey(compObj.studentKey);
+      if (isTeacherStudentSim) {
+        try {
+          candKey = normCodeKey(localStorage.getItem("fz_last_sim_key_" + examId) || "");
+        } catch (eSimK) {}
+        if (!candKey) {
+          try {
+            var permSim = readPermanentResumeCache("");
+            if (permSim && permSim.studentKey) candKey = normCodeKey(permSim.studentKey);
+          } catch (eSimP) {}
         }
-      } catch (eC) {}
-      if (!candKey) {
+      } else {
         try {
-          var dl = getDeviceLockForThisExam();
-          if (dl && dl.studentKey) candKey = normCodeKey(dl.studentKey);
-        } catch (e) {}
-      }
-      if (!candKey && runtimeState.portalCtx && runtimeState.portalCtx.code) {
-        candKey = normCodeKey(runtimeState.portalCtx.code);
-      }
-      if (!candKey) {
-        try {
-          var permC = readPermanentResumeCache("");
-          if (permC && permC.studentKey) candKey = normCodeKey(permC.studentKey);
-        } catch (eP) {}
-      }
-      if (!candKey) {
-        try {
-          var remRaw = localStorage.getItem("fayroz_last_student_grade_" + (gradeId || "general"));
-          if (remRaw) {
-            var remObj = JSON.parse(remRaw);
-            if (remObj && remObj.code) candKey = normCodeKey(remObj.code);
+          var compRaw = localStorage.getItem(getCompletedSnapKey());
+          if (compRaw) {
+            var compObj = JSON.parse(compRaw);
+            if (compObj && compObj.studentKey) candKey = normCodeKey(compObj.studentKey);
           }
-        } catch (e) {}
+        } catch (eC) {}
+        if (!candKey) {
+          try {
+            var dl = getDeviceLockForThisExam();
+            if (dl && dl.studentKey) candKey = normCodeKey(dl.studentKey);
+          } catch (e) {}
+        }
+        if (!candKey && runtimeState.portalCtx && runtimeState.portalCtx.code) {
+          candKey = normCodeKey(runtimeState.portalCtx.code);
+        }
+        if (!candKey) {
+          try {
+            var permC = readPermanentResumeCache("");
+            if (permC && permC.studentKey) candKey = normCodeKey(permC.studentKey);
+          } catch (eP) {}
+        }
+        if (!candKey) {
+          try {
+            var remRaw = localStorage.getItem("fayroz_last_student_grade_" + (gradeId || "general"));
+            if (remRaw) {
+              var remObj = JSON.parse(remRaw);
+              if (remObj && remObj.code) candKey = normCodeKey(remObj.code);
+            }
+          } catch (e) {}
+        }
       }
       if (!candKey) {
         setTimeout(ensureClosedExamExtensionTriggerButton, 900);
@@ -3134,11 +3198,15 @@ window.FAYROZ_EXAM_CONFIG = {
           if (isTimeExtensionDocActive(d)) {
             runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
             runtimeState.extensionAppliedOnce = false;
+            if (d.status === "in_progress") {
+              fdb.collection(cols.submissions).doc(docId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).catch(function () {});
+            }
             unlockExamTemporarilyForExtension(d.timeExtension, d);
             setTimeout(function () { unlockExamTemporarilyForExtension(d.timeExtension, d); }, 700);
             setTimeout(function () { unlockExamTemporarilyForExtension(d.timeExtension, d); }, 1800);
             return;
           }
+          if (isTeacherStudentSim) return;
           if (hasExhaustedCompletedAttempt(d, runtimeState.catalogDoc)) {
             showSavedCompletedResultScreen(d);
             return;
@@ -3197,8 +3265,59 @@ window.FAYROZ_EXAM_CONFIG = {
           runtimeState.bypassDupCheckOnce = false;
           return;
         }
-        if (teacherMaster.active || isTeacherStudentSim) {
+        if (teacherMaster.active && teacherMaster.mode === "silent") {
           forceUnlockExamScreenForTeacher();
+          return;
+        }
+        if (isTeacherStudentSim) {
+          forceUnlockExamScreenForTeacher();
+          var simInputs = findStudentInputs();
+          var simKey = simInputs.codeEl ? normCodeKey(simInputs.codeEl.value) : "";
+          if (simKey && examId && typeof firebase !== "undefined" && firebase.apps.length) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            try { localStorage.setItem("fz_last_sim_key_" + examId, simKey); } catch (eLk) {}
+            var fdbSim = firebase.firestore();
+            var simDocId = examId + "__" + simKey;
+            var origSimTxt = startBtn.textContent;
+            startBtn.disabled = true;
+            startBtn.textContent = "⏳ جاري فحص التمديد...";
+            var simLaunched = false;
+            function launchSimNow() {
+              if (simLaunched) return;
+              simLaunched = true;
+              startBtn.disabled = false;
+              startBtn.textContent = origSimTxt;
+              runtimeState.activeStudentKey = simKey;
+              runtimeState.pendingResumeSnapshot = readPermanentResumeCache(simKey);
+              runtimeState.bypassDupCheckOnce = true;
+              startBtn.click();
+              if (runtimeState.pendingTimeExtension) {
+                scheduleTimeExtensionApplyLoop();
+              }
+            }
+            setTimeout(launchSimNow, 3000);
+            fdbSim.collection(cols.submissions).doc(simDocId).get().then(function (sDoc) {
+              if (simLaunched) return;
+              if (sDoc.exists) {
+                var sd = sDoc.data() || {};
+                if (isTimeExtensionDocActive(sd)) {
+                  runtimeState.pendingTimeExtension = { ext: sd.timeExtension, docData: sd, docId: simDocId };
+                  runtimeState.extensionAppliedOnce = false;
+                  antiCheat.locked = false;
+                  antiCheat.count = 0;
+                  try {
+                    localStorage.removeItem("fayroz_exam_state_" + examId);
+                    localStorage.removeItem(getCompletedSnapKey());
+                  } catch (eC0) {}
+                  if (sd.status === "in_progress") {
+                    return fdbSim.collection(cols.submissions).doc(simDocId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).then(launchSimNow).catch(launchSimNow);
+                  }
+                }
+              }
+              launchSimNow();
+            }).catch(launchSimNow);
+          }
           return;
         }
         try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (ex) {}
@@ -3690,7 +3809,16 @@ window.FAYROZ_EXAM_CONFIG = {
             if (isTimeExtensionDocActive(d)) {
               runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
               runtimeState.extensionAppliedOnce = false;
+              antiCheat.locked = false;
+              antiCheat.count = 0;
+              try {
+                localStorage.removeItem("fayroz_exam_state_" + examId);
+                localStorage.removeItem(getCompletedSnapKey());
+              } catch (eC1) {}
               unlockExamTemporarilyForExtension(d.timeExtension, d);
+              if (d.status === "in_progress") {
+                return fdb.collection(cols.submissions).doc(docId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).then(finishDupProceed).catch(finishDupProceed);
+              }
             } else if (hasExhaustedCompletedAttempt(d, runtimeState.catalogDoc)) {
               dupCheckSettled = true;
               clearTimeout(dupTimeoutId);
@@ -3728,7 +3856,16 @@ window.FAYROZ_EXAM_CONFIG = {
                 if (isTimeExtensionDocActive(d2)) {
                   runtimeState.pendingTimeExtension = { ext: d2.timeExtension, docData: d2, docId: altDocId };
                   runtimeState.extensionAppliedOnce = false;
+                  antiCheat.locked = false;
+                  antiCheat.count = 0;
+                  try {
+                    localStorage.removeItem("fayroz_exam_state_" + examId);
+                    localStorage.removeItem(getCompletedSnapKey());
+                  } catch (eC2) {}
                   unlockExamTemporarilyForExtension(d2.timeExtension, d2);
+                  if (d2.status === "in_progress") {
+                    return fdb.collection(cols.submissions).doc(altDocId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).then(finishDupProceed).catch(finishDupProceed);
+                  }
                 } else if (hasExhaustedCompletedAttempt(d2, runtimeState.catalogDoc)) {
                   dupCheckSettled = true;
                   clearTimeout(dupTimeoutId);
@@ -4261,6 +4398,11 @@ window.FAYROZ_EXAM_CONFIG = {
     function triggerAutoLockByCheating(reasonText) {
       if (antiCheat.locked) return;
       antiCheat.locked = true;
+      try {
+        flushCurrentDomChoiceBeforeExpiry();
+        restoreDroppedLiveAnswersIntoState();
+        savePermanentResumeCache(true);
+      } catch (eSaveC) {}
       updateLiveAntiCheatBadge();
       pushCheatTelemetryToCloud(true);
       try {
@@ -6065,7 +6207,13 @@ window.FAYROZ_EXAM_CONFIG = {
       };
     }
 
-    function fillSimIdentityInForm() {
+    function fillSimIdentityInForm(forceNew) {
+      if (!forceNew && runtimeState.pendingTimeExtension) {
+        return {
+          code: runtimeState.activeStudentKey || "",
+          name: runtimeState.activeStudentName || ""
+        };
+      }
       var inputs = findStudentInputs();
       var fresh = generateFreshSimIdentity();
       if (inputs.nameEl) {
@@ -6429,11 +6577,14 @@ window.FAYROZ_EXAM_CONFIG = {
       }
 
       document.getElementById("fzSimRestartBtn").addEventListener("click", function () {
+        try { if (examId) localStorage.removeItem("fz_last_sim_key_" + examId); } catch (eRmK2) {}
         reloadTeacherMode(teacherMaster.active ? teacherMaster.mode : "recorded");
       });
 
       document.getElementById("fzSimNewCodeBtn").addEventListener("click", function () {
-        var f = fillSimIdentityInForm();
+        runtimeState.pendingTimeExtension = null;
+        try { if (examId) localStorage.removeItem("fz_last_sim_key_" + examId); } catch (eRmK) {}
+        var f = fillSimIdentityInForm(true);
         showQuickRedToast("🎲 تم توليد كود تجريبي جديد: " + f.code + " — (" + f.name + ")");
       });
 

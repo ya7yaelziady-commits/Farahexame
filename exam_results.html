@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=32"></script>
-  <script src="fayroz-certs.js?v=32" defer></script>
+  <script src="exam-config.js?v=33"></script>
+  <script src="fayroz-certs.js?v=33" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4073,7 +4073,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v32 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v33 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -11002,7 +11002,8 @@
           studentName: r.studentName || "",
           studentPhone: r.studentPhone || "",
           studentGroup: r.studentGroup || "",
-          status: "in_progress",
+          status: "reactivated",
+          cheatLocked: false,
           attemptsUsed: used,
           maxAttempts: maxA,
           attemptsHistory: hist,
@@ -11019,6 +11020,7 @@
             expiresToEnterAtMs: now + Math.max(mins, 30) * 60000 + 2 * 3600000,
             prevScore: Number(r.score) || 0,
             prevTotal: Number(r.total) || 30,
+            prevCheatLocked: !!r.cheatLocked,
             replacedAttempt: replacedAttempt
           },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -11046,6 +11048,9 @@
           patch.attemptsHistory = hist;
           patch.attemptsUsed = hist.length;
           patch.status = "completed";
+        }
+        if (typeof ext.prevCheatLocked === "boolean") {
+          patch.cheatLocked = ext.prevCheatLocked;
         }
         await db.collection(COLS.submissions).doc(docId).set(patch, { merge: true });
         reactivateModal.classList.add("hidden");
@@ -21965,7 +21970,8 @@
               incSubs.slice(i, i + 400).forEach((r) => {
                 const prevEffMax = Math.max(curMax, Number(r.maxAttempts) || 1, 1);
                 rb.set(db.collection(r._col || COLS.submissions).doc(r._docId), {
-                  status: "in_progress",
+                  status: "reactivated",
+                  cheatLocked: false,
                   maxAttempts: Math.max(prevEffMax, nextMax),
                   startedAtMs: nowMs,
                   reactivatedAtMs: nowMs,
@@ -22049,7 +22055,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v32";
+    const DASH_VERSION = "v33";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
