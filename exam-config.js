@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v31",
+  runtimeVersion: "v32",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v31";
+  var FZ_RUNTIME_VERSION = "v32";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -574,7 +574,14 @@ window.FAYROZ_EXAM_CONFIG = {
       lastSavedAnsSig: "",
       teacherAvatarImg: null,
       allowBackNavigation: false,
-      highestQuestionIdxReached: 0
+      highestQuestionIdxReached: 0,
+      livePickedAnswers: {},
+      pendingResumeSnapshot: null,
+      savedCloudResultDoc: null,
+      lastTrackedQId: "",
+      lastTrackedQIdx: -1,
+      lastCloudAnsPushMs: 0,
+      timerSoundEnabled: (function () { try { return localStorage.getItem("fayroz_timer_sound") !== "0"; } catch (e) { return true; } })()
     };
     if (smartTicket && smartTicket.valid && smartTicket.requireRegisteredCodeOnly) {
       runtimeState.requireRegisteredCode = true;
@@ -766,6 +773,19 @@ window.FAYROZ_EXAM_CONFIG = {
       "body.fz-dark .fz-timebar-head.warn { color:#fbbf24; }",
       "body.fz-dark .fz-timebar-head.danger { color:#f87171; }",
       "@keyframes fzTimePulse { 0%,100%{opacity:1;} 50%{opacity:0.48;} }",
+      ".fz-time-sound-btn { border:1px solid #99f6e4; background:#ffffff; color:#0f766e; border-radius:999px; padding:1px 7px; font-family:inherit; font-size:0.68rem; font-weight:900; cursor:pointer; line-height:1.35; display:inline-flex; align-items:center; gap:3px; }",
+      ".fz-time-sound-btn.muted { background:#f1f5f9; color:#64748b; border-color:#cbd5e1; }",
+      "body.fz-dark .fz-time-sound-btn { background:#0f172a; color:#5eead4; border-color:#475569; }",
+      "body.fz-single-timebar #qTimerWrap, body.fz-single-timebar #qTimerBar, body.fz-single-timebar #qTimerTrack, body.fz-single-timebar #questionTimerWrap, body.fz-single-timebar #questionTimerBar, body.fz-single-timebar .q-timer-wrap, body.fz-single-timebar .q-timer-bar, body.fz-single-timebar .q-timer-track, body.fz-single-timebar .timer-bar, body.fz-single-timebar .timer-track, body.fz-single-timebar .timer-progress, body.fz-single-timebar .q-time-bar, body.fz-single-timebar .time-bar { display:none !important; }",
+      "body.fz-perq-single-bar .exam-topbar .progress-track, body.fz-perq-single-bar .exam-topbar .progress-bar, body.fz-perq-single-bar .exam-header .progress-track, body.fz-perq-single-bar .exam-header .progress-bar, body.fz-perq-single-bar .top-meta .progress-track, body.fz-perq-single-bar .top-meta .progress-bar, body.fz-perq-single-bar #progressBarWrap, body.fz-perq-single-bar #progressTrack { display:none !important; }",
+      ".fz-cloud-res-card { background:#ffffff; border:2px solid #0f766e; border-radius:20px; padding:18px 15px; margin:10px auto 14px; text-align:center; box-shadow:0 14px 34px rgba(15,118,110,0.14); max-width:680px; }",
+      "body.fz-dark .fz-cloud-res-card { background:#1e293b !important; border-color:#0d9488 !important; color:#f1f5f9 !important; }",
+      ".fz-cloud-res-badge { display:inline-block; background:#dcfce7; color:#166534; border:1.5px solid #86efac; border-radius:999px; padding:4px 14px; font-size:0.8rem; font-weight:900; margin-bottom:10px; }",
+      ".fz-cloud-res-score { display:inline-flex; align-items:baseline; justify-content:center; gap:10px; background:linear-gradient(135deg,#0f766e,#0d9488); color:#ffffff; border-radius:18px; padding:12px 24px; margin:10px auto; box-shadow:0 8px 22px rgba(15,118,110,0.25); }",
+      ".fz-cloud-res-rev { text-align:right; margin-top:14px; display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto; }",
+      ".fz-cloud-res-rev-item { border-radius:12px; padding:10px 12px; border:1.5px solid #e2e8f0; background:#f8fafc; font-size:0.84rem; font-weight:700; line-height:1.6; }",
+      ".fz-cloud-res-rev-item.ok { background:#f0fdf4; border-color:#86efac; }",
+      ".fz-cloud-res-rev-item.bad { background:#fef2f2; border-color:#fca5a5; }",
       ".fz-ph-stage canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }",
       ".fz-ph-stage canvas:active { cursor:grabbing; }",
       ".fz-ph-seg { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#e2e8f0; padding:4px; border-radius:11px; margin:7px 0; }",
@@ -2115,78 +2135,586 @@ window.FAYROZ_EXAM_CONFIG = {
       }
     }
 
-    function buildRestoredAnswersMap(stuDoc, primaryArr, codeKey) {
-      var restored = {};
-      if (!Array.isArray(primaryArr) || !primaryArr.length) return restored;
+    // =========================================================================
+    // V32: محرك الكاش الدائم الفوري + استرجاع آخر سؤال + حارس النتيجة السحابية
+    // =========================================================================
+    function getPermResumeKeyForCode(codeKey) {
+      return "fz_perm_resume_v2_" + (examId || "default") + "__" + normCodeKey(codeKey || "anon");
+    }
+    function getPermResumeLastKey() {
+      return "fz_perm_resume_last_" + (examId || "default");
+    }
+    function getCompletedSnapKey() {
+      return "fz_completed_snap_v1_" + (examId || "default");
+    }
 
-      // 1) من الحفظ المحلي على نفس الجهاز إن وجد لنفس الطالب
+    function readPermanentResumeCache(codeKey) {
+      var ck = normCodeKey(codeKey || "");
+      var out = null;
+      try {
+        if (ck) {
+          var raw1 = localStorage.getItem(getPermResumeKeyForCode(ck));
+          if (raw1) {
+            var p1 = JSON.parse(raw1);
+            if (p1 && typeof p1 === "object") out = p1;
+          }
+        }
+      } catch (e) {}
+      if (!out) {
+        try {
+          var raw2 = localStorage.getItem(getPermResumeLastKey());
+          if (raw2) {
+            var p2 = JSON.parse(raw2);
+            if (p2 && typeof p2 === "object" && (!ck || !p2.studentKey || normCodeKey(p2.studentKey) === ck)) {
+              out = p2;
+            }
+          }
+        } catch (e2) {}
+      }
+      return out;
+    }
+
+    function clearPermanentResumeCache(codeKey) {
+      try {
+        if (codeKey) localStorage.removeItem(getPermResumeKeyForCode(codeKey));
+        localStorage.removeItem(getPermResumeLastKey());
+      } catch (e) {}
+    }
+
+    function getCurrentQuestionObjectAndIdx() {
+      var arrays = getAllQuestionArraysOnPage();
+      var primaryArr = arrays.length ? arrays[0].arr : [];
+      if (!primaryArr.length) return { q: null, idx: -1, arr: primaryArr };
+      var idx = -1;
+      try {
+        if (typeof state !== "undefined" && state && typeof state.currentIdx === "number" && state.currentIdx >= 0 && state.currentIdx < primaryArr.length) {
+          idx = state.currentIdx;
+        }
+      } catch (e) {}
+      if (idx === -1) {
+        try {
+          if (typeof currentIdx === "number" && currentIdx >= 0 && currentIdx < primaryArr.length) idx = currentIdx;
+        } catch (e2) {}
+      }
+      if (idx === -1) {
+        var qTxtEl = document.querySelector("#examScreen #questionText, #examScreen #qText, #examScreen .question-text, #examScreen .q-text");
+        var curNorm = qTxtEl ? normAr(qTxtEl.textContent || "") : "";
+        if (curNorm) {
+          for (var i = 0; i < primaryArr.length; i++) {
+            var qn = normAr(getQText(primaryArr[i]));
+            if (qn && (curNorm === qn || curNorm.indexOf(qn) !== -1 || qn.indexOf(curNorm) !== -1)) {
+              idx = i;
+              break;
+            }
+          }
+        }
+      }
+      if (idx === -1) {
+        var num = detectCurrentQuestionNum();
+        if (num >= 1 && num <= primaryArr.length) idx = num - 1;
+      }
+      return { q: (idx >= 0 ? primaryArr[idx] : null), idx: idx, arr: primaryArr };
+    }
+
+    function detectSelectedOptionInDom(q) {
+      var es = document.getElementById("examScreen");
+      if (!es || es.classList.contains("hidden")) return null;
+      var ta = es.querySelector("#fzUniversalEssayInput, textarea, input[type='text']:not(#studentName):not(#studentPhone):not(#studentCode)");
+      if (ta && (q && q.type === "essay")) {
+        var tv = String(ta.value || "").trim();
+        return tv ? { isEssay: true, essayText: tv } : null;
+      }
+      var optEls = es.querySelectorAll(".opt-btn, .option-btn, .option, .opt, .opt-card, label.opt-label, #optionsContainer button, #optionsList button, #optionsContainer > div, #optionsList > div");
+      var list = Array.prototype.slice.call(optEls || []).filter(function (el) {
+        if (!el || el.offsetParent === null) return false;
+        if (el.closest && (el.closest(".nav-bar") || el.closest(".nav-btns") || el.closest(".fz-comfort-bar") || el.closest(".exam-topbar"))) return false;
+        return true;
+      });
+      var selIdx = -1;
+      var selText = "";
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        var cls = String(el.className || "");
+        var isSel = /\b(selected|active|checked|is-selected|chosen)\b/i.test(cls) ||
+          el.getAttribute("aria-pressed") === "true" ||
+          el.getAttribute("aria-checked") === "true";
+        if (!isSel) {
+          var rad = el.querySelector && el.querySelector("input[type='radio']:checked");
+          if (rad) isSel = true;
+        }
+        if (isSel) {
+          var attrIdx = el.getAttribute("data-idx") || el.getAttribute("data-index") || el.getAttribute("data-option") || el.getAttribute("data-opt");
+          selIdx = (attrIdx !== null && attrIdx !== "" && !isNaN(parseInt(attrIdx, 10))) ? parseInt(attrIdx, 10) : i;
+          var txtSpan = el.querySelector && el.querySelector(".opt-text, .option-text, span:last-child");
+          selText = String((txtSpan ? txtSpan.textContent : el.textContent) || "").trim();
+          break;
+        }
+      }
+      if (selIdx === -1) {
+        var checkedRad = es.querySelector("input[type='radio']:checked");
+        if (checkedRad) {
+          var rv = parseInt(checkedRad.value, 10);
+          if (!isNaN(rv)) selIdx = rv;
+        }
+      }
+      if (selIdx >= 0) {
+        var optsArr = (q && (q.options || q.opts || q.choices)) || [];
+        if (optsArr[selIdx] !== undefined) selText = String(optsArr[selIdx]);
+        return { isEssay: false, optIndex: selIdx, optText: selText };
+      }
+      if (ta && String(ta.value || "").trim()) {
+        return { isEssay: true, essayText: String(ta.value || "").trim() };
+      }
+      return null;
+    }
+
+    function commitChoiceForQuestion(q, optIndex, optText, essayText, curIdx) {
+      if (!q || q.id === undefined || q.id === null) return;
+      var sid = String(q.id);
+      if (essayText !== undefined && essayText !== null) {
+        var cleanEss = String(essayText).trim();
+        if (!cleanEss) return;
+        runtimeState.essayResponses[sid] = cleanEss;
+        runtimeState.livePickedAnswers[sid] = { isEssay: true, essayText: cleanEss, qId: q.id, qIdx: curIdx, ts: Date.now() };
+        try {
+          if (typeof state !== "undefined" && state && typeof state === "object") {
+            if (!state.answers || typeof state.answers !== "object") state.answers = {};
+            state.answers[q.id] = cleanEss;
+          }
+        } catch (e) {}
+      } else if (typeof optIndex === "number" && optIndex >= 0) {
+        var optsArr = (q && (q.options || q.opts || q.choices)) || [];
+        var finalTxt = (optsArr[optIndex] !== undefined) ? String(optsArr[optIndex]) : String(optText || "");
+        runtimeState.livePickedAnswers[sid] = { isEssay: false, optIndex: optIndex, optText: finalTxt, qId: q.id, qIdx: curIdx, ts: Date.now() };
+        try {
+          if (typeof state !== "undefined" && state && typeof state === "object") {
+            if (!state.answers || typeof state.answers !== "object") state.answers = {};
+            state.answers[q.id] = optIndex;
+          }
+        } catch (e2) {}
+      }
+      try { if (typeof saveLocalState === "function") saveLocalState(); } catch (eS) {}
+      savePermanentResumeCache(false);
+    }
+
+    function flushCurrentDomChoiceBeforeExpiry() {
+      if (!isExamActiveNow()) return;
+      var cur = getCurrentQuestionObjectAndIdx();
+      if (!cur.q) return;
+      var picked = detectSelectedOptionInDom(cur.q);
+      if (picked) {
+        if (picked.isEssay) {
+          commitChoiceForQuestion(cur.q, -1, "", picked.essayText, cur.idx);
+        } else {
+          commitChoiceForQuestion(cur.q, picked.optIndex, picked.optText, null, cur.idx);
+        }
+      }
+    }
+
+    function restoreDroppedLiveAnswersIntoState() {
+      try {
+        if (typeof state === "undefined" || !state || typeof state !== "object") return;
+        if (!state.answers || typeof state.answers !== "object") state.answers = {};
+        var lp = runtimeState.livePickedAnswers || {};
+        var arrays = getAllQuestionArraysOnPage();
+        var primaryArr = arrays.length ? arrays[0].arr : [];
+        var idTypeMap = {};
+        primaryArr.forEach(function (q) { if (q && q.id !== undefined) idTypeMap[String(q.id)] = q.id; });
+        Object.keys(lp).forEach(function (sid) {
+          var rec = lp[sid];
+          if (!rec) return;
+          var keyId = (idTypeMap[sid] !== undefined) ? idTypeMap[sid] : (rec.qId !== undefined ? rec.qId : sid);
+          var existing = state.answers[keyId];
+          if (existing === undefined || existing === null || existing === "") {
+            state.answers[keyId] = rec.isEssay ? rec.essayText : rec.optIndex;
+          }
+        });
+      } catch (e) {}
+    }
+
+    function savePermanentResumeCache(forceCloudNow) {
+      if (!examId || isTeacherStudentSim || (teacherMaster.active && teacherMaster.mode === "silent")) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      try {
+        captureActiveStudentIdentity();
+        var sKey = runtimeState.activeStudentKey || "";
+        if (!sKey && typeof state !== "undefined" && state && state.studentKey) sKey = normCodeKey(state.studentKey);
+        if (!sKey) {
+          var dl = getDeviceLockForThisExam();
+          if (dl && dl.studentKey) sKey = normCodeKey(dl.studentKey);
+        }
+        if (!sKey) return;
+
+        var mergedAns = {};
+        if (typeof state !== "undefined" && state && state.answers && typeof state.answers === "object") {
+          Object.keys(state.answers).forEach(function (k) {
+            if (state.answers[k] !== undefined && state.answers[k] !== null && state.answers[k] !== "") {
+              mergedAns[String(k)] = state.answers[k];
+            }
+          });
+        }
+        var lp = runtimeState.livePickedAnswers || {};
+        Object.keys(lp).forEach(function (sid) {
+          var rec = lp[sid];
+          if (!rec) return;
+          if (mergedAns[sid] === undefined || mergedAns[sid] === null || mergedAns[sid] === "") {
+            mergedAns[sid] = rec.isEssay ? rec.essayText : rec.optIndex;
+          }
+        });
+
+        var curInfo = getCurrentQuestionObjectAndIdx();
+        var curIdx = curInfo.idx >= 0 ? curInfo.idx : (typeof state !== "undefined" && state && typeof state.currentIdx === "number" ? state.currentIdx : 0);
+        var highIdx = Math.max(Number(runtimeState.highestQuestionIdxReached) || 0, curIdx);
+        var orderIds = (curInfo.arr && curInfo.arr.length) ? curInfo.arr.map(function (q) { return String(q.id); }) : [];
+
+        var payload = {
+          examId: examId,
+          studentKey: sKey,
+          studentName: runtimeState.activeStudentName || "",
+          answers: mergedAns,
+          currentIdx: curIdx,
+          highestIdx: highIdx,
+          questionOrderIds: orderIds,
+          updatedAtMs: Date.now()
+        };
+        try {
+          localStorage.setItem(getPermResumeKeyForCode(sKey), JSON.stringify(payload));
+          localStorage.setItem(getPermResumeLastKey(), JSON.stringify(payload));
+        } catch (eL) {}
+
+        var keys = Object.keys(mergedAns);
+        var sig = keys.length + "::" + curIdx + "::" + keys.map(function (k) { return k + "=" + mergedAns[k]; }).join(",");
+        var nowMs = Date.now();
+        var shouldPushCloud = forceCloudNow || (sig !== runtimeState.lastSavedAnsSig && (nowMs - (runtimeState.lastCloudAnsPushMs || 0)) >= 3500);
+        if (shouldPushCloud && isExamActiveNow() && typeof firebase !== "undefined" && firebase.apps.length) {
+          runtimeState.lastSavedAnsSig = sig;
+          runtimeState.lastCloudAnsPushMs = nowMs;
+          var cloudPatch = {
+            savedAnswersMap: mergedAns,
+            savedCurrentIdx: curIdx,
+            savedHighestIdx: highIdx
+          };
+          if (orderIds.length && orderIds.length <= 250) cloudPatch.savedQuestionOrder = orderIds;
+          firebase.firestore().collection(cols.submissions).doc(examId + "__" + sKey).set(cloudPatch, { merge: true }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    function armInstantAnswerCaptureAndFinishGuard() {
+      var es = document.getElementById("examScreen");
+      if (es && !es.__fzInstantPickWired) {
+        es.__fzInstantPickWired = true;
+        es.addEventListener("click", function (ev) {
+          if (!isExamActiveNow()) return;
+          var t = ev.target;
+          if (!t || !t.closest) return;
+          if (t.closest(".nav-bar, .nav-btns, .exam-nav, .fz-comfort-bar, .exam-topbar")) {
+            flushCurrentDomChoiceBeforeExpiry();
+            setTimeout(function () {
+              restoreDroppedLiveAnswersIntoState();
+              savePermanentResumeCache(false);
+            }, 90);
+            return;
+          }
+          var optEl = t.closest(".opt-btn, .option-btn, .option, .opt, .opt-card, label.opt-label, #optionsContainer button, #optionsList button");
+          if (optEl) {
+            var cur = getCurrentQuestionObjectAndIdx();
+            if (cur.q) {
+              var allOpts = Array.prototype.slice.call(
+                es.querySelectorAll(".opt-btn, .option-btn, .option, .opt, .opt-card, label.opt-label, #optionsContainer button, #optionsList button")
+              ).filter(function (el) { return el && el.offsetParent !== null && !(el.closest && el.closest(".nav-bar, .nav-btns, .fz-comfort-bar, .exam-topbar")); });
+              var attrIdx = optEl.getAttribute("data-idx") || optEl.getAttribute("data-index") || optEl.getAttribute("data-option") || optEl.getAttribute("data-opt");
+              var oi = (attrIdx !== null && attrIdx !== "" && !isNaN(parseInt(attrIdx, 10))) ? parseInt(attrIdx, 10) : allOpts.indexOf(optEl);
+              if (oi >= 0) {
+                commitChoiceForQuestion(cur.q, oi, String(optEl.textContent || "").trim(), null, cur.idx);
+              } else {
+                setTimeout(flushCurrentDomChoiceBeforeExpiry, 30);
+              }
+            }
+          }
+        }, true);
+
+        es.addEventListener("change", function () {
+          if (!isExamActiveNow()) return;
+          setTimeout(flushCurrentDomChoiceBeforeExpiry, 20);
+        }, true);
+
+        es.addEventListener("input", function (ev) {
+          if (!isExamActiveNow()) return;
+          var t = ev.target;
+          if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT")) {
+            var cur = getCurrentQuestionObjectAndIdx();
+            if (cur.q && String(t.value || "").trim()) {
+              commitChoiceForQuestion(cur.q, -1, "", String(t.value || "").trim(), cur.idx);
+            }
+          }
+        }, true);
+      }
+
+      function tryWrapFinishExam() {
+        try {
+          if (typeof window.finishExam === "function" && !window.finishExam.__fzV32Wrapped) {
+            var origFinish = window.finishExam;
+            var wrappedFinish = function () {
+              try {
+                flushCurrentDomChoiceBeforeExpiry();
+                restoreDroppedLiveAnswersIntoState();
+                savePermanentResumeCache(true);
+              } catch (eF) {}
+              return origFinish.apply(this, arguments);
+            };
+            wrappedFinish.__fzV32Wrapped = true;
+            window.finishExam = wrappedFinish;
+          }
+        } catch (e) {}
+      }
+      tryWrapFinishExam();
+      setTimeout(tryWrapFinishExam, 600);
+      setTimeout(tryWrapFinishExam, 1800);
+
+      if (!window.__fzPermCacheUnloadWired) {
+        window.__fzPermCacheUnloadWired = true;
+        window.addEventListener("pagehide", function () {
+          if (isExamActiveNow()) { flushCurrentDomChoiceBeforeExpiry(); savePermanentResumeCache(true); }
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && isExamActiveNow()) { flushCurrentDomChoiceBeforeExpiry(); savePermanentResumeCache(true); }
+        });
+      }
+    }
+
+    function reconcileLivePickedAnswersOnResult() {
+      var lp = runtimeState.livePickedAnswers || {};
+      var lpKeys = Object.keys(lp);
+      if (!lpKeys.length || window.__fzLiveAnsReconciled) return;
+      if (teacherMaster.active && teacherMaster.mode === "silent") return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview && !isTeacherStudentSim) return; } catch (e) {}
+      captureActiveStudentIdentity();
+      var sKey = runtimeState.activeStudentKey;
+      if (!sKey || !examId || typeof firebase === "undefined" || !firebase.apps.length) return;
+
+      window.__fzLiveAnsReconciled = true;
+      var arrays = getAllQuestionArraysOnPage();
+      var primaryArr = arrays.length ? arrays[0].arr : [];
+      var qById = {};
+      primaryArr.forEach(function (q) { if (q && q.id !== undefined) qById[String(q.id)] = q; });
+
+      var fdb = firebase.firestore();
+      var docRef = fdb.collection(cols.submissions).doc(examId + "__" + sKey);
+      setTimeout(function () {
+        docRef.get().then(function (doc) {
+          if (!doc.exists) return;
+          var d = doc.data() || {};
+          var rev = Array.isArray(d.reviewItems) ? d.reviewItems.slice() : [];
+          if (!rev.length) return;
+          var patched = false;
+
+          rev.forEach(function (it) {
+            if (!it) return;
+            var sid = String(it.id);
+            var rec = lp[sid];
+            if (!rec) return;
+            var curUA = String(it.userAnswer || "").trim();
+            if (curUA && curUA !== "لم يُجب" && curUA !== "—" && curUA !== "-") return;
+            var q = qById[sid] || null;
+            if (rec.isEssay && rec.essayText) {
+              it.userAnswer = rec.essayText;
+              if (q) {
+                var gr = gradeFlexibleEssay(rec.essayText, q);
+                it.score = gr.score;
+                it.maxScore = gr.maxScore;
+                it.isCorrect = gr.isCorrect;
+              }
+              patched = true;
+            } else if (!rec.isEssay && typeof rec.optIndex === "number" && rec.optIndex >= 0) {
+              var opts = (q && (q.options || q.opts || q.choices)) || [];
+              var chosenTxt = (opts[rec.optIndex] !== undefined) ? String(opts[rec.optIndex]) : String(rec.optText || "");
+              if (!chosenTxt) return;
+              it.userAnswer = chosenTxt;
+              if (q) {
+                var corrIdx = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
+                var corrTxt = (corrIdx >= 0 && opts[corrIdx] !== undefined) ? String(opts[corrIdx]) : String(it.correctAnswer || "");
+                it.isCorrect = (corrIdx >= 0) ? (rec.optIndex === corrIdx) : (normAr(chosenTxt) === normAr(corrTxt));
+              } else if (it.correctAnswer) {
+                it.isCorrect = (normAr(chosenTxt) === normAr(it.correctAnswer));
+              }
+              patched = true;
+            }
+          });
+
+          if (!patched) return;
+          var newScore = 0, newTotal = 0, newWrong = [];
+          rev.forEach(function (it) {
+            var mx = Number(it.maxScore) || 1;
+            var sc = (it.type === "essay") ? (Number(it.score) || 0) : (it.isCorrect ? mx : 0);
+            newTotal += mx;
+            newScore += sc;
+            if (sc < mx) newWrong.push(it.id);
+          });
+          newScore = Math.round(newScore * 2) / 2;
+          var newPct = newTotal > 0 ? Math.round((newScore / newTotal) * 100) : 0;
+          var hist = Array.isArray(d.attemptsHistory) ? d.attemptsHistory.slice() : [];
+          if (hist.length) {
+            var lastH = hist[hist.length - 1];
+            lastH.score = newScore;
+            lastH.total = newTotal;
+            lastH.percentage = newPct;
+          }
+          docRef.set({
+            score: newScore,
+            total: newTotal,
+            percentage: newPct,
+            reviewItems: rev,
+            wrongQuestionIds: newWrong,
+            attemptsHistory: hist,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(function () {});
+
+          var scEl = document.querySelector("#finalScore, #scoreDisplay, #resScore, .score-big");
+          if (scEl && /\d+\s*\/\s*\d+/.test(scEl.textContent || "")) {
+            scEl.textContent = newScore + " / " + newTotal;
+          }
+          var pctEl = document.querySelector("#finalPct, #pctDisplay, #resPct, .pct-big");
+          if (pctEl && /%/.test(pctEl.textContent || "")) {
+            pctEl.textContent = newPct + "%";
+          }
+          showSoftWarningToast("✅ تم احتساب وتثبيت آخر إجابة اخترتها قبل انتهاء الوقت تلقائياً!", 4200);
+        }).catch(function () {});
+      }, 1350);
+    }
+
+    function buildFullResumePayload(stuDoc, primaryArr, codeKey) {
+      var restored = {};
+      var savedCurrentIdx = -1;
+      var savedHighestIdx = -1;
+      var savedOrder = [];
+      if (!Array.isArray(primaryArr) || !primaryArr.length) {
+        return { answersMap: restored, savedCurrentIdx: -1, savedHighestIdx: -1, savedOrder: [] };
+      }
+
+      function absorbObj(src) {
+        if (!src || typeof src !== "object") return;
+        if (src.answers && typeof src.answers === "object") {
+          Object.keys(src.answers).forEach(function (k) {
+            if (src.answers[k] !== undefined && src.answers[k] !== null && src.answers[k] !== "") {
+              restored[String(k)] = src.answers[k];
+            }
+          });
+        }
+        if (typeof src.currentIdx === "number" && src.currentIdx > savedCurrentIdx) savedCurrentIdx = src.currentIdx;
+        if (typeof src.highestIdx === "number" && src.highestIdx > savedHighestIdx) savedHighestIdx = src.highestIdx;
+        if (!savedOrder.length && Array.isArray(src.questionOrderIds) && src.questionOrderIds.length) {
+          savedOrder = src.questionOrderIds.map(String);
+        }
+      }
+
+      if (runtimeState.pendingResumeSnapshot) absorbObj(runtimeState.pendingResumeSnapshot);
+      absorbObj(readPermanentResumeCache(codeKey));
+
       try {
         var rawLoc = localStorage.getItem("fayroz_exam_state_" + examId);
         if (rawLoc) {
           var parsedLoc = JSON.parse(rawLoc);
-          if (parsedLoc && parsedLoc.answers && (!parsedLoc.studentKey || normCodeKey(parsedLoc.studentKey) === codeKey)) {
-            Object.keys(parsedLoc.answers).forEach(function (k) {
-              if (parsedLoc.answers[k] !== undefined && parsedLoc.answers[k] !== null) {
-                restored[String(k)] = parsedLoc.answers[k];
-              }
-            });
-          }
+          if (parsedLoc && (!parsedLoc.studentKey || normCodeKey(parsedLoc.studentKey) === codeKey)) absorbObj(parsedLoc);
         }
       } catch (e) {}
       try {
         var rawBk = localStorage.getItem("fayroz_resume_answers_" + examId + "__" + codeKey);
-        if (rawBk) {
-          var parsedBk = JSON.parse(rawBk);
-          if (parsedBk && parsedBk.answers) {
-            Object.keys(parsedBk.answers).forEach(function (k) {
-              if (parsedBk.answers[k] !== undefined && parsedBk.answers[k] !== null) {
-                restored[String(k)] = parsedBk.answers[k];
-              }
-            });
-          }
+        if (rawBk) absorbObj(JSON.parse(rawBk));
+      } catch (e2) {}
+
+      if (stuDoc && typeof stuDoc === "object") {
+        if (stuDoc.savedAnswersMap && typeof stuDoc.savedAnswersMap === "object") {
+          Object.keys(stuDoc.savedAnswersMap).forEach(function (k) {
+            var v = stuDoc.savedAnswersMap[k];
+            if (v !== undefined && v !== null && v !== "") restored[String(k)] = v;
+          });
         }
-      } catch (e) {}
+        if (typeof stuDoc.savedCurrentIdx === "number" && stuDoc.savedCurrentIdx > savedCurrentIdx) savedCurrentIdx = stuDoc.savedCurrentIdx;
+        if (typeof stuDoc.savedHighestIdx === "number" && stuDoc.savedHighestIdx > savedHighestIdx) savedHighestIdx = stuDoc.savedHighestIdx;
+        if (!savedOrder.length && Array.isArray(stuDoc.savedQuestionOrder) && stuDoc.savedQuestionOrder.length) {
+          savedOrder = stuDoc.savedQuestionOrder.map(String);
+        }
 
-      // 2) من الخريطة السحابية المباشرة savedAnswersMap (أعلى دقة وتعمل حتى من موبايل آخر!)
-      if (stuDoc && stuDoc.savedAnswersMap && typeof stuDoc.savedAnswersMap === "object") {
-        Object.keys(stuDoc.savedAnswersMap).forEach(function (k) {
-          var v = stuDoc.savedAnswersMap[k];
-          if (v !== undefined && v !== null) restored[String(k)] = v;
-        });
-      }
-
-      // 3) من reviewItems السحابية (تدعم جميع الامتحانات حتى قبل v23!)
-      if (stuDoc && Array.isArray(stuDoc.reviewItems) && stuDoc.reviewItems.length) {
-        stuDoc.reviewItems.forEach(function (it) {
-          if (!it || !it.userAnswer || String(it.userAnswer).trim() === "لم يُجب") return;
-          var q = null;
-          for (var i = 0; i < primaryArr.length; i++) {
-            if (String(primaryArr[i].id) === String(it.id)) { q = primaryArr[i]; break; }
-          }
-          if (!q && it.text) {
-            var nt = normAr(it.text);
-            for (var j = 0; j < primaryArr.length; j++) {
-              if (normAr(getQText(primaryArr[j])) === nt) { q = primaryArr[j]; break; }
+        if (Array.isArray(stuDoc.reviewItems) && stuDoc.reviewItems.length) {
+          stuDoc.reviewItems.forEach(function (it) {
+            if (!it || !it.userAnswer || String(it.userAnswer).trim() === "لم يُجب") return;
+            var q = null;
+            for (var i = 0; i < primaryArr.length; i++) {
+              if (String(primaryArr[i].id) === String(it.id)) { q = primaryArr[i]; break; }
             }
-          }
-          if (!q) return;
-          var qidStr = String(q.id);
-          if (it.type === "essay" || q.type === "essay") {
-            runtimeState.essayResponses[qidStr] = String(it.userAnswer);
-            if (restored[qidStr] === undefined) restored[qidStr] = String(it.userAnswer);
-          } else {
-            var opts = q.options || q.opts || q.choices || [];
-            var ansNorm = normAr(it.userAnswer);
-            for (var oi = 0; oi < opts.length; oi++) {
-              if (opts[oi] === it.userAnswer || normAr(opts[oi]) === ansNorm) {
-                if (restored[qidStr] === undefined) restored[qidStr] = oi;
-                break;
+            if (!q && it.text) {
+              var nt = normAr(it.text);
+              for (var j = 0; j < primaryArr.length; j++) {
+                if (normAr(getQText(primaryArr[j])) === nt) { q = primaryArr[j]; break; }
               }
             }
+            if (!q) return;
+            var qidStr = String(q.id);
+            if (it.type === "essay" || q.type === "essay") {
+              runtimeState.essayResponses[qidStr] = String(it.userAnswer);
+              if (restored[qidStr] === undefined) restored[qidStr] = String(it.userAnswer);
+            } else {
+              var opts = q.options || q.opts || q.choices || [];
+              var ansNorm = normAr(it.userAnswer);
+              for (var oi = 0; oi < opts.length; oi++) {
+                if (opts[oi] === it.userAnswer || normAr(opts[oi]) === ansNorm) {
+                  if (restored[qidStr] === undefined) restored[qidStr] = oi;
+                  break;
+                }
+              }
+            }
+          });
+        }
+      }
+      return {
+        answersMap: restored,
+        savedCurrentIdx: savedCurrentIdx,
+        savedHighestIdx: savedHighestIdx,
+        savedOrder: savedOrder
+      };
+    }
+
+    function buildRestoredAnswersMap(stuDoc, primaryArr, codeKey) {
+      return buildFullResumePayload(stuDoc, primaryArr, codeKey).answersMap;
+    }
+
+    function reorderQuestionArraysForResume(arrays, savedOrder, restoredMap) {
+      if (!arrays.length) return;
+      var primaryArr = arrays[0].arr;
+      if (!primaryArr.length) return;
+      var newList = [];
+      if (Array.isArray(savedOrder) && savedOrder.length >= Math.min(2, primaryArr.length)) {
+        var byId = {};
+        primaryArr.forEach(function (q) { if (q && q.id !== undefined) byId[String(q.id)] = q; });
+        var used = {};
+        savedOrder.forEach(function (sid) {
+          if (byId[sid] && !used[sid]) {
+            newList.push(byId[sid]);
+            used[sid] = true;
           }
         });
+        primaryArr.forEach(function (q) {
+          var sid = String(q.id);
+          if (!used[sid]) { newList.push(q); used[sid] = true; }
+        });
+      } else if (Object.keys(restoredMap || {}).length > 0) {
+        var answeredFirst = [];
+        var unansweredNext = [];
+        primaryArr.forEach(function (q) {
+          if (restoredMap[String(q.id)] !== undefined) answeredFirst.push(q);
+          else unansweredNext.push(q);
+        });
+        if (answeredFirst.length > 0 && unansweredNext.length > 0) {
+          newList = answeredFirst.concat(unansweredNext);
+        }
       }
-      return restored;
+      if (newList.length === primaryArr.length) {
+        arrays.forEach(function (entry) {
+          entry.arr.length = 0;
+          newList.forEach(function (q) { entry.arr.push(q); });
+        });
+      }
     }
 
     function applyPendingTimeExtensionToLiveExam() {
@@ -2194,6 +2722,7 @@ window.FAYROZ_EXAM_CONFIG = {
       if (!pend || !pend.ext || runtimeState.extensionAppliedOnce) return false;
       var es = document.getElementById("examScreen");
       if (!es || es.classList.contains("hidden")) return false;
+      try { if (typeof state === "undefined" || !state || typeof state !== "object") return false; } catch (e0) { return false; }
 
       var ext = pend.ext;
       var stuDoc = pend.docData || {};
@@ -2201,45 +2730,83 @@ window.FAYROZ_EXAM_CONFIG = {
       var codeKey = normCodeKey(runtimeState.activeStudentKey || stuDoc.studentKey || "");
       var arrays = getAllQuestionArraysOnPage();
       var primaryArr = arrays.length ? arrays[0].arr : [];
-      var restoredMap = buildRestoredAnswersMap(stuDoc, primaryArr, codeKey);
-      var extraSec = Math.max(60, Math.round((Number(ext.extraMinutes) || 10) * 60));
+      var fullResume = buildFullResumePayload(stuDoc, primaryArr, codeKey);
+      var restoredMap = fullResume.answersMap;
 
+      reorderQuestionArraysForResume(arrays, fullResume.savedOrder, restoredMap);
+      primaryArr = arrays.length ? arrays[0].arr : [];
+
+      var extraSec = Math.max(60, Math.round((Number(ext.extraMinutes) || 10) * 60));
       runtimeState.extensionAppliedOnce = true;
 
       var restoredCount = 0;
       var firstUnansweredIdx = 0;
       var foundUnanswered = false;
 
-      try {
-        if (typeof state !== "undefined" && state && typeof state === "object") {
-          if (!state.answers || typeof state.answers !== "object") state.answers = {};
-          primaryArr.forEach(function (q, idx) {
-            var sid = String(q.id);
-            if (restoredMap[sid] !== undefined) {
-              state.answers[q.id] = restoredMap[sid];
-              restoredCount++;
-            } else if (!foundUnanswered) {
-              firstUnansweredIdx = idx;
-              foundUnanswered = true;
-            }
-          });
-          if (!foundUnanswered && primaryArr.length > 0) {
-            firstUnansweredIdx = primaryArr.length - 1;
+      function applyValuesToLiveState() {
+        restoredCount = 0;
+        firstUnansweredIdx = 0;
+        foundUnanswered = false;
+        if (!state.answers || typeof state.answers !== "object") state.answers = {};
+        primaryArr.forEach(function (q, idx) {
+          var sid = String(q.id);
+          if (restoredMap[sid] !== undefined) {
+            state.answers[q.id] = restoredMap[sid];
+            restoredCount++;
+          } else if (!foundUnanswered) {
+            firstUnansweredIdx = idx;
+            foundUnanswered = true;
           }
-          state.currentIdx = firstUnansweredIdx;
-          if (typeof examPolicy !== "undefined" && examPolicy && examPolicy.timerMode === "per_question") {
+        });
+        if (!foundUnanswered && primaryArr.length > 0) {
+          firstUnansweredIdx = primaryArr.length - 1;
+        }
+        var targetIdx = firstUnansweredIdx;
+        if (fullResume.savedCurrentIdx > targetIdx && fullResume.savedCurrentIdx < primaryArr.length && restoredMap[String(primaryArr[fullResume.savedCurrentIdx].id)] === undefined) {
+          targetIdx = fullResume.savedCurrentIdx;
+        }
+        state.currentIdx = targetIdx;
+        runtimeState.highestQuestionIdxReached = Math.max(runtimeState.highestQuestionIdxReached || 0, targetIdx);
+
+        if (!ext.isSmartLinkResume && Number(ext.extraMinutes) > 0) {
+          if (typeof examPolicy !== "undefined" && examPolicy && examPolicy.timerMode === "per_question" && !ext.keepPerQuestionTimer) {
             examPolicy.timerMode = "total";
           }
           state.remainingSec = extraSec;
-          if (typeof saveLocalState === "function") { try { saveLocalState(); } catch (eS) {} }
-          if (typeof startTimer === "function") { try { startTimer(); } catch (eT) {} }
-          if (typeof renderQuestion === "function") { try { renderQuestion(); } catch (eR) {} }
-          if (typeof renderQMap === "function") { try { renderQMap(); } catch (eM) {} }
+        } else if (typeof examPolicy !== "undefined" && examPolicy && examPolicy.timerMode === "per_question") {
+          state.remainingSec = Math.max(15, Number(examPolicy.questionTimeSeconds) || 60);
+        } else if (Number(ext.extraMinutes) > 0 && (!state.remainingSec || state.remainingSec < 60)) {
+          state.remainingSec = extraSec;
         }
+
+        if (typeof saveLocalState === "function") { try { saveLocalState(); } catch (eS) {} }
+        if (typeof startTimer === "function") { try { startTimer(); } catch (eT) {} }
+        if (typeof renderQuestion === "function") { try { renderQuestion(); } catch (eR) {} }
+        if (typeof renderQMap === "function") { try { renderQMap(); } catch (eM) {} }
+        applyBackNavigationPolicy();
+        return targetIdx;
+      }
+
+      var finalTargetIdx = 0;
+      try {
+        finalTargetIdx = applyValuesToLiveState();
+        setTimeout(function () {
+          try {
+            if (isExamActiveNow() && typeof state !== "undefined" && state && state.currentIdx < finalTargetIdx) {
+              applyValuesToLiveState();
+            }
+          } catch (eV1) {}
+        }, 350);
+        setTimeout(function () {
+          try {
+            if (isExamActiveNow() && typeof state !== "undefined" && state && state.currentIdx < finalTargetIdx) {
+              applyValuesToLiveState();
+            }
+          } catch (eV2) {}
+        }, 850);
       } catch (exApply) {}
 
-      // استهلاك التمديد فوراً على السحابة حتى يُستخدم مرة واحدة فقط
-      if (docId && typeof firebase !== "undefined" && firebase.apps.length) {
+      if (docId && !ext.isSmartLinkResume && typeof firebase !== "undefined" && firebase.apps.length) {
         try {
           firebase.firestore().collection(cols.submissions).doc(docId).set({
             status: "in_progress",
@@ -2251,7 +2818,7 @@ window.FAYROZ_EXAM_CONFIG = {
               grantedAtMs: Number(ext.grantedAtMs) || Date.now(),
               resumedAtMs: Date.now(),
               restoredAnswersCount: restoredCount,
-              resumedAtQuestion: firstUnansweredIdx + 1
+              resumedAtQuestion: finalTargetIdx + 1
             },
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(function () {});
@@ -2259,44 +2826,184 @@ window.FAYROZ_EXAM_CONFIG = {
       }
 
       runtimeState.pendingTimeExtension = null;
+      runtimeState.pendingResumeSnapshot = null;
       var minsTxt = Math.round(extraSec / 60);
       showSoftWarningToast(
-        "⏱️ تم استرجاع " + restoredCount + " إجابة سابقة — بدأت من السؤال " + (firstUnansweredIdx + 1) + " ولديك " + minsTxt + " دقيقة إضافية لاستكمال الحل!",
-        6000
+        "⏱️ تم استرجاع " + restoredCount + " إجابة سابقة — بدأت مباشرةً من السؤال " + (finalTargetIdx + 1) + (ext.isSmartLinkResume ? " لاستكمال حلك!" : (" ولديك " + minsTxt + " دقيقة إضافية!")),
+        6200
       );
       return true;
     }
 
+    function scheduleTimeExtensionApplyLoop() {
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        if (!runtimeState.pendingTimeExtension || runtimeState.extensionAppliedOnce || tries > 30) {
+          clearInterval(iv);
+          return;
+        }
+        if (applyPendingTimeExtensionToLiveExam()) {
+          clearInterval(iv);
+        }
+      }, 200);
+    }
+
     function startPassiveAnswerBackupHeartbeat() {
       if (window.__fzAnsBackupTimer) return;
+      armInstantAnswerCaptureAndFinishGuard();
       window.__fzAnsBackupTimer = setInterval(function () {
         if (!isExamActiveNow() || isTeacherStudentSim || (teacherMaster.active && teacherMaster.mode === "silent")) return;
         try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
-        try {
-          if (typeof state === "undefined" || !state || !state.answers || typeof state.answers !== "object") return;
-          captureActiveStudentIdentity();
-          var sKey = runtimeState.activeStudentKey || state.studentKey || "";
-          if (!sKey || !examId) return;
-          var keys = Object.keys(state.answers);
-          if (!keys.length) return;
-          var sig = keys.length + "::" + keys.map(function (k) { return k + "=" + state.answers[k]; }).join(",");
-          if (sig === runtimeState.lastSavedAnsSig) return;
-          runtimeState.lastSavedAnsSig = sig;
-          try {
-            localStorage.setItem("fayroz_resume_answers_" + examId + "__" + sKey, JSON.stringify({
-              answers: state.answers,
-              currentIdx: Number(state.currentIdx) || 0,
-              ts: Date.now()
-            }));
-          } catch (eL) {}
-          if (typeof firebase !== "undefined" && firebase.apps.length) {
-            firebase.firestore().collection(cols.submissions).doc(examId + "__" + sKey).set({
-              savedAnswersMap: state.answers,
-              savedCurrentIdx: Number(state.currentIdx) || 0
-            }, { merge: true }).catch(function () {});
-          }
-        } catch (e) {}
-      }, 20000);
+        flushCurrentDomChoiceBeforeExpiry();
+        restoreDroppedLiveAnswersIntoState();
+        savePermanentResumeCache(false);
+      }, 4000);
+    }
+
+    // =========================================================================
+    // V32: حارس النتيجة السحابية الفوري لمن أنهى الامتحان مسبقاً (يمنع الدخول من الأول!)
+    // =========================================================================
+    function hasExhaustedCompletedAttempt(subDoc, catalogDoc) {
+      if (!subDoc || typeof subDoc !== "object") return false;
+      if (teacherMaster.active || isTeacherStudentSim) return false;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return false; } catch (e) {}
+      if (subDoc.status !== "completed") return false;
+      if (isTimeExtensionDocActive(subDoc)) return false;
+      var histLen = Array.isArray(subDoc.attemptsHistory) ? subDoc.attemptsHistory.length : 0;
+      var used = Math.max(Number(subDoc.attemptsUsed) || 0, histLen, 1);
+      var catMax = Number(catalogDoc && catalogDoc.defaultMaxAttempts) || 1;
+      var rowMax = Number(subDoc.maxAttempts) || 0;
+      var effMax = Math.max(catMax, rowMax, 1);
+      return used >= effMax;
+    }
+
+    function showSavedCompletedResultScreen(subDoc) {
+      if (!subDoc || typeof subDoc !== "object") return;
+      runtimeState.savedCloudResultDoc = subDoc;
+      if (subDoc.studentKey) runtimeState.activeStudentKey = normCodeKey(subDoc.studentKey);
+      if (subDoc.studentName) runtimeState.activeStudentName = String(subDoc.studentName).trim();
+
+      ["startScreen", "examScreen", "closedScreen", "closedBanner", "examClosedBox"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.add("hidden"); el.style.display = "none"; }
+      });
+
+      var resScr = document.getElementById("resultScreen");
+      if (!resScr) return;
+      resScr.classList.remove("hidden");
+      resScr.style.display = "";
+
+      Array.prototype.slice.call(resScr.children).forEach(function (ch) {
+        if (!ch || ch.id === "fzSavedCloudResultCard" || ch.id === "fzTierMessageCard" || ch.id === "fzCustomCertBox" || ch.id === "fzSafeExitBar" || ch.id === "fzBackToPortalWrap" || ch.id === "fzAutoSavedNotice") return;
+        ch.style.display = "none";
+      });
+
+      var score = Number(subDoc.score);
+      var total = Number(subDoc.total);
+      if (isNaN(score)) score = 0;
+      if (isNaN(total) || total <= 0) total = 1;
+      var pct = (subDoc.percentage !== undefined && subDoc.percentage !== null && !isNaN(Number(subDoc.percentage)))
+        ? Math.round(Number(subDoc.percentage))
+        : Math.round((score / total) * 100);
+
+      var scHidden = document.querySelector("#finalScore, #scoreDisplay, #resScore");
+      if (scHidden) scHidden.textContent = score + " / " + total;
+      var nmHidden = document.querySelector("#resStudentName, #certStudentName");
+      if (nmHidden) nmHidden.textContent = subDoc.studentName || "";
+
+      var gradeBadge = pct >= 90 ? "🏆 ممتاز — بطل متفوق!"
+        : (pct >= 80 ? "🌟 جيد جداً — أحسنت!"
+        : (pct >= 65 ? "👍 جيد — استمر في التقدم!"
+        : (pct >= 50 ? "📘 مقبول — تحتاج مراجعة بسيطة" : "💪 يحتاج مراجعة وإعادة مذاكرة")));
+
+      var histLen = Array.isArray(subDoc.attemptsHistory) ? subDoc.attemptsHistory.length : 0;
+      var used = Math.max(Number(subDoc.attemptsUsed) || 0, histLen, 1);
+      var effMax = Math.max(Number(subDoc.maxAttempts) || 0, Number(runtimeState.catalogDoc && runtimeState.catalogDoc.defaultMaxAttempts) || 1, 1);
+      var examTitleNow = (runtimeState.catalogDoc && runtimeState.catalogDoc.examTitle) || subDoc.examTitle || examMeta.examTitle || document.title || "الاختبار";
+
+      var finishedTimeStr = "";
+      try {
+        var tsMs = Number(subDoc.finishedAtMs) || (subDoc.updatedAt && typeof subDoc.updatedAt.toMillis === "function" ? subDoc.updatedAt.toMillis() : 0);
+        if (tsMs > 0) finishedTimeStr = new Date(tsMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      } catch (eT) {}
+
+      var showReview = !!(runtimeState.catalogDoc && runtimeState.catalogDoc.showReviewToStudents === true);
+      var revItems = Array.isArray(subDoc.reviewItems) ? subDoc.reviewItems : [];
+      var revHtml = "";
+      if (showReview && revItems.length) {
+        revHtml =
+          '<div style="text-align:right;font-weight:900;color:#0f766e;font-size:0.92rem;margin-top:14px;">📝 مراجعة إجاباتك:</div>' +
+          '<div class="fz-cloud-res-rev">' +
+            revItems.map(function (it, idx) {
+              var ok = !!it.isCorrect;
+              return '<div class="fz-cloud-res-rev-item ' + (ok ? "ok" : "bad") + '">' +
+                '<div style="font-weight:900;color:#0f172a;margin-bottom:4px;">' + (idx + 1) + ') ' + escapeSafe(it.text || "") + '</div>' +
+                '<div style="color:' + (ok ? "#166534" : "#991b1b") + ';">' + (ok ? "✅" : "❌") + ' إجابتك: <strong>' + escapeSafe(it.userAnswer || "لم يُجب") + '</strong></div>' +
+                (!ok && it.correctAnswer ? '<div style="color:#15803d;margin-top:2px;">✔️ الإجابة الصحيحة: <strong>' + escapeSafe(it.correctAnswer) + '</strong></div>' : '') +
+              '</div>';
+            }).join("") +
+          '</div>';
+      } else {
+        revHtml = '<div style="margin-top:12px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;padding:9px 12px;font-size:0.82rem;font-weight:800;color:#475569;">🔒 مراجعة الأسئلة والأخطاء مخفية حالياً بأمر الأستاذ</div>';
+      }
+
+      var card = document.getElementById("fzSavedCloudResultCard");
+      if (!card) {
+        card = document.createElement("div");
+        card.id = "fzSavedCloudResultCard";
+        card.className = "fz-cloud-res-card";
+        resScr.insertBefore(card, resScr.firstChild);
+      }
+      card.innerHTML =
+        '<div class="fz-cloud-res-badge">✅ تم تسليم هذا الاختبار مسبقاً — هذه نتيجتك المحفوظة</div>' +
+        '<h2 style="font-size:1.15rem;font-weight:900;color:#0f172a;margin-bottom:4px;">👤 ' + escapeSafe(subDoc.studentName || "الطالب") + '</h2>' +
+        '<div style="font-size:0.83rem;font-weight:800;color:#475569;margin-bottom:6px;">' +
+          escapeSafe(examTitleNow) +
+          (subDoc.studentGroup ? (' • مجموعة: ' + escapeSafe(subDoc.studentGroup)) : '') +
+        '</div>' +
+        '<div class="fz-cloud-res-score">' +
+          '<span style="font-size:1.85rem;font-weight:900;">' + score + ' / ' + total + '</span>' +
+          '<span style="font-size:1.25rem;font-weight:900;background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:10px;">' + pct + '%</span>' +
+        '</div>' +
+        '<div style="font-size:0.95rem;font-weight:900;color:#0f766e;margin:6px 0;">' + gradeBadge + '</div>' +
+        '<div style="font-size:0.78rem;font-weight:800;color:#64748b;margin-bottom:12px;">' +
+          '🔢 المحاولات: ' + used + ' من ' + effMax +
+          (finishedTimeStr ? (' &nbsp;•&nbsp; 🕐 وقت التسليم: ' + escapeSafe(finishedTimeStr)) : '') +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">' +
+          '<button type="button" id="fzSavedResultCertBtn" class="fz-cert-btn dl">🏅 معاينة وتحميل الشهادة (مع صورتك)</button>' +
+        '</div>' +
+        revHtml;
+
+      var certBtn = document.getElementById("fzSavedResultCertBtn");
+      if (certBtn) {
+        certBtn.addEventListener("click", function () {
+          var certUrl = buildFallbackHdCertificateDataUrl();
+          openLocalStudentPhotoModal(
+            certUrl,
+            { photoX: 14, photoY: 32, photoSize: 165, photoShape: "circle", photoColor: "#eab308" },
+            "شهادة_" + (subDoc.studentName || "الطالب"),
+            null
+          );
+        });
+      }
+
+      saveDeviceLockForThisExam(subDoc.studentName || "", subDoc.studentKey || "", subDoc.studentGroup || "");
+      clearPermanentResumeCache(subDoc.studentKey || "");
+      try {
+        localStorage.setItem(getCompletedSnapKey(), JSON.stringify({
+          studentKey: normCodeKey(subDoc.studentKey || ""),
+          studentName: subDoc.studentName || "",
+          ts: Date.now()
+        }));
+      } catch (eC) {}
+
+      setTimeout(function () {
+        renderCustomCertificateForStudentOnResult();
+        applyStudentWaButtonPolicy();
+        mountBackToPortalButtonOnResult();
+      }, 150);
     }
 
     function openCheckExtensionCodeModal() {
@@ -2308,12 +3015,12 @@ window.FAYROZ_EXAM_CONFIG = {
       wrap.innerHTML =
         '<div class="fz-pin-card">' +
           '<div class="fz-pin-ico">⏱️</div>' +
-          '<h3 style="color:#0f766e;font-size:1.1rem;font-weight:900;margin-bottom:6px;">تفعيل تمديد الوقت الخاص بك</h3>' +
-          '<p style="color:#475569;font-size:0.86rem;font-weight:700;line-height:1.6;margin-bottom:8px;">أدخل نفس الكود أو رقم الموبايل الذي دخلت به الامتحان أول مرة لاستكمال حلك من حيث توقفت.</p>' +
+          '<h3 style="color:#0f766e;font-size:1.1rem;font-weight:900;margin-bottom:6px;">تفعيل تمديد الوقت أو عرض نتيجتك</h3>' +
+          '<p style="color:#475569;font-size:0.86rem;font-weight:700;line-height:1.6;margin-bottom:8px;">أدخل نفس الكود أو رقم الموبايل الذي دخلت به الامتحان لاستكمال حلك أو عرض نتيجتك المحفوظة.</p>' +
           '<input type="text" id="fzExtCodeInp" class="fz-pin-input" style="letter-spacing:1px;font-size:1.05rem;" placeholder="اكتب كودك أو رقم موبايلك..." autocomplete="off" />' +
           '<div id="fzExtCodeErr" style="color:#dc2626;font-size:0.82rem;font-weight:800;margin-bottom:8px;display:none;"></div>' +
           '<div style="display:flex;gap:7px;">' +
-            '<button type="button" id="fzExtCheckBtn" class="fz-pin-btn" style="flex:1;">🔓 التحقق وفتح الاستكمال</button>' +
+            '<button type="button" id="fzExtCheckBtn" class="fz-pin-btn" style="flex:1;">🔓 التحقق الآن</button>' +
             '<button type="button" id="fzExtCancelBtn" style="padding:11px 14px;border-radius:14px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#334155;font-family:inherit;font-weight:900;cursor:pointer;">إلغاء</button>' +
           '</div>' +
         '</div>';
@@ -2335,21 +3042,28 @@ window.FAYROZ_EXAM_CONFIG = {
         var fdb = firebase.firestore();
         var docId = examId + "__" + ck;
         fdb.collection(cols.submissions).doc(docId).get().then(function (doc) {
-          if (doc.exists && isTimeExtensionDocActive(doc.data())) {
-            var d = doc.data();
-            runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
-            runtimeState.extensionAppliedOnce = false;
-            if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-            unlockExamTemporarilyForExtension(d.timeExtension, d);
-            showSoftWarningToast("✅ تم تفعيل تمديد الوقت! اضغط زر الاستكمال الآن.", 4500);
-          } else {
-            btn.disabled = false; btn.textContent = "🔓 التحقق وفتح الاستكمال";
-            err.textContent = "❌ لا يوجد تمديد وقت مفعّل لهذا الكود حالياً — تواصل مع الأستاذ لتمديد وقتك.";
-            err.style.display = "block";
-            playWarningBeep();
+          if (doc.exists) {
+            var d = doc.data() || {};
+            if (isTimeExtensionDocActive(d)) {
+              runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
+              runtimeState.extensionAppliedOnce = false;
+              if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+              unlockExamTemporarilyForExtension(d.timeExtension, d);
+              showSoftWarningToast("✅ تم تفعيل تمديد الوقت! اضغط زر الاستكمال الآن.", 4500);
+              return;
+            }
+            if (hasExhaustedCompletedAttempt(d, runtimeState.catalogDoc)) {
+              if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+              showSavedCompletedResultScreen(d);
+              return;
+            }
           }
+          btn.disabled = false; btn.textContent = "🔓 التحقق الآن";
+          err.textContent = "❌ لا يوجد تمديد وقت أو نتيجة مسجّلة لهذا الكود حالياً — تواصل مع الأستاذ.";
+          err.style.display = "block";
+          playWarningBeep();
         }).catch(function () {
-          btn.disabled = false; btn.textContent = "🔓 التحقق وفتح الاستكمال";
+          btn.disabled = false; btn.textContent = "🔓 التحقق الآن";
           err.textContent = "⚠️ تعذر الاتصال بالإنترنت، حاول مرة أخرى.";
           err.style.display = "block";
         });
@@ -2360,7 +3074,7 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function ensureClosedExamExtensionTriggerButton() {
-      if (teacherMaster.active || isTeacherStudentSim || runtimeState.pendingTimeExtension) return;
+      if (teacherMaster.active || isTeacherStudentSim || runtimeState.pendingTimeExtension || runtimeState.savedCloudResultDoc) return;
       var cb = document.getElementById("closedBanner") || document.getElementById("closedScreen");
       if (!cb || cb.classList.contains("hidden") || cb.style.display === "none") return;
       if (document.getElementById("fzClosedExtTriggerBtn")) return;
@@ -2368,7 +3082,7 @@ window.FAYROZ_EXAM_CONFIG = {
       btn.id = "fzClosedExtTriggerBtn";
       btn.type = "button";
       btn.className = "fz-ext-closed-btn";
-      btn.textContent = "⏱️ هل منحك الأستاذ تمديداً خاصاً للوقت؟ اضغط هنا للاستكمال";
+      btn.textContent = "⏱️ لديك تمديد وقت أو تريد عرض نتيجتك السابقة؟ اضغط هنا";
       btn.addEventListener("click", openCheckExtensionCodeModal);
       if (cb.parentNode) cb.parentNode.insertBefore(btn, cb.nextSibling);
     }
@@ -2378,11 +3092,26 @@ window.FAYROZ_EXAM_CONFIG = {
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
       var candKey = "";
       try {
-        var dl = getDeviceLockForThisExam();
-        if (dl && dl.studentKey) candKey = normCodeKey(dl.studentKey);
-      } catch (e) {}
+        var compRaw = localStorage.getItem(getCompletedSnapKey());
+        if (compRaw) {
+          var compObj = JSON.parse(compRaw);
+          if (compObj && compObj.studentKey) candKey = normCodeKey(compObj.studentKey);
+        }
+      } catch (eC) {}
+      if (!candKey) {
+        try {
+          var dl = getDeviceLockForThisExam();
+          if (dl && dl.studentKey) candKey = normCodeKey(dl.studentKey);
+        } catch (e) {}
+      }
       if (!candKey && runtimeState.portalCtx && runtimeState.portalCtx.code) {
         candKey = normCodeKey(runtimeState.portalCtx.code);
+      }
+      if (!candKey) {
+        try {
+          var permC = readPermanentResumeCache("");
+          if (permC && permC.studentKey) candKey = normCodeKey(permC.studentKey);
+        } catch (eP) {}
       }
       if (!candKey) {
         try {
@@ -2400,17 +3129,36 @@ window.FAYROZ_EXAM_CONFIG = {
       }
       var docId = examId + "__" + candKey;
       fdb.collection(cols.submissions).doc(docId).get().then(function (doc) {
-        if (doc.exists && isTimeExtensionDocActive(doc.data())) {
-          var d = doc.data();
-          runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
-          runtimeState.extensionAppliedOnce = false;
-          unlockExamTemporarilyForExtension(d.timeExtension, d);
-          setTimeout(function () { unlockExamTemporarilyForExtension(d.timeExtension, d); }, 700);
-          setTimeout(function () { unlockExamTemporarilyForExtension(d.timeExtension, d); }, 1800);
-        } else {
-          setTimeout(ensureClosedExamExtensionTriggerButton, 600);
-          setTimeout(ensureClosedExamExtensionTriggerButton, 1800);
+        if (doc.exists) {
+          var d = doc.data() || {};
+          if (isTimeExtensionDocActive(d)) {
+            runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
+            runtimeState.extensionAppliedOnce = false;
+            unlockExamTemporarilyForExtension(d.timeExtension, d);
+            setTimeout(function () { unlockExamTemporarilyForExtension(d.timeExtension, d); }, 700);
+            setTimeout(function () { unlockExamTemporarilyForExtension(d.timeExtension, d); }, 1800);
+            return;
+          }
+          if (hasExhaustedCompletedAttempt(d, runtimeState.catalogDoc)) {
+            showSavedCompletedResultScreen(d);
+            return;
+          }
+          if (d.status !== "completed") {
+            var localPerm = readPermanentResumeCache(candKey);
+            var hasSaved = (d.savedAnswersMap && Object.keys(d.savedAnswersMap).length > 0) ||
+                           (localPerm && localPerm.answers && Object.keys(localPerm.answers).length > 0);
+            if (hasSaved) {
+              runtimeState.pendingTimeExtension = {
+                ext: { active: true, consumed: false, isSmartLinkResume: true, extraMinutes: 0, bypassClosed: false, keepPerQuestionTimer: true },
+                docData: d,
+                docId: docId
+              };
+              runtimeState.extensionAppliedOnce = false;
+            }
+          }
         }
+        setTimeout(ensureClosedExamExtensionTriggerButton, 600);
+        setTimeout(ensureClosedExamExtensionTriggerButton, 1800);
       }).catch(function () {
         setTimeout(ensureClosedExamExtensionTriggerButton, 800);
       });
@@ -2731,12 +3479,11 @@ window.FAYROZ_EXAM_CONFIG = {
           inputs.codeEl.classList.remove("fz-code-error-ring");
           startBtn.disabled = false;
           startBtn.textContent = origText;
+          runtimeState.pendingResumeSnapshot = readPermanentResumeCache(codeKey);
           runtimeState.bypassDupCheckOnce = true;
           startBtn.click();
           if (runtimeState.pendingTimeExtension) {
-            setTimeout(applyPendingTimeExtensionToLiveExam, 120);
-            setTimeout(applyPendingTimeExtensionToLiveExam, 450);
-            setTimeout(applyPendingTimeExtensionToLiveExam, 1100);
+            scheduleTimeExtensionApplyLoop();
           }
         }
 
@@ -2944,8 +3691,27 @@ window.FAYROZ_EXAM_CONFIG = {
               runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
               runtimeState.extensionAppliedOnce = false;
               unlockExamTemporarilyForExtension(d.timeExtension, d);
+            } else if (hasExhaustedCompletedAttempt(d, runtimeState.catalogDoc)) {
+              dupCheckSettled = true;
+              clearTimeout(dupTimeoutId);
+              startBtn.disabled = false;
+              startBtn.textContent = origText;
+              showSavedCompletedResultScreen(d);
+              return;
             } else if (checkConcurrentSessionOnOtherDevice(d, docId)) {
               dupCheckSettled = true; clearTimeout(dupTimeoutId); return;
+            } else if (d.status !== "completed") {
+              var permSnap = readPermanentResumeCache(codeKey);
+              var hasSavedAny = (d.savedAnswersMap && Object.keys(d.savedAnswersMap).length > 0) ||
+                                (permSnap && permSnap.answers && Object.keys(permSnap.answers).length > 0);
+              if (hasSavedAny) {
+                runtimeState.pendingTimeExtension = {
+                  ext: { active: true, consumed: false, isSmartLinkResume: true, extraMinutes: 0, bypassClosed: false, keepPerQuestionTimer: true },
+                  docData: d,
+                  docId: docId
+                };
+                runtimeState.extensionAppliedOnce = false;
+              }
             }
             finishDupProceed();
             return;
@@ -2959,7 +3725,18 @@ window.FAYROZ_EXAM_CONFIG = {
                   finishDupBlock(altDocId);
                   return;
                 }
-                if (checkConcurrentSessionOnOtherDevice(d2, altDocId)) { dupCheckSettled = true; clearTimeout(dupTimeoutId); return; }
+                if (isTimeExtensionDocActive(d2)) {
+                  runtimeState.pendingTimeExtension = { ext: d2.timeExtension, docData: d2, docId: altDocId };
+                  runtimeState.extensionAppliedOnce = false;
+                  unlockExamTemporarilyForExtension(d2.timeExtension, d2);
+                } else if (hasExhaustedCompletedAttempt(d2, runtimeState.catalogDoc)) {
+                  dupCheckSettled = true;
+                  clearTimeout(dupTimeoutId);
+                  startBtn.disabled = false;
+                  startBtn.textContent = origText;
+                  showSavedCompletedResultScreen(d2);
+                  return;
+                } else if (checkConcurrentSessionOnOtherDevice(d2, altDocId)) { dupCheckSettled = true; clearTimeout(dupTimeoutId); return; }
               }
               finishDupProceed();
             });
@@ -3886,8 +4663,7 @@ window.FAYROZ_EXAM_CONFIG = {
           updateLiveAntiCheatBadge();
           updateExamWatermarkOverlay();
           if (runtimeState.pendingTimeExtension && isExamActiveNow()) {
-            setTimeout(applyPendingTimeExtensionToLiveExam, 60);
-            setTimeout(applyPendingTimeExtensionToLiveExam, 320);
+            scheduleTimeExtensionApplyLoop();
           }
         });
         runObs.observe(examScreenEl, { attributes: true, attributeFilter: ["class", "style"] });
@@ -6017,7 +6793,84 @@ window.FAYROZ_EXAM_CONFIG = {
       mountLiveTimerProgressBar();
     }
 
-    // ج.2) شريط المؤقت التنازلي المرئي الملون (يعمل تلقائياً مع مؤقت كل سؤال أو المؤقت الشامل في كل الامتحانات)
+    // ج.2) شريط المؤقت التنازلي الموحّد (شريط واحد تدريجي فقط + صوت تايمر لآخر 5 ثوانٍ + تثبيت تلقائي للإجابة قبل انتهاء الوقت)
+    function playCountdownTickSound(secLeft) {
+      if (!runtimeState.timerSoundEnabled) return;
+      if (secLeft === 0) {
+        triggerHapticPulse([120, 60, 120]);
+      } else {
+        triggerHapticPulse(35);
+      }
+      try {
+        var ctx = getUnlockedAudioCtx();
+        if (!ctx) return;
+        function emitTick() {
+          try {
+            var now = ctx.currentTime;
+            if (secLeft === 0) {
+              [0, 0.16].forEach(function (off, i) {
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(i === 0 ? 960 : 620, now + off);
+                gain.gain.setValueAtTime(0.001, now + off);
+                gain.gain.linearRampToValueAtTime(0.34, now + off + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.14);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + off);
+                osc.stop(now + off + 0.15);
+              });
+            } else {
+              var freqMap = { 5: 740, 4: 810, 3: 890, 2: 990, 1: 1140 };
+              var freq = freqMap[secLeft] || 840;
+              var osc2 = ctx.createOscillator();
+              var gain2 = ctx.createGain();
+              osc2.type = "sine";
+              osc2.frequency.setValueAtTime(freq, now);
+              gain2.gain.setValueAtTime(0.001, now);
+              gain2.gain.linearRampToValueAtTime(0.28, now + 0.012);
+              gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+              osc2.connect(gain2);
+              gain2.connect(ctx.destination);
+              osc2.start(now);
+              osc2.stop(now + 0.12);
+            }
+          } catch (e1) {}
+        }
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          ctx.resume().then(emitTick).catch(emitTick);
+        } else {
+          emitTick();
+        }
+      } catch (e) {}
+    }
+
+    function hideDuplicateNativeTimerBars(es, isPerQ) {
+      document.body.classList.add("fz-single-timebar");
+      document.body.classList.toggle("fz-perq-single-bar", !!isPerQ);
+      if (!es) return;
+      var allFzBars = es.querySelectorAll("#fzTimeBarWrap");
+      for (var d = 1; d < allFzBars.length; d++) {
+        if (allFzBars[d].parentNode) allFzBars[d].parentNode.removeChild(allFzBars[d]);
+      }
+      var dupSelectors = [
+        "#qTimerWrap", "#qTimerBar", "#qTimerTrack", "#questionTimerWrap", "#questionTimerBar",
+        ".q-timer-wrap", ".q-timer-bar", ".q-timer-track", ".timer-bar", ".timer-track",
+        ".timer-progress", ".q-time-bar", ".time-bar", "[id*='qTimer' i]:not(#timerDisplay)",
+        "[id*='timerBar' i]:not(#fzTimeBarWrap):not(#fzTimeBarFill):not(#fzTimeBarHead):not(#fzTimeBarLabel):not(#fzTimeBarVal)"
+      ];
+      for (var i = 0; i < dupSelectors.length; i++) {
+        var nodes = es.querySelectorAll(dupSelectors[i]);
+        for (var j = 0; j < nodes.length; j++) {
+          var nd = nodes[j];
+          if (!nd || nd.id === "fzTimeBarWrap" || (nd.closest && nd.closest("#fzTimeBarWrap"))) continue;
+          if (nd.id === "timerDisplay" || nd.id === "timer" || nd.id === "examTimer") continue;
+          nd.style.setProperty("display", "none", "important");
+        }
+      }
+    }
+
     function mountLiveTimerProgressBar() {
       if (window.__fzTimerBarMounted) return;
       window.__fzTimerBarMounted = true;
@@ -6026,6 +6879,7 @@ window.FAYROZ_EXAM_CONFIG = {
       var trackedMaxSec = 0;
       var lastSec = -1;
       var lastQTag = "";
+      var lastSoundedKey = "";
 
       function parseTimerTextToSec(txt) {
         if (!txt) return null;
@@ -6037,6 +6891,15 @@ window.FAYROZ_EXAM_CONFIG = {
         var m1 = norm.match(/(\d{1,4})\s*(?:ث|s)/i);
         if (m1) return parseInt(m1[1], 10);
         return null;
+      }
+
+      function syncSoundBtnUi() {
+        var btn = document.getElementById("fzTimeSoundBtn");
+        if (!btn) return;
+        var on = !!runtimeState.timerSoundEnabled;
+        btn.textContent = on ? "🔊 صوت" : "🔇 صامت";
+        btn.classList.toggle("muted", !on);
+        btn.title = on ? "صوت التايمر لآخر 5 ثوانٍ مفعّل — اضغط للكتم" : "صوت التايمر مكتوم — اضغط للتفعيل";
       }
 
       function ensureTimeBarEl() {
@@ -6051,7 +6914,10 @@ window.FAYROZ_EXAM_CONFIG = {
         wrap.innerHTML =
           '<div id="fzTimeBarHead" class="fz-timebar-head">' +
             '<span id="fzTimeBarLabel">⏱️ شريط الوقت المتبقي</span>' +
-            '<span id="fzTimeBarVal" dir="ltr">100%</span>' +
+            '<span style="display:inline-flex;align-items:center;gap:6px;">' +
+              '<button type="button" id="fzTimeSoundBtn" class="fz-time-sound-btn">🔊 صوت</button>' +
+              '<span id="fzTimeBarVal" dir="ltr">100%</span>' +
+            '</span>' +
           '</div>' +
           '<div class="fz-timebar-track"><div id="fzTimeBarFill" class="fz-timebar-fill" style="width:100%;"></div></div>';
 
@@ -6063,6 +6929,16 @@ window.FAYROZ_EXAM_CONFIG = {
           var qCard = es.querySelector(".q-card, .question-card");
           if (qCard && qCard.parentNode) qCard.parentNode.insertBefore(wrap, qCard);
           else es.insertBefore(wrap, es.firstChild);
+        }
+        var sBtn = document.getElementById("fzTimeSoundBtn");
+        if (sBtn) {
+          sBtn.addEventListener("click", function () {
+            runtimeState.timerSoundEnabled = !runtimeState.timerSoundEnabled;
+            try { localStorage.setItem("fayroz_timer_sound", runtimeState.timerSoundEnabled ? "1" : "0"); } catch (e) {}
+            syncSoundBtnUi();
+            if (runtimeState.timerSoundEnabled) playCountdownTickSound(5);
+          });
+          syncSoundBtnUi();
         }
         return wrap;
       }
@@ -6101,7 +6977,6 @@ window.FAYROZ_EXAM_CONFIG = {
           policyMax = Number(c.durationMinutes) * 60;
         }
 
-        // كشف الانتقال لسؤال جديد أو إعادة تعبئة مؤقت السؤال
         var qEl = es.querySelector("#qCounter, #questionCounter, .q-counter, #questionText");
         var curQTag = qEl ? String(qEl.textContent || "").slice(0, 35) : "";
         var jumpedUp = (lastSec >= 0 && sec > lastSec + 2);
@@ -6109,8 +6984,8 @@ window.FAYROZ_EXAM_CONFIG = {
 
         if (isPerQ && (qChanged || jumpedUp)) {
           trackedMaxSec = Math.max(policyMax || 0, sec, 1);
+          lastSoundedKey = "";
         } else if (jumpedUp) {
-          // في حالة تمديد الوقت أو مؤقت سؤال غير معلن في الكتالوج
           trackedMaxSec = Math.max(sec, policyMax || sec, 1);
         } else if (trackedMaxSec <= 0) {
           trackedMaxSec = Math.max(policyMax || 0, sec, 1);
@@ -6118,10 +6993,29 @@ window.FAYROZ_EXAM_CONFIG = {
           trackedMaxSec = sec;
         }
 
-        // لو التوقيت قصير (<= 3 دقائق) وقفز للأعلى عند تبديل السؤال نعتبره مؤقت سؤال تلقائياً
         if (!isPerQ && jumpedUp && sec <= 300) {
           isPerQ = true;
           trackedMaxSec = Math.max(sec, 1);
+          lastSoundedKey = "";
+        }
+
+        hideDuplicateNativeTimerBars(es, isPerQ);
+
+        if (sec <= 2) {
+          flushCurrentDomChoiceBeforeExpiry();
+          if (sec <= 1) savePermanentResumeCache(true);
+        }
+        if (qChanged) {
+          restoreDroppedLiveAnswersIntoState();
+          savePermanentResumeCache(false);
+        }
+
+        if (sec >= 0 && sec <= 5 && trackedMaxSec > 5) {
+          var sKeyNow = (isPerQ ? curQTag : "total") + "::" + sec;
+          if (sKeyNow !== lastSoundedKey && (sec !== 0 || lastSec > 0)) {
+            lastSoundedKey = sKeyNow;
+            playCountdownTickSound(sec);
+          }
         }
 
         var pct = trackedMaxSec > 0 ? Math.max(0, Math.min(100, (sec / trackedMaxSec) * 100)) : 0;
@@ -6146,7 +7040,7 @@ window.FAYROZ_EXAM_CONFIG = {
           fill.className = "fz-timebar-fill" + (stateCls ? (" " + stateCls) : "");
         }
         if (head) head.className = "fz-timebar-head" + (stateCls ? (" " + stateCls) : "");
-        if (lbl) lbl.textContent = isPerQ ? "⏱️ وقت هذا السؤال" : "⏱️ الوقت المتبقي للاختبار";
+        if (lbl) lbl.textContent = isPerQ ? (sec <= 5 ? "⏳ آخر ثواني السؤال!" : "⏱️ وقت هذا السؤال") : (sec <= 5 ? "⏳ آخر ثواني الاختبار!" : "⏱️ الوقت المتبقي للاختبار");
         if (val) {
           var mm = Math.floor(sec / 60);
           var ss = sec % 60;
@@ -6157,7 +7051,7 @@ window.FAYROZ_EXAM_CONFIG = {
         lastQTag = curQTag;
       }
 
-      setInterval(tickTimerBar, 300);
+      setInterval(tickTimerBar, 250);
       setTimeout(tickTimerBar, 120);
     }
 
@@ -7635,6 +8529,17 @@ window.FAYROZ_EXAM_CONFIG = {
       var resScr = document.getElementById("resultScreen");
       if (!resScr) return;
       function runOnResultVisible() {
+        try {
+          captureActiveStudentIdentity();
+          if (runtimeState.activeStudentKey && !isTeacherStudentSim && !teacherMaster.active) {
+            localStorage.setItem(getCompletedSnapKey(), JSON.stringify({
+              studentKey: normCodeKey(runtimeState.activeStudentKey),
+              studentName: runtimeState.activeStudentName || "",
+              ts: Date.now()
+            }));
+          }
+        } catch (eM) {}
+        reconcileLivePickedAnswersOnResult();
         applyStudentWaButtonPolicy();
         attachStudentPhotoBtnToDefaultCert();
         setTimeout(attachStudentPhotoBtnToDefaultCert, 350);
@@ -7941,6 +8846,9 @@ window.FAYROZ_EXAM_CONFIG = {
           loadOfficialGroupsForGrade(gradeId);
           setupCenterCodeBridgeUI();
           tryUnlockStartBtn(false);
+          if (!runtimeState.savedCloudResultDoc && !isExamActiveNow()) {
+            try { autoCheckStudentTimeExtensionOnLoad(fdb); } catch (eChk) {}
+          }
         }
 
         function fallbackLookupCatalogByFile() {
