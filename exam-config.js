@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v30",
+  runtimeVersion: "v31",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v30";
+  var FZ_RUNTIME_VERSION = "v31";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -572,7 +572,9 @@ window.FAYROZ_EXAM_CONFIG = {
       pendingTimeExtension: null,
       extensionAppliedOnce: false,
       lastSavedAnsSig: "",
-      teacherAvatarImg: null
+      teacherAvatarImg: null,
+      allowBackNavigation: false,
+      highestQuestionIdxReached: 0
     };
     if (smartTicket && smartTicket.valid && smartTicket.requireRegisteredCodeOnly) {
       runtimeState.requireRegisteredCode = true;
@@ -799,6 +801,8 @@ window.FAYROZ_EXAM_CONFIG = {
       "body.fz-exam-running .opt-letter { min-width: 26px !important; width: 26px !important; height: 26px !important; border-radius: 8px !important; font-size: 0.8rem !important; }",
       "body.fz-exam-running .nav-bar, body.fz-exam-running .nav-btns, body.fz-exam-running .exam-nav { gap: 8px !important; margin-top: 2px !important; }",
       "body.fz-exam-running .nav-bar .btn, body.fz-exam-running .nav-btns .btn, body.fz-exam-running #nextBtn, body.fz-exam-running #prevBtn, body.fz-exam-running #submitBtn { padding: 9px 13px !important; font-size: 0.89rem !important; border-radius: 12px !important; }",
+      "body.fz-no-back-nav #prevBtn, body.fz-no-back-nav .prev-btn, body.fz-no-back-nav button[id*='prev' i] { display: none !important; }",
+      "body.fz-no-back-nav #qMapGrid button.fz-locked-back-dot, body.fz-no-back-nav .q-dot.fz-locked-back-dot { opacity: 0.42 !important; cursor: not-allowed !important; }",
       "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
     ].join("\n");
     document.head.appendChild(style);
@@ -3889,6 +3893,97 @@ window.FAYROZ_EXAM_CONFIG = {
         runObs.observe(examScreenEl, { attributes: true, attributeFilter: ["class", "style"] });
       }
     }
+
+    // V31: محرك قفل/فتح الرجوع للأسئلة السابقة (مغلق أوتوماتيك لكل الامتحانات — يفتحه المعلم بشيك بوكس)
+    function applyBackNavigationPolicy() {
+      var isSilentTeacher = (teacherMaster.active && teacherMaster.mode === "silent");
+      var lockBack = (!isSilentTeacher) && (runtimeState.allowBackNavigation !== true);
+      document.body.classList.toggle("fz-no-back-nav", lockBack);
+
+      var prevEls = document.querySelectorAll("#prevBtn, .prev-btn, button[id*='prev' i]");
+      for (var i = 0; i < prevEls.length; i++) {
+        var pe = prevEls[i];
+        if (lockBack) {
+          pe.style.setProperty("display", "none", "important");
+          pe.disabled = true;
+        } else {
+          pe.style.removeProperty("display");
+        }
+      }
+      refreshLockedBackDotsUI();
+    }
+
+    function detectActiveQuestionIndexZeroBased() {
+      try {
+        if (typeof state !== "undefined" && state && typeof state.currentIdx === "number") return state.currentIdx;
+      } catch (e) {}
+      try {
+        if (typeof currentIdx === "number") return currentIdx;
+      } catch (e) {}
+      var n = detectCurrentQuestionNum();
+      return n > 0 ? (n - 1) : 0;
+    }
+
+    function refreshLockedBackDotsUI() {
+      var isSilentTeacher = (teacherMaster.active && teacherMaster.mode === "silent");
+      var lockBack = (!isSilentTeacher) && (runtimeState.allowBackNavigation !== true);
+      var curIdx = detectActiveQuestionIndexZeroBased();
+      if (curIdx > runtimeState.highestQuestionIdxReached) {
+        runtimeState.highestQuestionIdxReached = curIdx;
+      }
+      var dots = document.querySelectorAll("#qMapGrid button, .q-dot");
+      for (var i = 0; i < dots.length; i++) {
+        var dot = dots[i];
+        var dotIdx = i;
+        var mNum = String(dot.textContent || "").replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).match(/\d+/);
+        if (mNum) dotIdx = Math.max(0, parseInt(mNum[0], 10) - 1);
+        var isPast = lockBack && (dotIdx < runtimeState.highestQuestionIdxReached);
+        dot.classList.toggle("fz-locked-back-dot", isPast);
+        if (isPast) dot.setAttribute("title", "🔒 التنقل للأمام فقط — لا يمكن الرجوع للسؤال السابق");
+      }
+    }
+
+    (function armBackNavigationGuard() {
+      if (window.__fzBackNavGuardArmed) return;
+      window.__fzBackNavGuardArmed = true;
+
+      applyBackNavigationPolicy();
+
+      document.addEventListener("click", function (ev) {
+        if (!isExamActiveNow()) return;
+        var isSilentTeacher = (teacherMaster.active && teacherMaster.mode === "silent");
+        if (isSilentTeacher || runtimeState.allowBackNavigation === true) return;
+
+        var tPrev = ev.target && ev.target.closest ? ev.target.closest("#prevBtn, .prev-btn, button[id*='prev' i]") : null;
+        if (tPrev) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          showSoftWarningToast("🔒 التنقل للأمام فقط — لا يمكن الرجوع للسؤال السابق في هذا الاختبار", 2800);
+          return;
+        }
+
+        var tDot = ev.target && ev.target.closest ? ev.target.closest("#qMapGrid button, .q-dot") : null;
+        if (tDot) {
+          var curIdx = detectActiveQuestionIndexZeroBased();
+          if (curIdx > runtimeState.highestQuestionIdxReached) runtimeState.highestQuestionIdxReached = curIdx;
+          var mNum = String(tDot.textContent || "").replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).match(/\d+/);
+          var targetIdx = mNum ? Math.max(0, parseInt(mNum[0], 10) - 1) : -1;
+          if (targetIdx >= 0 && targetIdx < runtimeState.highestQuestionIdxReached) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            showSoftWarningToast("🔒 التنقل للأمام فقط — لا يمكن الرجوع إلى السؤال رقم " + (targetIdx + 1), 2800);
+            return;
+          }
+        }
+        setTimeout(refreshLockedBackDotsUI, 60);
+      }, true);
+
+      setInterval(function () {
+        if (isExamActiveNow()) {
+          applyBackNavigationPolicy();
+        }
+      }, 900);
+    })();
 
     function updateExamWatermarkOverlay() {
       var existing = document.getElementById("fzWatermarkLayer");
@@ -7733,6 +7828,9 @@ window.FAYROZ_EXAM_CONFIG = {
           if (d.watermarkOpacity && /^(light|medium|strong)$/.test(d.watermarkOpacity)) {
             runtimeState.watermarkOpacity = d.watermarkOpacity;
           }
+          // V31: التحكم المرن في رجوع الطالب للأسئلة السابقة (مغلق افتراضياً — يفتحه المعلم بشيك بوكس)
+          runtimeState.allowBackNavigation = (d.allowBackNavigation === true);
+          applyBackNavigationPolicy();
           updateExamWatermarkOverlay();
           if (teacherMaster.active) {
             forceUnlockExamScreenForTeacher();
@@ -7884,6 +7982,23 @@ window.FAYROZ_EXAM_CONFIG = {
         }
 
         // 0) فحص الأجهزة المحظورة والطلاب المفكوك عنهم قفل التليفون الواحد (قراءة واحدة فقط)
+        // V31: مزامنة أسماء الصفوف المعدّلة ديناميكياً من لوحة التحكم
+        fdb.collection(cols.settings).doc("grades_config_v1").get().then(function (gDoc) {
+          if (!gDoc.exists) return;
+          var gd = gDoc.data() || {};
+          if (Array.isArray(gd.stages) && gd.stages.length && gradeId) {
+            gd.stages.forEach(function (st) {
+              (st.grades || []).forEach(function (gr) {
+                if (gr && gr.id === gradeId && gr.name) {
+                  try { if (examMeta && typeof examMeta === "object") examMeta.gradeName = gr.name; } catch (e) {}
+                  var gb = document.querySelector(".grade-pill, .badge-grade, #gradeBadge");
+                  if (gb && gb.textContent && gb.textContent.length < 48) gb.textContent = gr.name;
+                }
+              });
+            });
+          }
+        }).catch(function () {});
+
         fdb.collection(cols.settings).doc("blocked_devices_v1").get().then(function (bDoc) {
           if (bDoc.exists) checkBlockedDevicesDoc(bDoc.data() || {});
         }).catch(function () {});
