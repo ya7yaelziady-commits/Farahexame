@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v34",
+  runtimeVersion: "v35",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v34";
+  var FZ_RUNTIME_VERSION = "v35";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -201,6 +201,7 @@ window.FAYROZ_EXAM_CONFIG = {
       portalC: "",
       portalCode: "",
       slT: "",
+      fzResume: "",
       resetFlag: false
     };
     try {
@@ -212,7 +213,23 @@ window.FAYROZ_EXAM_CONFIG = {
       out.portalC = (sp0.get("portal_c") || "").trim();
       out.portalCode = (sp0.get("portal_code") || "").trim();
       out.slT = (sp0.get("sl_t") || "").trim();
+      out.fzResume = (sp0.get("fz_resume") || "").trim();
       out.resetFlag = (sp0.get("reset") === "fayroz");
+      if (out.fzResume) {
+        try {
+          sessionStorage.setItem("fz_direct_resume_doc_v35", JSON.stringify({ docId: out.fzResume, path: window.location.pathname, ts: Date.now() }));
+        } catch (eDr) {}
+      } else {
+        try {
+          var rawDr = sessionStorage.getItem("fz_direct_resume_doc_v35");
+          if (rawDr) {
+            var pDr = JSON.parse(rawDr);
+            if (pDr && pDr.path === window.location.pathname && (Date.now() - Number(pDr.ts || 0)) < 120000) {
+              out.fzResume = String(pDr.docId || "").trim();
+            }
+          }
+        } catch (eDr2) {}
+      }
       if (sp0.get("student_sim") === "1" || sp0.get("fz_sim") === "1" || /fz_sim=1/.test(hashStr)) {
         out.studentSim = true;
       }
@@ -573,6 +590,9 @@ window.FAYROZ_EXAM_CONFIG = {
       extensionAppliedOnce: false,
       standaloneResumeActive: false,
       standaloneResumeCurQNum: 0,
+      realSubmissionDocId: "",
+      extractedQuestionsCache: null,
+      directResumeHandled: false,
       lastSavedAnsSig: "",
       teacherAvatarImg: null,
       allowBackNavigation: false,
@@ -2211,6 +2231,200 @@ window.FAYROZ_EXAM_CONFIG = {
     // يعمل على جميع الامتحانات (القديمة والجديدة) ويفتح فوراً على آخر سؤال وقف عنده الطالب
     // مع دمج إجاباته السابقة + الجديدة وحفظ النتيجة النهائية والشهادة مباشرةً في Firestore
     // =========================================================================
+
+    // =========================================================================
+    // V35: مستخرج الأسئلة الشامل (حتى من داخل IIFE مغلقة) + باحث السجلات متعدد الصيغ + لاقط المعرّف الحقيقي
+    // =========================================================================
+    function extractQuestionsFromInlineScripts() {
+      if (Array.isArray(runtimeState.extractedQuestionsCache) && runtimeState.extractedQuestionsCache.length) {
+        return runtimeState.extractedQuestionsCache;
+      }
+      var scripts = document.scripts || document.getElementsByTagName("script");
+      var varRe = /(?:const|let|var|window\.)\s*(RAW_QUESTIONS|QUESTIONS|EXAM_QUESTIONS|ALL_QUESTIONS|BASE_QUESTIONS|Q_BANK|QUIZ_QUESTIONS|QUESTIONS_BANK|questions|examQuestions|quizData|examData)\s*=\s*\[/g;
+
+      function sliceBalancedBracketArray(src, openPos) {
+        var depth = 0;
+        var inStr = "";
+        var inLineC = false;
+        var inBlockC = false;
+        var esc = false;
+        for (var i = openPos; i < src.length; i++) {
+          var ch = src.charAt(i);
+          var nx = (i + 1 < src.length) ? src.charAt(i + 1) : "";
+          if (inLineC) { if (ch === "\n") inLineC = false; continue; }
+          if (inBlockC) { if (ch === "*" && nx === "/") { inBlockC = false; i++; } continue; }
+          if (inStr) {
+            if (esc) { esc = false; continue; }
+            if (ch === "\\") { esc = true; continue; }
+            if (ch === inStr) inStr = "";
+            continue;
+          }
+          if (ch === "/" && nx === "/") { inLineC = true; i++; continue; }
+          if (ch === "/" && nx === "*") { inBlockC = true; i++; continue; }
+          if (ch === "'" || ch === '"' || ch === "`") { inStr = ch; continue; }
+          if (ch === "[") depth++;
+          else if (ch === "]") {
+            depth--;
+            if (depth === 0) return src.slice(openPos, i + 1);
+          }
+        }
+        return "";
+      }
+
+      for (var sIdx = 0; sIdx < scripts.length; sIdx++) {
+        var sc = scripts[sIdx];
+        if (!sc || sc.src) continue;
+        var code = String(sc.textContent || "");
+        if (code.length < 150 || (code.indexOf("options") === -1 && code.indexOf("opts") === -1 && code.indexOf("choices") === -1)) continue;
+        varRe.lastIndex = 0;
+        var m;
+        while ((m = varRe.exec(code)) !== null) {
+          var openPos = code.indexOf("[", m.index);
+          if (openPos === -1) continue;
+          var arrSrc = sliceBalancedBracketArray(code, openPos);
+          if (!arrSrc || arrSrc.length < 30) continue;
+          try {
+            var parsed = (new Function("return (" + arrSrc + ");"))();
+            if (Array.isArray(parsed) && parsed.length > 0 && parsed[0] && typeof parsed[0] === "object") {
+              var first = parsed[0];
+              if (first.text !== undefined || first.q !== undefined || first.question !== undefined || first.options !== undefined || first.opts !== undefined) {
+                var cloned = parsed.map(function (q, idx) {
+                  var copy = Object.assign({}, q);
+                  if (copy.id === undefined || copy.id === null) copy.id = idx + 1;
+                  return copy;
+                });
+                if (runtimeState.catalogDoc && runtimeState.catalogDoc.questionOverrides) {
+                  try { applyQuestionOverridesToArray(cloned, runtimeState.catalogDoc.questionOverrides, "v35_extracted"); } catch (eOv) {}
+                }
+                runtimeState.extractedQuestionsCache = cloned;
+                return cloned;
+              }
+            }
+          } catch (eEval) {}
+        }
+      }
+      return [];
+    }
+
+    function saveRealSubmissionDocId(docIdVal) {
+      var idStr = String(docIdVal || "").trim();
+      if (!idStr || idStr.indexOf("__") === -1) return;
+      runtimeState.realSubmissionDocId = idStr;
+      try {
+        if (examId) localStorage.setItem("fz_last_docid_" + examId, idStr);
+        localStorage.setItem("fz_last_docid_path_" + window.location.pathname, idStr);
+      } catch (e) {}
+    }
+
+    function readSavedRealSubmissionDocId() {
+      if (runtimeState.realSubmissionDocId) return runtimeState.realSubmissionDocId;
+      try {
+        if (examId) {
+          var a = (localStorage.getItem("fz_last_docid_" + examId) || "").trim();
+          if (a) return a;
+        }
+        var b = (localStorage.getItem("fz_last_docid_path_" + window.location.pathname) || "").trim();
+        if (b) return b;
+      } catch (e) {}
+      return "";
+    }
+
+    function findSubmissionDocSmart(fdb, curExamId, rawCode, explicitDocId) {
+      if (!fdb) return Promise.resolve(null);
+      var cands = [];
+      function pushCand(id) {
+        var s = String(id || "").trim();
+        if (s && cands.indexOf(s) === -1) cands.push(s);
+      }
+      if (explicitDocId) pushCand(explicitDocId);
+      var savedExact = readSavedRealSubmissionDocId();
+      if (savedExact && (!curExamId || savedExact.indexOf(curExamId + "__") === 0)) {
+        pushCand(savedExact);
+      }
+      var cleanUp = normCodeKey(rawCode || "");
+      var digitsOnly = cleanUp.replace(/\D+/g, "");
+      if (curExamId && cleanUp) {
+        pushCand(curExamId + "__" + cleanUp);
+        if (digitsOnly && digitsOnly !== cleanUp) pushCand(curExamId + "__" + digitsOnly);
+        if (cleanUp.toLowerCase() !== cleanUp) pushCand(curExamId + "__" + cleanUp.toLowerCase());
+      }
+      if (!cands.length) return Promise.resolve(null);
+
+      return Promise.all(cands.map(function (cid) {
+        return fdb.collection(cols.submissions).doc(cid).get().then(function (snap) {
+          return (snap && snap.exists) ? { docId: cid, data: snap.data() || {} } : null;
+        }).catch(function () { return null; });
+      })).then(function (hits) {
+        var valid = hits.filter(Boolean);
+        if (!valid.length) return null;
+        // الأولوية القصوى للمستند الذي يحتوي على تمديد وقت نشط!
+        for (var i = 0; i < valid.length; i++) {
+          if (isTimeExtensionDocActive(valid[i].data)) return valid[i];
+        }
+        // ثم الأولوية للمستند الذي له إجابات محفوظة وغير مكتمل
+        for (var j = 0; j < valid.length; j++) {
+          var d = valid[j].data;
+          if (d && d.status !== "completed" && d.savedAnswersMap && Object.keys(d.savedAnswersMap).length > 0) return valid[j];
+        }
+        return valid[0];
+      });
+    }
+
+    function handleDirectResumeUrlParam(fdb) {
+      if (!fdb || runtimeState.directResumeHandled || runtimeState.standaloneResumeActive) return false;
+      var targetDocId = String(EARLY_LAUNCH.fzResume || "").trim();
+      if (!targetDocId) return false;
+      runtimeState.directResumeHandled = true;
+      try { sessionStorage.removeItem("fz_direct_resume_doc_v35"); } catch (e) {}
+      try {
+        var uClean = new URL(window.location.href);
+        if (uClean.searchParams.has("fz_resume")) {
+          uClean.searchParams.delete("fz_resume");
+          window.history.replaceState({}, document.title, uClean.pathname + uClean.search + uClean.hash);
+        }
+      } catch (eU) {}
+
+      fdb.collection(cols.submissions).doc(targetDocId).get().then(function (snap) {
+        if (!snap || !snap.exists) {
+          showSoftWarningToast("⚠️ لم يتم العثور على سجل التمديد في القاعدة — تأكد من الرابط أو تواصل مع الأستاذ.", 5000);
+          return;
+        }
+        var d = snap.data() || {};
+        if (d.examId && !examId) examId = String(d.examId).trim();
+        saveRealSubmissionDocId(targetDocId);
+
+        if (isTimeExtensionDocActive(d)) {
+          runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: targetDocId };
+          runtimeState.extensionAppliedOnce = false;
+          if (d.status === "in_progress") {
+            fdb.collection(cols.submissions).doc(targetDocId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).catch(function () {});
+          }
+          if (!launchStandaloneResumeExam(d.timeExtension, d, targetDocId)) {
+            unlockExamTemporarilyForExtension(d.timeExtension, d);
+          }
+          return;
+        }
+        if (d.status !== "completed" && !d.cheatLocked) {
+          var fallbackExt = {
+            active: true,
+            consumed: false,
+            isSmartLinkResume: true,
+            extraMinutes: Number(runtimeState.catalogDoc && runtimeState.catalogDoc.durationMinutes) || 15,
+            bypassClosed: true,
+            keepPerQuestionTimer: false
+          };
+          if (!launchStandaloneResumeExam(fallbackExt, d, targetDocId)) {
+            unlockExamTemporarilyForExtension(fallbackExt, d);
+          }
+          return;
+        }
+        showSavedCompletedResultScreen(d);
+      }).catch(function () {
+        showSoftWarningToast("⚠️ تعذر الاتصال بالإنترنت لفتح التمديد — أعد المحاولة.", 4500);
+      });
+      return true;
+    }
+
     function getQuestionsForStandaloneResume(stuDoc) {
       var arrays = getAllQuestionArraysOnPage();
       if (arrays.length && Array.isArray(arrays[0].arr) && arrays[0].arr.length) {
@@ -3252,7 +3466,9 @@ window.FAYROZ_EXAM_CONFIG = {
             savedHighestIdx: highIdx
           };
           if (orderIds.length && orderIds.length <= 250) cloudPatch.savedQuestionOrder = orderIds;
-          firebase.firestore().collection(cols.submissions).doc(examId + "__" + sKey).set(cloudPatch, { merge: true }).catch(function () {});
+          var targetSubDocId = readSavedRealSubmissionDocId();
+          if (!targetSubDocId || targetSubDocId.indexOf(examId + "__") !== 0) targetSubDocId = examId + "__" + sKey;
+          firebase.firestore().collection(cols.submissions).doc(targetSubDocId).set(cloudPatch, { merge: true }).catch(function () {});
         }
       } catch (e) {}
     }
@@ -3921,10 +4137,10 @@ window.FAYROZ_EXAM_CONFIG = {
         err.style.display = "none";
         btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
         var fdb = firebase.firestore();
-        var docId = examId + "__" + ck;
-        fdb.collection(cols.submissions).doc(docId).get().then(function (doc) {
-          if (doc.exists) {
-            var d = doc.data() || {};
+        findSubmissionDocSmart(fdb, examId, ck, "").then(function (hit) {
+          if (hit && hit.data) {
+            var docId = hit.docId;
+            var d = hit.data;
             if (isTimeExtensionDocActive(d)) {
               runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
               runtimeState.extensionAppliedOnce = false;
@@ -4032,15 +4248,17 @@ window.FAYROZ_EXAM_CONFIG = {
           } catch (e) {}
         }
       }
-      if (!candKey) {
+      if (handleDirectResumeUrlParam(fdb)) return;
+      var savedDocHint = readSavedRealSubmissionDocId();
+      if (!candKey && !savedDocHint) {
         setTimeout(ensureClosedExamExtensionTriggerButton, 900);
         setTimeout(ensureClosedExamExtensionTriggerButton, 2200);
         return;
       }
-      var docId = examId + "__" + candKey;
-      fdb.collection(cols.submissions).doc(docId).get().then(function (doc) {
-        if (doc.exists) {
-          var d = doc.data() || {};
+      findSubmissionDocSmart(fdb, examId, candKey, savedDocHint).then(function (hit) {
+        if (hit && hit.data) {
+          var docId = hit.docId;
+          var d = hit.data;
           if (isTimeExtensionDocActive(d)) {
             runtimeState.pendingTimeExtension = { ext: d.timeExtension, docData: d, docId: docId };
             runtimeState.extensionAppliedOnce = false;
@@ -4125,7 +4343,6 @@ window.FAYROZ_EXAM_CONFIG = {
             e.stopImmediatePropagation();
             try { localStorage.setItem("fz_last_sim_key_" + examId, simKey); } catch (eLk) {}
             var fdbSim = firebase.firestore();
-            var simDocId = examId + "__" + simKey;
             var origSimTxt = startBtn.textContent;
             startBtn.disabled = true;
             startBtn.textContent = "⏳ جاري فحص التمديد...";
@@ -4147,13 +4364,14 @@ window.FAYROZ_EXAM_CONFIG = {
                 scheduleTimeExtensionApplyLoop();
               }
             }
-            setTimeout(launchSimNow, 3000);
-            fdbSim.collection(cols.submissions).doc(simDocId).get().then(function (sDoc) {
+            setTimeout(launchSimNow, 3200);
+            findSubmissionDocSmart(fdbSim, examId, simKey, "").then(function (sHit) {
               if (simLaunched) return;
-              if (sDoc.exists) {
-                var sd = sDoc.data() || {};
+              if (sHit && sHit.data) {
+                var sd = sHit.data;
+                var foundDocId = sHit.docId;
                 if (isTimeExtensionDocActive(sd)) {
-                  runtimeState.pendingTimeExtension = { ext: sd.timeExtension, docData: sd, docId: simDocId };
+                  runtimeState.pendingTimeExtension = { ext: sd.timeExtension, docData: sd, docId: foundDocId };
                   runtimeState.extensionAppliedOnce = false;
                   antiCheat.locked = false;
                   antiCheat.count = 0;
@@ -4162,7 +4380,7 @@ window.FAYROZ_EXAM_CONFIG = {
                     localStorage.removeItem(getCompletedSnapKey());
                   } catch (eC0) {}
                   if (sd.status === "in_progress") {
-                    return fdbSim.collection(cols.submissions).doc(simDocId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).then(launchSimNow).catch(launchSimNow);
+                    return fdbSim.collection(cols.submissions).doc(foundDocId).set({ status: "reactivated", cheatLocked: false }, { merge: true }).then(launchSimNow).catch(launchSimNow);
                   }
                 }
               }
@@ -6433,9 +6651,15 @@ window.FAYROZ_EXAM_CONFIG = {
       try { if (typeof questions !== "undefined") addArr("questions", questions); } catch (e) {}
       try { if (typeof examQuestions !== "undefined") addArr("examQuestions", examQuestions); } catch (e) {}
       try { if (typeof currentQuestions !== "undefined") addArr("currentQuestions", currentQuestions); } catch (e) {}
-      ["RAW_QUESTIONS", "QUESTIONS", "EXAM_QUESTIONS", "ALL_QUESTIONS", "activeQuestions", "questions", "examQuestions"].forEach(function (k) {
+      ["RAW_QUESTIONS", "QUESTIONS", "EXAM_QUESTIONS", "ALL_QUESTIONS", "Q_BANK", "QUIZ_QUESTIONS", "activeQuestions", "questions", "examQuestions", "quizData", "examData"].forEach(function (k) {
         try { if (window[k]) addArr("window." + k, window[k]); } catch (e) {}
       });
+      if (!found.length) {
+        var extracted = extractQuestionsFromInlineScripts();
+        if (Array.isArray(extracted) && extracted.length) {
+          found.push({ name: "inline_script_extracted", arr: extracted });
+        }
+      }
       return found;
     }
 
@@ -7146,16 +7370,22 @@ window.FAYROZ_EXAM_CONFIG = {
       var origUpdate = proto.update;
       proto.set = function (data, opts) {
         try {
-          if (teacherMaster.active && teacherMaster.mode === "silent" && this.parent && this.parent.id === cols.submissions) {
-            return Promise.resolve();
+          if (this.parent && this.parent.id === cols.submissions) {
+            if (teacherMaster.active && teacherMaster.mode === "silent") {
+              return Promise.resolve();
+            }
+            if (this.id) saveRealSubmissionDocId(this.id);
           }
         } catch (e) {}
         return origSet.apply(this, arguments);
       };
       proto.update = function (data) {
         try {
-          if (teacherMaster.active && teacherMaster.mode === "silent" && this.parent && this.parent.id === cols.submissions) {
-            return Promise.resolve();
+          if (this.parent && this.parent.id === cols.submissions) {
+            if (teacherMaster.active && teacherMaster.mode === "silent") {
+              return Promise.resolve();
+            }
+            if (this.id) saveRealSubmissionDocId(this.id);
           }
         } catch (e) {}
         return origUpdate.apply(this, arguments);
@@ -7440,13 +7670,13 @@ window.FAYROZ_EXAM_CONFIG = {
       }
 
       document.getElementById("fzSimRestartBtn").addEventListener("click", function () {
-        try { if (examId) localStorage.removeItem("fz_last_sim_key_" + examId); } catch (eRmK2) {}
+        try { if (examId) { localStorage.removeItem("fz_last_sim_key_" + examId); localStorage.removeItem("fz_last_docid_" + examId); } localStorage.removeItem("fz_last_docid_path_" + window.location.pathname); } catch (eRmK2) {}
         reloadTeacherMode(teacherMaster.active ? teacherMaster.mode : "recorded");
       });
 
       document.getElementById("fzSimNewCodeBtn").addEventListener("click", function () {
         runtimeState.pendingTimeExtension = null;
-        try { if (examId) localStorage.removeItem("fz_last_sim_key_" + examId); } catch (eRmK) {}
+        try { if (examId) { localStorage.removeItem("fz_last_sim_key_" + examId); localStorage.removeItem("fz_last_docid_" + examId); } localStorage.removeItem("fz_last_docid_path_" + window.location.pathname); } catch (eRmK) {}
         var f = fillSimIdentityInForm(true);
         showQuickRedToast("🎲 تم توليد كود تجريبي جديد: " + f.code + " — (" + f.name + ")");
       });
@@ -9603,7 +9833,11 @@ window.FAYROZ_EXAM_CONFIG = {
         if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
         var fdb = firebase.firestore();
         try { fdb.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (eLp) {}
+        installSilentTeacherWriteInterceptor();
         startPassiveAnswerBackupHeartbeat();
+        if (EARLY_LAUNCH.fzResume) {
+          setTimeout(function () { handleDirectResumeUrlParam(fdb); }, 350);
+        }
         setTimeout(function () { autoCheckStudentTimeExtensionOnLoad(fdb); }, 450);
         var cbElExt = document.getElementById("closedBanner") || document.getElementById("closedScreen");
         if (cbElExt && typeof MutationObserver !== "undefined") {

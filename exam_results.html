@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=34"></script>
-  <script src="fayroz-certs.js?v=34" defer></script>
+  <script src="exam-config.js?v=35"></script>
+  <script src="fayroz-certs.js?v=35" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4073,7 +4073,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v34 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v35 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -5313,6 +5313,13 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button id="reactGrantExtBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">⏱️ تفعيل التمديد واستكمال الحل الآن</button>
           <button id="reactCancelExtBtn" type="button" class="btn btn-danger-sm btn-sm hidden">✕ إلغاء التمديد</button>
+        </div>
+        <div id="reactExtLinkBox" class="hidden" style="margin-top:4px; padding:9px 10px; background:#ffffff; border:2px solid #16a34a; border-radius:12px; display:flex; flex-direction:column; gap:7px;">
+          <div style="font-size:0.78rem; font-weight:900; color:#15803d;">✅ رابط الاستكمال المباشر (يفتح فوراً على آخر سؤال وقف عنده):</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a id="reactExtOpenDirectBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;">🚀 فتح الاستكمال الآن</a>
+            <button id="reactExtCopyDirectBtn" type="button" class="btn btn-success btn-sm" style="flex:1;">📲 نسخ الرابط للواتساب</button>
+          </div>
         </div>
       </div>
 
@@ -10402,7 +10409,8 @@
           ? `<span class="shared-dev-badge" title="نفس الجهاز استُخدم أيضاً بواسطة: ${escapeHtml(sharedPeers.join("، "))}">📱 جهاز مشترك (${sharedPeers.length + 1})</span>`
           : "";
         const hasActiveExtRow = !!(r.timeExtension && r.timeExtension.active === true && r.timeExtension.consumed !== true && (!r.timeExtension.expiresToEnterAtMs || Date.now() < Number(r.timeExtension.expiresToEnterAtMs)));
-        const extRowBadgeHtml = hasActiveExtRow ? `<span class="badge b-ext">⏱️ ممدّد +${Number(r.timeExtension.extraMinutes) || 10}د</span>` : "";
+        const extDocKeyAttr = escapeHtml((r._col === COLS.submissions && r._docId) ? r._docId : `${r.examId}__${r.studentKey || r._docId}`);
+        const extRowBadgeHtml = hasActiveExtRow ? `<span class="badge b-ext act-copy-resume" data-eid="${escapeHtml(r.examId)}" data-docid="${extDocKeyAttr}" data-sname="${escapeHtml(r.studentName || "")}" data-mins="${Number(r.timeExtension.extraMinutes) || 10}" style="cursor:pointer;" title="اضغط لنسخ رابط الاستكمال المباشر للطالب">⏱️ ممدّد +${Number(r.timeExtension.extraMinutes) || 10}د 🔗</span>` : "";
         const cheatTag = [extRowBadgeHtml, testBadge, sharedDevBadge, cheatInfo.redBadgeHtml, cheatInfo.fastBadgeHtml].filter(Boolean).join(" ");
         const devModelStr = String(r.deviceModel || r.deviceLabel || "").trim();
         const devHistArr = Array.isArray(r.deviceHistory) ? r.deviceHistory.filter(Boolean) : [];
@@ -10917,6 +10925,21 @@
       if (extLive && extObj.extraMinutes) {
         document.getElementById("reactExtMinutesInput").value = Number(extObj.extraMinutes);
       }
+      const extLinkBox = document.getElementById("reactExtLinkBox");
+      if (extLinkBox) {
+        if (extLive) {
+          const rDocIdNow = getExactSubmissionDocId(r);
+          const directUrlNow = buildDirectResumeHrefForRow(r, rDocIdNow);
+          const openBtnE = document.getElementById("reactExtOpenDirectBtn");
+          if (openBtnE && directUrlNow) openBtnE.href = directUrlNow;
+          extLinkBox.dataset.resumeUrl = directUrlNow || "";
+          extLinkBox.dataset.studentName = r.studentName || "";
+          extLinkBox.dataset.mins = String(extObj.extraMinutes || 15);
+          extLinkBox.classList.toggle("hidden", !directUrlNow);
+        } else {
+          extLinkBox.classList.add("hidden");
+        }
+      }
       const devIdR = String(r.deviceId || "").trim();
       const devModR = String(r.deviceModel || r.deviceLabel || "").trim();
       const isBlkR = !!(devIdR && blockedDevicesState.devices && blockedDevicesState.devices[devIdR]);
@@ -10976,6 +10999,28 @@
       });
     });
 
+    function getExactSubmissionDocId(r) {
+      if (!r) return "";
+      if (r._col === COLS.submissions && r._docId) return String(r._docId);
+      return `${r.examId}__${r.studentKey || r._docId}`;
+    }
+
+    function buildDirectResumeHrefForRow(r, exactDocId) {
+      if (!r || !exactDocId) return "";
+      const ex = catalogById[r.examId] || { examId: r.examId, gradeId: r.gradeId };
+      let baseHref = "";
+      try { baseHref = resolveExamHref(ex) || ex.examUrl || ""; } catch (e) { baseHref = ex.examUrl || ""; }
+      if (!baseHref) return "";
+      try {
+        const u = new URL(baseHref, window.location.href);
+        u.searchParams.set("fz_resume", exactDocId);
+        return u.toString();
+      } catch (e) {
+        const sep = baseHref.includes("?") ? "&" : "?";
+        return `${baseHref}${sep}fz_resume=${encodeURIComponent(exactDocId)}`;
+      }
+    }
+
     async function applyTimeExtensionForStudent() {
       if (!db || !reactivateTarget) return;
       const r = reactivateTarget;
@@ -10990,7 +11035,7 @@
       }
       const maxA = Math.max(getEffectiveMaxForRow(r), used + 1);
       const now = Date.now();
-      const docId = `${r.examId}__${r.studentKey || r._docId}`;
+      const docId = getExactSubmissionDocId(r);
       try {
         await db.collection(COLS.submissions).doc(docId).set({
           examId: r.examId,
@@ -11025,8 +11070,24 @@
           },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
-        reactivateModal.classList.add("hidden");
-        showToast(`⏱️ تم تمديد الوقت لـ «${r.studentName}» (+${mins} دقيقة) — أول ما يدخل هيستكمل من حيث توقف!`, "success", 5200);
+
+        const directUrl = buildDirectResumeHrefForRow(r, docId);
+        const extBadge = document.getElementById("reactExtActiveBadge");
+        const extCancelBtn = document.getElementById("reactCancelExtBtn");
+        const extLinkBox = document.getElementById("reactExtLinkBox");
+        if (extBadge) { extBadge.textContent = `⏱️ ممدّد (+${mins}د) — جاهز للدخول`; extBadge.classList.remove("hidden"); }
+        if (extCancelBtn) extCancelBtn.classList.remove("hidden");
+        if (extLinkBox && directUrl) {
+          const openBtnE = document.getElementById("reactExtOpenDirectBtn");
+          if (openBtnE) openBtnE.href = directUrl;
+          extLinkBox.dataset.resumeUrl = directUrl;
+          extLinkBox.dataset.studentName = r.studentName || "";
+          extLinkBox.dataset.mins = String(mins);
+          extLinkBox.classList.remove("hidden");
+        } else {
+          reactivateModal.classList.add("hidden");
+        }
+        showToast(`⏱️ تم تمديد الوقت لـ «${r.studentName}» (+${mins} دقيقة) — اضغط «🚀 فتح الاستكمال الآن» أو انسخ الرابط!`, "success", 5800);
       } catch (err) {
         showToast("⚠️ تعذر تفعيل تمديد الوقت: " + err.message, "error");
       }
@@ -11035,7 +11096,7 @@
     async function cancelTimeExtensionForStudent() {
       if (!db || !reactivateTarget) return;
       const r = reactivateTarget;
-      const docId = `${r.examId}__${r.studentKey || r._docId}`;
+      const docId = getExactSubmissionDocId(r);
       try {
         const ext = r.timeExtension || {};
         const patch = {
@@ -11062,6 +11123,41 @@
 
     document.getElementById("reactGrantExtBtn").addEventListener("click", applyTimeExtensionForStudent);
     document.getElementById("reactCancelExtBtn").addEventListener("click", cancelTimeExtensionForStudent);
+    const reactExtCopyBtn = document.getElementById("reactExtCopyDirectBtn");
+    if (reactExtCopyBtn) {
+      reactExtCopyBtn.addEventListener("click", async () => {
+        const box = document.getElementById("reactExtLinkBox");
+        const url = (box && box.dataset.resumeUrl) || "";
+        const sName = (box && box.dataset.studentName) || "";
+        const mins = (box && box.dataset.mins) || "15";
+        if (!url) { showToast("⚠️ تعذر تجهيز الرابط", "warn"); return; }
+        const msg = `⏱️ *رابط استكمال الامتحان المباشر*
+👤 *الطالب:* ${sName}
+⏳ *الوقت الإضافي:* +${mins} دقيقة
+
+اضغط على الرابط التالي لاستكمال حلك مباشرةً من آخر سؤال توقفت عنده (بكل إجاباتك السابقة محفوظة):
+🔗 ${url}`;
+        try { await navigator.clipboard.writeText(msg); showToast("📲 تم نسخ رسالة ورابط الاستكمال للواتساب!", "success"); }
+        catch (e) { window.prompt("انسخ رابط الاستكمال المباشر:", url); }
+      });
+    }
+    document.addEventListener("click", async (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest(".act-copy-resume") : null;
+      if (!b) return;
+      ev.stopPropagation();
+      const eid = b.getAttribute("data-eid") || "";
+      const docId = b.getAttribute("data-docid") || "";
+      const sName = b.getAttribute("data-sname") || "";
+      const mins = b.getAttribute("data-mins") || "15";
+      const url = buildDirectResumeHrefForRow({ examId: eid }, docId);
+      if (!url) return;
+      const msg = `⏱️ *رابط استكمال الامتحان المباشر*
+👤 *الطالب:* ${sName}
+⏳ *الوقت الإضافي:* +${mins} دقيقة
+🔗 ${url}`;
+      try { await navigator.clipboard.writeText(msg); showToast("📲 تم نسخ رابط الاستكمال المباشر للواتساب!", "success"); }
+      catch (e) { window.prompt("انسخ رابط الاستكمال المباشر:", url); }
+    });
 
     // Portfolio View
     function buildStudentPortfolios() {
@@ -22055,7 +22151,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v34";
+    const DASH_VERSION = "v35";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
