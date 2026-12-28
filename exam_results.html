@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=36"></script>
-  <script src="fayroz-certs.js?v=36" defer></script>
+  <script src="exam-config.js?v=37"></script>
+  <script src="fayroz-certs.js?v=37" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4031,6 +4031,70 @@
     .gm-gr-acts { display: flex; align-items: center; gap: 4px; }
     body.dash-dark .grade-mgr-stage-card { background: #0f172a !important; border-color: #334155 !important; }
     body.dash-dark .grade-mgr-row { background: #1e293b !important; border-color: #334155 !important; }
+
+    /* ================= V37: LIVE CHEAT PRIORITY + ABSENT GROUP COMPARE ================= */
+    .qh-btn.qh-live.has-live-cheat {
+      border-color: #dc2626 !important;
+      background: linear-gradient(135deg, #fef2f2, #fff1f2) !important;
+      color: #991b1b !important;
+      animation: dbPulse 1.3s infinite !important;
+    }
+    .qh-card.is-live-cheat-card {
+      border: 2px solid #dc2626 !important;
+      background: linear-gradient(135deg, #fff5f5, #fef2f2) !important;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.2) !important;
+    }
+    body.dash-dark .qh-card.is-live-cheat-card {
+      background: linear-gradient(135deg, #3b1319, #2a1215) !important;
+      border-color: #ef4444 !important;
+    }
+    .absent-compare-box {
+      background: linear-gradient(135deg, #f0fdfa, #f8fafc);
+      border: 1.5px solid #99f6e4;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .absent-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .absent-grp-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .absent-grp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .absent-grp-bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .absent-grp-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    body.dash-dark .absent-compare-box { background: #0f172a !important; border-color: #334155 !important; }
+    body.dash-dark .absent-grp-card { background: #1e293b !important; border-color: #334155 !important; }
+    body.dash-dark .absent-grp-head { color: #f8fafc !important; }
   </style>
 </head>
 <body>
@@ -4073,7 +4137,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v36 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v37 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -4097,7 +4161,8 @@
           <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 الأرشيف السنوي وتنظيف القاعدة</span></button>
 
           <div class="dd-cat-hdr">🔒 الأمان والتنبيهات</div>
-          <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
+          <button type="button" class="dd-item" id="toggleSoundBtn"><span>🔔 صوت تنبيه التسليم والغش</span><span id="soundStatePill" class="badge b-done">مفعّل</span></button>
+          <button type="button" class="dd-item" id="testSoundsMenuBtn"><span>🔊 اختبار أصوات التنبيه والغش</span><span class="badge b-soft">تجربة</span></button>
           <button type="button" class="dd-item" id="toggleTrustedTeacherBtn" title="يسمح لك بالدخول والخروج الحر في أي امتحان على هذا الجهاز فقط بدون حظر أو تسجيل درجات وهمية"><span>👑 جهاز المعلم المعتمد (دخول حر)</span><span id="trustedTeacherStatePill" class="badge b-soft">غير معتمد</span></button>
           <button type="button" class="dd-item" id="openBlockedDevicesBtn"><span>🚫 الأجهزة المحظورة</span><span id="blockedDevicesMenuBadge" class="badge b-soft">0</span></button>
           <button type="button" class="dd-item" id="toggleAutoLockBtn"><span>🔒 قفل تلقائي (30د خمول)</span><span id="autoLockStatePill" class="badge b-soft">مقفول</span></button>
@@ -5430,6 +5495,14 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button id="runAbsentCheckBtn" type="button" class="btn btn-primary">⚡ فحص الآن</button>
         <button id="copyAbsentBtn" type="button" class="btn btn-success hidden">📲 نسخ الغائبين للواتساب</button>
+        <button id="toggleAbsentGroupsCompareBtn" type="button" class="btn btn-amber btn-sm">📊 مقارنة التزام المجموعات</button>
+      </div>
+      <div id="absentGroupsCompareBox" class="absent-compare-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.84rem; color:#0f766e;">📊 مقارنة نسبة الحضور والغياب بين مجموعات الصف:</strong>
+          <button id="copyAbsentCompareBtn" type="button" class="btn btn-success btn-sm">📲 نسخ المقارنة للواتساب</button>
+        </div>
+        <div id="absentGroupsCompareGrid" class="absent-compare-grid"></div>
       </div>
       <div id="absentResultsWrap" class="compare-grid hidden">
         <div class="compare-box present">
@@ -7707,6 +7780,18 @@
       if (soundEnabled) playChime();
       showToast(soundEnabled ? "🔔 تم تفعيل صوت تنبيه التسليمات والغش" : "🔕 تم كتم صوت التنبيهات", "info");
     });
+    document.getElementById("testSoundsMenuBtn").addEventListener("click", () => {
+      closeAllDropdowns();
+      const prev = soundEnabled;
+      soundEnabled = true;
+      playChime();
+      showToast("🔔 1/2: صوت تسليم طالب جديد... يليه صفارة تنبيه الغش!", "info", 3800);
+      setTimeout(() => {
+        playCheatAlertSound();
+        showToast("🚨 2/2: هذه صفارة تنبيه الغش الفوري — الأصوات تعمل 100%!", "error", 3800);
+        soundEnabled = prev;
+      }, 950);
+    });
 
     // Dropdowns (Smart Viewport-Safe Positioning for RTL & Mobile)
     function closeAllDropdowns() {
@@ -8534,6 +8619,19 @@
             try { localStorage.setItem("fayroz_ended_retention_days", String(qhEndedRetentionDays)); } catch (exR) {}
           }
           if (typeof renderQuickExamsHubBadges === "function") renderQuickExamsHubBadges();
+          // V37: نشر رقم أحدث إصدار في السحابة ليظهر تنبيه التحديث لصفحات الطلاب ذات الكاش القديم
+          try {
+            if (!window.__fzPublishedLatestVerOnce && db) {
+              const curNum = parseInt(String(DASH_VERSION || "").replace(/\D+/g, ""), 10) || 0;
+              const cloudNum = parseInt(String(brandingConfig.latestRuntimeVersion || "").replace(/\D+/g, ""), 10) || 0;
+              if (curNum > cloudNum) {
+                window.__fzPublishedLatestVerOnce = true;
+                db.collection(COLS.settings).doc("branding_v1").set({ latestRuntimeVersion: DASH_VERSION }, { merge: true }).catch(() => {});
+              } else {
+                window.__fzPublishedLatestVerOnce = true;
+              }
+            }
+          } catch (ePubV) {}
         }
       }, () => {});
 
@@ -11705,11 +11803,91 @@
       document.getElementById("absentResultsWrap").classList.remove("hidden");
       document.getElementById("copyAbsentBtn").classList.toggle("hidden", !absent.length);
     }
+    let lastAbsentCompareSummaryText = "";
+    function getRowsForCurrentExamAllGroups() {
+      const allGradeExams = getExamsForGrade(activeGradeId);
+      const unitExams = allGradeExams.filter((e) => {
+        const cat = classifyExamTermAndUnit(e, activeGradeId);
+        return (!activeTerm || cat.termId === activeTerm) && (!activeUnit || cat.unitId === activeUnit);
+      });
+      if (!unitExams.length) return [];
+      const unitExamIds = new Set(unitExams.map(e => e.examId));
+      return allSubmissions.filter((s) => {
+        if (s.gradeId !== activeGradeId) return false;
+        if (!unitExamIds.has(s.examId)) return false;
+        if (activeExamId && s.examId !== activeExamId) return false;
+        return true;
+      });
+    }
+
+    function renderAbsentGroupsComparison(forceShow) {
+      const box = document.getElementById("absentGroupsCompareBox");
+      const grid = document.getElementById("absentGroupsCompareGrid");
+      if (!box || !grid) return;
+      const officialGrps = (groupsByGrade[activeGradeId] && groupsByGrade[activeGradeId].length)
+        ? groupsByGrade[activeGradeId]
+        : Object.keys(rostersByGrade[activeGradeId] || {});
+      const examRowsAll = getRowsForCurrentExamAllGroups();
+      const stats = [];
+
+      officialGrps.forEach((grp) => {
+        const roster = getSavedRosterFor(activeGradeId, grp);
+        if (!roster.length) return;
+        const grpRows = examRowsAll.filter(r => rowMatchesSelectedGroup(r, grp, activeGradeId));
+        const { present, absent } = computeRosterMatches(roster, grpRows);
+        const pct = roster.length ? Math.round((present.length / roster.length) * 100) : 0;
+        stats.push({ grp, total: roster.length, present: present.length, absent: absent.length, pct });
+      });
+
+      if (!stats.length) {
+        if (forceShow) {
+          grid.innerHTML = `<div class="empty-state" style="padding:10px;">⚠️ لم تُحفظ قوائم أسماء لمجموعات هذا الصف بعد — أضفها من <strong>☰ القائمة ← المجموعات وقوائم الطلاب</strong> لتظهر المقارنة تلقائياً.</div>`;
+          box.classList.remove("hidden");
+        } else {
+          box.classList.add("hidden");
+        }
+        lastAbsentCompareSummaryText = "";
+        return;
+      }
+
+      stats.sort((a, b) => b.pct - a.pct);
+      grid.innerHTML = stats.map((st, idx) => {
+        const col = st.pct >= 80 ? "#16a34a" : (st.pct >= 60 ? "#d97706" : "#dc2626");
+        const badgeCls = st.pct >= 80 ? "b-done" : (st.pct >= 60 ? "b-prog" : "b-weak");
+        const crown = (idx === 0 && stats.length > 1) ? "🏆 " : "👥 ";
+        return `
+          <div class="absent-grp-card">
+            <div class="absent-grp-head">
+              <span>${crown}${escapeHtml(st.grp)}</span>
+              <span class="badge ${badgeCls}">${st.pct}%</span>
+            </div>
+            <div style="font-size:0.75rem; font-weight:800; color:#475569; display:flex; justify-content:space-between;">
+              <span>✅ حضر: <strong style="color:#15803d;">${st.present}/${st.total}</strong></span>
+              <span>❌ غائب: <strong style="color:#b91c1c;">${st.absent}</strong></span>
+            </div>
+            <div class="absent-grp-bar"><div class="absent-grp-fill" style="width:${st.pct}%; background:${col};"></div></div>
+          </div>`;
+      }).join("");
+
+      const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
+      const exTitle = (catalogById[activeExamId] && catalogById[activeExamId].examTitle) || "الاختبار";
+      lastAbsentCompareSummaryText = [
+        `📊 *مقارنة التزام المجموعات — ${gName}*`,
+        `📋 *الاختبار:* ${exTitle}`,
+        "",
+        ...stats.map((st, i) => `${i === 0 && stats.length > 1 ? "🏆" : "•"} *${st.grp}:* حضور ${st.present}/${st.total} (*${st.pct}%*) — غياب: ${st.absent}`),
+        "",
+        `— ${getTeacherName()} (${getTeacherPhone()})`
+      ].join("\n");
+      box.classList.remove("hidden");
+    }
+
     document.getElementById("openAbsentBtn").addEventListener("click", () => {
       closeAllDropdowns();
       const gName = (GRADES_MAP[activeGradeId] && GRADES_MAP[activeGradeId].name) || "";
       document.getElementById("absentContextNote").textContent = `📌 ${gName} — ${activeGroup === "all" ? "كل المجموعات" : activeGroup}`;
       const saved = getSavedRosterFor(activeGradeId, activeGroup);
+      renderAbsentGroupsComparison(false);
       if (saved.length) {
         document.getElementById("rosterInput").value = saved.join("\n");
         document.getElementById("absentRosterHint").textContent = `✅ تم فحص قائمة «${activeGroup}» المحفوظة تلقائياً (${saved.length} طالب):`;
@@ -11721,6 +11899,15 @@
         document.getElementById("copyAbsentBtn").classList.add("hidden");
         absentModal.classList.remove("hidden");
       }
+    });
+    document.getElementById("toggleAbsentGroupsCompareBtn").addEventListener("click", () => {
+      const box = document.getElementById("absentGroupsCompareBox");
+      if (box.classList.contains("hidden")) renderAbsentGroupsComparison(true);
+      else box.classList.add("hidden");
+    });
+    document.getElementById("copyAbsentCompareBtn").addEventListener("click", () => {
+      if (!lastAbsentCompareSummaryText) return;
+      navigator.clipboard.writeText(lastAbsentCompareSummaryText).then(() => showToast("📲 تم نسخ مقارنة التزام المجموعات للواتساب!", "success"));
     });
     document.getElementById("closeAbsentBtn").addEventListener("click", () => absentModal.classList.add("hidden"));
     document.getElementById("runAbsentCheckBtn").addEventListener("click", runAbsentCheck);
@@ -18837,6 +19024,41 @@
       renderSiblingAuthUI();
       renderSiblingOtpList();
       siblingAuthModal.classList.remove("hidden");
+      autoCleanupOldSiblingRecords();
+    }
+
+    let sibAutoCleanupRanOnce = false;
+    async function autoCleanupOldSiblingRecords() {
+      if (sibAutoCleanupRanOnce || !db) return;
+      sibAutoCleanupRanOnce = true;
+      const now = Date.now();
+      const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
+      const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000;
+      const toDelete = [];
+      (siblingOtpsList || []).forEach((o) => {
+        if (!o || !o.id) return;
+        const created = Number(o.createdAtMs) || 0;
+        const exp = Number(o.expiresAtMs) || 0;
+        const isUsedOld = (o.used === true) && created > 0 && (now - created > SEVEN_DAYS);
+        const isExpOld = exp > 0 && (now - exp > SEVEN_DAYS);
+        if (isUsedOld || isExpOld) toDelete.push(o.id);
+      });
+      (siblingRequestsList || []).forEach((rq) => {
+        if (!rq || !rq.id) return;
+        const created = Number(rq.createdAtMs) || 0;
+        if (!created) return;
+        if (rq.status !== "pending" && (now - created > SEVEN_DAYS)) toDelete.push(rq.id);
+        else if (rq.status === "pending" && (now - created > FOURTEEN_DAYS)) toDelete.push(rq.id);
+      });
+      if (!toDelete.length) return;
+      try {
+        for (let i = 0; i < toDelete.length; i += 400) {
+          const b = db.batch();
+          toDelete.slice(i, i + 400).forEach((id) => b.delete(db.collection(COLS.settings).doc(id)));
+          await b.commit();
+        }
+        showToast(`🧹 تم تنظيف (${toDelete.length}) سجل OTP وطلبات إخوة منتهية تلقائياً لتخفيف القاعدة`, "info", 3800);
+      } catch (eCln) {}
     }
 
     document.getElementById("sibOtpGradeFilter").addEventListener("change", () => { populateSibOtpUnitFilter(); populateSibOtpExamDropdown(); });
@@ -20522,12 +20744,20 @@
       const endedCnt = items.filter(it => it.ended && !it.isEndedTooOld).length;
       const liveStudents = getLiveSolvingRowsAcrossAllGrades();
       const liveCnt = liveStudents.length;
+      const liveCheatCnt = liveStudents.filter((r) => {
+        const ci = getStudentCheatInfo(r);
+        return ci.totalCheats > 0 || ci.isLocked || !!(r.concurrentDeviceAlert && r.concurrentDeviceAlert.ts);
+      }).length;
 
       const elA = document.getElementById("qhActiveCnt"); if (elA) elA.textContent = activeCnt;
       const elE = document.getElementById("qhEndedCnt");  if (elE) elE.textContent = endedCnt;
-      const elL = document.getElementById("qhLiveNowCnt"); if (elL) elL.textContent = liveCnt;
+      const elL = document.getElementById("qhLiveNowCnt");
+      if (elL) elL.textContent = liveCheatCnt > 0 ? `${liveCnt} • 🚨${liveCheatCnt}` : String(liveCnt);
       const btnL = document.getElementById("qhLiveNowBtn");
-      if (btnL) btnL.classList.toggle("has-live", liveCnt > 0);
+      if (btnL) {
+        btnL.classList.toggle("has-live", liveCnt > 0 && liveCheatCnt === 0);
+        btnL.classList.toggle("has-live-cheat", liveCheatCnt > 0);
+      }
 
       const tA = document.getElementById("qhTabCntActive"); if (tA) tA.textContent = activeCnt;
       const tE = document.getElementById("qhTabCntEnded");  if (tE) tE.textContent = endedCnt;
@@ -20652,6 +20882,13 @@
           if (qhSelectedGrade !== "all" && r.gradeId !== qhSelectedGrade) return false;
           if (q && !normalizeArabic(`${r.studentName || ""} ${r.studentGroup || ""} ${r.examTitle || ""} ${r.gradeName || ""}`).includes(q)) return false;
           return true;
+        }).sort((a, b) => {
+          const ca = getStudentCheatInfo(a);
+          const cb = getStudentCheatInfo(b);
+          const sa = (ca.totalCheats > 0 || ca.isLocked ? 100 + ca.totalCheats : 0) + (a.concurrentDeviceAlert && a.concurrentDeviceAlert.ts ? 50 : 0);
+          const sb = (cb.totalCheats > 0 || cb.isLocked ? 100 + cb.totalCheats : 0) + (b.concurrentDeviceAlert && b.concurrentDeviceAlert.ts ? 50 : 0);
+          if (sb !== sa) return sb - sa;
+          return (Number(b.lastCheatAtMs) || Number(b.startedAtMs) || 0) - (Number(a.lastCheatAtMs) || Number(a.startedAtMs) || 0);
         });
 
         if (!filteredLive.length) {
@@ -20667,11 +20904,16 @@
           const ansCnt = Number(r.answeredCount) || 0;
           const minsAgo = r.startedAtMs ? Math.max(0, Math.round((Date.now() - Number(r.startedAtMs)) / 60000)) : 0;
           const ci = getStudentCheatInfo(r);
+          const hasLiveCheat = ci.totalCheats > 0 || ci.isLocked || !!(r.concurrentDeviceAlert && r.concurrentDeviceAlert.ts);
+          const liveCheatDetail = hasLiveCheat && r.lastCheatType
+            ? `<div style="font-size:0.74rem;font-weight:900;color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:4px 8px;">🚨 آخر مخالفة: ${escapeHtml(r.lastCheatType)}${Number(r.lastCheatQNum) > 0 ? ` — سؤال ${r.lastCheatQNum}` : ""}</div>`
+            : "";
           const card = document.createElement("div");
-          card.className = "qh-card is-live-card";
+          card.className = "qh-card " + (hasLiveCheat ? "is-live-cheat-card" : "is-live-card");
           card.innerHTML = `
             <div class="qh-card-top">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+                ${hasLiveCheat ? `<span class="cheat-red-box">🚨 أولوية غش حي</span>` : ""}
                 <span class="badge b-react">${escapeHtml(gShort)}</span>
                 <span class="badge b-prog">⏳ وصل للسؤال ${ansCnt}/${total}</span>
                 ${ci.redBadgeHtml}
@@ -20679,14 +20921,23 @@
               <span class="sub-txt">بدأ منذ ${minsAgo} دقيقة</span>
             </div>
             <div class="qh-card-title">${escapeHtml(r.studentName || "طالب")} <span class="sub-txt">(${escapeHtml(r.studentGroup || "—")})</span></div>
+            ${liveCheatDetail}
             <div class="qh-card-meta"><span>📋 ${escapeHtml(exTitle)}</span></div>
             <div class="qh-card-actions">
               <button type="button" class="btn btn-primary btn-sm qh-open-ex-btn">📋 فتح سجل امتحانه</button>
+              ${hasLiveCheat ? `<button type="button" class="btn btn-danger btn-sm qh-live-cheat-paper-btn">🚨 سجل الغش</button>` : ""}
               <button type="button" class="btn btn-reactivate-sm btn-sm qh-react-live-btn">🔄 تنشيط / فك قفل</button>
             </div>
           `;
           card.querySelector(".qh-card-title").addEventListener("click", () => jumpDirectlyToExam(r.examId, r.gradeId));
           card.querySelector(".qh-open-ex-btn").addEventListener("click", () => jumpDirectlyToExam(r.examId, r.gradeId));
+          const chBtn = card.querySelector(".qh-live-cheat-paper-btn");
+          if (chBtn) {
+            chBtn.addEventListener("click", () => {
+              quickExamsHubModal.classList.add("hidden");
+              openStudentPaperModal(r);
+            });
+          }
           card.querySelector(".qh-react-live-btn").addEventListener("click", () => {
             quickExamsHubModal.classList.add("hidden");
             openReactivateModal(r);
@@ -21882,7 +22133,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v36";
+    const DASH_VERSION = "v37";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

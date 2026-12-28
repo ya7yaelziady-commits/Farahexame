@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v36",
+  runtimeVersion: "v37",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v36";
+  var FZ_RUNTIME_VERSION = "v37";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -813,7 +813,9 @@ window.FAYROZ_EXAM_CONFIG = {
       "body.fz-exam-running .nav-bar .btn, body.fz-exam-running .nav-btns .btn, body.fz-exam-running #nextBtn, body.fz-exam-running #prevBtn, body.fz-exam-running #submitBtn { padding: 9px 13px !important; font-size: 0.89rem !important; border-radius: 12px !important; }",
       "body.fz-no-back-nav #prevBtn, body.fz-no-back-nav .prev-btn, body.fz-no-back-nav button[id*='prev' i] { display: none !important; }",
       "body.fz-no-back-nav #qMapGrid button.fz-locked-back-dot, body.fz-no-back-nav .q-dot.fz-locked-back-dot { opacity: 0.42 !important; cursor: not-allowed !important; }",
-      "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }"
+      "@keyframes fzPop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }",
+      ".fz-cache-update-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:linear-gradient(135deg,#fef3c7,#fffbeb); border:2px solid #f59e0b; border-radius:14px; padding:9px 12px; margin:8px auto 10px; max-width:920px; font-size:0.82rem; font-weight:900; color:#92400e; box-shadow:0 6px 18px rgba(217,119,6,0.18); }",
+      ".fz-cache-update-btn { border:none; background:linear-gradient(135deg,#d97706,#b45309); color:#fff; border-radius:10px; padding:6px 13px; font-family:inherit; font-size:0.8rem; font-weight:900; cursor:pointer; white-space:nowrap; }"
     ].join("\n");
     document.head.appendChild(style);
 
@@ -1349,6 +1351,10 @@ window.FAYROZ_EXAM_CONFIG = {
     function applyApprovedSiblingPassToForm() {
       var pass = getApprovedSiblingPass();
       if (!pass) return false;
+      try {
+        localStorage.removeItem(getCompletedSnapKey());
+        if (examId) localStorage.removeItem("fayroz_exam_state_" + examId);
+      } catch (eClrSib0) {}
       var inputs = findStudentInputs();
       var gSel = findGroupSelectEl();
       if (inputs.nameEl && pass.studentName) {
@@ -1461,6 +1467,11 @@ window.FAYROZ_EXAM_CONFIG = {
 
       function unlockAndReloadForApprovedSibling(passObj) {
         setApprovedSiblingPass(passObj);
+        try {
+          localStorage.removeItem(getCompletedSnapKey());
+          if (examId) localStorage.removeItem("fayroz_exam_state_" + examId);
+        } catch (eClrSib) {}
+        try { playSoftTapBeep(); } catch (eSnd) {}
         try {
           var u = new URL(window.location.href);
           u.searchParams.set("reset", "fayroz");
@@ -2493,6 +2504,7 @@ window.FAYROZ_EXAM_CONFIG = {
 
     function autoCheckCompletedResultOnLoad(fdb) {
       if (!fdb || !examId || teacherMaster.active || isTeacherStudentSim) return;
+      if (getApprovedSiblingPass()) return;
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
       var candKey = "";
       try {
@@ -8324,6 +8336,31 @@ window.FAYROZ_EXAM_CONFIG = {
           }
           mountPreStartAntiCheatNote();
           updateLiveAntiCheatBadge();
+          // V37: فحص ذكي لتضارب الكاش مع أحدث إصدار (يظهر على شاشة البداية فقط دون مقاطعة الامتحان)
+          try {
+            var cloudVerStr = String(d.latestRuntimeVersion || "").trim();
+            var cloudVerNum = parseInt(cloudVerStr.replace(/\D+/g, ""), 10) || 0;
+            var localVerNum = parseInt(String(FZ_RUNTIME_VERSION || "").replace(/\D+/g, ""), 10) || 0;
+            if (cloudVerNum > localVerNum && !isExamActiveNow() && !document.getElementById("fzOutdatedCacheBar")) {
+              var updBar = document.createElement("div");
+              updBar.id = "fzOutdatedCacheBar";
+              updBar.className = "fz-cache-update-bar";
+              updBar.innerHTML =
+                '<span>🔄 يتوفر تحديث جديد لمنظومة الاختبار (' + escapeSafe(cloudVerStr) + ') — اضغط للتحديث السريع قبل البدء</span>' +
+                '<button type="button" id="fzCacheRefreshBtn" class="fz-cache-update-btn">🔄 تحديث الآن</button>';
+              var contHost = document.querySelector(".container, main") || document.body;
+              contHost.insertBefore(updBar, contHost.firstChild);
+              document.getElementById("fzCacheRefreshBtn").addEventListener("click", function () {
+                try {
+                  var uRef = new URL(window.location.href);
+                  uRef.searchParams.set("fz_v", String(cloudVerNum) + "_" + String(Date.now()).slice(-4));
+                  window.location.href = uRef.toString();
+                } catch (eR) {
+                  window.location.reload(true);
+                }
+              });
+            }
+          } catch (eVerChk) {}
           if (d.certFooterNote && !runtimeState.certFooterNote) runtimeState.certFooterNote = String(d.certFooterNote);
           if (d.globalUiOverrides) {
             setTimeout(function () { applyUiOverrides(d.globalUiOverrides); }, 350);
