@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=37"></script>
-  <script src="fayroz-certs.js?v=37" defer></script>
+  <script src="exam-config.js?v=38"></script>
+  <script src="fayroz-certs.js?v=38" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4137,7 +4137,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v37 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v38 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -7327,7 +7327,8 @@
       }
       return clone;
     });
-    let activeTeacherPassword = String(CFG.teacherPassword || "01004999884");
+    let activeTeacherPassword = String(CFG.teacherPassword || "").trim();
+    let activeTeacherTokenHash = String(CFG.teacherTokenHash || "ADM1WA5E11").trim();
     let requireRegisteredCode = false;
     let essayReviewTarget = null;
     let soundEnabled = localStorage.getItem("fayroz_sound_notify") !== "0";
@@ -7441,14 +7442,14 @@
         const raw = localStorage.getItem(TRUSTED_TEACHER_KEY);
         if (!raw) return false;
         const tok = (JSON.parse(raw).token || "").trim();
-        return !!tok && tok === makeTeacherPreviewToken(activeTeacherPassword);
+        return !!tok && tok === getActiveTeacherToken();
       } catch (e) { return false; }
     }
     function setTrustedTeacherOnThisDevice(enabled, silent) {
       try {
         if (enabled) {
           localStorage.setItem(TRUSTED_TEACHER_KEY, JSON.stringify({
-            token: makeTeacherPreviewToken(activeTeacherPassword),
+            token: getActiveTeacherToken(),
             setAtMs: Date.now()
           }));
         } else {
@@ -7529,7 +7530,9 @@
     }
 
     function makeTeacherPreviewToken(pass) {
-      const str = "FAYROZ_ADMIN_PREVIEW::" + String(pass || CFG.teacherPassword || "01004999884").trim();
+      const clean = String(pass || "").trim();
+      if (!clean) return "";
+      const str = "FAYROZ_ADMIN_PREVIEW::" + clean;
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
         h ^= str.charCodeAt(i);
@@ -7538,16 +7541,27 @@
       return "ADM" + (h >>> 0).toString(36).toUpperCase();
     }
 
+    function getActiveTeacherToken() {
+      return activeTeacherPassword ? makeTeacherPreviewToken(activeTeacherPassword) : activeTeacherTokenHash;
+    }
+
+    function verifyTeacherPasswordValue(inputVal) {
+      const v = String(inputVal || "").trim();
+      if (!v) return false;
+      if (activeTeacherPassword) return v === activeTeacherPassword;
+      return !!(activeTeacherTokenHash && makeTeacherPreviewToken(v) === activeTeacherTokenHash);
+    }
+
     function buildTeacherPreviewHref(href) {
       if (!href) return "";
       const sep = href.includes("?") ? "&" : "?";
-      return `${href}${sep}teacher_try=${encodeURIComponent(makeTeacherPreviewToken(activeTeacherPassword))}`;
+      return `${href}${sep}teacher_try=${encodeURIComponent(getActiveTeacherToken())}`;
     }
 
     function buildStudentSimHref(href) {
       if (!href) return "";
       const sep = href.includes("?") ? "&" : "?";
-      return `${href}${sep}fz_sim=1&student_sim=1&sim_try=${encodeURIComponent(makeTeacherPreviewToken(activeTeacherPassword))}#fz_sim=1`;
+      return `${href}${sep}fz_sim=1&student_sim=1&sim_try=${encodeURIComponent(getActiveTeacherToken())}#fz_sim=1`;
     }
 
     function isTeacherTestRow(r) {
@@ -8573,12 +8587,13 @@
         }
       }, () => {});
 
-      db.collection(COLS.settings).doc("grades_config_v1").onSnapshot((doc) => {
+      // V38: تحميل لمرة واحدة للمستندات النادرة التغيير لتخفيف الاتصالات الحية وقراءات Firestore
+      db.collection(COLS.settings).doc("grades_config_v1").get().then((doc) => {
         if (doc.exists && doc.data() && Array.isArray(doc.data().stages)) {
           applyStagesConfigFromCloud(doc.data().stages);
           renderAll();
         }
-      }, () => {});
+      }).catch(() => {});
 
       db.collection(COLS.settings).doc("security_v1").onSnapshot((doc) => {
         if (doc.exists && doc.data().teacherPassword && String(doc.data().teacherPassword).trim().length >= 4) {
@@ -8589,13 +8604,8 @@
         }
       }, () => {});
 
-      db.collection(COLS.settings).doc("blocked_devices_v1").onSnapshot((doc) => {
-        const d = doc.exists ? (doc.data() || {}) : {};
-        blockedDevicesState = {
-          devices: (d.devices && typeof d.devices === "object") ? d.devices : {},
-          unlockedStudents: (d.unlockedStudents && typeof d.unlockedStudents === "object") ? d.unlockedStudents : {}
-        };
-        const bdCnt = Object.keys(blockedDevicesState.devices).length;
+      window.syncBlockedDevicesBadgeAndModal = function () {
+        const bdCnt = Object.keys((blockedDevicesState && blockedDevicesState.devices) || {}).length;
         const bBadge = document.getElementById("blockedDevicesMenuBadge");
         if (bBadge) {
           bBadge.textContent = String(bdCnt);
@@ -8604,7 +8614,15 @@
         if (typeof renderBlockedDevicesModal === "function" && !document.getElementById("blockedDevicesModal").classList.contains("hidden")) {
           renderBlockedDevicesModal();
         }
-      }, () => {});
+      };
+      db.collection(COLS.settings).doc("blocked_devices_v1").get().then((doc) => {
+        const d = doc.exists ? (doc.data() || {}) : {};
+        blockedDevicesState = {
+          devices: (d.devices && typeof d.devices === "object") ? d.devices : {},
+          unlockedStudents: (d.unlockedStudents && typeof d.unlockedStudents === "object") ? d.unlockedStudents : {}
+        };
+        window.syncBlockedDevicesBadgeAndModal();
+      }).catch(() => {});
 
       db.collection(COLS.settings).doc("branding_v1").onSnapshot((doc) => {
         if (doc.exists) {
@@ -8668,9 +8686,9 @@
         if (typeof renderSiblingOtpList === "function") renderSiblingOtpList();
       }, () => {});
 
-      // مزامنة الروابط المختصرة (short_link)
-      db.collection(COLS.settings).where("type", "==", "short_link").onSnapshot((snap) => {
-        addTodayLocalReads(countBillableSnapshotReads(snap));
+      // تحميل الروابط المختصرة الدائمة مرة واحدة (short_link) — وتتحدث محلياً فور إنشاء/تعديل أي كود
+      db.collection(COLS.settings).where("type", "==", "short_link").get().then((snap) => {
+        addTodayLocalReads(snap.size || 0);
         shortLinksByExamId = {};
         shortLinksByCode = {};
         snap.forEach((d) => {
@@ -8678,7 +8696,7 @@
           if (data.code) shortLinksByCode[String(data.code).toLowerCase()] = data;
           if (data.examId) shortLinksByExamId[data.examId] = data;
         });
-      }, () => {});
+      }).catch(() => {});
 
       // مزامنة الروابط الذكية المؤقتة (smart_link) لمنع تكرار الكود ومتابعة عدّاد الأجهزة لحظياً
       db.collection(COLS.settings).where("type", "==", "smart_link").onSnapshot((snap) => {
@@ -8701,9 +8719,9 @@
         }
       }, () => {});
 
-      // مزامنة قوالب الشهادات المرفوعة المنفصلة (cert_tpl_*)
-      db.collection(COLS.settings).where("type", "==", "custom_cert_template").onSnapshot((snap) => {
-        addTodayLocalReads(countBillableSnapshotReads(snap));
+      // تحميل قوالب الشهادات المرفوعة مرة واحدة (cert_tpl_*) — وتتحدث محلياً فور الرفع أو التعديل أو الحذف
+      db.collection(COLS.settings).where("type", "==", "custom_cert_template").get().then((snap) => {
+        addTodayLocalReads(snap.size || 0);
         customCertTemplatesMap = {};
         snap.forEach((d) => {
           customCertTemplatesMap[d.id] = { id: d.id, ...d.data() };
@@ -8713,7 +8731,7 @@
         if (!dbCleanupModal.classList.contains("hidden")) renderDbCleanupModal();
         const csMod = document.getElementById("certStudioModal");
         if (csMod && !csMod.classList.contains("hidden") && typeof renderCertStudioGallery === "function") renderCertStudioGallery();
-      }, () => {});
+      }).catch(() => {});
 
       db.collection(COLS.catalog).onSnapshot((snap) => {
         addTodayLocalReads(countBillableSnapshotReads(snap));
@@ -8733,8 +8751,8 @@
       });
 
       if (COLS.legacy) {
-        db.collection(COLS.legacy).onSnapshot((snap) => {
-          addTodayLocalReads(countBillableSnapshotReads(snap));
+        db.collection(COLS.legacy).get().then((snap) => {
+          addTodayLocalReads(snap.size || 0);
           legacySubmissions = [];
           snap.forEach((doc) => {
             const d = doc.data() || {};
@@ -8752,7 +8770,7 @@
             });
           });
           mergeAllSubmissions();
-        }, () => {});
+          }).catch(() => {});
       }
     }
 
@@ -12164,7 +12182,7 @@
       const newP = document.getElementById("newPassInput").value.trim();
       const confP = document.getElementById("confirmPassInput").value.trim();
       const errEl = document.getElementById("passChangeErr");
-      if (oldP !== activeTeacherPassword) { errEl.textContent = "❌ كلمة المرور الحالية غير صحيحة."; errEl.style.display = "block"; return; }
+      if (!verifyTeacherPasswordValue(oldP)) { errEl.textContent = "❌ كلمة المرور الحالية غير صحيحة."; errEl.style.display = "block"; return; }
       if (newP.length < 4) { errEl.textContent = "⚠️ 4 أحرف أو أرقام على الأقل."; errEl.style.display = "block"; return; }
       if (newP !== confP) { errEl.textContent = "⚠️ التأكيد غير متطابق."; errEl.style.display = "block"; return; }
       errEl.style.display = "none";
@@ -13539,8 +13557,8 @@
       loginInProgress = true;
       btn.disabled = true; btn.textContent = isAutoAttempt ? "⏳ جاري الفتح التلقائي..." : "⏳ جاري التحقق...";
       try {
-        const expected = await fetchCloudPasswordBeforeLogin();
-        if (val === expected) {
+        await fetchCloudPasswordBeforeLogin();
+        if (verifyTeacherPasswordValue(val)) {
           if (errEl) errEl.style.display = "none";
           try {
             if (remChk && remChk.checked) {
@@ -21717,6 +21735,9 @@
           devices: { [entry.deviceId]: entry },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
+        if (!blockedDevicesState.devices) blockedDevicesState.devices = {};
+        blockedDevicesState.devices[entry.deviceId] = entry;
+        if (typeof window.syncBlockedDevicesBadgeAndModal === "function") window.syncBlockedDevicesBadgeAndModal();
         showToast(`🚫 تم إلغاء وحظر دخول الجهاز (${entry.deviceModel}) بنجاح!`, "success");
         return true;
       } catch (err) {
@@ -21728,10 +21749,13 @@
     async function unblockDeviceById(deviceId) {
       if (!db || !deviceId) return false;
       try {
+        const cleanDevId = String(deviceId).trim();
         await db.collection(COLS.settings).doc("blocked_devices_v1").set({
-          devices: { [String(deviceId).trim()]: firebase.firestore.FieldValue.delete() },
+          devices: { [cleanDevId]: firebase.firestore.FieldValue.delete() },
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
+        if (blockedDevicesState.devices) delete blockedDevicesState.devices[cleanDevId];
+        if (typeof window.syncBlockedDevicesBadgeAndModal === "function") window.syncBlockedDevicesBadgeAndModal();
         showToast("✅ تم رفع الحظر عن الجهاز بنجاح!", "success");
         return true;
       } catch (err) {
@@ -22133,7 +22157,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v37";
+    const DASH_VERSION = "v38";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

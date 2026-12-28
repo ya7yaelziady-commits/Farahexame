@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v37",
+  runtimeVersion: "v38",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -42,8 +42,8 @@ window.FAYROZ_EXAM_CONFIG = {
     legacy: "fayroz_exam_u2_results"
   },
 
-  // كلمة المرور الخاصة بلوحة متابعة النتائج وإدارة المجموعات (exam_results.html)
-  teacherPassword: "01004999884",
+  // بصمة مشفّرة غير قابلة للعكس لكلمة المرور الافتراضية (تتغير سحابياً من داخل لوحة التحكم في security_v1)
+  teacherTokenHash: "ADM1WA5E11",
 
   // رقم واتساب الأستاذ لإرسال النتيجة الاحتياطية (مع كود الدولة 20 بدون +)
   teacherWhatsapp: "201004999884",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v37";
+  var FZ_RUNTIME_VERSION = "v38";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -191,77 +191,6 @@ window.FAYROZ_EXAM_CONFIG = {
     (document.head || document.documentElement).appendChild(sc);
   }
 
-    // التقاط فوري ومتزامن لبارامترات الرابط داخل <head> قبل أن يمسحها ملف الامتحان عند reset=fayroz
-  var EARLY_LAUNCH = (function captureEarlyLaunchSync() {
-    var out = {
-      eid: "",
-      studentSim: false,
-      simTry: "",
-      teacherTry: "",
-      portalC: "",
-      portalCode: "",
-      slT: "",
-      resetFlag: false
-    };
-    try {
-      var sp0 = new URLSearchParams(window.location.search || "");
-      var hashStr = String(window.location.hash || "");
-      out.eid = (sp0.get("eid") || "").trim();
-      out.teacherTry = (sp0.get("teacher_try") || "").trim();
-      out.simTry = (sp0.get("sim_try") || "").trim();
-      out.portalC = (sp0.get("portal_c") || "").trim();
-      out.portalCode = (sp0.get("portal_code") || "").trim();
-      out.slT = (sp0.get("sl_t") || "").trim();
-      out.resetFlag = (sp0.get("reset") === "fayroz");
-      if (sp0.get("student_sim") === "1" || sp0.get("fz_sim") === "1" || /fz_sim=1/.test(hashStr)) {
-        out.studentSim = true;
-      }
-
-      var ssKeySim = "fz_early_sim_session_v17";
-      if (out.studentSim) {
-        // مسح فوري لحالة الامتحانات المحفوظة محلياً لبدء تجربة طالب نظيفة بدون الحاجة لـ reset=fayroz
-        try {
-          var keysToDel = [];
-          for (var k = 0; k < localStorage.length; k++) {
-            var kn = localStorage.key(k);
-            if (kn && (kn.indexOf("fayroz_exam_state_") === 0 || kn.indexOf("fayroz_device_lock_v1_") === 0)) {
-              keysToDel.push(kn);
-            }
-          }
-          for (var j = 0; j < keysToDel.length; j++) localStorage.removeItem(keysToDel[j]);
-        } catch (exClr) {}
-        try {
-          sessionStorage.setItem(ssKeySim, JSON.stringify({
-            ts: Date.now(),
-            simTry: out.simTry,
-            eid: out.eid,
-            path: window.location.pathname
-          }));
-          localStorage.setItem("fayroz_teacher_master_mode_v1", "recorded");
-        } catch (exSs) {}
-      } else if (out.teacherTry) {
-        try {
-          sessionStorage.removeItem(ssKeySim);
-          localStorage.setItem("fayroz_teacher_master_mode_v1", "silent");
-        } catch (exSs2) {}
-      } else {
-        // استرجاع جلسة التجربة لو قام ملف الامتحان بعمل Reload أو مسح Query String بعد reset=fayroz
-        try {
-          var rawPrev = sessionStorage.getItem(ssKeySim);
-          if (rawPrev) {
-            var prevObj = JSON.parse(rawPrev);
-            if (prevObj && prevObj.path === window.location.pathname && (Date.now() - Number(prevObj.ts || 0)) < 1800000) {
-              out.studentSim = true;
-              if (!out.simTry && prevObj.simTry) out.simTry = prevObj.simTry;
-              if (!out.eid && prevObj.eid) out.eid = prevObj.eid;
-            }
-          }
-        } catch (exPrev) {}
-      }
-    } catch (e) {}
-    return out;
-  })();
-
   function escapeSafe(s) {
     return String(s || "").replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -303,9 +232,103 @@ window.FAYROZ_EXAM_CONFIG = {
   }
 
   function makeTeacherTokenLocal(pass) {
-    var str = "FAYROZ_ADMIN_PREVIEW::" + String(pass || (window.FAYROZ_EXAM_CONFIG && window.FAYROZ_EXAM_CONFIG.teacherPassword) || "01004999884").trim();
-    return "ADM" + fnvHash36(str);
+    var clean = String(pass || "").trim();
+    if (!clean) return "";
+    return "ADM" + fnvHash36("FAYROZ_ADMIN_PREVIEW::" + clean);
   }
+
+  function getDefaultTeacherTokenLocal() {
+    var c = window.FAYROZ_EXAM_CONFIG || {};
+    if (c.teacherTokenHash && String(c.teacherTokenHash).trim()) return String(c.teacherTokenHash).trim();
+    if (c.teacherPassword && String(c.teacherPassword).trim()) return makeTeacherTokenLocal(c.teacherPassword);
+    return "";
+  }
+
+  // التقاط فوري ومتزامن لبارامترات الرابط مع التحقق الإلزامي من توكن المعلم (قفل ثغرة student_sim=1)
+  var EARLY_LAUNCH = (function captureEarlyLaunchSync() {
+    var out = {
+      eid: "",
+      studentSim: false,
+      studentSimRequested: false,
+      simTry: "",
+      teacherTry: "",
+      portalC: "",
+      portalCode: "",
+      slT: "",
+      resetFlag: false
+    };
+    try {
+      var sp0 = new URLSearchParams(window.location.search || "");
+      var hashStr = String(window.location.hash || "");
+      out.eid = (sp0.get("eid") || "").trim();
+      out.teacherTry = (sp0.get("teacher_try") || "").trim();
+      out.simTry = (sp0.get("sim_try") || "").trim();
+      out.portalC = (sp0.get("portal_c") || "").trim();
+      out.portalCode = (sp0.get("portal_code") || "").trim();
+      out.slT = (sp0.get("sl_t") || "").trim();
+      out.resetFlag = (sp0.get("reset") === "fayroz");
+      if (sp0.get("student_sim") === "1" || sp0.get("fz_sim") === "1" || /fz_sim=1/.test(hashStr)) {
+        out.studentSimRequested = true;
+      }
+
+      var defTok0 = getDefaultTeacherTokenLocal();
+      var savedTrustTok0 = "";
+      try {
+        var rawTr0 = localStorage.getItem("fayroz_trusted_teacher_v1");
+        if (rawTr0) {
+          try { savedTrustTok0 = String(JSON.parse(rawTr0).token || "").trim(); } catch (eTr0) { savedTrustTok0 = String(rawTr0).trim(); }
+        }
+      } catch (eTr1) {}
+
+      var ssKeySim = "fz_early_sim_session_v17";
+      var candSimTok0 = out.simTry || savedTrustTok0;
+      var syncSimVerified = !!(out.studentSimRequested && defTok0 && candSimTok0 && candSimTok0 === defTok0);
+
+      if (syncSimVerified) {
+        out.studentSim = true;
+        // مسح فوري لحالة الامتحانات المحفوظة محلياً لبدء تجربة طالب نظيفة للمعلم المعتمد فقط
+        try {
+          var keysToDel = [];
+          for (var k = 0; k < localStorage.length; k++) {
+            var kn = localStorage.key(k);
+            if (kn && (kn.indexOf("fayroz_exam_state_") === 0 || kn.indexOf("fayroz_device_lock_v1_") === 0)) {
+              keysToDel.push(kn);
+            }
+          }
+          for (var j = 0; j < keysToDel.length; j++) localStorage.removeItem(keysToDel[j]);
+        } catch (exClr) {}
+        try {
+          sessionStorage.setItem(ssKeySim, JSON.stringify({
+            ts: Date.now(),
+            simTry: candSimTok0,
+            eid: out.eid,
+            path: window.location.pathname
+          }));
+          localStorage.setItem("fayroz_teacher_master_mode_v1", "recorded");
+        } catch (exSs) {}
+      } else if (out.teacherTry && defTok0 && out.teacherTry === defTok0) {
+        try {
+          sessionStorage.removeItem(ssKeySim);
+          localStorage.setItem("fayroz_teacher_master_mode_v1", "silent");
+        } catch (exSs2) {}
+      } else if (!out.studentSimRequested && !out.teacherTry) {
+        // استرجاع جلسة التجربة الموثّقة فقط لو قام ملف الامتحان بعمل Reload بعد reset=fayroz
+        try {
+          var rawPrev = sessionStorage.getItem(ssKeySim);
+          if (rawPrev) {
+            var prevObj = JSON.parse(rawPrev);
+            if (prevObj && prevObj.simTry && prevObj.path === window.location.pathname && (Date.now() - Number(prevObj.ts || 0)) < 1800000) {
+              out.studentSimRequested = true;
+              out.simTry = String(prevObj.simTry).trim();
+              if (defTok0 && out.simTry === defTok0) out.studentSim = true;
+              if (!out.eid && prevObj.eid) out.eid = prevObj.eid;
+            }
+          }
+        } catch (exPrev) {}
+      }
+    } catch (e) {}
+    return out;
+  })();
 
   function namesLikelySameStudent(nameA, nameB) {
     var a = normAr(nameA);
@@ -434,18 +457,19 @@ window.FAYROZ_EXAM_CONFIG = {
     var isTeacherStudentSim = false;
     var simTokenRaw = "";
     var urlTeacherTryTok = "";
+    var simRequestedByUrl = false;
     var teacherMaster = {
       active: false,
       mode: "silent", // "silent" (تجربة بدون حفظ في السحابة) | "recorded" (مسجّلة في اللوحة كتجربة معلم)
       token: "",
-      verifiedPass: String(cfg.teacherPassword || "01004999884").trim()
+      verifiedPass: ""
     };
     try {
       var sp = new URLSearchParams(window.location.search);
       urlEid = (sp.get("eid") || EARLY_LAUNCH.eid || "").trim();
       urlTeacherTryTok = (sp.get("teacher_try") || EARLY_LAUNCH.teacherTry || "").trim();
-      if (sp.get("student_sim") === "1" || sp.get("fz_sim") === "1" || EARLY_LAUNCH.studentSim) {
-        isTeacherStudentSim = true;
+      if (sp.get("student_sim") === "1" || sp.get("fz_sim") === "1" || EARLY_LAUNCH.studentSimRequested || EARLY_LAUNCH.studentSim) {
+        simRequestedByUrl = true;
         simTokenRaw = (sp.get("sim_try") || EARLY_LAUNCH.simTry || "").trim();
       }
       var savedTrustRaw = localStorage.getItem("fayroz_trusted_teacher_v1");
@@ -459,24 +483,24 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       }
       var hasPortalLaunch = !!(sp.get("portal_code") || sp.get("portal_c") || EARLY_LAUNCH.portalCode || EARLY_LAUNCH.portalC);
-      var expectedLocalTok = makeTeacherTokenLocal(teacherMaster.verifiedPass);
-      // وضع المعاينة الصامتة لا يعمل إلا عند الضغط الصريح على «👑 معاينة» (teacher_try=)
-      // أما «🧪 تجربة كطالب» أو أي رابط عادي فيعمل بكامل نظام مكافحة الغش تماماً مثل الطالب!
-      var explicitTok = urlTeacherTryTok || simTokenRaw;
-      if (isTeacherStudentSim) {
+      var expectedLocalTok = getDefaultTeacherTokenLocal();
+      // V38: التحقق الإلزامي من التوكن المشفّر لكل من «🧪 تجربة كطالب» و«👑 معاينة» لمنع أي تجاوز من رابط الطالب
+      var candSimTok = simTokenRaw || savedTrustTok;
+      if (simRequestedByUrl && expectedLocalTok && candSimTok && candSimTok === expectedLocalTok) {
+        isTeacherStudentSim = true;
         teacherMaster.active = true;
-        teacherMaster.token = simTokenRaw || savedTrustTok || expectedLocalTok;
+        teacherMaster.token = candSimTok;
         teacherMaster.mode = "recorded";
         try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = false; } catch (exP3) {}
         try { window.isTeacherPreview = false; } catch (exP4) {}
-      } else if (urlTeacherTryTok && urlTeacherTryTok === expectedLocalTok) {
+      } else if (urlTeacherTryTok && expectedLocalTok && urlTeacherTryTok === expectedLocalTok) {
         teacherMaster.active = true;
         teacherMaster.token = urlTeacherTryTok;
         teacherMaster.mode = "silent";
         try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = true; } catch (exP) {}
         try { window.isTeacherPreview = true; } catch (exP2) {}
         isTeacherStudentSim = false;
-      } else if (!hasPortalLaunch && savedTrustTok && savedTrustTok === expectedLocalTok) {
+      } else if (!hasPortalLaunch && savedTrustTok && expectedLocalTok && savedTrustTok === expectedLocalTok) {
         // على هاتف المعلم عند فتح رابط عادي: لا نطفئ الغش أبداً — نُظهر فقط زر 👑 عائم صغير للتبديل الاختياري
         teacherMaster.trustedDevice = true;
         teacherMaster.token = savedTrustTok;
@@ -5682,7 +5706,7 @@ window.FAYROZ_EXAM_CONFIG = {
           nextU.searchParams.delete("student_sim");
           nextU.searchParams.delete("fz_sim");
           nextU.searchParams.delete("sim_try");
-          nextU.searchParams.set("teacher_try", teacherMaster.token || makeTeacherTokenLocal(teacherMaster.verifiedPass));
+          nextU.searchParams.set("teacher_try", teacherMaster.token || getDefaultTeacherTokenLocal());
           window.location.href = nextU.toString();
         } catch (ex) {}
       });
@@ -6253,6 +6277,7 @@ window.FAYROZ_EXAM_CONFIG = {
       var lastSec = -1;
       var lastQTag = "";
       var lastSoundedKey = "";
+      var lastDupHideState = null;
 
       function parseTimerTextToSec(txt) {
         if (!txt) return null;
@@ -6372,7 +6397,11 @@ window.FAYROZ_EXAM_CONFIG = {
           lastSoundedKey = "";
         }
 
-        hideDuplicateNativeTimerBars(es, isPerQ);
+        var dupStateKey = (isPerQ ? "1" : "0") + "::" + curQTag;
+        if (dupStateKey !== lastDupHideState) {
+          lastDupHideState = dupStateKey;
+          hideDuplicateNativeTimerBars(es, isPerQ);
+        }
 
         if (sec <= 2) {
           flushCurrentDomChoiceBeforeExpiry();
@@ -6422,7 +6451,7 @@ window.FAYROZ_EXAM_CONFIG = {
         lastQTag = curQTag;
       }
 
-      setInterval(tickTimerBar, 250);
+      setInterval(tickTimerBar, 500);
       setTimeout(tickTimerBar, 120);
     }
 
@@ -8289,8 +8318,12 @@ window.FAYROZ_EXAM_CONFIG = {
                     teacherMaster.active = true;
                     teacherMaster.token = candTok;
                     teacherMaster.verifiedPass = cloudPass;
-                    if (isTeacherStudentSim) {
+                    if (simRequestedByUrl || isTeacherStudentSim) {
+                      isTeacherStudentSim = true;
                       teacherMaster.mode = "recorded";
+                      try {
+                        sessionStorage.setItem("fz_early_sim_session_v17", JSON.stringify({ ts: Date.now(), simTry: candTok, eid: examId, path: window.location.pathname }));
+                      } catch (eSsV) {}
                       try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = false; } catch (exP5) {}
                       try { window.isTeacherPreview = false; } catch (exP6) {}
                       mountTeacherStudentSimMode();

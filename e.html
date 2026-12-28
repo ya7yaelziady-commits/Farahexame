@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=37"></script>
+  <script src="exam-config.js?v=38"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -146,8 +146,41 @@
         return (h >>> 0).toString(36).toUpperCase();
       }
 
-      function makeSmartExpSig(code, expB36) {
-        return fnvHash36(SMART_TICKET_SALT + "::EXP::" + String(code || "").toUpperCase() + "::" + String(expB36 || "").toUpperCase()).slice(0, 6);
+      function makeTeacherTokenLocal(pass) {
+        var clean = String(pass || "").trim();
+        if (!clean) return "";
+        return "ADM" + fnvHash36("FAYROZ_ADMIN_PREVIEW::" + clean);
+      }
+
+      function getDefaultTeacherToken() {
+        if (cfg.teacherTokenHash && String(cfg.teacherTokenHash).trim()) return String(cfg.teacherTokenHash).trim();
+        if (cfg.teacherPassword && String(cfg.teacherPassword).trim()) return makeTeacherTokenLocal(cfg.teacherPassword);
+        return "";
+      }
+
+      function verifyTeacherBypassAsync(dbInst, spObj) {
+        var wantsBypass = !!(spObj.get("teacher_try") || spObj.get("student_sim") === "1" || spObj.get("fz_sim") === "1");
+        if (!wantsBypass) return Promise.resolve(false);
+        var candTok = String(spObj.get("teacher_try") || spObj.get("sim_try") || "").trim();
+        if (!candTok) {
+          try {
+            var rawT = localStorage.getItem("fayroz_trusted_teacher_v1");
+            if (rawT) {
+              try { candTok = String(JSON.parse(rawT).token || "").trim(); } catch (e1) { candTok = String(rawT).trim(); }
+            }
+          } catch (e2) {}
+        }
+        if (!candTok) return Promise.resolve(false);
+        var defTok = getDefaultTeacherToken();
+        if (defTok && candTok === defTok) return Promise.resolve(true);
+        if (!dbInst) return Promise.resolve(false);
+        return dbInst.collection(cols.settings).doc("security_v1").get().then(function (sDoc) {
+          if (sDoc && sDoc.exists && sDoc.data() && sDoc.data().teacherPassword) {
+            var cloudPass = String(sDoc.data().teacherPassword).trim();
+            return !!(cloudPass && candTok === makeTeacherTokenLocal(cloudPass));
+          }
+          return false;
+        }).catch(function () { return false; });
       }
 
       function makeSmartTicketSig(code, expB36, examId, lockedGroup, reqReg) {
@@ -460,10 +493,6 @@
 
       var sp = new URLSearchParams(window.location.search);
       var rawSmart = sp.get("s") || "";
-      var rawExpB36 = (sp.get("x") || "").trim().toUpperCase();
-      var rawStartB36 = (sp.get("st") || "").trim().toUpperCase();
-      var rawSig = (sp.get("g") || "").trim().toUpperCase();
-      var liveMsgFlag = sp.get("lm") === "1";
       var rawLegacyCode = sp.get("c") || sp.get("code") || (window.location.hash ? window.location.hash.slice(1) : "");
 
       // المسار 1: الرابط الذكي المؤقت (?s=CODE&x=EXP_B36&g=SIG)
@@ -525,10 +554,10 @@
         }
 
         var dev = getOrCreateDeviceInfo();
-        var isTeacherBypass = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
+        verifyTeacherBypassAsync(db, sp).then(function (isTeacherBypass) {
         if (isTeacherBypass) {
           var subElT = document.getElementById("statusSub");
-          if (subElT) subElT.textContent = "👑 وضع تجربة المعلم — لن يُخصم جهاز من حد الرابط المسموح...";
+          if (subElT) subElT.textContent = "👑 وضع تجربة المعلم المعتمد — لن يُخصم جهاز من حد الرابط المسموح...";
         }
 
         db.runTransaction(function (tx) {
@@ -623,6 +652,7 @@
         }).catch(function () {
           showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول فتح الرابط مجدداً." });
         });
+        });
         return;
       }
 
@@ -646,8 +676,6 @@
           return;
         }
         var d = doc.data() || {};
-        var isTeacherBypass2 = !!(sp.get("teacher_try") || sp.get("student_sim") === "1");
-
         function proceedLegacy() {
           resolveVerifiedFinalUrl(d, null, db2, shortRef).then(function (finalUrl) {
             if (!finalUrl) {
@@ -665,23 +693,25 @@
           });
         }
 
-        if (!isTeacherBypass2 && d.examId) {
-          db2.collection(cols.catalog).doc(d.examId).get().then(function (catDoc) {
-            if (catDoc.exists && (catDoc.data() || {}).requireSmartLink === true) {
-              var cd = catDoc.data() || {};
-              showErr({
-                icon: "🔒",
-                title: "الاختبار يتطلب رابطاً ذكياً جديداً",
-                examTitle: d.examTitle,
-                msg: cd.smartLinkBlockMsg || getCachedDefaults().directBlockedMsg
-              });
-              return;
-            }
+        verifyTeacherBypassAsync(db2, sp).then(function (isTeacherBypass2) {
+          if (!isTeacherBypass2 && d.examId) {
+            db2.collection(cols.catalog).doc(d.examId).get().then(function (catDoc) {
+              if (catDoc.exists && (catDoc.data() || {}).requireSmartLink === true) {
+                var cd = catDoc.data() || {};
+                showErr({
+                  icon: "🔒",
+                  title: "الاختبار يتطلب رابطاً ذكياً جديداً",
+                  examTitle: d.examTitle,
+                  msg: cd.smartLinkBlockMsg || getCachedDefaults().directBlockedMsg
+                });
+                return;
+              }
+              proceedLegacy();
+            }).catch(proceedLegacy);
+          } else {
             proceedLegacy();
-          }).catch(proceedLegacy);
-        } else {
-          proceedLegacy();
-        }
+          }
+        });
       }).catch(function () {
         showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول مجدداً." });
       });
