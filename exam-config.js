@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v40",
+  runtimeVersion: "v41",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v40";
+  var FZ_RUNTIME_VERSION = "v41";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -237,14 +237,70 @@ window.FAYROZ_EXAM_CONFIG = {
     return "ADM" + fnvHash36("FAYROZ_ADMIN_PREVIEW::" + clean);
   }
 
-  function getDefaultTeacherTokenLocal() {
-    var c = window.FAYROZ_EXAM_CONFIG || {};
-    if (c.teacherTokenHash && String(c.teacherTokenHash).trim()) return String(c.teacherTokenHash).trim();
-    if (c.teacherPassword && String(c.teacherPassword).trim()) return makeTeacherTokenLocal(c.teacherPassword);
-    return "";
+  function fzSha256(ascii) {
+    function rightRotate(v, amount) { return (v >>> amount) | (v << (32 - amount)); }
+    var utf8 = unescape(encodeURIComponent(String(ascii || "")));
+    var maxWord = Math.pow(2, 32);
+    var i, j, result = "";
+    var words = [];
+    var bitLength = utf8.length * 8;
+    var hash = fzSha256._h = fzSha256._h || [];
+    var k = fzSha256._k = fzSha256._k || [];
+    var primeCounter = k.length;
+    var isComposite = {};
+    for (var cand = 2; primeCounter < 64; cand++) {
+      if (!isComposite[cand]) {
+        for (i = 0; i < 313; i += cand) isComposite[i] = cand;
+        hash[primeCounter] = (Math.pow(cand, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(cand, 1 / 3) * maxWord) | 0;
+      }
+    }
+    var h = hash.slice(0, 8);
+    utf8 += "\x80";
+    while ((utf8.length % 64) - 56) utf8 += "\x00";
+    for (i = 0; i < utf8.length; i++) {
+      j = utf8.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((bitLength / maxWord) | 0);
+    words[words.length] = (bitLength | 0);
+    for (j = 0; j < words.length; ) {
+      var w = words.slice(j, j += 16);
+      var oldH = h.slice(0);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2];
+        var a = h[0], e = h[4];
+        var temp1 = h[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i] +
+          (w[i] = (i < 16) ? w[i] : (
+            w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+            w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+        var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+        h = [(temp1 + temp2) | 0].concat(h);
+        h[4] = (h[4] + temp1) | 0;
+        h.length = 8;
+      }
+      for (i = 0; i < 8; i++) h[i] = (h[i] + oldH[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) {
+      for (j = 3; j + 1; j--) {
+        var b = (h[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? "0" : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+  window.FAYROZ_SHA256 = fzSha256;
+  function hashTeacherSessionV41(rawTok) {
+    var clean = String(rawTok || "").trim();
+    return clean ? fzSha256("FZ_SESS_V41::" + clean) : "";
+  }
+  function hashResetTokenV41(rawTok) {
+    var clean = String(rawTok || "").trim();
+    return clean ? fzSha256("FZ_RST_V41::" + clean) : "";
   }
 
-  // التقاط فوري ومتزامن لبارامترات الرابط مع التحقق الإلزامي من توكن المعلم (قفل ثغرة student_sim=1)
+  // V41: التقاط متزامن لبارامترات الرابط مع إخفاء التوكن فوراً من شريط العنوان — لا يقبل أي توكن ثابت من الكود!
   var EARLY_LAUNCH = (function captureEarlyLaunchSync() {
     var out = {
       eid: "",
@@ -255,7 +311,9 @@ window.FAYROZ_EXAM_CONFIG = {
       portalC: "",
       portalCode: "",
       slT: "",
-      resetFlag: false
+      resetFlag: false,
+      resetToken: "",
+      sibFlag: false
     };
     try {
       var sp0 = new URLSearchParams(window.location.search || "");
@@ -267,52 +325,26 @@ window.FAYROZ_EXAM_CONFIG = {
       out.portalCode = (sp0.get("portal_code") || "").trim();
       out.slT = (sp0.get("sl_t") || "").trim();
       out.resetFlag = (sp0.get("reset") === "fayroz");
+      out.resetToken = (sp0.get("rt") || "").trim();
+      out.sibFlag = (sp0.get("fz_sib") === "1");
       if (sp0.get("student_sim") === "1" || sp0.get("fz_sim") === "1" || /fz_sim=1/.test(hashStr)) {
         out.studentSimRequested = true;
       }
 
-      var defTok0 = getDefaultTeacherTokenLocal();
-      var savedTrustTok0 = "";
-      try {
-        var rawTr0 = localStorage.getItem("fayroz_trusted_teacher_v1");
-        if (rawTr0) {
-          try { savedTrustTok0 = String(JSON.parse(rawTr0).token || "").trim(); } catch (eTr0) { savedTrustTok0 = String(rawTr0).trim(); }
-        }
-      } catch (eTr1) {}
+      // تنظيف فوري للتوكنات الحساسة من شريط الرابط لمنع تصويرها أو نسخها من المتصفح
+      if (out.teacherTry || out.simTry || out.resetToken || (out.resetFlag && !out.sibFlag)) {
+        try {
+          sp0.delete("teacher_try");
+          sp0.delete("sim_try");
+          sp0.delete("rt");
+          if (!out.sibFlag) sp0.delete("reset");
+          var qsClean = sp0.toString();
+          window.history.replaceState({}, document.title, window.location.pathname + (qsClean ? ("?" + qsClean) : "") + window.location.hash);
+        } catch (exClean) {}
+      }
 
-      var ssKeySim = "fz_early_sim_session_v17";
-      var candSimTok0 = out.simTry || savedTrustTok0;
-      var syncSimVerified = !!(out.studentSimRequested && defTok0 && candSimTok0 && candSimTok0 === defTok0);
-
-      if (syncSimVerified) {
-        out.studentSim = true;
-        // مسح فوري لحالة الامتحانات المحفوظة محلياً لبدء تجربة طالب نظيفة للمعلم المعتمد فقط
-        try {
-          var keysToDel = [];
-          for (var k = 0; k < localStorage.length; k++) {
-            var kn = localStorage.key(k);
-            if (kn && (kn.indexOf("fayroz_exam_state_") === 0 || kn.indexOf("fayroz_device_lock_v1_") === 0)) {
-              keysToDel.push(kn);
-            }
-          }
-          for (var j = 0; j < keysToDel.length; j++) localStorage.removeItem(keysToDel[j]);
-        } catch (exClr) {}
-        try {
-          sessionStorage.setItem(ssKeySim, JSON.stringify({
-            ts: Date.now(),
-            simTry: candSimTok0,
-            eid: out.eid,
-            path: window.location.pathname
-          }));
-          localStorage.setItem("fayroz_teacher_master_mode_v1", "recorded");
-        } catch (exSs) {}
-      } else if (out.teacherTry && defTok0 && out.teacherTry === defTok0) {
-        try {
-          sessionStorage.removeItem(ssKeySim);
-          localStorage.setItem("fayroz_teacher_master_mode_v1", "silent");
-        } catch (exSs2) {}
-      } else if (!out.studentSimRequested && !out.teacherTry) {
-        // استرجاع جلسة التجربة الموثّقة فقط لو قام ملف الامتحان بعمل Reload بعد reset=fayroz
+      var ssKeySim = "fz_early_sim_session_v41";
+      if (!out.studentSimRequested && !out.teacherTry) {
         try {
           var rawPrev = sessionStorage.getItem(ssKeySim);
           if (rawPrev) {
@@ -320,7 +352,6 @@ window.FAYROZ_EXAM_CONFIG = {
             if (prevObj && prevObj.simTry && prevObj.path === window.location.pathname && (Date.now() - Number(prevObj.ts || 0)) < 1800000) {
               out.studentSimRequested = true;
               out.simTry = String(prevObj.simTry).trim();
-              if (defTok0 && out.simTry === defTok0) out.studentSim = true;
               if (!out.eid && prevObj.eid) out.eid = prevObj.eid;
             }
           }
@@ -483,28 +514,9 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       }
       var hasPortalLaunch = !!(sp.get("portal_code") || sp.get("portal_c") || EARLY_LAUNCH.portalCode || EARLY_LAUNCH.portalC);
-      var expectedLocalTok = getDefaultTeacherTokenLocal();
-      // V38: التحقق الإلزامي من التوكن المشفّر لكل من «🧪 تجربة كطالب» و«👑 معاينة» لمنع أي تجاوز من رابط الطالب
-      var candSimTok = simTokenRaw || savedTrustTok;
-      if (simRequestedByUrl && expectedLocalTok && candSimTok && candSimTok === expectedLocalTok) {
-        isTeacherStudentSim = true;
-        teacherMaster.active = true;
-        teacherMaster.token = candSimTok;
-        teacherMaster.mode = "recorded";
-        try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = false; } catch (exP3) {}
-        try { window.isTeacherPreview = false; } catch (exP4) {}
-      } else if (urlTeacherTryTok && expectedLocalTok && urlTeacherTryTok === expectedLocalTok) {
-        teacherMaster.active = true;
-        teacherMaster.token = urlTeacherTryTok;
-        teacherMaster.mode = "silent";
-        try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = true; } catch (exP) {}
-        try { window.isTeacherPreview = true; } catch (exP2) {}
-        isTeacherStudentSim = false;
-      } else if (!hasPortalLaunch && savedTrustTok && expectedLocalTok && savedTrustTok === expectedLocalTok) {
-        // على هاتف المعلم عند فتح رابط عادي: لا نطفئ الغش أبداً — نُظهر فقط زر 👑 عائم صغير للتبديل الاختياري
-        teacherMaster.trustedDevice = true;
-        teacherMaster.token = savedTrustTok;
-      }
+      // V41: لا يُعتمد أي توكن ثابت من الكود مطلقاً! يتم التحقق حصرياً عبر بصمة SHA-256 لجلسة المعلم في security_v1
+      teacherMaster.hasPortalLaunch = hasPortalLaunch;
+      teacherMaster.pendingToken = urlTeacherTryTok || simTokenRaw || savedTrustTok || "";
     } catch (e) {}
     if (urlEid && examMeta && typeof examMeta === "object") {
       try { examMeta.examId = urlEid; } catch (e) {}
@@ -6076,6 +6088,12 @@ window.FAYROZ_EXAM_CONFIG = {
       try {
         if (typeof examClosed !== "undefined") examClosed = false;
       } catch (e) {}
+      ["fzSmartLinkBlockOverlay", "fzPinGateBackdrop", "fzBlockedDeviceOverlay"].forEach(function (ovId) {
+        var ovEl = document.getElementById(ovId);
+        if (ovEl && ovEl.parentNode) ovEl.parentNode.removeChild(ovEl);
+      });
+      runtimeState.smartLinkBlocked = false;
+      runtimeState.deviceIsBlocked = false;
       var closedSels = ["#closedScreen", "#examClosedScreen", "#examClosedBox", "#closedBanner", "#closedNotice", ".closed-screen", ".exam-closed-box"];
       closedSels.forEach(function (sel) {
         document.querySelectorAll(sel).forEach(function (el) {
@@ -6209,7 +6227,7 @@ window.FAYROZ_EXAM_CONFIG = {
           nextU.searchParams.delete("student_sim");
           nextU.searchParams.delete("fz_sim");
           nextU.searchParams.delete("sim_try");
-          nextU.searchParams.set("teacher_try", teacherMaster.token || getDefaultTeacherTokenLocal());
+          if (teacherMaster.token) nextU.searchParams.set("teacher_try", teacherMaster.token);
           window.location.href = nextU.toString();
         } catch (ex) {}
       });
@@ -6284,9 +6302,9 @@ window.FAYROZ_EXAM_CONFIG = {
         } catch (e) {}
         try {
           if (targetMode === "silent") {
-            try { sessionStorage.removeItem("fz_early_sim_session_v17"); } catch (eS1) {}
+            try { sessionStorage.removeItem("fz_early_sim_session_v41"); } catch (eS1) {}
           } else {
-            try { sessionStorage.setItem("fz_early_sim_session_v17", JSON.stringify({ ts: Date.now(), simTry: teacherMaster.token || simTokenRaw, eid: examId, path: window.location.pathname })); } catch (eS2) {}
+            try { sessionStorage.setItem("fz_early_sim_session_v41", JSON.stringify({ ts: Date.now(), simTry: teacherMaster.token || simTokenRaw, eid: examId, path: window.location.pathname })); } catch (eS2) {}
           }
           var nextUrl = new URL(window.location.href);
           nextUrl.searchParams.delete("reset");
@@ -6968,11 +6986,11 @@ window.FAYROZ_EXAM_CONFIG = {
       if (isTeacherStudentSim) return;
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (ex) {}
 
-      // إذا فُتح الرابط برابط الفك السري من المعلم (?reset=fayroz بدون fz_sib=1) نفك قفل الجهاز لهذا الامتحان
+      // V41: ?reset=fayroz لم يعد يمسح قفل الجهاز بدون توكن موثّق (&rt=...) من المعلم أو موافقة أخ فعلية!
       try {
         var sp0 = new URLSearchParams(window.location.search);
-        if (sp0.get("reset") === "fayroz") {
-          if (sp0.get("fz_sib") === "1") {
+        if (sp0.get("reset") === "fayroz" || EARLY_LAUNCH.resetFlag) {
+          if (sp0.get("fz_sib") === "1" || EARLY_LAUNCH.sibFlag) {
             setTimeout(function () {
               try {
                 var cu = new URL(window.location.href);
@@ -6981,8 +6999,6 @@ window.FAYROZ_EXAM_CONFIG = {
                 window.history.replaceState({}, document.title, cu.pathname + cu.search + cu.hash);
               } catch (e) {}
             }, 350);
-          } else {
-            try { localStorage.removeItem(getDeviceLockKey()); } catch (e) {}
           }
         }
       } catch (e) {}
@@ -8842,9 +8858,25 @@ window.FAYROZ_EXAM_CONFIG = {
                       showSmartLinkBlockOverlay({ kind: "revoked", msg: sd.customMsg || "", btnVisible: sd.btnVisible, btnLabel: sd.btnLabel, btnUrl: sd.btnUrl });
                       return;
                     }
+                    if (sd.examId && examId && sd.examId !== examId) {
+                      showSmartLinkBlockOverlay({ kind: "direct", title: "هذا الرابط مخصّص لاختبار آخر" });
+                      return;
+                    }
                     if (Number(sd.expiresAtMs) > 0 && Date.now() > Number(sd.expiresAtMs)) {
                       showSmartLinkBlockOverlay({ kind: "expired", msg: sd.customMsg || "", btnVisible: sd.btnVisible, btnLabel: sd.btnLabel, btnUrl: sd.btnUrl });
                       return;
+                    }
+                    var maxDevSl = Math.max(0, Number(sd.maxDevices) || 0);
+                    if (maxDevSl > 0) {
+                      var devSl = getOrCreateDeviceInfo();
+                      var uIdsSl = Array.isArray(sd.usedDeviceIds) ? sd.usedDeviceIds : [];
+                      var uFpsSl = Array.isArray(sd.usedFingerprints) ? sd.usedFingerprints : [];
+                      var devAuthorized = (uIdsSl.indexOf(devSl.deviceId) !== -1) ||
+                        (devSl.deviceFingerprint && uFpsSl.indexOf(devSl.deviceFingerprint) !== -1);
+                      if (!devAuthorized) {
+                        showSmartLinkBlockOverlay({ kind: "direct", title: "افتح الاختبار عبر الرابط الذكي الرسمي", msg: sd.customMsg || "" });
+                        return;
+                      }
                     }
                     if (sd.lockedGroup && !runtimeState.lockedGroup) {
                       runtimeState.lockedGroup = String(sd.lockedGroup).trim();
@@ -8963,50 +8995,85 @@ window.FAYROZ_EXAM_CONFIG = {
           if (bDoc.exists) checkBlockedDevicesDoc(bDoc.data() || {});
         }).catch(function () {});
 
-        // 0.5) تفعيل صلاحية المعلم أيضاً إذا تم تغيير كلمة المرور السحابية في security_v1
-        if (!teacherMaster.active) {
+        // 0.5) V41: التحقق المشفّر (SHA-256) من جلسة المعلم أو توكن فك التعلق الموقّت عبر security_v1
+        (function verifyCloudTeacherAndResetTokens() {
           try {
             var rawT = localStorage.getItem("fayroz_trusted_teacher_v1");
             var savedTok2 = "";
             if (rawT) {
-              try { savedTok2 = JSON.parse(rawT).token || ""; } catch (e1) { savedTok2 = String(rawT).trim(); }
+              try { savedTok2 = String(JSON.parse(rawT).token || "").trim(); } catch (e1) { savedTok2 = String(rawT).trim(); }
             }
             var candTok = urlTeacherTryTok || simTokenRaw || savedTok2;
-            if (candTok) {
-              fdb.collection(cols.settings).doc("security_v1").get().then(function (sDoc) {
-                if (sDoc.exists && sDoc.data() && sDoc.data().teacherPassword) {
-                  var cloudPass = String(sDoc.data().teacherPassword).trim();
-                  if (candTok === makeTeacherTokenLocal(cloudPass)) {
-                    teacherMaster.active = true;
-                    teacherMaster.token = candTok;
-                    teacherMaster.verifiedPass = cloudPass;
-                    if (simRequestedByUrl || isTeacherStudentSim) {
-                      isTeacherStudentSim = true;
-                      teacherMaster.mode = "recorded";
-                      try {
-                        sessionStorage.setItem("fz_early_sim_session_v17", JSON.stringify({ ts: Date.now(), simTry: candTok, eid: examId, path: window.location.pathname }));
-                      } catch (eSsV) {}
-                      try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = false; } catch (exP5) {}
-                      try { window.isTeacherPreview = false; } catch (exP6) {}
-                      mountTeacherStudentSimMode();
-                    } else if (urlTeacherTryTok) {
-                      teacherMaster.mode = "silent";
-                      try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = true; } catch (exP7) {}
-                      try { window.isTeacherPreview = true; } catch (exP8) {}
-                      mountTeacherStudentSimMode();
-                    } else {
-                      teacherMaster.active = false;
-                      teacherMaster.trustedDevice = true;
-                      mountTrustedTeacherQuickFabOnly();
-                    }
-                  }
+            var candResetTok = EARLY_LAUNCH.resetFlag ? (EARLY_LAUNCH.resetToken || "") : "";
+            if (!candTok && !candResetTok) return;
+
+            fdb.collection(cols.settings).doc("security_v1").get().then(function (sDoc) {
+              if (!sDoc.exists) return;
+              var sd = sDoc.data() || {};
+              var sessHashCloud = String(sd.sessionTokHash || "").trim();
+              var sessExpCloud = Number(sd.sessionExpiresAtMs) || 0;
+              var sessStillValid = !!(sessHashCloud && (!sessExpCloud || Date.now() < sessExpCloud));
+
+              // أ) التحقق من رابط فك التعلق الموقّت (?reset=fayroz&rt=...)
+              if (candResetTok) {
+                var rstHashCloud = String(sd.resetTokHash || "").trim();
+                var rstExpCloud = Number(sd.resetTokExpMs) || 0;
+                var validRst = !!(rstHashCloud && (!rstExpCloud || Date.now() < rstExpCloud) && hashResetTokenV41(candResetTok) === rstHashCloud);
+                var validAsSess = !!(sessStillValid && hashTeacherSessionV41(candResetTok) === sessHashCloud);
+                if (validRst || validAsSess) {
+                  try {
+                    localStorage.removeItem(getDeviceLockKey());
+                    localStorage.removeItem(getCompletedSnapKey());
+                    if (examId) localStorage.removeItem("fayroz_exam_state_" + examId);
+                  } catch (eClrRst) {}
+                  var oldLockBar = document.getElementById("fzDeviceLockBanner");
+                  if (oldLockBar && oldLockBar.parentNode) oldLockBar.parentNode.removeChild(oldLockBar);
+                  showSoftWarningToast("🔓 تم فك التعلق بنجاح بإذن المعلم — يمكنك إدخال بياناتك والبدء الآن!", 4200);
                 }
-              }).catch(function () {});
-            }
+              }
+
+              // ب) التحقق المشفّر لجلسة المعلم (معاينة صامتة / تجربة كطالب / جهاز المعلم المعتمد)
+              if (candTok && sessStillValid && hashTeacherSessionV41(candTok) === sessHashCloud) {
+                teacherMaster.token = candTok;
+                if (simRequestedByUrl || isTeacherStudentSim) {
+                  isTeacherStudentSim = true;
+                  teacherMaster.active = true;
+                  teacherMaster.mode = "recorded";
+                  try {
+                    var keysToDel = [];
+                    for (var k = 0; k < localStorage.length; k++) {
+                      var kn = localStorage.key(k);
+                      if (kn && (kn.indexOf("fayroz_exam_state_") === 0 || kn.indexOf("fayroz_device_lock_v1_") === 0)) keysToDel.push(kn);
+                    }
+                    for (var j = 0; j < keysToDel.length; j++) localStorage.removeItem(keysToDel[j]);
+                    sessionStorage.setItem("fz_early_sim_session_v41", JSON.stringify({ ts: Date.now(), simTry: candTok, eid: examId, path: window.location.pathname }));
+                    localStorage.setItem("fayroz_teacher_master_mode_v1", "recorded");
+                  } catch (eSsV) {}
+                  try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = false; } catch (exP5) {}
+                  try { window.isTeacherPreview = false; } catch (exP6) {}
+                  mountTeacherStudentSimMode();
+                } else if (urlTeacherTryTok) {
+                  teacherMaster.active = true;
+                  teacherMaster.mode = "silent";
+                  try {
+                    sessionStorage.removeItem("fz_early_sim_session_v41");
+                    localStorage.setItem("fayroz_teacher_master_mode_v1", "silent");
+                  } catch (eSsS) {}
+                  try { if (typeof isTeacherPreview !== "undefined") isTeacherPreview = true; } catch (exP7) {}
+                  try { window.isTeacherPreview = true; } catch (exP8) {}
+                  mountTeacherStudentSimMode();
+                } else if (!teacherMaster.hasPortalLaunch) {
+                  teacherMaster.active = false;
+                  teacherMaster.trustedDevice = true;
+                  mountTrustedTeacherQuickFabOnly();
+                }
+              } else if (savedTok2 && !urlTeacherTryTok && !simTokenRaw) {
+                // تنظيف توكن قديم منتهي من الجهاز المعتمد
+                try { localStorage.removeItem("fayroz_trusted_teacher_v1"); } catch (eClrTr) {}
+              }
+            }).catch(function () {});
           } catch (eSec) {}
-        } else {
-          installSilentTeacherWriteInterceptor();
-        }
+        })();
 
         // أ) الإعدادات العامة من branding_v1
         fdb.collection(cols.settings).doc("branding_v1").get().then(function (doc) {

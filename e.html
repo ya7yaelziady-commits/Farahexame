@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=40"></script>
+  <script src="exam-config.js?v=41"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -146,18 +146,7 @@
         return (h >>> 0).toString(36).toUpperCase();
       }
 
-      function makeTeacherTokenLocal(pass) {
-        var clean = String(pass || "").trim();
-        if (!clean) return "";
-        return "ADM" + fnvHash36("FAYROZ_ADMIN_PREVIEW::" + clean);
-      }
-
-      function getDefaultTeacherToken() {
-        if (cfg.teacherTokenHash && String(cfg.teacherTokenHash).trim()) return String(cfg.teacherTokenHash).trim();
-        if (cfg.teacherPassword && String(cfg.teacherPassword).trim()) return makeTeacherTokenLocal(cfg.teacherPassword);
-        return "";
-      }
-
+      // V41: التحقق المشفّر (SHA-256) لجلسة المعلم فقط — لا يقبل أي توكن ثابت من exam-config.js!
       function verifyTeacherBypassAsync(dbInst, spObj) {
         var wantsBypass = !!(spObj.get("teacher_try") || spObj.get("student_sim") === "1" || spObj.get("fz_sim") === "1");
         if (!wantsBypass) return Promise.resolve(false);
@@ -170,16 +159,14 @@
             }
           } catch (e2) {}
         }
-        if (!candTok) return Promise.resolve(false);
-        var defTok = getDefaultTeacherToken();
-        if (defTok && candTok === defTok) return Promise.resolve(true);
-        if (!dbInst) return Promise.resolve(false);
+        if (!candTok || !dbInst || typeof window.FAYROZ_SHA256 !== "function") return Promise.resolve(false);
+        var candHash = window.FAYROZ_SHA256("FZ_SESS_V41::" + candTok);
         return dbInst.collection(cols.settings).doc("security_v1").get().then(function (sDoc) {
-          if (sDoc && sDoc.exists && sDoc.data() && sDoc.data().teacherPassword) {
-            var cloudPass = String(sDoc.data().teacherPassword).trim();
-            return !!(cloudPass && candTok === makeTeacherTokenLocal(cloudPass));
-          }
-          return false;
+          if (!sDoc || !sDoc.exists) return false;
+          var sd = sDoc.data() || {};
+          var sh = String(sd.sessionTokHash || "").trim();
+          var exp = Number(sd.sessionExpiresAtMs) || 0;
+          return !!(sh && (!exp || Date.now() < exp) && candHash === sh);
         }).catch(function () { return false; });
       }
 

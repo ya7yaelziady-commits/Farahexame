@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=40"></script>
-  <script src="fayroz-certs.js?v=40" defer></script>
+  <script src="exam-config.js?v=41"></script>
+  <script src="fayroz-certs.js?v=41" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4359,7 +4359,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v40 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v41 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -7859,6 +7859,50 @@
       document.title = `لوحة التحكم — ${b}`;
     }
 
+    let activeTeacherPasswordHash = "";
+    let activeTeacherSessionToken = "";
+    let cloudSessionTokHash = "";
+    let cloudSessionExpiresAtMs = 0;
+    const ADMIN_SESS_KEY_V41 = "fayroz_exam_admin_tok_v41";
+    const AUTO_SESS_KEY_V41 = "fayroz_auto_sess_v41";
+
+    function fzDashSha256(str) {
+      if (typeof window.FAYROZ_SHA256 === "function") return window.FAYROZ_SHA256(str);
+      let h = 2166136261;
+      const s = String(str || "");
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+
+    function generateSecureRandomToken(byteLen) {
+      const n = Math.max(8, Number(byteLen) || 24);
+      try {
+        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+          const arr = new Uint8Array(n);
+          window.crypto.getRandomValues(arr);
+          return Array.from(arr, b => (b < 16 ? "0" : "") + b.toString(16)).join("");
+        }
+      } catch (e) {}
+      let out = "";
+      for (let i = 0; i < n; i++) out += Math.floor(Math.random() * 256).toString(16).padStart(2, "0");
+      return out;
+    }
+
+    function hashTeacherPasswordV41(pass) {
+      const clean = String(pass || "").trim();
+      return clean ? fzDashSha256("FZ_PWD_V41::" + clean) : "";
+    }
+
+    function hashTeacherSessionV41(rawTok) {
+      const clean = String(rawTok || "").trim();
+      return clean ? fzDashSha256("FZ_SESS_V41::" + clean) : "";
+    }
+
+    function hashResetTokenV41(rawTok) {
+      const clean = String(rawTok || "").trim();
+      return clean ? fzDashSha256("FZ_RST_V41::" + clean) : "";
+    }
+
     function makeTeacherPreviewToken(pass) {
       const clean = String(pass || "").trim();
       if (!clean) return "";
@@ -7872,12 +7916,13 @@
     }
 
     function getActiveTeacherToken() {
-      return activeTeacherPassword ? makeTeacherPreviewToken(activeTeacherPassword) : activeTeacherTokenHash;
+      return activeTeacherSessionToken || "";
     }
 
     function verifyTeacherPasswordValue(inputVal) {
       const v = String(inputVal || "").trim();
       if (!v) return false;
+      if (activeTeacherPasswordHash) return hashTeacherPasswordV41(v) === activeTeacherPasswordHash;
       if (activeTeacherPassword) return v === activeTeacherPassword;
       return !!(activeTeacherTokenHash && makeTeacherPreviewToken(v) === activeTeacherTokenHash);
     }
@@ -8926,12 +8971,18 @@
       }).catch(() => {});
 
       db.collection(COLS.settings).doc("security_v1").onSnapshot((doc) => {
-        if (doc.exists && doc.data().teacherPassword && String(doc.data().teacherPassword).trim().length >= 4) {
-          activeTeacherPassword = String(doc.data().teacherPassword).trim();
-          if (localStorage.getItem(TRUSTED_TEACHER_KEY)) setTrustedTeacherOnThisDevice(true, true);
-          updateTrustedTeacherPill();
-          renderExamCards();
+        if (!doc.exists) return;
+        const sd = doc.data() || {};
+        if (sd.passwordHash && String(sd.passwordHash).trim().length >= 32) {
+          activeTeacherPasswordHash = String(sd.passwordHash).trim();
+          activeTeacherPassword = "";
+        } else if (sd.teacherPassword && String(sd.teacherPassword).trim().length >= 4) {
+          activeTeacherPassword = String(sd.teacherPassword).trim();
         }
+        if (sd.sessionTokHash) cloudSessionTokHash = String(sd.sessionTokHash).trim();
+        if (sd.sessionExpiresAtMs !== undefined) cloudSessionExpiresAtMs = Number(sd.sessionExpiresAtMs) || 0;
+        updateTrustedTeacherPill();
+        renderExamCards();
       }, () => {});
 
       window.syncBlockedDevicesBadgeAndModal = function () {
@@ -11825,15 +11876,26 @@
       navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("🏆 تم نسخ لوحة الشرف بالترتيب المشترك للواتساب!", "success"));
     });
 
-    document.getElementById("copyResetLinkBtn").addEventListener("click", () => {
+    document.getElementById("copyResetLinkBtn").addEventListener("click", async () => {
       closeAllDropdowns();
       const ex = getExamsForGrade(activeGradeId).find(e => e.examId === activeExamId);
       const href = resolveExamHref(ex);
       if (!href) { showToast("⚠️ اختر اختباراً أولاً لنسخ رابط فك التعلق.", "warn"); return; }
+      const rt = generateSecureRandomToken(8);
+      try {
+        await db.collection(COLS.settings).doc("security_v1").set({
+          resetTokHash: hashResetTokenV41(rt),
+          resetTokExpMs: Date.now() + 24 * 60 * 60 * 1000,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        showToast("⚠️ تعذر توليد توكن فك التعلق الآمن: " + err.message, "error");
+        return;
+      }
       const sep = href.includes("?") ? "&" : "?";
-      const resetUrl = `${href}${sep}reset=fayroz`;
+      const resetUrl = `${href}${sep}reset=fayroz&rt=${encodeURIComponent(rt)}`;
       navigator.clipboard.writeText(resetUrl)
-        .then(() => showToast("🔓 تم نسخ رابط فك التعلق! أرسله للطالب ليفتح له صفحة دخول جديدة دون مسح درجات زملائه.", "success", 4500))
+        .then(() => showToast("🔐 تم نسخ رابط فك التعلق المشفّر (صالح 24 ساعة فقط)! لا يمكن لأي طالب تخمينه.", "success", 4800))
         .catch(() => showToast("تعذر النسخ التلقائي", "error"));
     });
 
@@ -12564,15 +12626,30 @@
       errEl.style.display = "none";
       const btn = document.getElementById("saveNewPassBtn"); btn.disabled = true; btn.textContent = "⏳ جاري الحفظ...";
       try {
-        await db.collection(COLS.settings).doc("security_v1").set({ teacherPassword: newP, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-        activeTeacherPassword = newP;
-        if (localStorage.getItem(TRUSTED_TEACHER_KEY)) setTrustedTeacherOnThisDevice(true, true);
+        const newHash = hashTeacherPasswordV41(newP);
+        const newRawSess = generateSecureRandomToken(24);
+        const rememberOn = localStorage.getItem("fayroz_auto_login_enabled_v1") === "1";
+        const newExpMs = Date.now() + (rememberOn ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000));
+        await db.collection(COLS.settings).doc("security_v1").set({
+          passwordHash: newHash,
+          teacherPassword: firebase.firestore.FieldValue.delete(),
+          sessionTokHash: hashTeacherSessionV41(newRawSess),
+          sessionExpiresAtMs: newExpMs,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        activeTeacherPasswordHash = newHash;
+        activeTeacherPassword = "";
+        activeTeacherSessionToken = newRawSess;
+        cloudSessionTokHash = hashTeacherSessionV41(newRawSess);
+        cloudSessionExpiresAtMs = newExpMs;
         try {
-          if (localStorage.getItem("fayroz_auto_login_enabled_v1") === "1") {
-            localStorage.setItem("fayroz_auto_login_cred_v1", btoa(unescape(encodeURIComponent(newP))));
-          }
+          sessionStorage.setItem(ADMIN_SESS_KEY_V41, newRawSess);
+          sessionStorage.removeItem("fayroz_exam_admin_v7");
+          localStorage.removeItem("fayroz_auto_login_cred_v1");
+          if (rememberOn) localStorage.setItem(AUTO_SESS_KEY_V41, newRawSess);
         } catch (e) {}
-        showToast("🔑 تم تغيير كلمة المرور بنجاح!", "success");
+        if (localStorage.getItem(TRUSTED_TEACHER_KEY)) setTrustedTeacherOnThisDevice(true, true);
+        showToast("🔐 تم تغيير وتشفير كلمة المرور (SHA-256) وتجديد جلسة الأمان بنجاح!", "success");
         passModal.classList.add("hidden");
       } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
       finally { btn.disabled = false; btn.textContent = "💾 حفظ كلمة المرور الجديدة"; }
@@ -14087,7 +14164,10 @@
     function decodeLoginCred(s) { try { return decodeURIComponent(escape(atob(String(s || "")))); } catch (e) { return ""; } }
 
     function unlockDashboard() {
-      sessionStorage.setItem("fayroz_exam_admin_v7", "1");
+      if (activeTeacherSessionToken) {
+        try { sessionStorage.setItem(ADMIN_SESS_KEY_V41, activeTeacherSessionToken); } catch (e) {}
+      }
+      try { sessionStorage.removeItem("fayroz_exam_admin_v7"); } catch (e) {}
       sessionStorage.removeItem(IDLE_LOCK_ONCE_KEY);
       setTrustedTeacherOnThisDevice(true, true);
       document.getElementById("loginView").classList.add("hidden");
@@ -14099,28 +14179,104 @@
       closeAllDropdowns();
       const ok = await showConfirm({
         title: "تسجيل الخروج",
-        message: "هل تريد تسجيل الخروج وإيقاف الفتح التلقائي على هذا الجهاز الآن؟",
-        confirmText: "🚪 خروج",
+        message: "هل تريد تسجيل الخروج وإيقاف الجلسة وروابط المعاينة القديمة على هذا الجهاز الآن؟",
+        confirmText: "🚪 خروج آمن",
         danger: true
       });
       if (!ok) return;
-      sessionStorage.removeItem("fayroz_exam_admin_v7");
       try {
+        if (db) {
+          await db.collection(COLS.settings).doc("security_v1").set({
+            sessionTokHash: "",
+            sessionExpiresAtMs: 0,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+      } catch (e) {}
+      activeTeacherSessionToken = "";
+      try {
+        sessionStorage.removeItem(ADMIN_SESS_KEY_V41);
+        sessionStorage.removeItem("fayroz_exam_admin_v7");
         localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "0");
+        localStorage.removeItem(AUTO_SESS_KEY_V41);
         localStorage.removeItem(AUTO_LOGIN_CRED_KEY);
+        localStorage.removeItem(TRUSTED_TEACHER_KEY);
       } catch (e) {}
       window.location.reload();
     });
 
     async function fetchCloudPasswordBeforeLogin() {
       try {
-        if (!db && !initFirebase()) return activeTeacherPassword;
+        if (!db && !initFirebase()) return null;
         const doc = await db.collection(COLS.settings).doc("security_v1").get();
-        if (doc.exists && doc.data().teacherPassword && String(doc.data().teacherPassword).trim().length >= 4) {
-          activeTeacherPassword = String(doc.data().teacherPassword).trim();
+        if (doc.exists) {
+          const sd = doc.data() || {};
+          if (sd.passwordHash && String(sd.passwordHash).trim().length >= 32) {
+            activeTeacherPasswordHash = String(sd.passwordHash).trim();
+            activeTeacherPassword = "";
+          } else if (sd.teacherPassword && String(sd.teacherPassword).trim().length >= 4) {
+            activeTeacherPassword = String(sd.teacherPassword).trim();
+          }
+          cloudSessionTokHash = String(sd.sessionTokHash || "").trim();
+          cloudSessionExpiresAtMs = Number(sd.sessionExpiresAtMs) || 0;
+          return sd;
         }
       } catch (e) {}
-      return activeTeacherPassword;
+      return null;
+    }
+
+    async function mintAndPersistTeacherSession(verifiedPlainPass, rememberMe) {
+      const rawSess = generateSecureRandomToken(24);
+      const sessHash = hashTeacherSessionV41(rawSess);
+      const expMs = Date.now() + (rememberMe ? (7 * 24 * 3600 * 1000) : (12 * 3600 * 1000));
+      const patch = {
+        sessionTokHash: sessHash,
+        sessionExpiresAtMs: expMs,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (verifiedPlainPass) {
+        const pwdHash = hashTeacherPasswordV41(verifiedPlainPass);
+        patch.passwordHash = pwdHash;
+        patch.teacherPassword = firebase.firestore.FieldValue.delete();
+        activeTeacherPasswordHash = pwdHash;
+        activeTeacherPassword = "";
+      }
+      if (db) {
+        await db.collection(COLS.settings).doc("security_v1").set(patch, { merge: true });
+      }
+      activeTeacherSessionToken = rawSess;
+      cloudSessionTokHash = sessHash;
+      cloudSessionExpiresAtMs = expMs;
+      try {
+        sessionStorage.setItem(ADMIN_SESS_KEY_V41, rawSess);
+        sessionStorage.removeItem("fayroz_exam_admin_v7");
+        localStorage.removeItem(AUTO_LOGIN_CRED_KEY); // مسح الباسورد القديم نهائياً من المتصفح
+        if (rememberMe) {
+          localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "1");
+          localStorage.setItem(AUTO_SESS_KEY_V41, rawSess);
+        } else {
+          localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "0");
+          localStorage.removeItem(AUTO_SESS_KEY_V41);
+        }
+      } catch (e) {}
+    }
+
+    async function verifyStoredSessionTokenAndUnlock(candTok) {
+      if (!candTok || candTok.length < 16) return false;
+      try {
+        await fetchCloudPasswordBeforeLogin();
+        const valid = !!(cloudSessionTokHash && (!cloudSessionExpiresAtMs || Date.now() < cloudSessionExpiresAtMs) && hashTeacherSessionV41(candTok) === cloudSessionTokHash);
+        if (valid) {
+          activeTeacherSessionToken = candTok;
+          unlockDashboard();
+          return true;
+        }
+      } catch (e) {}
+      try {
+        sessionStorage.removeItem(ADMIN_SESS_KEY_V41);
+        if (localStorage.getItem(AUTO_SESS_KEY_V41) === candTok) localStorage.removeItem(AUTO_SESS_KEY_V41);
+      } catch (e) {}
+      return false;
     }
 
     let loginInProgress = false;
@@ -14136,27 +14292,21 @@
         return;
       }
       loginInProgress = true;
-      btn.disabled = true; btn.textContent = isAutoAttempt ? "⏳ جاري الفتح التلقائي..." : "⏳ جاري التحقق...";
+      btn.disabled = true; btn.textContent = isAutoAttempt ? "⏳ جاري الفتح الآمن..." : "⏳ جاري التحقق المشفّر...";
       try {
         await fetchCloudPasswordBeforeLogin();
         if (verifyTeacherPasswordValue(val)) {
           if (errEl) errEl.style.display = "none";
-          try {
-            if (remChk && remChk.checked) {
-              localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "1");
-              localStorage.setItem(AUTO_LOGIN_CRED_KEY, encodeLoginCred(val));
-            } else {
-              localStorage.setItem(AUTO_LOGIN_FLAG_KEY, "0");
-              localStorage.removeItem(AUTO_LOGIN_CRED_KEY);
-            }
-          } catch (e) {}
+          await mintAndPersistTeacherSession(val, !!(remChk && remChk.checked));
           unlockDashboard();
         } else {
           if (isAutoAttempt) {
-            try { localStorage.removeItem(AUTO_LOGIN_CRED_KEY); } catch (e) {}
+            try { localStorage.removeItem(AUTO_LOGIN_CRED_KEY); localStorage.removeItem(AUTO_SESS_KEY_V41); } catch (e) {}
           }
           if (errEl) { errEl.textContent = "كلمة المرور غير صحيحة!"; errEl.style.display = "block"; }
         }
+      } catch (err) {
+        if (errEl) { errEl.textContent = "⚠️ تعذر التحقق من الاتصال بقاعدة البيانات."; errEl.style.display = "block"; }
       } finally {
         loginInProgress = false;
         btn.disabled = false;
@@ -14164,7 +14314,7 @@
       }
     }
 
-    // زر العين لإظهار / إخفاء كلمة المرور + الدخول التلقائي وحفظ المتصفح
+    // زر العين لإظهار / إخفاء كلمة المرور + الدخول التلقائي المشفّر بالجلسة (بدون حفظ الباسورد في المتصفح)
     (function wireTeacherLoginUI() {
       const form = document.getElementById("teacherLoginForm");
       const passInp = document.getElementById("passInput");
@@ -14192,11 +14342,36 @@
       }
       let autoAttempted = false;
       let userTypedPass = false;
-      function tryAutoLoginNow(fromBrowserAutofill) {
+      async function tryAutoLoginNow(fromBrowserAutofill) {
         if (autoAttempted) return;
         if (userTypedPass && !fromBrowserAutofill) return;
         if (!document.getElementById("dashboardView").classList.contains("hidden")) { autoAttempted = true; return; }
         if (sessionStorage.getItem(IDLE_LOCK_ONCE_KEY) === "1") return;
+
+        // 1) تحقق مشفّر من جلسة التبويب الحالي (يمنع خدعة sessionStorage.setItem('fayroz_exam_admin_v7','1'))
+        try {
+          const curSessTok = sessionStorage.getItem(ADMIN_SESS_KEY_V41) || "";
+          if (curSessTok) {
+            autoAttempted = true;
+            const okSess = await verifyStoredSessionTokenAndUnlock(curSessTok);
+            if (okSess) return;
+            autoAttempted = false;
+          }
+        } catch (e) {}
+
+        // 2) تحقق مشفّر من جلسة "تذكرني" المحفوظة على هذا الجهاز (بدون تخزين كلمة المرور)
+        try {
+          const autoOn = localStorage.getItem(AUTO_LOGIN_FLAG_KEY) === "1";
+          const savedSessTok = localStorage.getItem(AUTO_SESS_KEY_V41) || "";
+          if (autoOn && savedSessTok) {
+            autoAttempted = true;
+            const okAuto = await verifyStoredSessionTokenAndUnlock(savedSessTok);
+            if (okAuto) return;
+            autoAttempted = false;
+          }
+        } catch (e) {}
+
+        // 3) تعبئة المتصفح التلقائية أو الترحيل لمرة واحدة من النسخة السابقة (يمسح الكاش القديم فوراً)
         const curVal = (passInp && passInp.value || "").trim();
         if (fromBrowserAutofill && curVal.length >= 4 && remChk && remChk.checked) {
           autoAttempted = true;
@@ -14204,10 +14379,10 @@
           return;
         }
         try {
-          const autoOn = localStorage.getItem(AUTO_LOGIN_FLAG_KEY) === "1";
-          const saved = decodeLoginCred(localStorage.getItem(AUTO_LOGIN_CRED_KEY) || "");
-          if (autoOn && saved.length >= 4 && passInp && !userTypedPass) {
-            passInp.value = saved;
+          const autoOnLegacy = localStorage.getItem(AUTO_LOGIN_FLAG_KEY) === "1";
+          const savedLegacy = decodeLoginCred(localStorage.getItem(AUTO_LOGIN_CRED_KEY) || "");
+          if (autoOnLegacy && savedLegacy.length >= 4 && passInp && !userTypedPass) {
+            passInp.value = savedLegacy;
             autoAttempted = true;
             performTeacherLogin(true);
           }
@@ -14223,13 +14398,7 @@
           }
         });
       }
-      if (sessionStorage.getItem("fayroz_exam_admin_v7") === "1") {
-        unlockDashboard();
-      } else {
-        setTimeout(tryAutoLoginNow, 150);
-        setTimeout(tryAutoLoginNow, 650);
-        setTimeout(tryAutoLoginNow, 1300);
-      }
+      setTimeout(() => tryAutoLoginNow(false), 120);
     })();
 
     // =========================================================================
@@ -18190,6 +18359,7 @@
       if (!autoLockEnabled) return;
       if (document.getElementById("dashboardView").classList.contains("hidden")) return;
       if (Date.now() - lastAdminActivityTs > 30 * 60 * 1000) {
+        sessionStorage.removeItem(ADMIN_SESS_KEY_V41);
         sessionStorage.removeItem("fayroz_exam_admin_v7");
         sessionStorage.setItem(IDLE_LOCK_ONCE_KEY, "1");
         window.location.reload();
@@ -22867,7 +23037,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v40";
+    const DASH_VERSION = "v41";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
