@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=43"></script>
-  <script src="fayroz-certs.js?v=43" defer></script>
+  <script src="exam-config.js?v=44"></script>
+  <script src="fayroz-certs.js?v=44" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4359,7 +4359,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v43 • محصّن ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v44 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -8326,9 +8326,12 @@
 
     // ================= V29: مطابقة ذكية لأسئلة صح/خطأ والاختيارات وإعادة بناء تحليل الدروس =================
     function cleanAnswerDecorations(str) {
+      const chemSubMap = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-" };
       return normalizeArabic(String(str || "")
+        .replace(/<\/?(?:sub|sup|b|strong|i|em|u|span|mark|small)[^>]*>/gi, "")
         .replace(/<[^>]+>/g, " ")
         .replace(/&nbsp;|&amp;|&lt;|&gt;|&quot;|&#39;/gi, " ")
+        .replace(/[₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, (ch) => chemSubMap[ch] || ch)
         .replace(/[✔️✓✔✅❌✘✖×✗☑️🔘⭕🔴🟢🟡🔵⬜⬛•·▪▫►◄]/g, " ")
         .replace(/[()\[\]{}«»"':؛،,.!؟\-–—]/g, " "));
     }
@@ -8369,6 +8372,9 @@
         const candNoPref = cleanAnswerDecorations(stripOptionPrefixDash(cand));
         if (stuClean && candClean && stuClean === candClean) return true;
         if (stuNoPref && candNoPref && stuNoPref === candNoPref) return true;
+        const stuCompact = (stuNoPref || stuClean).replace(/\s+/g, "");
+        const candCompact = (candNoPref || candClean).replace(/\s+/g, "");
+        if (stuCompact && candCompact && stuCompact.length >= 2 && stuCompact === candCompact) return true;
         if (candNoPref && candNoPref.length >= 2 && stuClean && stuClean.length > candNoPref.length && stuClean.endsWith(candNoPref)) {
           const headPart = stuClean.slice(0, stuClean.length - candNoPref.length).trim();
           if (/^(?:[ابجده]|[a-d]|[1-4]|جـ)$/.test(headPart)) return true;
@@ -10593,7 +10599,8 @@
       if (!db || !r) return;
       const total = Number(r.total) || 30;
       const builtFin = (!Array.isArray(r.reviewItems) || !r.reviewItems.length) ? buildNormalizedPaperItems(r) : null;
-      const hasBuiltFull = !!(builtFin && (builtFin.mode === "full" || builtFin.mode === "reconstructed") && !builtFin.partialMistakesOnly && builtFin.items && builtFin.items.length);
+      const hasBuiltAny = !!(builtFin && (builtFin.mode === "full" || builtFin.mode === "reconstructed") && builtFin.items && builtFin.items.length);
+      const hasBuiltFull = !!(hasBuiltAny && !builtFin.partialMistakesOnly);
       let computedScore = (typeof r.partialScore === "number") ? r.partialScore : (Number(r.score) || 0);
       let computedTotal = total;
       if (hasBuiltFull) {
@@ -10640,7 +10647,7 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
       try {
-        if (hasBuiltFull) {
+        if (hasBuiltAny) {
           finPatch.reviewItems = builtFin.items.map((it, qi) => ({
             id: it.id,
             qNum: Number(it.qNum) || (qi + 1),
@@ -12912,12 +12919,15 @@
       const keyLessonMap = {};
       const keyById = {};
       const keyOrderMap = {};
+      const keyByNormText = {};
       effKey.forEach((q, qi) => {
         if (q && q.id !== undefined) {
           const sid = String(q.id);
           keyLessonMap[sid] = q.lessonName || "";
           keyById[sid] = q;
           keyOrderMap[sid] = qi + 1;
+          const nt = cleanAnswerDecorations(q.text || "");
+          if (nt && nt.length >= 8 && !keyByNormText[nt]) keyByNormText[nt] = q;
         }
       });
       const effRow = getEffectiveRowResult(r);
@@ -12951,7 +12961,7 @@
         const mapped = r.reviewItems.map((it, idx) => {
           const sid = String(it.id);
           const es = essayMap[sid];
-          const kq = keyById[sid] || null;
+          const kq = keyById[sid] || (it.text ? (keyByNormText[cleanAnswerDecorations(it.text)] || null) : null);
           const maxS = Number(it.maxScore || (es && es.maxScore) || (kq && kq.maxScore)) || 1;
           const isExcluded = it.excluded === true;
           const isHiddenFromCard = it.hiddenFromCard === true;
@@ -12972,7 +12982,7 @@
             if (!isExcluded) {
               if (earnedScore >= maxS) { status = "ok"; scoreTag = `✅ مقالي (${earnedScore}/${maxS})`; }
               else if (earnedScore > 0) { status = "partial"; scoreTag = `🟡 مقالي (${earnedScore}/${maxS})`; }
-              else if (isTO) { status = "timeout"; scoreTag = `❌ خطأ • ⏱️ انتهى الوقت (0/${maxS})`; }
+              else if (isTO) { status = "timeout"; scoreTag = `⏱️ انتهى الوقت (0/${maxS})`; }
               else { status = "bad"; scoreTag = `❌ مقالي (0/${maxS})`; }
             }
           }
@@ -12997,8 +13007,9 @@
 
         const mappedOkCnt = mapped.filter(m => !m.excluded && m.status === "ok").length;
         const mappedBadAllCnt = mapped.filter(m => !m.excluded && m.status !== "ok").length;
-        if (effRow.hasResult && effRow.score > 0 && mappedOkCnt === 0 && mappedBadAllCnt > expectedWrongBudgetGlobal + 1) {
-          // سجل قديم تالف: نسقط لإعادة البناء من liveMap / wrongQuestionIds / key_only
+        const revMissingAllMistakes = !!(effRow.hasResult && expectedWrongBudgetGlobal >= 1 && mappedBadAllCnt === 0 && liveMap);
+        if (revMissingAllMistakes || (effRow.hasResult && effRow.score > 0 && mappedOkCnt === 0 && mappedBadAllCnt > expectedWrongBudgetGlobal + 1)) {
+          // سجل قديم تالف أو ناقص الأخطاء: نسقط لإعادة البناء من liveMap / wrongQuestionIds / key_only
         } else {
           if (timedOutIdSet.size > 0) {
             const presentIds = new Set(mapped.map(m => String(m.id)));
@@ -13024,7 +13035,7 @@
                 manualOverride: false,
                 isTimedOut: true,
                 status: "timeout",
-                scoreTag: "❌ خطأ • ⏱️ انتهى الوقت"
+                scoreTag: "⏱️ انتهى الوقت"
               });
               presentIds.add(sid);
               curMistakes++;
@@ -13069,7 +13080,7 @@
                     manualOverride: false,
                     isTimedOut: true,
                     status: "timeout",
-                    scoreTag: "❌ خطأ • ⏱️ انتهى الوقت"
+                    scoreTag: "⏱️ انتهى الوقت"
                   });
                 }
               });
@@ -13083,10 +13094,38 @@
         }
       }
 
-      const targetKeyPool = getStudentExpectedKeyQuestions().length ? getStudentExpectedKeyQuestions() : effKey;
+      const expectedKeyPool = getStudentExpectedKeyQuestions();
+      const targetKeyPool = expectedKeyPool.length ? expectedKeyPool : effKey;
 
-      if (targetKeyPool.length > 0 && liveMap) {
-        const liveItems = targetKeyPool.map((q, qi) => {
+      if (effKey.length > 0 && liveMap) {
+        let livePool = [];
+        if (shownIds.length > 0) {
+          livePool = shownIds.map(sid => keyById[sid]).filter(Boolean);
+        }
+        if (!livePool.length && expectedKeyPool.length > 0) {
+          livePool = expectedKeyPool;
+        }
+        if (!livePool.length) {
+          // V44: لو الامتحان بنك أسئلة عشوائي ولم تُحفظ shownQuestionIds، نبني الورقة مباشرةً من الأسئلة التي حلّها الطالب في liveMap (+ timedOutIdSet) بدون افتراض أسئلة وهمية من باقي البنك!
+          const seenLp = new Set();
+          const pickedIds = Object.keys(liveMap).concat(Array.from(timedOutIdSet));
+          pickedIds.forEach((sid) => {
+            if (!seenLp.has(sid) && keyById[sid]) {
+              seenLp.add(sid);
+              livePool.push(keyById[sid]);
+            }
+          });
+          livePool.sort((a, b) => (keyOrderMap[String(a.id)] || 9999) - (keyOrderMap[String(b.id)] || 9999));
+        }
+        if (!livePool.length) livePool = targetKeyPool;
+
+        const matchedInLiveCount = livePool.filter((q) => {
+          const v = liveMap[String(q.id)];
+          return v !== undefined && v !== null && v !== "";
+        }).length;
+
+        if (livePool.length > 0 && matchedInLiveCount > 0) {
+        const liveItems = livePool.map((q, qi) => {
           const sid = String(q.id);
           const maxS = Number(q.maxScore) || 1;
           const rawPicked = liveMap[sid];
@@ -13096,7 +13135,7 @@
             const got = es ? (typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0)) : 0;
             const isTO = !stuTxt.trim();
             const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
-            const scoreTag = status === "ok" ? `✅ مقالي (${got}/${maxS})` : (status === "partial" ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `❌ خطأ • ⏱️ انتهى الوقت (0/${maxS})` : `❌ مقالي (0/${maxS})`));
+            const scoreTag = status === "ok" ? `✅ مقالي (${got}/${maxS})` : (status === "partial" ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `⏱️ انتهى الوقت (0/${maxS})` : `❌ مقالي (0/${maxS})`));
             return {
               id: q.id, qNum: qi + 1, type: "essay", lessonName: q.lessonName || "", text: q.text || (es && es.text) || "",
               userAnswer: isTO ? "⏱️ انتهى الوقت بدون اختيار" : stuTxt,
@@ -13112,7 +13151,7 @@
               userAnswer: "⏱️ انتهى الوقت بدون اختيار",
               correctAnswer: q.correctAnswer || "",
               maxScore: maxS, earnedScore: 0, excluded: false, hiddenFromCard: false, manualOverride: false,
-              isTimedOut: true, status: "timeout", scoreTag: "❌ خطأ • ⏱️ انتهى الوقت"
+              isTimedOut: true, status: "timeout", scoreTag: "⏱️ انتهى الوقت"
             };
           }
           let pickedText = "";
@@ -13146,12 +13185,19 @@
         });
         const liveEarned = liveItems.reduce((s, it) => s + (Number(it.earnedScore) || 0), 0);
         const liveMistakesCnt = liveItems.filter(it => it.status !== "ok").length;
-        const liveConsistent = !effRow.hasResult || effRow.score === 0 || (
-          (liveEarned >= effRow.score * 0.65 || Math.abs(liveEarned - effRow.score) <= 2) &&
-          liveMistakesCnt <= expectedWrongBudgetGlobal + 3
+        const liveIsPartialSet = !!(effRow.hasResult && effRow.total > 0 && liveItems.length < effRow.total);
+        const liveMatchesClosely = !effRow.hasResult || effRow.score === 0 || (
+          (liveEarned >= effRow.score * 0.55 || Math.abs(liveEarned - effRow.score) <= 3) &&
+          liveMistakesCnt <= expectedWrongBudgetGlobal + 5
         );
-        if (liveConsistent) {
-          return { mode: "reconstructed", items: liveItems };
+        if (liveMatchesClosely) {
+          return { mode: "reconstructed", items: liveItems, partialMistakesOnly: liveIsPartialSet };
+        }
+        // حتى لو كان هناك فرق بسيط بسبب تثبيت قديم، نعرض الأخطاء المرصودة للطالب بدلاً من إخفائها تماماً!
+        const liveWrongOnly = liveItems.filter(it => it.status !== "ok");
+        if (liveWrongOnly.length > 0 && liveWrongOnly.length <= expectedWrongBudgetGlobal + 5) {
+          return { mode: "full", items: liveWrongOnly, partialMistakesOnly: true };
+        }
         }
       }
 
@@ -13197,13 +13243,14 @@
             scoreTag: isWrong ? (isTO ? "⏱️ انتهى الوقت" : "❌ إجابة خاطئة") : "✅ إجابة صحيحة"
           };
         });
-        // V43 صمّام تناسق صارم: يمنع عرض 29 إجابة صحيحة وخطأ واحد لطالب درجته الفعلية 10/30 (جزئي)!
+        // V44: لو الامتحان بنك أسئلة كبير (بدون shownQuestionIds) نُرجع الأخطاء الفعلية مباشرة بدون تلفيق أسئلة صحيحة من باقي البنك
         const reconWrongCnt = reconItems.filter(it => it.status !== "ok").length;
-        const reconConsistent = !effRow.hasResult || isPerfectScore || (
+        const isOversizedBankPool = (effRow.hasResult && effRow.total > 0 && targetKeyPool.length > effRow.total + 3 && shownIds.length === 0);
+        const reconConsistent = !isOversizedBankPool && (!effRow.hasResult || isPerfectScore || (
           expectedWrongBudgetGlobal <= 2
             ? true
             : (reconWrongCnt >= Math.max(1, expectedWrongBudgetGlobal - 2) && reconWrongCnt <= expectedWrongBudgetGlobal + 3)
-        );
+        ));
         if (reconConsistent) {
           return { mode: "reconstructed", items: reconItems };
         }
@@ -13233,7 +13280,7 @@
             manualOverride: false,
             isTimedOut: true,
             status: "timeout",
-            scoreTag: "❌ خطأ • ⏱️ انتهى الوقت"
+            scoreTag: "⏱️ انتهى الوقت"
           }))
         };
       }
@@ -13291,7 +13338,7 @@
               correctAnswer: es.modelAnswer || "",
               maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
               isTimedOut: isTO, status,
-              scoreTag: isTO ? `❌ خطأ • ⏱️ انتهى الوقت (0/${maxS})` : `✍️ مقالي (${got}/${maxS})`
+              scoreTag: isTO ? `⏱️ انتهى الوقت (0/${maxS})` : `✍️ مقالي (${got}/${maxS})`
             };
           })
         };
@@ -23162,7 +23209,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v43";
+    const DASH_VERSION = "v44";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

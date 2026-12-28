@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v43",
+  runtimeVersion: "v44",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v43";
+  var FZ_RUNTIME_VERSION = "v44";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -620,6 +620,9 @@ window.FAYROZ_EXAM_CONFIG = {
       kickedByTeacher: false,
       kickUnsubscribe: null,
       encouragementMilestonesHit: {},
+      encouragedQKeys: {},
+      encouragedStepCount: 0,
+      lastEncouragedTs: 0,
       examStartedEncouraged: false,
       resultEncouraged: false,
       liveAnswersSyncTimer: null,
@@ -2338,7 +2341,6 @@ window.FAYROZ_EXAM_CONFIG = {
       }
       try { if (typeof saveLocalState === "function") saveLocalState(); } catch (eS) {}
       syncLiveAnswersSnapshotToCloud(false);
-      checkAndShowProgressEncouragement();
     }
 
     // =========================================================================
@@ -2383,33 +2385,50 @@ window.FAYROZ_EXAM_CONFIG = {
 
     function checkAndShowProgressEncouragement() {
       if (!isExamActiveNow()) return;
-      var totalQ = getTotalQuestionsCountNow();
-      if (totalQ < 4) return;
-      var curInfo = getCurrentQuestionObjectAndIdx();
-      var curPos = (curInfo && curInfo.idx >= 0) ? (curInfo.idx + 1) : detectCurrentQuestionNum();
-      var pickedCnt = Object.keys(runtimeState.livePickedAnswers || {}).length;
-      var progressCount = Math.max(pickedCnt, curPos > 1 ? (curPos - 1) : 0);
-      if (progressCount <= 0) return;
-      var pct = Math.min(99, Math.round((progressCount / totalQ) * 100));
-      var rem = Math.max(0, totalQ - progressCount);
+      // V44: عبارات تشجيعية متجددة بدون أي عدّاد أسئلة متبقية — تعتمد فقط على التقدم الفعلي على الشاشة
+      var domQText = readCleanDomQuestionTextCfg();
+      var dispNum = detectCurrentQuestionNum();
+      var qKey = (dispNum > 0 ? ("N" + dispNum + "::") : "") + (domQText ? domQText.slice(0, 48) : "");
+      if (!qKey) return;
 
-      var milestones = [
-        { p: 90, tone: "violet", msg: "🎯 اللمسة الأخيرة (" + pct + "%)! باقي " + (rem === 1 ? "سؤال واحد فقط" : (rem + " أسئلة فقط")) + " — راجع واختمها بقوة!" },
-        { p: 75, tone: "gold",   msg: "🏆 عاش يا بطل! عدّيت " + pct + "% — باقي " + rem + " سؤال وهتخلص الامتحان!" },
-        { p: 50, tone: "green",  msg: "🌟 نص الطريق عدّى (" + pct + "%)! أداء ممتاز يا بطل، باقي " + rem + " سؤال بس!" },
-        { p: 25, tone: "",       msg: "⚡ ربع الامتحان خلص (" + pct + "%)! باقي " + rem + " سؤال — ركّز في كل كلمة!" },
-        { p: 10, tone: "",       msg: "🔥 بداية قوية يا بطل (" + pct + "%)! باقي " + rem + " سؤال — كمّل بنفس التركيز!" }
-      ];
-      for (var i = 0; i < milestones.length; i++) {
-        var ms = milestones[i];
-        if (pct >= ms.p) {
-          if (!runtimeState.encouragementMilestonesHit[ms.p]) {
-            for (var j = i; j < milestones.length; j++) runtimeState.encouragementMilestonesHit[milestones[j].p] = true;
-            showEncouragementBanner(ms.msg, ms.tone, 2000);
-          }
-          break;
-        }
+      // أول سؤال يظهر على الشاشة يحتفظ برسالة "بسم الله توكلنا على الله" فقط ولا يقفز لعبارة متأخرة
+      if (!runtimeState.encouragedQKeys.__firstInitialized) {
+        runtimeState.encouragedQKeys.__firstInitialized = true;
+        runtimeState.encouragedQKeys[qKey] = true;
+        return;
       }
+      if (runtimeState.encouragedQKeys[qKey]) return;
+      runtimeState.encouragedQKeys[qKey] = true;
+      runtimeState.encouragedStepCount = (runtimeState.encouragedStepCount || 0) + 1;
+
+      var nowTs = Date.now();
+      if (runtimeState.lastEncouragedTs && (nowTs - runtimeState.lastEncouragedTs) < 2200) return;
+      runtimeState.lastEncouragedTs = nowTs;
+
+      var phrases = [
+        { tone: "green",  msg: "🔥 بداية جميلة يا بطل! اقرأ السؤال بهدوء وتركيز" },
+        { tone: "",       msg: "💪 عاش يا نجم! خطواتك واثقة وممتازة" },
+        { tone: "gold",   msg: "✨ ممتاز! تركيزك عالي، استمر بنفس الحماس" },
+        { tone: "violet", msg: "🌟 برافو عليك! تقدمك رائع ومُشرّف" },
+        { tone: "green",  msg: "⚡ شغل عالي يا بطل! خليك مركز في كل تفصيلة" },
+        { tone: "",       msg: "🧠 تفكير منظم ورائع — كمّل بنفس القوة!" },
+        { tone: "gold",   msg: "👏 أحسنت يا بطل! إجاباتك ماشية بثبات" },
+        { tone: "violet", msg: "🚀 ما شاء الله عليك! مكمل بثقة وهدوء" },
+        { tone: "green",  msg: "💎 تركيز الأبطال! كل سؤال فرصة لدرجة جديدة" },
+        { tone: "",       msg: "🔥 يا سلام عليك! استمر بنفس المستوى الجميل" },
+        { tone: "gold",   msg: "🌟 خطوة ورا خطوة نحو الدرجة النهائية!" },
+        { tone: "violet", msg: "💪 ثقتك في نفسك سر تفوقك — كمّل يا بطل!" },
+        { tone: "green",  msg: "🎯 عينك على التفاصيل.. أداء ممتاز جداً!" },
+        { tone: "",       msg: "🏆 بطل الفيروز! مكمل بتركيز وثبات" },
+        { tone: "gold",   msg: "✨ ممتاز يا مبدع! خطوة جميلة للأمام" },
+        { tone: "violet", msg: "⚡ نشاط وتركيز رائع — الله ينوّر عليك!" },
+        { tone: "green",  msg: "🌈 استمر يا بطل! شغلك ممتاز النهارده" },
+        { tone: "",       msg: "👏 عاش يا عبقري! تفكيرك هادي ومرتّب" },
+        { tone: "gold",   msg: "🔥 همّة عالية! خليك هادي واختار بدقة" },
+        { tone: "violet", msg: "🌟 أداء الأبطال! واصل بنفس التركيز القوي" }
+      ];
+      var pick = phrases[(runtimeState.encouragedStepCount - 1) % phrases.length];
+      showEncouragementBanner(pick.msg, pick.tone, 1850);
     }
 
     function showResultCompletionEncouragement() {
@@ -2437,6 +2456,58 @@ window.FAYROZ_EXAM_CONFIG = {
     // =========================================================================
     // V39: مزامنة الإجابات الحية والأسئلة المنتهي وقتها للسحابة + تصحيح answeredCount
     // =========================================================================
+    function normChemAnswerCfg(str) {
+      var subMap = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9","⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-" };
+      var s = String(str || "")
+        .replace(/<\/?(?:sub|sup|b|strong|i|em|u|span|mark|small)[^>]*>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;|&amp;|&lt;|&gt;|&quot;|&#39;/gi, " ")
+        .replace(/[₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, function (ch) { return subMap[ch] || ch; })
+        .replace(/[✔️✓✔✅❌✘✖×✗☑️🔘⭕🔴🟢🟡🔵⬜⬛•·▪▫►◄]/g, " ")
+        .replace(/[()\[\]{}«»"':؛،,.!؟\-–—]/g, " ");
+      return normAr(stripOptionPrefixCfg(s));
+    }
+
+    function answersMatchChemCfg(chosenTxt, corrTxt) {
+      var a = normChemAnswerCfg(chosenTxt);
+      var b = normChemAnswerCfg(corrTxt);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      var aNoSp = a.replace(/\s+/g, "");
+      var bNoSp = b.replace(/\s+/g, "");
+      if (aNoSp && bNoSp && aNoSp === bNoSp) return true;
+      return false;
+    }
+
+    function mergeNativeStateAnswersIntoLiveMapCfg() {
+      try {
+        if (typeof state === "undefined" || !state || !state.answers || typeof state.answers !== "object") return;
+        var arrays = getAllQuestionArraysOnPage();
+        var primaryArr = arrays.length ? arrays[0].arr : [];
+        var qMap = {};
+        primaryArr.forEach(function (q, qi) { if (q && q.id !== undefined) qMap[String(q.id)] = { q: q, qi: qi }; });
+        var lp = runtimeState.livePickedAnswers || {};
+        Object.keys(state.answers).forEach(function (rawK) {
+          var v = state.answers[rawK];
+          if (v === undefined || v === null || v === "") return;
+          var sid = String(rawK);
+          if (lp[sid]) return;
+          var entry = qMap[sid];
+          var q = entry ? entry.q : null;
+          var qi = entry ? entry.qi : -1;
+          if (q && q.type === "essay") {
+            lp[sid] = { isEssay: true, essayText: String(v).trim(), qId: q.id, qIdx: qi, ts: Date.now() };
+          } else if (typeof v === "number" && v >= 0) {
+            var opts = (q && (q.options || q.opts || q.choices)) || [];
+            lp[sid] = { isEssay: false, optIndex: v, optText: opts[v] !== undefined ? String(opts[v]) : "", qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
+          } else if (typeof v === "string" && v.trim()) {
+            lp[sid] = { isEssay: false, optIndex: -1, optText: v.trim(), qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
+          }
+        });
+        runtimeState.livePickedAnswers = lp;
+      } catch (eMrg) {}
+    }
+
     function syncLiveAnswersSnapshotToCloud(forceImmediate) {
       if (teacherMaster.active && teacherMaster.mode === "silent") return;
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview && !isTeacherStudentSim) return; } catch (e) {}
@@ -2449,6 +2520,7 @@ window.FAYROZ_EXAM_CONFIG = {
         runtimeState.liveAnswersSyncTimer = null;
         if (runtimeState.examFinishedFlag || !isExamActiveNow()) return;
         try {
+          mergeNativeStateAnswersIntoLiveMapCfg();
           var arrays = getAllQuestionArraysOnPage();
           var primaryArr = arrays.length ? arrays[0].arr : [];
           var validIdSet = {};
@@ -2489,7 +2561,7 @@ window.FAYROZ_EXAM_CONFIG = {
         doWrite();
       } else {
         if (runtimeState.liveAnswersSyncTimer) clearTimeout(runtimeState.liveAnswersSyncTimer);
-        runtimeState.liveAnswersSyncTimer = setTimeout(doWrite, 2200);
+        runtimeState.liveAnswersSyncTimer = setTimeout(doWrite, 900);
       }
     }
 
@@ -2693,6 +2765,7 @@ window.FAYROZ_EXAM_CONFIG = {
           if (!t || !t.closest) return;
           if (t.closest(".nav-bar, .nav-btns, .exam-nav, .fz-comfort-bar, .exam-topbar")) {
             flushCurrentDomChoiceBeforeExpiry();
+            syncLiveAnswersSnapshotToCloud(true);
             setTimeout(restoreDroppedLiveAnswersIntoState, 90);
             return;
           }
@@ -2860,7 +2933,7 @@ window.FAYROZ_EXAM_CONFIG = {
                     var chosenR = String(recR.optText || "") || ((typeof recR.optIndex === "number" && optsR[recR.optIndex] !== undefined) ? String(optsR[recR.optIndex]) : "");
                     var cIdxR = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
                     var okR = corrTxtR
-                      ? (normAr(stripOptionPrefixCfg(chosenR)) === normAr(stripOptionPrefixCfg(corrTxtR)))
+                      ? answersMatchChemCfg(chosenR, corrTxtR)
                       : (cIdxR >= 0 && recR.optIndex === cIdxR);
                     if (okR) rescueScore += maxSR;
                     else rescueWrong.push(q.id);
@@ -6564,6 +6637,7 @@ window.FAYROZ_EXAM_CONFIG = {
       var qById = meta.qById;
       var qOrderById = meta.qOrderById;
 
+      mergeNativeStateAnswersIntoLiveMapCfg();
       var lp = runtimeState.livePickedAnswers || {};
       var compactMap = {};
       Object.keys(lp).forEach(function (sid) {
@@ -6584,6 +6658,47 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       }
 
+      // V44: لو ملف الامتحان الأصلي سلّم بدون reviewItems نُنشئها تلقائياً وبشكل كامل من primaryArr + livePickedAnswers حتى تظهر كل الأخطاء والإجابات الصحيحة في الكارت فوراً!
+      if ((!Array.isArray(out.reviewItems) || out.reviewItems.length === 0) && primaryArr.length > 0 && Object.keys(lp).length > 0) {
+        var autoRev = [];
+        primaryArr.forEach(function (q, qi) {
+          if (!q || q.id === undefined) return;
+          var sidA = String(q.id);
+          var recA = lp[sidA];
+          var corrA = getCorrectAnswerTextFromQ(q);
+          var maxSA = Number(q.maxScore) || 1;
+          if (!recA) {
+            autoRev.push({
+              id: q.id, qNum: qi + 1, type: q.type === "essay" ? "essay" : "mcq",
+              lessonName: q.lessonName || "", text: getQText(q),
+              userAnswer: "⏱️ انتهى الوقت بدون اختيار", correctAnswer: corrA,
+              isCorrect: false, timedOut: true, unanswered: true, maxScore: maxSA
+            });
+          } else if (recA.isEssay && recA.essayText) {
+            var grA = gradeFlexibleEssay(recA.essayText, q);
+            autoRev.push({
+              id: q.id, qNum: qi + 1, type: "essay",
+              lessonName: q.lessonName || "", text: getQText(q),
+              userAnswer: recA.essayText, correctAnswer: corrA,
+              score: grA.score, maxScore: grA.maxScore, isCorrect: grA.isCorrect,
+              timedOut: false, unanswered: false
+            });
+          } else {
+            var optsA = (q.options || q.opts || q.choices) || [];
+            var chosenA = String(recA.optText || "") || ((typeof recA.optIndex === "number" && optsA[recA.optIndex] !== undefined) ? String(optsA[recA.optIndex]) : "");
+            var cIdxA = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
+            var okA = corrA ? answersMatchChemCfg(chosenA, corrA) : (cIdxA >= 0 && recA.optIndex === cIdxA);
+            autoRev.push({
+              id: q.id, qNum: qi + 1, type: "mcq",
+              lessonName: q.lessonName || "", text: getQText(q),
+              userAnswer: chosenA || "إجابة مسجلة", correctAnswer: corrA,
+              isCorrect: okA, timedOut: false, unanswered: false, maxScore: maxSA
+            });
+          }
+        });
+        if (autoRev.length > 0) out.reviewItems = autoRev;
+      }
+
       var unans = collectFinalUnansweredTimedOutIds(out.reviewItems);
       var cleanToIds = unans.ids;
       var cleanToSet = unans.set;
@@ -6601,6 +6716,10 @@ window.FAYROZ_EXAM_CONFIG = {
           var sid = String(it.id);
           revById[sid] = it;
           if (!it.qNum) it.qNum = qOrderById[sid] || (idx + 1);
+          if (!it.correctAnswer && qById[sid]) {
+            var filledCorr = getCorrectAnswerTextFromQ(qById[sid]);
+            if (filledCorr) it.correctAnswer = filledCorr;
+          }
           var isEmptyAns = isEmptyStudentAnswerCfg(it.userAnswer);
           // V42 القاعدة الذهبية: إذا اختار الطالب إجابة حقيقية (!isEmptyAns)، يستحيل اعتباره «انتهى الوقت بدون اختيار»!
           if (!isEmptyAns) {
