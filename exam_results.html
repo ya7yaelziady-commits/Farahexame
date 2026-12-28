@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=44"></script>
-  <script src="fayroz-certs.js?v=44" defer></script>
+  <script src="exam-config.js?v=45"></script>
+  <script src="fayroz-certs.js?v=45" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4359,7 +4359,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v44 • محصّن ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v45 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -8602,31 +8602,69 @@
       return [];
     }
 
-    // ================= الدرجة الفعلية (تشمل المنتهي وقتهم) + الترتيب المشترك للدرجات المتساوية =================
+    // ================= V45: حساب إجمالي الامتحان الحقيقي + الدرجة الفعلية (منع النسب والدرجات الوهمية تماماً) =================
+    function resolveRealExamTotalForRow(r, fallbackTotal) {
+      const ex = (r && r.examId && catalogById[r.examId]) ? catalogById[r.examId] : null;
+      let catTotal = 0;
+      if (ex) {
+        const mcqL = Number(ex.mcqLimit) || 0;
+        const essL = Number(ex.essayLimit) || 0;
+        if (mcqL > 0 || essL > 0) {
+          catTotal = mcqL + essL;
+        } else if (Number(ex.totalQuestions) > 0) {
+          catTotal = Number(ex.totalQuestions);
+        } else if (Array.isArray(ex.answerKey) && ex.answerKey.length > 0) {
+          catTotal = ex.answerKey.reduce((s, q) => s + (Number(q && q.maxScore) || 1), 0);
+        }
+      }
+      let revTotal = 0;
+      const revSrc = (Array.isArray(r && r.reviewItems) && r.reviewItems.length)
+        ? r.reviewItems
+        : ((Array.isArray(r && r.liveReviewItems) && r.liveReviewItems.length) ? r.liveReviewItems : null);
+      if (revSrc) {
+        revTotal = revSrc.reduce((s, it) => s + ((it && it.excluded === true) ? 0 : (Number(it && it.maxScore) || 1)), 0);
+      }
+      let rawTot = Number(fallbackTotal) || Number(r && r.total) || 0;
+      // إذا كان rawTot أصغر من إجمالي الامتحان الفعلي بسبب احتسابه على عدد الأسئلة المحلولة فقط (مثل 10 من 20) نصحّحه فوراً لإجمالي الامتحان الكامل!
+      if (catTotal > 0 && rawTot > 0 && rawTot < catTotal) {
+        const hasExcl = !!(revSrc && revSrc.some(it => it && it.excluded === true));
+        if (!hasExcl) rawTot = Math.max(rawTot, catTotal);
+      }
+      if (revTotal > rawTot && (!catTotal || revTotal <= catTotal + 5)) {
+        rawTot = revTotal;
+      }
+      return Math.round((rawTot || catTotal || 30) * 2) / 2;
+    }
+
     function getEffectiveRowResult(r) {
       if (!r) return { hasResult: false, isExpiredPartial: false, score: 0, total: 30, percentage: 0, grade: "" };
-      const total = Number(r.total) || 30;
       const hist = getAttemptsHistory(r);
       if (r.status === "completed" || hist.length > 0) {
         const latest = hist.length > 0 ? hist[hist.length - 1] : null;
-        const sc = latest ? (Number(latest.score) || 0) : (Number(r.score) || 0);
-        const tot = latest ? (Number(latest.total) || total) : total;
-        const pct = latest && latest.percentage !== undefined && latest.percentage !== null
-          ? Number(latest.percentage)
-          : (r.percentage !== undefined && r.percentage !== null ? Number(r.percentage) : (tot > 0 ? Math.round((sc / tot) * 100) : 0));
+        const rawSc = latest ? (Number(latest.score) || 0) : (Number(r.score) || 0);
+        const tot = resolveRealExamTotalForRow(r, latest ? Number(latest.total) : Number(r.total));
+        const sc = Math.max(0, Math.min(tot, Math.round(rawSc * 2) / 2));
+        // V45: النسبة المئوية تُحسب دائماً من (الدرجة الحقيقية ÷ إجمالي أسئلة الامتحان الكامل) لمنع أي نسبة وهمية!
+        const pct = tot > 0 ? Math.round((sc / tot) * 100) : 0;
         return {
           hasResult: true,
           isExpiredPartial: false,
           score: sc,
           total: tot,
           percentage: pct,
-          grade: (latest && latest.grade) || r.grade || getGradeLabelDash(pct)
+          grade: getGradeLabelDash(pct)
         };
       }
+      const total = resolveRealExamTotalForRow(r, Number(r.total));
       if (isRowExpired(r)) {
-        const hasPart = (typeof r.partialScore === "number") || (typeof r.score === "number") || (Number(r.answeredCount) > 0);
+        const hasLiveRev = Array.isArray(r.liveReviewItems) && r.liveReviewItems.length > 0;
+        const hasPart = (typeof r.partialScore === "number") || (typeof r.score === "number") || (Number(r.answeredCount) > 0) || hasLiveRev;
         if (hasPart) {
-          const sc = (typeof r.partialScore === "number") ? r.partialScore : (Number(r.score) || 0);
+          let rawSc = (typeof r.partialScore === "number") ? r.partialScore : (Number(r.score) || 0);
+          if (hasLiveRev && typeof r.partialScore !== "number" && !r.score) {
+            rawSc = r.liveReviewItems.reduce((s, it) => s + ((it && it.isCorrect) ? (Number(it.maxScore) || 1) : (it && it.type === "essay" ? (Number(it.score) || 0) : 0)), 0);
+          }
+          const sc = Math.max(0, Math.min(total, Math.round(rawSc * 2) / 2));
           const pct = total > 0 ? Math.round((sc / total) * 100) : 0;
           return {
             hasResult: true,
@@ -10597,7 +10635,7 @@
     // ================= FINALIZE EXPIRED ATTEMPT HELPER =================
     async function finalizeExpiredRow(r) {
       if (!db || !r) return;
-      const total = Number(r.total) || 30;
+      const total = resolveRealExamTotalForRow(r, Number(r.total));
       const builtFin = (!Array.isArray(r.reviewItems) || !r.reviewItems.length) ? buildNormalizedPaperItems(r) : null;
       const hasBuiltAny = !!(builtFin && (builtFin.mode === "full" || builtFin.mode === "reconstructed") && builtFin.items && builtFin.items.length);
       const hasBuiltFull = !!(hasBuiltAny && !builtFin.partialMistakesOnly);
@@ -10605,11 +10643,11 @@
       let computedTotal = total;
       if (hasBuiltFull) {
         const gSc = Math.round(builtFin.items.reduce((s, it) => s + (it.excluded ? 0 : (Number(it.earnedScore) || 0)), 0) * 2) / 2;
-        const gTot = builtFin.items.reduce((s, it) => s + (it.excluded ? 0 : (Number(it.maxScore) || 1)), 0) || total;
-        if (gSc > computedScore || (typeof r.partialScore !== "number" && !r.score)) {
-          computedScore = gSc;
-          computedTotal = gTot;
-        }
+        const gTot = Math.max(total, builtFin.items.reduce((s, it) => s + (it.excluded ? 0 : (Number(it.maxScore) || 1)), 0) || total);
+        computedScore = Math.max(0, Math.min(gTot, gSc));
+        computedTotal = gTot;
+      } else {
+        computedScore = Math.max(0, Math.min(computedTotal, computedScore));
       }
       const pct = computedTotal > 0 ? Math.round((computedScore / computedTotal) * 100) : 0;
       const grade = getGradeLabelDash(pct);
@@ -10654,7 +10692,7 @@
             type: it.type || "mcq",
             lessonName: it.lessonName || "",
             text: it.text || "",
-            userAnswer: it.isTimedOut ? "⏱️ انتهى الوقت بدون اختيار" : (it.userAnswer || "لم يُجب"),
+            userAnswer: it.isTimedOut ? (/^⏱️/.test(String(it.userAnswer || "")) ? it.userAnswer : "⏱️ انتهى الوقت بدون اختيار") : (it.userAnswer || "لم يُجب"),
             correctAnswer: it.correctAnswer || "",
             isCorrect: it.status === "ok",
             timedOut: it.isTimedOut === true || it.status === "timeout",
@@ -10982,7 +11020,7 @@
             : "";
           const chipsDesktop = chipsInner ? `<div class="att-chips">${chipsInner}</div>` : "";
           const chipsMobile = chipsInner ? `<div class="att-chips att-vertical">${chipsInner}</div>` : "";
-          const mainScoreRow = `<div class="sc-score-main"><strong style="color:#0f766e; font-size:0.95rem;">${latest.score}/${latest.total}</strong> <span class="badge ${tier.cls}">${latest.percentage}%</span></div>`;
+          const mainScoreRow = `<div class="sc-score-main"><strong style="color:#0f766e; font-size:0.95rem;">${effRes.score}/${effRes.total}</strong> <span class="badge ${tier.cls}">${effRes.percentage}%</span></div>`;
           scoreHtmlDesktop = `${mainScoreRow}${chipsDesktop}`;
           scoreHtmlMobile = `${mainScoreRow}${chipsMobile}`;
         } else if (expired && effRes.hasResult) {
@@ -11001,7 +11039,7 @@
         const isSelected = selectionMode && selectedDocKeys.has(rowKey);
         const rkObj = scopeRankMap[rowKey] || null;
         const rankBeforeNameHtml = rkObj ? formatRankBadgeHtml(rkObj.rank, rkObj.isTied) : "";
-        const hasLiveMapAns = !!(r.liveAnswersMap && typeof r.liveAnswersMap === "object" && Object.keys(r.liveAnswersMap).length > 0);
+        const hasLiveMapAns = !!((r.liveAnswersMap && typeof r.liveAnswersMap === "object" && Object.keys(r.liveAnswersMap).length > 0) || (Array.isArray(r.liveReviewItems) && r.liveReviewItems.length > 0));
         const canFinalizeStuck = expired || (isInProg && (safeAnsweredCnt >= total || hasLiveMapAns));
         const canViewPaper = isDone || hist.length > 0 || expired || hasLiveMapAns || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0) || (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) || (Array.isArray(r.lessonsBreakdown) && r.lessonsBreakdown.length > 0);
         const rowExObj = catalogById[r.examId] || null;
@@ -12957,8 +12995,23 @@
         return [];
       }
 
-      if (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) {
-        const mapped = r.reviewItems.map((it, idx) => {
+      const passedNextSet = new Set((Array.isArray(r.passedNextQuestionIds) ? r.passedNextQuestionIds : []).map(String));
+      const visitedSet = new Set((Array.isArray(r.visitedQuestionIds) ? r.visitedQuestionIds : []).map(String));
+      function getUnansweredLabelDash(sid, existingTxt) {
+        const cleanEx = String(existingTxt || "").trim();
+        if (/^⏱️/.test(cleanEx) && cleanEx.length > 4) return cleanEx;
+        if (passedNextSet.has(sid)) return "⏱️ تخطّى السؤال (ضغط التالي بدون اختيار)";
+        if (visitedSet.has(sid)) return "⏱️ انتهى الوقت على هذا السؤال بدون اختيار";
+        if (visitedSet.size > 0 || passedNextSet.size > 0) return "⏱️ انتهى الوقت قبل الوصول للسؤال";
+        return "⏱️ انتهى الوقت بدون اختيار";
+      }
+
+      const sourceReviewArr = (Array.isArray(r.reviewItems) && r.reviewItems.length > 0)
+        ? r.reviewItems
+        : ((Array.isArray(r.liveReviewItems) && r.liveReviewItems.length > 0) ? r.liveReviewItems : null);
+
+      if (sourceReviewArr && sourceReviewArr.length > 0) {
+        const mapped = sourceReviewArr.map((it, idx) => {
           const sid = String(it.id);
           const es = essayMap[sid];
           const kq = keyById[sid] || (it.text ? (keyByNormText[cleanAnswerDecorations(it.text)] || null) : null);
@@ -12992,7 +13045,7 @@
             type: it.type || (kq && kq.type) || "mcq",
             lessonName: it.lessonName || keyLessonMap[sid] || "",
             text: it.text || (kq && kq.text) || "",
-            userAnswer: isTO ? "⏱️ انتهى الوقت بدون اختيار" : (rawUserAns || "لم يُجب"),
+            userAnswer: isTO ? getUnansweredLabelDash(sid, rawUserAns) : (rawUserAns || "لم يُجب"),
             correctAnswer: it.correctAnswer || (kq && kq.correctAnswer) || "",
             maxScore: maxS,
             earnedScore,
@@ -13148,10 +13201,10 @@
           if (!hasPick) {
             return {
               id: q.id, qNum: qi + 1, type: q.type || "mcq", lessonName: q.lessonName || "", text: q.text || "",
-              userAnswer: "⏱️ انتهى الوقت بدون اختيار",
+              userAnswer: getUnansweredLabelDash(sid, ""),
               correctAnswer: q.correctAnswer || "",
               maxScore: maxS, earnedScore: 0, excluded: false, hiddenFromCard: false, manualOverride: false,
-              isTimedOut: true, status: "timeout", scoreTag: "⏱️ انتهى الوقت"
+              isTimedOut: true, status: "timeout", scoreTag: passedNextSet.has(sid) ? "⏱️ تخطّى السؤال" : "⏱️ انتهى الوقت"
             };
           }
           let pickedText = "";
@@ -14748,7 +14801,7 @@
         tctx.font = "800 22px Cairo, Tahoma, Arial";
         const qLines = wrapCanvasText(tctx, `سؤال ${qNumDisp}) ${m.text}`, W - 150);
         tctx.font = "800 20px Cairo, Tahoma, Arial";
-        const uLabel = isTO ? "⏱️ انتهى الوقت بدون اختيار" : `❌ إجابتك (خطأ): ${m.userAnswer}`;
+        const uLabel = isTO ? (/^⏱️/.test(String(m.userAnswer || "")) ? m.userAnswer : "⏱️ انتهى الوقت بدون اختيار") : `❌ إجابتك (خطأ): ${m.userAnswer}`;
         const uLines = wrapCanvasText(tctx, uLabel, W - 170);
         const cLines = wrapCanvasText(tctx, `✅ الإجابة الصحيحة: ${m.correctAnswer || "—"}`, W - 170);
         const boxH = 26 + qLines.length * 32 + uLines.length * 28 + cLines.length * 28 + 26;
@@ -14917,13 +14970,25 @@
 
       if (measuredMistakes.length === 0) {
         const cleanGradeLbl = (r.grade && !/جاري\s*الحل/i.test(r.grade)) ? r.grade : (effCard.grade || getGradeLabelDash(pct));
-        ctx.fillStyle = "#f0fdf4"; ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3;
-        ctx.fillRect(52, y, W - 104, 130); ctx.strokeRect(52, y, W - 104, 130);
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#15803d"; ctx.font = "900 34px Cairo, Tahoma, Arial";
-        ctx.fillText(badCount === 0 ? "🏆 ممتاز! الدرجة النهائية بدون أي أخطاء 🎉" : "🌟 أحسنت! تم رصد نتيجتك بنجاح", W / 2, y + 58);
-        ctx.fillStyle = "#166534"; ctx.font = "700 22px Cairo, Tahoma, Arial";
-        ctx.fillText(`التقدير: ${cleanGradeLbl} — استمر في التفوق!`, W / 2, y + 102);
+        if (badCount === 0) {
+          ctx.fillStyle = "#f0fdf4"; ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3;
+          ctx.fillRect(52, y, W - 104, 130); ctx.strokeRect(52, y, W - 104, 130);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#15803d"; ctx.font = "900 34px Cairo, Tahoma, Arial";
+          ctx.fillText("🏆 ممتاز! الدرجة النهائية بدون أي أخطاء 🎉", W / 2, y + 58);
+          ctx.fillStyle = "#166534"; ctx.font = "700 22px Cairo, Tahoma, Arial";
+          ctx.fillText(`التقدير: ${cleanGradeLbl} — استمر في التفوق!`, W / 2, y + 102);
+        } else {
+          ctx.fillStyle = "#fffbeb"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 3;
+          ctx.fillRect(52, y, W - 104, 138); ctx.strokeRect(52, y, W - 104, 138);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#b45309"; ctx.font = "900 26px Cairo, Tahoma, Arial";
+          ctx.fillText(`⏱️ محاولة قديمة انتهى وقتها قبل التسليم (${badCount} أخطاء / غير محلول)`, W / 2, y + 50);
+          ctx.fillStyle = "#78350f"; ctx.font = "700 20px Cairo, Tahoma, Arial";
+          ctx.fillText(`التقدير: ${cleanGradeLbl} • تم رصد الدرجة الفعلية (${score}/${total}) على إجمالي أسئلة الامتحان`, W / 2, y + 92);
+          ctx.fillStyle = "#92400e"; ctx.font = "700 17px Cairo, Tahoma, Arial";
+          ctx.fillText("💡 تفاصيل كل سؤال خطأ أو غير محلول تُحفظ وتظهر تلقائياً في المحاولات الجديدة", W / 2, y + 122);
+        }
       } else {
         ctx.textAlign = "right";
         ctx.fillStyle = "#b91c1c"; ctx.font = "900 25px Cairo, Tahoma, Arial";
@@ -23209,7 +23274,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v44";
+    const DASH_VERSION = "v45";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
