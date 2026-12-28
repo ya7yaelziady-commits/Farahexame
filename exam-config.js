@@ -2645,10 +2645,29 @@ window.FAYROZ_EXAM_CONFIG = {
           var patched = false;
           var recoveredLiveAnswer = false;
 
-          // V40: لو كان reviewItems ناقصاً لأسئلة لم تُحل أو تخطّاها الطالب، نضيفها بترتيبها الصحيح وإجابتها الصحيحة
-          if (primaryArr.length > 0) {
-            var existingMap = {};
-            rev.forEach(function (it) { if (it && it.id !== undefined) existingMap[String(it.id)] = it; });
+          // V41: إضافة الأسئلة الناقصة غير المحلولة فقط لو كان reviewItems كاملاً (يحتوي على الإجابات الصحيحة المطابقة لدرجة الطالب) وعدد primaryArr يطابق إجمالي الامتحان
+          var origScoreDoc = Number(d.score) || 0;
+          var origTotalDoc = Number(d.total) || 0;
+          var revEarnedNow = 0;
+          var revMatchPrimary = 0;
+          var existingMap = {};
+          rev.forEach(function (it) {
+            if (!it || it.id === undefined) return;
+            var s0 = String(it.id);
+            existingMap[s0] = it;
+            if (qById[s0]) revMatchPrimary++;
+            var mx0 = Number(it.maxScore) || 1;
+            revEarnedNow += (it.type === "essay") ? (Number(it.score) || 0) : (it.isCorrect ? mx0 : 0);
+          });
+          var primaryFitsExamTotal = primaryArr.length > 0 && (!origTotalDoc || primaryArr.length <= origTotalDoc + 2);
+          var missingInRev = primaryArr.length - revMatchPrimary;
+          var expectedWrongBudgetCfg = origTotalDoc > 0 ? Math.ceil(Math.max(0, origTotalDoc - origScoreDoc)) : primaryArr.length;
+          var canSafelyCompleteMissing = primaryFitsExamTotal && missingInRev > 0 && (
+            (rev.length === 0 && origScoreDoc === 0) ||
+            (revMatchPrimary > 0 && (origScoreDoc === 0 || Math.abs(revEarnedNow - origScoreDoc) <= 1) && missingInRev <= expectedWrongBudgetCfg + 1)
+          );
+
+          if (canSafelyCompleteMissing) {
             var rebuiltRev = [];
             primaryArr.forEach(function (q, idx) {
               if (!q || q.id === undefined) return;
@@ -2780,6 +2799,11 @@ window.FAYROZ_EXAM_CONFIG = {
             if (sc < mx) newWrong.push(it.id);
           });
           newScore = Math.round(newScore * 2) / 2;
+          // حماية: لا يُنقص هذا التحديث درجة الطالب الأصلية أبداً
+          if (origScoreDoc > newScore) {
+            newScore = origScoreDoc;
+            if (origTotalDoc > newTotal) newTotal = origTotalDoc;
+          }
           var newPct = newTotal > 0 ? Math.round((newScore / newTotal) * 100) : 0;
           var hist = Array.isArray(d.attemptsHistory) ? d.attemptsHistory.slice() : [];
           if (hist.length) {

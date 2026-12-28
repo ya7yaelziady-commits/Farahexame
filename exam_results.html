@@ -12886,6 +12886,7 @@
           keyOrderMap[sid] = qi + 1;
         }
       });
+      const effRow = getEffectiveRowResult(r);
       const timedOutIdSet = new Set((Array.isArray(r.timedOutQIds) ? r.timedOutQIds : []).map(String));
       const rowTimedOutOverall = isRowTimedOutDash(r);
       const shownIds = Array.isArray(r.shownQuestionIds) && r.shownQuestionIds.length ? r.shownQuestionIds.map(String) : [];
@@ -12955,40 +12956,53 @@
           };
         });
 
-        // V40: إكمال أي سؤال من أسئلة الامتحان تخطّاه الطالب أو انتهى وقته ولم يُدرج داخل reviewItems!
+        // V41: إكمال الأسئلة غير المحلولة الناقصة من reviewItems فقط لو كانت reviewItems تحتوي فعلياً على إجابات الطالب الصحيحة وتطابق درجته الحقيقية!
+        // (أما لو كانت reviewItems تحفظ الأخطاء فقط أو معرفاتها مختلفة فلا نُضيف أسئلة «انتهى وقتها» بالخطأ أبداً!)
         const expQs = getStudentExpectedKeyQuestions();
         if (expQs.length > mapped.length) {
           const presentMap = {};
           mapped.forEach(m => { presentMap[String(m.id)] = m; });
-          const fullOrdered = [];
-          expQs.forEach((q, qi) => {
-            const sid = String(q.id);
-            if (presentMap[sid]) {
-              presentMap[sid].qNum = qi + 1;
-              fullOrdered.push(presentMap[sid]);
-              delete presentMap[sid];
-            } else {
-              fullOrdered.push({
-                id: q.id,
-                qNum: qi + 1,
-                type: q.type || "mcq",
-                lessonName: q.lessonName || "",
-                text: q.text || "",
-                userAnswer: "⏱️ انتهى الوقت ولم يُحل",
-                correctAnswer: q.correctAnswer || "",
-                maxScore: Number(q.maxScore) || 1,
-                earnedScore: 0,
-                excluded: false,
-                hiddenFromCard: false,
-                manualOverride: false,
-                isTimedOut: true,
-                status: "timeout",
-                scoreTag: "⏱️ انتهى الوقت ولم يُحل"
-              });
-            }
-          });
-          Object.values(presentMap).forEach(rem => fullOrdered.push(rem));
-          return { mode: "full", items: fullOrdered };
+          const matchedInExp = expQs.filter(q => !!presentMap[String(q.id)]).length;
+          const missingCount = expQs.length - matchedInExp;
+          const mappedEarned = mapped.reduce((s, m) => s + (m.excluded ? 0 : (Number(m.earnedScore) || 0)), 0);
+          const mappedWrongCnt = mapped.filter(m => !m.excluded && m.status !== "ok").length;
+          const expectedWrongBudget = effRow.hasResult ? Math.ceil(Math.max(0, effRow.total - effRow.score)) : 0;
+          const mappedMatchesEarnedScore = effRow.hasResult
+            ? (effRow.score === 0 || (mappedEarned > 0 && Math.abs(mappedEarned - effRow.score) <= 1))
+            : false;
+          const missingFitsWrongBudget = (missingCount > 0) && ((mappedWrongCnt + missingCount) <= expectedWrongBudget + 1);
+
+          if (matchedInExp > 0 && mappedMatchesEarnedScore && missingFitsWrongBudget) {
+            const fullOrdered = [];
+            expQs.forEach((q, qi) => {
+              const sid = String(q.id);
+              if (presentMap[sid]) {
+                presentMap[sid].qNum = qi + 1;
+                fullOrdered.push(presentMap[sid]);
+                delete presentMap[sid];
+              } else {
+                fullOrdered.push({
+                  id: q.id,
+                  qNum: qi + 1,
+                  type: q.type || "mcq",
+                  lessonName: q.lessonName || "",
+                  text: q.text || "",
+                  userAnswer: "⏱️ انتهى الوقت ولم يُحل",
+                  correctAnswer: q.correctAnswer || "",
+                  maxScore: Number(q.maxScore) || 1,
+                  earnedScore: 0,
+                  excluded: false,
+                  hiddenFromCard: false,
+                  manualOverride: false,
+                  isTimedOut: true,
+                  status: "timeout",
+                  scoreTag: "⏱️ انتهى الوقت ولم يُحل"
+                });
+              }
+            });
+            Object.values(presentMap).forEach(rem => fullOrdered.push(rem));
+            return { mode: "full", items: fullOrdered };
+          }
         }
 
         return { mode: "full", items: mapped };
@@ -13001,65 +13015,68 @@
       const targetKeyPool = getStudentExpectedKeyQuestions().length ? getStudentExpectedKeyQuestions() : effKey;
 
       if (targetKeyPool.length > 0 && liveMap) {
-        return {
-          mode: "reconstructed",
-          items: targetKeyPool.map((q, qi) => {
-            const sid = String(q.id);
-            const maxS = Number(q.maxScore) || 1;
-            const rawPicked = liveMap[sid];
-            const es = essayMap[sid];
-            if (q.type === "essay" || es) {
-              const stuTxt = (rawPicked && typeof rawPicked === "object" ? rawPicked.essayText : (typeof rawPicked === "string" ? rawPicked : "")) || (es && es.studentAnswer) || "";
-              const got = es ? (typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0)) : 0;
-              const isTO = !stuTxt.trim() || timedOutIdSet.has(sid);
-              const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
-              const scoreTag = status === "ok" ? `✅ مقالي (${got}/${maxS})` : (status === "partial" ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `⏱️ انتهى الوقت ولم يُحل (0/${maxS})` : `❌ مقالي (0/${maxS})`));
-              return {
-                id: q.id, qNum: qi + 1, type: "essay", lessonName: q.lessonName || "", text: q.text || (es && es.text) || "",
-                userAnswer: isTO ? "⏱️ انتهى الوقت ولم يُحل" : stuTxt,
-                correctAnswer: q.correctAnswer || (es && es.modelAnswer) || "",
-                maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
-                isTimedOut: isTO, status, scoreTag
-              };
-            }
-            const hasPick = rawPicked !== undefined && rawPicked !== null && rawPicked !== "";
-            if (!hasPick) {
-              return {
-                id: q.id, qNum: qi + 1, type: q.type || "mcq", lessonName: q.lessonName || "", text: q.text || "",
-                userAnswer: "⏱️ انتهى الوقت ولم يُحل",
-                correctAnswer: q.correctAnswer || "",
-                maxScore: maxS, earnedScore: 0, excluded: false, hiddenFromCard: false, manualOverride: false,
-                isTimedOut: true, status: "timeout", scoreTag: "⏱️ انتهى الوقت ولم يُحل"
-              };
-            }
-            let pickedText = "";
-            let isCorrect = false;
-            const opts = Array.isArray(q.options) ? q.options : [];
-            if (typeof rawPicked === "object") {
-              pickedText = rawPicked.optText || (typeof rawPicked.optIndex === "number" && opts[rawPicked.optIndex] !== undefined ? String(opts[rawPicked.optIndex]) : "");
-              if (typeof rawPicked.optIndex === "number" && typeof q.correct === "number") {
-                isCorrect = (rawPicked.optIndex === q.correct);
-              }
-            } else if (typeof rawPicked === "number" && opts[rawPicked] !== undefined) {
-              pickedText = String(opts[rawPicked]);
-              if (typeof q.correct === "number") isCorrect = (rawPicked === q.correct);
-            } else {
-              pickedText = String(rawPicked);
-            }
-            if (!isCorrect && pickedText && q.correctAnswer) {
-              isCorrect = normalizeArabic(pickedText) === normalizeArabic(q.correctAnswer);
-            }
+        const liveItems = targetKeyPool.map((q, qi) => {
+          const sid = String(q.id);
+          const maxS = Number(q.maxScore) || 1;
+          const rawPicked = liveMap[sid];
+          const es = essayMap[sid];
+          if (q.type === "essay" || es) {
+            const stuTxt = (rawPicked && typeof rawPicked === "object" ? rawPicked.essayText : (typeof rawPicked === "string" ? rawPicked : "")) || (es && es.studentAnswer) || "";
+            const got = es ? (typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0)) : 0;
+            const isTO = !stuTxt.trim() || timedOutIdSet.has(sid);
+            const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
+            const scoreTag = status === "ok" ? `✅ مقالي (${got}/${maxS})` : (status === "partial" ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `⏱️ انتهى الوقت ولم يُحل (0/${maxS})` : `❌ مقالي (0/${maxS})`));
+            return {
+              id: q.id, qNum: qi + 1, type: "essay", lessonName: q.lessonName || "", text: q.text || (es && es.text) || "",
+              userAnswer: isTO ? "⏱️ انتهى الوقت ولم يُحل" : stuTxt,
+              correctAnswer: q.correctAnswer || (es && es.modelAnswer) || "",
+              maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
+              isTimedOut: isTO, status, scoreTag
+            };
+          }
+          const hasPick = rawPicked !== undefined && rawPicked !== null && rawPicked !== "";
+          if (!hasPick) {
             return {
               id: q.id, qNum: qi + 1, type: q.type || "mcq", lessonName: q.lessonName || "", text: q.text || "",
-              userAnswer: pickedText || "إجابة مسجلة",
+              userAnswer: "⏱️ انتهى الوقت ولم يُحل",
               correctAnswer: q.correctAnswer || "",
-              maxScore: maxS, earnedScore: isCorrect ? maxS : 0, excluded: false, hiddenFromCard: false, manualOverride: false,
-              isTimedOut: false,
-              status: isCorrect ? "ok" : "bad",
-              scoreTag: isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة"
+              maxScore: maxS, earnedScore: 0, excluded: false, hiddenFromCard: false, manualOverride: false,
+              isTimedOut: true, status: "timeout", scoreTag: "⏱️ انتهى الوقت ولم يُحل"
             };
-          })
-        };
+          }
+          let pickedText = "";
+          let isCorrect = false;
+          const opts = Array.isArray(q.options) ? q.options : [];
+          if (typeof rawPicked === "object") {
+            pickedText = rawPicked.optText || (typeof rawPicked.optIndex === "number" && opts[rawPicked.optIndex] !== undefined ? String(opts[rawPicked.optIndex]) : "");
+            if (typeof rawPicked.optIndex === "number" && typeof q.correct === "number") {
+              isCorrect = (rawPicked.optIndex === q.correct);
+            }
+          } else if (typeof rawPicked === "number" && opts[rawPicked] !== undefined) {
+            pickedText = String(opts[rawPicked]);
+            if (typeof q.correct === "number") isCorrect = (rawPicked === q.correct);
+          } else {
+            pickedText = String(rawPicked);
+          }
+          if (!isCorrect && pickedText && q.correctAnswer) {
+            isCorrect = normalizeArabic(pickedText) === normalizeArabic(q.correctAnswer);
+          }
+          return {
+            id: q.id, qNum: qi + 1, type: q.type || "mcq", lessonName: q.lessonName || "", text: q.text || "",
+            userAnswer: pickedText || "إجابة مسجلة",
+            correctAnswer: q.correctAnswer || "",
+            maxScore: maxS, earnedScore: isCorrect ? maxS : 0, excluded: false, hiddenFromCard: false, manualOverride: false,
+            isTimedOut: false,
+            status: isCorrect ? "ok" : "bad",
+            scoreTag: isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة"
+          };
+        });
+        // V41: التأكد من تطابق liveAnswersMap مع الدرجة الفعلية للطالب (منع ظهور 30 سؤال لم يُحل لطالب جايب 25/30!)
+        const liveEarned = liveItems.reduce((s, it) => s + (Number(it.earnedScore) || 0), 0);
+        const liveConsistent = !effRow.hasResult || effRow.score === 0 || (liveEarned >= effRow.score * 0.65);
+        if (liveConsistent) {
+          return { mode: "reconstructed", items: liveItems };
+        }
       }
 
       if (targetKeyPool.length > 0 && Array.isArray(r.wrongQuestionIds)) {
@@ -13084,7 +13101,7 @@
               };
             }
             const isWrong = wrongSet.has(sid) || timedOutIdSet.has(sid);
-            const isTO = timedOutIdSet.has(sid) || (isWrong && rowTimedOutOverall && isRowExpired(r));
+            const isTO = timedOutIdSet.has(sid);
             const maxS = Number(q.maxScore) || 1;
             return {
               id: q.id,
@@ -13107,9 +13124,9 @@
         };
       }
 
-      const effFallback = getEffectiveRowResult(r);
-      const zeroOrExpiredNoRev = (isRowExpired(r) || rowTimedOutOverall || (effFallback.hasResult && effFallback.score === 0));
-      if (targetKeyPool.length > 0 && zeroOrExpiredNoRev && (shownIds.length > 0 || getStudentExpectedKeyQuestions().length > 0)) {
+      // V41: لا نُعلّم كل الأسئلة كـ «انتهى الوقت ولم يُحل» إلا إذا كانت درجة الطالب الفعلية = 0 فقط (لم يحل شيئاً)!
+      const literallyZeroTimedOut = (effRow.hasResult && effRow.score === 0 && (isRowExpired(r) || rowTimedOutOverall));
+      if (targetKeyPool.length > 0 && literallyZeroTimedOut && (shownIds.length > 0 || getStudentExpectedKeyQuestions().length > 0)) {
         return {
           mode: "reconstructed",
           items: targetKeyPool.map((q, qi) => ({
@@ -14555,13 +14572,21 @@
       const th = resolveCardTheme(activeScTheme, 'turquoise');
       const built = buildNormalizedPaperItems(r);
       const items = built.items || [];
-      const mistakes = items.filter(it => !it.excluded && !it.hiddenFromCard && (it.status === "bad" || it.status === "partial" || it.status === "timeout" || it.isTimedOut));
-      const hasPerQ = (built.mode === "full" || built.mode === "reconstructed");
       const effCard = getEffectiveRowResult(r);
       const total = effCard.total;
       const score = effCard.score;
       const pct = effCard.percentage;
-      const okCount = hasPerQ ? items.filter(it => !it.excluded && it.status === "ok").length : score;
+      const expectedWrongMax = Math.ceil(Math.max(0, total - score));
+      let hasPerQ = (built.mode === "full" || built.mode === "reconstructed");
+      let rawOkItems = hasPerQ ? items.filter(it => !it.excluded && it.status === "ok").length : 0;
+      let mistakes = items.filter(it => !it.excluded && !it.hiddenFromCard && (it.status === "bad" || it.status === "partial" || it.status === "timeout" || it.isTimedOut));
+
+      // V41: صمّام أمان يمنع تماماً عرض 30 سؤالاً كأخطاء/منتهي وقته لطالب ناجح (مثلاً 25/30)
+      if (hasPerQ && score > 0 && rawOkItems === 0 && mistakes.length > expectedWrongMax + 1) {
+        hasPerQ = false;
+        mistakes = [];
+      }
+      const okCount = hasPerQ ? (rawOkItems > 0 ? rawOkItems : score) : score;
       const wrongOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "bad" || it.status === "partial")).length : 0;
       const timedOutOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "timeout" || it.isTimedOut)).length : 0;
       const realBadAll = hasPerQ ? (wrongOnlyCnt + timedOutOnlyCnt) : Math.max(0, Math.round((total - score) * 10) / 10);
