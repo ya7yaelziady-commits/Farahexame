@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v38",
+  runtimeVersion: "v39",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v38";
+  var FZ_RUNTIME_VERSION = "v39";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -598,7 +598,8 @@ window.FAYROZ_EXAM_CONFIG = {
       highestQuestionIdxReached: 0,
       livePickedAnswers: {},
       savedCloudResultDoc: null,
-      timerSoundEnabled: (function () { try { return localStorage.getItem("fayroz_timer_sound") !== "0"; } catch (e) { return true; } })()
+      timerSoundEnabled: (function () { try { return localStorage.getItem("fayroz_timer_sound") !== "0"; } catch (e) { return true; } })(),
+      previewCheatTestOn: (function () { try { return localStorage.getItem("fayroz_preview_cheat_test") !== "0"; } catch (e) { return true; } })()
     };
     if (smartTicket && smartTicket.valid && smartTicket.requireRegisteredCodeOnly) {
       runtimeState.requireRegisteredCode = true;
@@ -793,8 +794,15 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-time-sound-btn { border:1px solid #99f6e4; background:#ffffff; color:#0f766e; border-radius:999px; padding:1px 7px; font-family:inherit; font-size:0.68rem; font-weight:900; cursor:pointer; line-height:1.35; display:inline-flex; align-items:center; gap:3px; }",
       ".fz-time-sound-btn.muted { background:#f1f5f9; color:#64748b; border-color:#cbd5e1; }",
       "body.fz-dark .fz-time-sound-btn { background:#0f172a; color:#5eead4; border-color:#475569; }",
-      "body.fz-single-timebar #qTimerWrap, body.fz-single-timebar #qTimerBar, body.fz-single-timebar #qTimerTrack, body.fz-single-timebar #questionTimerWrap, body.fz-single-timebar #questionTimerBar, body.fz-single-timebar .q-timer-wrap, body.fz-single-timebar .q-timer-bar, body.fz-single-timebar .q-timer-track, body.fz-single-timebar .timer-bar, body.fz-single-timebar .timer-track, body.fz-single-timebar .timer-progress, body.fz-single-timebar .q-time-bar, body.fz-single-timebar .time-bar { display:none !important; }",
-      "body.fz-perq-single-bar .exam-topbar .progress-track, body.fz-perq-single-bar .exam-topbar .progress-bar, body.fz-perq-single-bar .exam-header .progress-track, body.fz-perq-single-bar .exam-header .progress-bar, body.fz-perq-single-bar .top-meta .progress-track, body.fz-perq-single-bar .top-meta .progress-bar, body.fz-perq-single-bar #progressBarWrap, body.fz-perq-single-bar #progressTrack { display:none !important; }",
+      ".fz-progbar-wrap { display:flex; flex-direction:column; gap:3px; margin-top:4px; width:100%; }",
+      ".fz-progbar-head { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:0.72rem; font-weight:900; color:#5b21b6; line-height:1.25; flex-wrap:wrap; }",
+      ".fz-prog-cheer { display:inline-flex; align-items:center; gap:3px; background:linear-gradient(135deg,#f5f3ff,#ede9fe); color:#6d28d9; border:1px solid #c4b5fd; border-radius:999px; padding:1px 8px; font-size:0.69rem; font-weight:900; white-space:nowrap; }",
+      ".fz-progbar-track { width:100%; height:7px; border-radius:999px; background:#e2e8f0; overflow:hidden; position:relative; box-shadow:inset 0 1px 2px rgba(15,23,42,0.09); }",
+      ".fz-progbar-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#7c3aed,#6366f1,#0ea5e9); transition:width 0.35s ease; }",
+      "body.fz-dark .fz-progbar-head { color:#c4b5fd; }",
+      "body.fz-dark .fz-prog-cheer { background:#2e1065; color:#e9d5ff; border-color:#7c3aed; }",
+      "body.fz-dark .fz-progbar-track { background:#334155; }",
+      "body.fz-single-timebar #qTimerWrap, body.fz-single-timebar #qTimerBar, body.fz-single-timebar #qTimerTrack, body.fz-single-timebar #questionTimerWrap, body.fz-single-timebar #questionTimerBar, body.fz-single-timebar .q-timer-wrap, body.fz-single-timebar .q-timer-bar, body.fz-single-timebar .q-timer-track, body.fz-single-timebar .timer-bar, body.fz-single-timebar .timer-track, body.fz-single-timebar .timer-progress, body.fz-single-timebar .q-time-bar, body.fz-single-timebar .time-bar, body.fz-single-timebar #examScreen .progress-track:not(.fz-own), body.fz-single-timebar #examScreen .progress-bar:not(.fz-own), body.fz-single-timebar #examScreen .progress-wrap:not(.fz-own), body.fz-single-timebar #examScreen #progressBarWrap, body.fz-single-timebar #examScreen #progressTrack, body.fz-single-timebar #examScreen #progressFillWrap { display:none !important; }",
       ".fz-cloud-res-card { background:#ffffff; border:2px solid #0f766e; border-radius:20px; padding:18px 15px; margin:10px auto 14px; text-align:center; box-shadow:0 14px 34px rgba(15,118,110,0.14); max-width:680px; }",
       "body.fz-dark .fz-cloud-res-card { background:#1e293b !important; border-color:#0d9488 !important; color:#f1f5f9 !important; }",
       ".fz-cloud-res-badge { display:inline-block; background:#dcfce7; color:#166534; border:1.5px solid #86efac; border-radius:999px; padding:4px 14px; font-size:0.8rem; font-weight:900; margin-bottom:10px; }",
@@ -814,9 +822,17 @@ window.FAYROZ_EXAM_CONFIG = {
       "@media (min-width: 680px) and (max-width: 1079px) { .container, main, .exam-wrap { max-width: 820px !important; } }",
       "@media (max-width: 679px) { .fz-comfort-bar { font-size: 0.71rem; padding: 3px 6px; } .fz-sim-bar { font-size: 0.75rem; padding: 7px 9px; } }",
       "@media (max-width: 350px) { .fz-font-lbl { display: none; } }",
-      "/* ===== V25 COMPACT EXAM SPACING + AUTO-SCROLL TO QUESTION (الهيدر بحجمه الطبيعي الكامل + التركيز التلقائي على السؤال والاختيارات) ===== */",
-      "body.fz-exam-running { padding-bottom: 24px !important; }",
-      "body.fz-exam-running #examScreen { min-height: 100vh; min-height: 100dvh; }",
+      "/* ===== V39 AUTO-FIT SCREEN & COMPACT HEADER DURING EXAM (تقليص الهيدر تلقائياً وتوسيط الأسئلة لتناسب شاشة الموبايل فوراً) ===== */",
+      "body.fz-exam-running { padding: 6px 8px 20px !important; }",
+      "body.fz-exam-running header, body.fz-exam-running .hero, body.fz-exam-running .header-card, body.fz-exam-running .topbar { padding: 7px 11px !important; margin: 0 auto 6px !important; border-radius: 14px !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 9px !important; text-align: right !important; min-height: 0 !important; }",
+      "body.fz-exam-running header img, body.fz-exam-running .hero img, body.fz-exam-running .header-card img, body.fz-exam-running .hero-avatar, body.fz-exam-running .teacher-avatar { width: 34px !important; height: 34px !important; margin: 0 !important; flex-shrink: 0 !important; }",
+      "body.fz-exam-running header h1, body.fz-exam-running .hero h1, body.fz-exam-running .header-card h1 { font-size: 0.92rem !important; margin: 0 !important; line-height: 1.3 !important; }",
+      "body.fz-exam-running header p, body.fz-exam-running .hero p, body.fz-exam-running .hero-sub, body.fz-exam-running #heroSubtitleEl, body.fz-exam-running .hero-meta, body.fz-exam-running .hero-badges, body.fz-exam-running .teacher-badge, body.fz-exam-running .teacher-box, body.fz-exam-running .grade-pill, body.fz-exam-running .phone-pill, body.fz-exam-running .hero .badge, body.fz-exam-running header .badge, body.fz-exam-running header .sub, body.fz-exam-running header .teacher-card { display: none !important; }",
+      "body.fz-exam-running .fz-custom-ticker { padding: 4px 8px !important; margin: 0 auto 6px !important; border-radius: 11px !important; }",
+      "body.fz-exam-running .fz-custom-ticker-text { font-size: 0.78rem !important; }",
+      "body.fz-exam-running .fz-custom-ticker-badge { font-size: 0.69rem !important; padding: 2px 7px !important; }",
+      "body.fz-exam-running .preview-banner, body.fz-exam-running #previewBanner, body.fz-exam-running .teacher-preview-banner { padding: 4px 10px !important; margin: 0 auto 5px !important; font-size: 0.75rem !important; border-radius: 10px !important; }",
+      "body.fz-exam-running #examScreen { min-height: auto; }",
       "body.fz-exam-running .fz-comfort-bar { padding: 3px 7px !important; margin: 0 auto 6px !important; border-radius: 10px !important; min-height: 32px !important; gap: 5px !important; }",
       "body.fz-exam-running .fz-comfort-bar .fz-cbtn-dark { height: 23px !important; padding: 0 7px !important; font-size: 0.71rem !important; }",
       "body.fz-exam-running .exam-topbar, body.fz-exam-running .exam-header, body.fz-exam-running .top-meta { padding: 7px 10px !important; margin-bottom: 7px !important; border-radius: 13px !important; gap: 5px !important; }",
@@ -843,8 +859,68 @@ window.FAYROZ_EXAM_CONFIG = {
     ].join("\n");
     document.head.appendChild(style);
 
-    // محرك الصوت الموحّد (يفك قفل الصوت على أندرويد وآيفون من أول لمسة + اهتزاز احتياطي)
+    // محرك الصوت المزدوج V39 (Web Audio API + مولّد WAV PCM فوري عبر <audio> مضمون العمل 100% على أندرويد وآيفون حتى بعد سحب الإشعارات)
     var fzSharedAudioCtx = null;
+    var fzWavCache = {};
+    var fzSilentWavAudio = null;
+    function buildPcmWavDataUri(notes) {
+      try {
+        var sr = 16000;
+        var totalSec = 0;
+        for (var n = 0; n < notes.length; n++) {
+          var endT = (notes[n].start || 0) + (notes[n].dur || 0.12);
+          if (endT > totalSec) totalSec = endT;
+        }
+        var numSamples = Math.max(400, Math.ceil((totalSec + 0.03) * sr));
+        var buf = new ArrayBuffer(44 + numSamples * 2);
+        var dv = new DataView(buf);
+        function ws(off, s) { for (var i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); }
+        ws(0, "RIFF"); dv.setUint32(4, 36 + numSamples * 2, true); ws(8, "WAVE");
+        ws(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+        dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+        dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+        ws(36, "data"); dv.setUint32(40, numSamples * 2, true);
+        for (var i = 0; i < numSamples; i++) {
+          var t = i / sr;
+          var sample = 0;
+          for (var j = 0; j < notes.length; j++) {
+            var nd = notes[j];
+            var st = nd.start || 0;
+            var du = nd.dur || 0.12;
+            if (t >= st && t < st + du) {
+              var rel = t - st;
+              var env = Math.min(1, rel / 0.012) * Math.min(1, (du - rel) / 0.025);
+              var f0 = nd.f0 || 880;
+              var f1 = nd.f1 || f0;
+              var freq = f0 + (f1 - f0) * (rel / du);
+              var ph = 2 * Math.PI * freq * rel;
+              var wave = nd.sharp ? (Math.sin(ph) * 0.7 + Math.sin(ph * 2) * 0.25 + Math.sin(ph * 3) * 0.15) : Math.sin(ph);
+              sample += wave * (nd.vol || 0.55) * env;
+            }
+          }
+          sample = Math.max(-0.98, Math.min(0.98, sample));
+          dv.setInt16(44 + i * 2, Math.round(sample * 32767), true);
+        }
+        var bytes = new Uint8Array(buf);
+        var bin = "";
+        for (var b = 0; b < bytes.length; b++) bin += String.fromCharCode(bytes[b]);
+        return "data:audio/wav;base64," + btoa(bin);
+      } catch (e) { return ""; }
+    }
+    function playWavFallback(cacheKey, notes) {
+      try {
+        if (!fzWavCache[cacheKey]) {
+          var uri = buildPcmWavDataUri(notes);
+          if (!uri) return false;
+          fzWavCache[cacheKey] = uri;
+        }
+        var a = new Audio(fzWavCache[cacheKey]);
+        a.volume = 0.9;
+        var p = a.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+        return true;
+      } catch (e) { return false; }
+    }
     function getUnlockedAudioCtx() {
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
@@ -861,17 +937,31 @@ window.FAYROZ_EXAM_CONFIG = {
       }
     }
     (function armAudioAutoUnlock() {
+      var wavUnlocked = false;
       function unlockNow() {
         var ctx = getUnlockedAudioCtx();
-        if (!ctx) return;
-        try {
-          if (ctx.state === "suspended") ctx.resume().catch(function () {});
-          var buf = ctx.createBuffer(1, 1, 22050);
-          var src = ctx.createBufferSource();
-          src.buffer = buf;
-          src.connect(ctx.destination);
-          if (typeof src.start === "function") src.start(0);
-        } catch (e) {}
+        if (ctx) {
+          try {
+            if (ctx.state === "suspended") ctx.resume().catch(function () {});
+            var buf = ctx.createBuffer(1, 1, 22050);
+            var src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(ctx.destination);
+            if (typeof src.start === "function") src.start(0);
+          } catch (e) {}
+        }
+        if (!wavUnlocked) {
+          wavUnlocked = true;
+          try {
+            var silentUri = buildPcmWavDataUri([{ start: 0, dur: 0.03, f0: 440, vol: 0.001 }]);
+            if (silentUri) {
+              fzSilentWavAudio = new Audio(silentUri);
+              fzSilentWavAudio.volume = 0.01;
+              var pr = fzSilentWavAudio.play();
+              if (pr && typeof pr.catch === "function") pr.catch(function () { wavUnlocked = false; });
+            }
+          } catch (e2) {}
+        }
       }
       ["pointerdown", "touchstart", "click", "keydown"].forEach(function (ev) {
         document.addEventListener(ev, unlockNow, { passive: true, capture: true });
@@ -885,35 +975,35 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function playWarningBeep() {
-      triggerHapticPulse([180, 75, 180]);
+      triggerHapticPulse([200, 70, 200]);
+      var playedViaCtx = false;
       try {
         var ctx = getUnlockedAudioCtx();
-        if (!ctx) return;
-        function emitAlarm() {
-          try {
-            var now = ctx.currentTime;
-            [0, 0.24].forEach(function (off) {
-              var osc = ctx.createOscillator();
-              var gain = ctx.createGain();
-              osc.type = "sawtooth";
-              osc.frequency.setValueAtTime(860, now + off);
-              osc.frequency.exponentialRampToValueAtTime(520, now + off + 0.19);
-              gain.gain.setValueAtTime(0.001, now + off);
-              gain.gain.linearRampToValueAtTime(0.42, now + off + 0.018);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.21);
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start(now + off);
-              osc.stop(now + off + 0.22);
-            });
-          } catch (e1) {}
-        }
-        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
-          ctx.resume().then(emitAlarm).catch(emitAlarm);
-        } else {
-          emitAlarm();
+        if (ctx && ctx.state === "running") {
+          var now = ctx.currentTime;
+          [0, 0.24].forEach(function (off) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(880, now + off);
+            osc.frequency.exponentialRampToValueAtTime(520, now + off + 0.19);
+            gain.gain.setValueAtTime(0.001, now + off);
+            gain.gain.linearRampToValueAtTime(0.48, now + off + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.21);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + off);
+            osc.stop(now + off + 0.22);
+          });
+          playedViaCtx = true;
         }
       } catch (e) {}
+      if (!playedViaCtx) {
+        playWavFallback("alarm_v39", [
+          { start: 0, dur: 0.2, f0: 880, f1: 520, vol: 0.72, sharp: true },
+          { start: 0.24, dur: 0.2, f0: 880, f1: 520, vol: 0.72, sharp: true }
+        ]);
+      }
     }
 
     function showQuickRedToast(msg) {
@@ -943,33 +1033,30 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function playSoftTapBeep() {
-      triggerHapticPulse(75);
+      triggerHapticPulse(90);
+      var playedSoft = false;
       try {
         var ctx = getUnlockedAudioCtx();
-        if (!ctx) return;
-        function emitSoft() {
-          try {
-            var now = ctx.currentTime;
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(740, now);
-            osc.frequency.exponentialRampToValueAtTime(580, now + 0.16);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.19);
-          } catch (e1) {}
-        }
-        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
-          ctx.resume().then(emitSoft).catch(emitSoft);
-        } else {
-          emitSoft();
+        if (ctx && ctx.state === "running") {
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(780, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.16);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.32, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+          playedSoft = true;
         }
       } catch (e) {}
+      if (!playedSoft) {
+        playWavFallback("soft_v39", [{ start: 0, dur: 0.17, f0: 780, f1: 580, vol: 0.55 }]);
+      }
     }
 
     function isCurrentExamComprehensive() {
@@ -3551,15 +3638,28 @@ window.FAYROZ_EXAM_CONFIG = {
     //    - قفل موحّد بين visibilitychange و blur لمنع التكرار المزدوج
     //    - تسجيل لحظي في Firestore بالمربع الأحمر + مدة الغياب بالثواني
     // =========================================================================
-    function isExamActiveNow() {
+    // V39: دالة منفصلة لفحص ظهور شاشة الامتحان (للشرائط والصوت وتنسيق الشاشة — تعمل للطالب وللمعلم معاً)
+    function isExamScreenVisible() {
       var es = document.getElementById("examScreen");
       if (!es || es.classList.contains("hidden")) return false;
       try {
         if (window.getComputedStyle && window.getComputedStyle(es).display === "none") return false;
       } catch (eC) {}
-      // في وضع «تجربة كطالب حقيقية» يجب أن يعمل نظام مكافحة الغش والرسائل بالكامل
+      return true;
+    }
+
+    function isSilentTeacherPreviewNow() {
+      if (isTeacherStudentSim) return false;
+      if (teacherMaster.active && teacherMaster.mode === "silent") return true;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return true; } catch (e) {}
+      return false;
+    }
+
+    function isExamActiveNow() {
+      if (!isExamScreenVisible()) return false;
       if (isTeacherStudentSim) return true;
-      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return false; } catch (e) {}
+      // في وضع المعاينة الصامتة: إذا فعّل المعلم «اختبار الغش» (مفعّل افتراضياً) تظهر تنبيهات وأصوات الغش محلياً بدون حفظ في القاعدة!
+      if (isSilentTeacherPreviewNow()) return !!runtimeState.previewCheatTestOn;
       return true;
     }
 
@@ -3628,6 +3728,7 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function pushCheatTelemetryToCloud(isLockedNow) {
+      if (isSilentTeacherPreviewNow()) return;
       try {
         captureActiveStudentIdentity();
         var sKey = runtimeState.activeStudentKey;
@@ -3655,6 +3756,18 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function triggerAutoLockByCheating(reasonText) {
+      if (isSilentTeacherPreviewNow()) {
+        // في المعاينة الصامتة: عرض نافذة القفل نفسها للتجربة بدون إنهاء المعاينة أو حفظ سجل وهمي
+        playWarningBeep();
+        showAlertModal(
+          "🚫 (محاكاة قفل الغش) تم الوصول للحد الأقصى (" + antiCheat.count + "/" + antiCheat.maxWarnings + ")",
+          "عند الطالب الحقيقي سيتم <strong>إغلاق الامتحان فوراً</strong> وحفظ المخالفة في اللوحة بالمربع الأحمر.<br/><br/>👑 لأنك في وضع المعاينة الصامتة، لن تُحفظ هذه التجربة ويمكنك متابعة المعاينة وتصفير العدّاد.",
+          "🔄 تصفير العدّاد ومتابعة المعاينة",
+          false,
+          function () { antiCheat.count = 0; antiCheat.locked = false; updateLiveAntiCheatBadge(); }
+        );
+        return;
+      }
       if (antiCheat.locked) return;
       antiCheat.locked = true;
       try {
@@ -3768,7 +3881,7 @@ window.FAYROZ_EXAM_CONFIG = {
             } else {
               showQuickRedToast("🚨 ممنوع النسخ! تم رصد ضغط مطوّل على السؤال وتسجيلها في تقريرك لدى المعلم (" + antiCheat.count + "/" + antiCheat.maxWarnings + ")");
             }
-          }, 450);
+          }, 380);
         }
       }, { passive: true });
 
@@ -3776,7 +3889,7 @@ window.FAYROZ_EXAM_CONFIG = {
         var t = e.touches && e.touches[0];
         if (!t) return;
         if (longPressTimer) {
-          if (Math.abs(t.clientX - lpStartX) > 14 || Math.abs(t.clientY - lpStartY) > 14) {
+          if (Math.abs(t.clientX - lpStartX) > 20 || Math.abs(t.clientY - lpStartY) > 20) {
             cancelLongPress();
           }
         }
@@ -3912,6 +4025,43 @@ window.FAYROZ_EXAM_CONFIG = {
     // حماية منع النسخ والقص والضغط المطوّل وتسجيلها كمحاولة غش
     var examScreenEl = document.getElementById("examScreen");
     if (examScreenEl) {
+      document.addEventListener("contextmenu", function (e) {
+        if (!antiCheat.enabled || !isExamActiveNow()) return;
+        if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+        if (!examScreenEl.contains(e.target)) return;
+        e.preventDefault();
+        var now = Date.now();
+        if (now - antiCheat.lastCopyTs < 2500) return;
+        antiCheat.lastCopyTs = now;
+        playWarningBeep();
+        var lockedNow = recordCheatIncident("contextmenu", "ضغط مطوّل / قائمة النسخ", antiCheat.lockOnCopy, 0);
+        if (lockedNow) {
+          showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تكررت محاولات النسخ والغش، فتم إنهاء الامتحان تلقائياً وتسجيل المخالفة في تقريرك.", true);
+        } else {
+          showQuickRedToast("🚨 ممنوع النسخ! تم رصد ضغط مطوّل/قائمة نسخ وتسجيلها (" + antiCheat.count + "/" + antiCheat.maxWarnings + ")");
+        }
+      }, true);
+
+      document.addEventListener("copy", function (e) {
+        if (!antiCheat.enabled || !isExamActiveNow()) return;
+        if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+        e.preventDefault();
+        var now = Date.now();
+        if (now - antiCheat.lastCopyTs < 2000) return;
+        antiCheat.lastCopyTs = now;
+        playWarningBeep();
+        var lockedNow = recordCheatIncident("copy", "محاولة نسخ السؤال", antiCheat.lockOnCopy, 0);
+        if (lockedNow) {
+          showCheatWarningModal("🚫 تم إغلاق الامتحان تلقائياً!", "تم إغلاق الامتحان تلقائياً لتكرار محاولات النسخ والغش.", true);
+        } else {
+          showCheatWarningModal(
+            "🚨 تم رصد محاولة نسخ/نقل (" + antiCheat.count + " من " + antiCheat.maxWarnings + ")!",
+            "ممنوع نسخ الأسئلة أثناء الامتحان.<br/><strong>تنبيه:</strong> تم تسجيل هذه المحاولة في لوحة المعلم وسيظهر بجانب اسمك <strong>«🚨 حاول الغش»</strong>.",
+            false
+          );
+        }
+      }, true);
+
       examScreenEl.addEventListener("contextmenu", function (e) {
         e.preventDefault();
         if (!antiCheat.enabled || !isExamActiveNow()) return;
@@ -4005,7 +4155,7 @@ window.FAYROZ_EXAM_CONFIG = {
       }
 
       function scrollToExamQuestionStart(behavior) {
-        if (!isExamActiveNow() || !origWindowScrollTo) return;
+        if (!isExamScreenVisible() || !origWindowScrollTo) return;
         document.body.classList.add("fz-exam-running");
         var targetY = getExamQuestionScrollTargetY();
         try {
@@ -4020,7 +4170,7 @@ window.FAYROZ_EXAM_CONFIG = {
         window.__fzSmartScrollPatched = true;
         window.scrollTo = function (arg1, arg2) {
           try {
-            if (isExamActiveNow()) {
+            if (isExamScreenVisible()) {
               var reqTop = null;
               var reqBeh = "smooth";
               if (arg1 && typeof arg1 === "object") {
@@ -4042,28 +4192,40 @@ window.FAYROZ_EXAM_CONFIG = {
 
       // ضمان التركيز على بداية السؤال أيضاً عند الضغط على التالي / السابق / خريطة الأسئلة في أي قالب امتحان
       examScreenEl.addEventListener("click", function (ev) {
-        if (!isExamActiveNow()) return;
+        if (!isExamScreenVisible()) return;
         var t = ev.target && ev.target.closest ? ev.target.closest("#nextBtn, #prevBtn, .next-btn, .prev-btn, .q-dot, #qMapGrid button") : null;
         if (t) {
           setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 45);
         }
       });
 
-      // تفعيل منع pull-to-refresh + العلامة المائية + التمرير التلقائي للسؤال عند فتح الامتحان
+      // تفعيل تقليص الهيدر وتوسيط الأسئلة تلقائياً عند فتح الامتحان وعند تغيير السؤال (حتى بالانتقال التلقائي للتايمر!)
       if (typeof MutationObserver !== "undefined") {
         var __wasRunningExam = false;
+        var __lastCenteredQText = "";
         var runObs = new MutationObserver(function () {
-          var runningNow = isExamActiveNow();
+          var runningNow = isExamScreenVisible();
           document.body.classList.toggle("fz-exam-running", runningNow);
           if (runningNow && !__wasRunningExam) {
-            setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 50);
-            setTimeout(function () { scrollToExamQuestionStart("auto"); }, 260);
+            setTimeout(function () { scrollToExamQuestionStart("auto"); }, 60);
+            setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 280);
           }
           __wasRunningExam = runningNow;
           updateLiveAntiCheatBadge();
           updateExamWatermarkOverlay();
         });
         runObs.observe(examScreenEl, { attributes: true, attributeFilter: ["class", "style"] });
+
+        var qChangeObs = new MutationObserver(function () {
+          if (!isExamScreenVisible()) return;
+          var qElNow = examScreenEl.querySelector("#questionText, #qText, .question-text, #qCounter");
+          var curSig = qElNow ? String(qElNow.textContent || "").trim().slice(0, 60) : "";
+          if (curSig && curSig !== __lastCenteredQText) {
+            __lastCenteredQText = curSig;
+            setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 55);
+          }
+        });
+        qChangeObs.observe(examScreenEl, { childList: true, subtree: true, characterData: true });
       }
     }
 
@@ -5751,11 +5913,12 @@ window.FAYROZ_EXAM_CONFIG = {
         : '';
       bar.innerHTML =
         '<div>👑 <strong>صلاحية الأستاذ الحرة</strong> <span id="fzMasterModeSub" style="opacity:0.92;font-size:0.74rem;">' +
-          (isSilent ? '(وضع المعاينة الصامتة: رسائل الغش متوقفة هنا — اضغط «☁️ مسجّلة» لاختبار الغش)' : '(تجربة حقيقية مسجّلة: 🛡️ نظام مكافحة الغش والرسائل مفعّل بالكامل مثل الطالب تماماً)') +
+          (isSilent ? (runtimeState.previewCheatTestOn ? '(معاينة بدون حفظ — 🛡️ تنبيهات وأصوات الغش مفعّلة للتجربة محلياً)' : '(معاينة بدون حفظ — تنبيهات الغش موقوفة مؤقتاً)') : '(تجربة حقيقية مسجّلة: 🛡️ نظام مكافحة الغش والرسائل مفعّل بالكامل مثل الطالب تماماً)') +
         '</span>' + slBannerTag + '</div>' +
         '<div class="fz-sim-btns">' +
           (teacherMaster.active ? '<button type="button" id="fzMasterSilentBtn" class="fz-sim-btn' + (isSilent ? ' active-mode' : '') + '">🛡️ بدون حفظ</button>' : '') +
           (teacherMaster.active ? '<button type="button" id="fzMasterRecordBtn" class="fz-sim-btn' + (!isSilent ? ' active-mode' : '') + '">☁️ مسجّلة</button>' : '') +
+          (isSilent ? '<button type="button" id="fzTogglePreviewCheatBtn" class="fz-sim-btn' + (runtimeState.previewCheatTestOn ? ' active-mode' : '') + '">' + (runtimeState.previewCheatTestOn ? '🚨 الغش: شغّال' : '🚨 الغش: موقوف') + '</button>' : '') +
           '<button type="button" id="fzSimRestartBtn" class="fz-sim-btn accent">🔄 دخول جديد فوراً</button>' +
           '<button type="button" id="fzSimNewCodeBtn" class="fz-sim-btn" style="' + (isSilent ? 'display:none;' : '') + '">🎲 كود جديد</button>' +
           '<button type="button" id="fzSimDeleteThisBtn" class="fz-sim-btn danger-sm" style="' + (isSilent ? 'display:none;' : '') + '">🗑️ مسح هذه التجربة</button>' +
@@ -5804,6 +5967,22 @@ window.FAYROZ_EXAM_CONFIG = {
         }
       }
 
+      var pvCheatBtn = document.getElementById("fzTogglePreviewCheatBtn");
+      if (pvCheatBtn) {
+        pvCheatBtn.addEventListener("click", function () {
+          runtimeState.previewCheatTestOn = !runtimeState.previewCheatTestOn;
+          try { localStorage.setItem("fayroz_preview_cheat_test", runtimeState.previewCheatTestOn ? "1" : "0"); } catch (e) {}
+          pvCheatBtn.textContent = runtimeState.previewCheatTestOn ? "🚨 الغش: شغّال" : "🚨 الغش: موقوف";
+          pvCheatBtn.classList.toggle("active-mode", runtimeState.previewCheatTestOn);
+          var subNow = document.getElementById("fzMasterModeSub");
+          if (subNow) {
+            subNow.textContent = runtimeState.previewCheatTestOn
+              ? "(معاينة بدون حفظ — 🛡️ تنبيهات وأصوات الغش مفعّلة للتجربة محلياً)"
+              : "(معاينة بدون حفظ — تنبيهات الغش موقوفة مؤقتاً)";
+          }
+          showSoftWarningToast(runtimeState.previewCheatTestOn ? "🛡️ تم تفعيل تنبيهات وأصوات الغش للتجربة المحلية!" : "🔇 تم إيقاف تنبيهات الغش أثناء تصفح المعاينة.", 2600);
+        });
+      }
       var silentBtn = document.getElementById("fzMasterSilentBtn");
       if (silentBtn) {
         silentBtn.addEventListener("click", function () {
@@ -6190,78 +6369,99 @@ window.FAYROZ_EXAM_CONFIG = {
       mountLiveTimerProgressBar();
     }
 
-    // ج.2) شريط المؤقت التنازلي الموحّد (شريط واحد تدريجي فقط + صوت تايمر لآخر 5 ثوانٍ + تثبيت تلقائي للإجابة قبل انتهاء الوقت)
+    // ج.2) شريط مرحلة التقدم التشجيعي + شريط المؤقت الزمني الموحّد + صوت آخر 5 ثوانٍ (V39)
     function playCountdownTickSound(secLeft) {
       if (!runtimeState.timerSoundEnabled) return;
       if (secLeft === 0) {
-        triggerHapticPulse([120, 60, 120]);
+        triggerHapticPulse([140, 60, 140]);
       } else {
-        triggerHapticPulse(35);
+        triggerHapticPulse(45);
       }
+      var freqMap = { 5: 740, 4: 820, 3: 900, 2: 1000, 1: 1150 };
+      var freq = freqMap[secLeft] || 860;
+      var playedOk = false;
       try {
         var ctx = getUnlockedAudioCtx();
-        if (!ctx) return;
-        function emitTick() {
-          try {
-            var now = ctx.currentTime;
-            if (secLeft === 0) {
-              [0, 0.16].forEach(function (off, i) {
-                var osc = ctx.createOscillator();
-                var gain = ctx.createGain();
-                osc.type = "triangle";
-                osc.frequency.setValueAtTime(i === 0 ? 960 : 620, now + off);
-                gain.gain.setValueAtTime(0.001, now + off);
-                gain.gain.linearRampToValueAtTime(0.34, now + off + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.14);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now + off);
-                osc.stop(now + off + 0.15);
-              });
-            } else {
-              var freqMap = { 5: 740, 4: 810, 3: 890, 2: 990, 1: 1140 };
-              var freq = freqMap[secLeft] || 840;
-              var osc2 = ctx.createOscillator();
-              var gain2 = ctx.createGain();
-              osc2.type = "sine";
-              osc2.frequency.setValueAtTime(freq, now);
-              gain2.gain.setValueAtTime(0.001, now);
-              gain2.gain.linearRampToValueAtTime(0.28, now + 0.012);
-              gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-              osc2.connect(gain2);
-              gain2.connect(ctx.destination);
-              osc2.start(now);
-              osc2.stop(now + 0.12);
-            }
-          } catch (e1) {}
-        }
-        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
-          ctx.resume().then(emitTick).catch(emitTick);
-        } else {
-          emitTick();
+        if (ctx && ctx.state === "running") {
+          var now = ctx.currentTime;
+          if (secLeft === 0) {
+            [0, 0.16].forEach(function (off, i) {
+              var osc = ctx.createOscillator();
+              var gain = ctx.createGain();
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(i === 0 ? 960 : 620, now + off);
+              gain.gain.setValueAtTime(0.001, now + off);
+              gain.gain.linearRampToValueAtTime(0.42, now + off + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.14);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + off);
+              osc.stop(now + off + 0.15);
+            });
+          } else {
+            var osc2 = ctx.createOscillator();
+            var gain2 = ctx.createGain();
+            osc2.type = "sine";
+            osc2.frequency.setValueAtTime(freq, now);
+            gain2.gain.setValueAtTime(0.001, now);
+            gain2.gain.linearRampToValueAtTime(0.36, now + 0.012);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc2.connect(gain2);
+            gain2.connect(ctx.destination);
+            osc2.start(now);
+            osc2.stop(now + 0.13);
+          }
+          playedOk = true;
         }
       } catch (e) {}
+      if (!playedOk) {
+        if (secLeft === 0) {
+          playWavFallback("tick_0_v39", [
+            { start: 0, dur: 0.13, f0: 960, f1: 960, vol: 0.7 },
+            { start: 0.16, dur: 0.15, f0: 620, f1: 580, vol: 0.7 }
+          ]);
+        } else {
+          playWavFallback("tick_" + secLeft + "_v39", [{ start: 0, dur: 0.12, f0: freq, f1: freq, vol: 0.65 }]);
+        }
+      }
+    }
+
+    function getProgressCheerPhrase(curQ, totalQ) {
+      if (!totalQ || totalQ <= 0) return "🚀 انطلاقة قوية!";
+      var pct = Math.round((curQ / totalQ) * 100);
+      if (curQ <= 1) return "🚀 انطلاقة رائعة — بالتوفيق!";
+      if (pct >= 100) return "🏁 السؤال الأخير — عاش يا بطل!";
+      if (pct >= 80) return "🌟 قربت تخلّص — رائع جداً!";
+      if (pct >= 60) return "🔥 عدّيت النص — ممتاز!";
+      if (pct >= 40) return "⚡ تقدّم ممتاز — استمر!";
+      if (pct >= 20) return "💪 للأمام يا بطل!";
+      return "✨ بداية حلوة — كمّل للأمام!";
     }
 
     function hideDuplicateNativeTimerBars(es, isPerQ) {
       document.body.classList.add("fz-single-timebar");
-      document.body.classList.toggle("fz-perq-single-bar", !!isPerQ);
       if (!es) return;
       var allFzBars = es.querySelectorAll("#fzTimeBarWrap");
       for (var d = 1; d < allFzBars.length; d++) {
         if (allFzBars[d].parentNode) allFzBars[d].parentNode.removeChild(allFzBars[d]);
       }
+      var allFzProg = es.querySelectorAll("#fzProgressBarWrap");
+      for (var p = 1; p < allFzProg.length; p++) {
+        if (allFzProg[p].parentNode) allFzProg[p].parentNode.removeChild(allFzProg[p]);
+      }
       var dupSelectors = [
         "#qTimerWrap", "#qTimerBar", "#qTimerTrack", "#questionTimerWrap", "#questionTimerBar",
         ".q-timer-wrap", ".q-timer-bar", ".q-timer-track", ".timer-bar", ".timer-track",
         ".timer-progress", ".q-time-bar", ".time-bar", "[id*='qTimer' i]:not(#timerDisplay)",
-        "[id*='timerBar' i]:not(#fzTimeBarWrap):not(#fzTimeBarFill):not(#fzTimeBarHead):not(#fzTimeBarLabel):not(#fzTimeBarVal)"
+        "[id*='timerBar' i]:not(#fzTimeBarWrap):not(#fzTimeBarFill):not(#fzTimeBarHead):not(#fzTimeBarLabel):not(#fzTimeBarVal)",
+        ".progress-track", ".progress-bar", ".progress-wrap", "#progressBarWrap", "#progressTrack"
       ];
       for (var i = 0; i < dupSelectors.length; i++) {
         var nodes = es.querySelectorAll(dupSelectors[i]);
         for (var j = 0; j < nodes.length; j++) {
           var nd = nodes[j];
-          if (!nd || nd.id === "fzTimeBarWrap" || (nd.closest && nd.closest("#fzTimeBarWrap"))) continue;
+          if (!nd || nd.id === "fzTimeBarWrap" || nd.id === "fzProgressBarWrap") continue;
+          if (nd.closest && (nd.closest("#fzTimeBarWrap") || nd.closest("#fzProgressBarWrap"))) continue;
           if (nd.id === "timerDisplay" || nd.id === "timer" || nd.id === "examTimer") continue;
           nd.style.setProperty("display", "none", "important");
         }
@@ -6291,6 +6491,26 @@ window.FAYROZ_EXAM_CONFIG = {
         return null;
       }
 
+      function parseQuestionProgress(es) {
+        var cur = 0, tot = 0;
+        var qEl = es ? es.querySelector("#qCounter, #questionCounter, .q-counter, #progressText") : null;
+        if (qEl && qEl.textContent) {
+          var norm = String(qEl.textContent).replace(/[٠-٩]/g, function (d) { return String(arDigits.indexOf(d)); });
+          var m = norm.match(/(\d+)\s*(?:من|\/|of)\s*(\d+)/i);
+          if (m) { cur = parseInt(m[1], 10); tot = parseInt(m[2], 10); }
+        }
+        if (!tot) {
+          var arrs = getAllQuestionArraysOnPage();
+          if (arrs.length) tot = arrs[0].arr.length;
+        }
+        if (!cur) {
+          var idx0 = detectActiveQuestionIndexZeroBased();
+          cur = idx0 + 1;
+        }
+        if (tot > 0 && cur > tot) cur = tot;
+        return { cur: Math.max(1, cur || 1), tot: Math.max(1, tot || 1) };
+      }
+
       function syncSoundBtnUi() {
         var btn = document.getElementById("fzTimeSoundBtn");
         if (!btn) return;
@@ -6298,6 +6518,37 @@ window.FAYROZ_EXAM_CONFIG = {
         btn.textContent = on ? "🔊 صوت" : "🔇 صامت";
         btn.classList.toggle("muted", !on);
         btn.title = on ? "صوت التايمر لآخر 5 ثوانٍ مفعّل — اضغط للكتم" : "صوت التايمر مكتوم — اضغط للتفعيل";
+      }
+
+      function ensureProgressBarEl() {
+        var existing = document.getElementById("fzProgressBarWrap");
+        if (existing) return existing;
+        var es = document.getElementById("examScreen");
+        if (!es) return null;
+        var topbar = es.querySelector(".exam-topbar, .exam-header, .top-meta");
+        var wrap = document.createElement("div");
+        wrap.id = "fzProgressBarWrap";
+        wrap.className = "fz-progbar-wrap";
+        wrap.innerHTML =
+          '<div class="fz-progbar-head">' +
+            '<span id="fzProgBarLabel">📍 مرحلة التقدم: سؤال 1 من 1</span>' +
+            '<span id="fzProgCheerPill" class="fz-prog-cheer">🚀 انطلاقة رائعة!</span>' +
+          '</div>' +
+          '<div class="fz-progbar-track"><div id="fzProgBarFill" class="fz-progbar-fill" style="width:0%;"></div></div>';
+
+        var tBar = document.getElementById("fzTimeBarWrap");
+        if (tBar && tBar.parentNode) {
+          tBar.parentNode.insertBefore(wrap, tBar);
+        } else if (topbar) {
+          var qMap = topbar.querySelector("#qMapGrid, .q-map-grid");
+          if (qMap && qMap.parentNode === topbar) topbar.insertBefore(wrap, qMap);
+          else topbar.appendChild(wrap);
+        } else {
+          var qCard = es.querySelector(".q-card, .question-card");
+          if (qCard && qCard.parentNode) qCard.parentNode.insertBefore(wrap, qCard);
+          else es.insertBefore(wrap, es.firstChild);
+        }
+        return wrap;
       }
 
       function ensureTimeBarEl() {
@@ -6311,7 +6562,7 @@ window.FAYROZ_EXAM_CONFIG = {
         wrap.className = "fz-timebar-wrap";
         wrap.innerHTML =
           '<div id="fzTimeBarHead" class="fz-timebar-head">' +
-            '<span id="fzTimeBarLabel">⏱️ شريط الوقت المتبقي</span>' +
+            '<span id="fzTimeBarLabel">⏱️ مؤقت الاختبار</span>' +
             '<span style="display:inline-flex;align-items:center;gap:6px;">' +
               '<button type="button" id="fzTimeSoundBtn" class="fz-time-sound-btn">🔊 صوت</button>' +
               '<span id="fzTimeBarVal" dir="ltr">100%</span>' +
@@ -6342,9 +6593,22 @@ window.FAYROZ_EXAM_CONFIG = {
       }
 
       function tickTimerBar() {
-        if (!isExamActiveNow()) return;
+        if (!isExamScreenVisible()) return;
         var es = document.getElementById("examScreen");
         if (!es) return;
+
+        // 1) تحديث شريط مرحلة التقدم والعبارات التشجيعية (غير مرتبط بصحة الإجابة)
+        ensureProgressBarEl();
+        var prog = parseQuestionProgress(es);
+        var progPct = Math.max(0, Math.min(100, Math.round((prog.cur / prog.tot) * 100)));
+        var pLbl = document.getElementById("fzProgBarLabel");
+        var pCheer = document.getElementById("fzProgCheerPill");
+        var pFill = document.getElementById("fzProgBarFill");
+        if (pLbl) pLbl.textContent = "📍 مرحلة التقدم: سؤال " + prog.cur + " من " + prog.tot + " (" + progPct + "%)";
+        if (pCheer) pCheer.textContent = getProgressCheerPhrase(prog.cur, prog.tot);
+        if (pFill) pFill.style.width = progPct + "%";
+
+        // 2) تحديث شريط المؤقت الزمني + صوت آخر 5 ثوانٍ
         var tEl = es.querySelector("#timerDisplay, #timer, #examTimer, .timer-pill, [id*='timer' i]");
         if (!tEl) return;
 
@@ -6353,6 +6617,11 @@ window.FAYROZ_EXAM_CONFIG = {
 
         var wrap = ensureTimeBarEl();
         if (!wrap) return;
+        // ضمان ترتيب شريط التقدم فوق شريط المؤقت دائماً
+        var pWrap = document.getElementById("fzProgressBarWrap");
+        if (pWrap && wrap.parentNode && pWrap.nextSibling !== wrap) {
+          wrap.parentNode.insertBefore(pWrap, wrap);
+        }
 
         var c = runtimeState.catalogDoc || {};
         var isPerQ = false;
@@ -6403,10 +6672,10 @@ window.FAYROZ_EXAM_CONFIG = {
           hideDuplicateNativeTimerBars(es, isPerQ);
         }
 
-        if (sec <= 2) {
+        if (sec <= 2 && !isSilentTeacherPreviewNow()) {
           flushCurrentDomChoiceBeforeExpiry();
         }
-        if (qChanged) {
+        if (qChanged && !isSilentTeacherPreviewNow()) {
           restoreDroppedLiveAnswersIntoState();
         }
 
@@ -6440,7 +6709,7 @@ window.FAYROZ_EXAM_CONFIG = {
           fill.className = "fz-timebar-fill" + (stateCls ? (" " + stateCls) : "");
         }
         if (head) head.className = "fz-timebar-head" + (stateCls ? (" " + stateCls) : "");
-        if (lbl) lbl.textContent = isPerQ ? (sec <= 5 ? "⏳ آخر ثواني السؤال!" : "⏱️ وقت هذا السؤال") : (sec <= 5 ? "⏳ آخر ثواني الاختبار!" : "⏱️ الوقت المتبقي للاختبار");
+        if (lbl) lbl.textContent = isPerQ ? (sec <= 5 ? "⏳ آخر ثواني السؤال!" : "⏱️ مؤقت السؤال") : (sec <= 5 ? "⏳ آخر ثواني الاختبار!" : "⏱️ مؤقت الاختبار");
         if (val) {
           var mm = Math.floor(sec / 60);
           var ss = sec % 60;
@@ -6451,7 +6720,7 @@ window.FAYROZ_EXAM_CONFIG = {
         lastQTag = curQTag;
       }
 
-      setInterval(tickTimerBar, 500);
+      setInterval(tickTimerBar, 400);
       setTimeout(tickTimerBar, 120);
     }
 
@@ -8134,8 +8403,11 @@ window.FAYROZ_EXAM_CONFIG = {
 
           // تطبيق تعديلات الأسئلة + الخلط والحدود فوراً قبل فتح زر البدء!
           if (d.questionOverrides) applyQuestionOverrides(d.questionOverrides);
-          if (d.shuffleQuestions === true || d.shuffleOptions === true || Number(d.mcqLimit) > 0 || Number(d.essayLimit) > 0) {
-            applyShuffleOverrides(d.shuffleQuestions === true, d.shuffleOptions === true, {
+          // V39: خلط الأسئلة + خلط الاختيارات + عدم التكرار + التوزيع المتوازن مفعّلون افتراضياً ما لم يُزِل المعلم علامة الصح
+          var doShuffleQs = (d.shuffleQuestions !== false);
+          var doShuffleOpts = (d.shuffleOptions !== false);
+          if (doShuffleQs || doShuffleOpts || Number(d.mcqLimit) > 0 || Number(d.essayLimit) > 0) {
+            applyShuffleOverrides(doShuffleQs, doShuffleOpts, {
               mcqLimit: Number(d.mcqLimit) || 0,
               essayLimit: Number(d.essayLimit) || 0,
               avoidRepeatQuestions: (d.avoidRepeatQuestions !== false),

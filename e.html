@@ -9,7 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=38"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -116,6 +115,7 @@
       <h1 id="errTitle" style="color:#b91c1c;">هذا الرابط لم يعد صالحاً</h1>
       <div id="errCodeTag" class="code-tag hidden"></div>
       <p id="errorDesc">تأكد من الرابط أو تواصل مع الأستاذ للحصول على رابط الاختبار الصحيح.</p>
+      <button id="retryOpenBtn" type="button" class="btn hidden" style="margin-bottom:8px;">🔄 إعادة المحاولة الآن</button>
       <a id="actionBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn wa">📲 تواصل مع الأستاذ عبر واتساب</a>
     </div>
 
@@ -125,13 +125,94 @@
   <script>
     (function () {
       var SMART_TICKET_SALT = "FZ_SL_V1_2026";
-      var cfg = window.FAYROZ_EXAM_CONFIG || {};
-      var cols = cfg.collections || { settings: "fayroz_exam_settings", catalog: "fayroz_exams_catalog" };
-      var brandName = cfg.brandName || "الفيروز في العلوم والكيمياء";
-      var teacherName = cfg.teacherName || "الأستاذ يحيى علي الزيادي";
-      var teacherPhone = cfg.teacherPhoneDisplay || "01004999884";
+      // V39: إعدادات Firebase مدمجة مباشرةً داخل e.html حتى لا تظهر رسالة «ملف exam-config.js غير موجود» أبداً
+      var BUILTIN_CFG = {
+        runtimeVersion: "v39",
+        firebaseConfig: {
+          apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
+          authDomain: "fayroz-exams.firebaseapp.com",
+          projectId: "fayroz-exams",
+          storageBucket: "fayroz-exams.firebasestorage.app",
+          messagingSenderId: "303508008846",
+          appId: "1:303508008846:web:7ed457e7d4f804ea577edf",
+          measurementId: "G-SVTJCQ0FVX"
+        },
+        collections: { settings: "fayroz_exam_settings", catalog: "fayroz_exams_catalog" },
+        teacherTokenHash: "ADM1WA5E11",
+        teacherWhatsapp: "201004999884",
+        brandName: "الفيروز في العلوم والكيمياء",
+        teacherName: "الأستاذ يحيى علي الزيادي",
+        teacherPhoneDisplay: "01004999884"
+      };
+      var extCfg = window.FAYROZ_EXAM_CONFIG || {};
+      var cfg = {
+        firebaseConfig: (extCfg.firebaseConfig && extCfg.firebaseConfig.apiKey) ? extCfg.firebaseConfig : BUILTIN_CFG.firebaseConfig,
+        collections: extCfg.collections || BUILTIN_CFG.collections,
+        teacherTokenHash: extCfg.teacherTokenHash || BUILTIN_CFG.teacherTokenHash,
+        teacherPassword: extCfg.teacherPassword || "",
+        teacherWhatsapp: extCfg.teacherWhatsapp || BUILTIN_CFG.teacherWhatsapp,
+        brandName: extCfg.brandName || BUILTIN_CFG.brandName,
+        teacherName: extCfg.teacherName || BUILTIN_CFG.teacherName,
+        teacherPhoneDisplay: extCfg.teacherPhoneDisplay || BUILTIN_CFG.teacherPhoneDisplay,
+        smartLinkDefaults: extCfg.smartLinkDefaults || {}
+      };
+      var cols = cfg.collections;
+      var brandName = cfg.brandName;
+      var teacherName = cfg.teacherName;
+      var teacherPhone = cfg.teacherPhoneDisplay;
       var waNum = String(cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
       var cfgDefaults = cfg.smartLinkDefaults || {};
+
+      function loadScriptAsync(src, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          var done = false;
+          var tid = setTimeout(function () {
+            if (done) return;
+            done = true;
+            reject(new Error("timeout"));
+          }, timeoutMs || 9000);
+          s.src = src;
+          s.async = true;
+          s.onload = function () { if (done) return; done = true; clearTimeout(tid); resolve(); };
+          s.onerror = function () { if (done) return; done = true; clearTimeout(tid); reject(new Error("error")); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function ensureFirebaseReadyAsync() {
+        if (typeof firebase !== "undefined" && typeof firebase.firestore === "function") {
+          return Promise.resolve(true);
+        }
+        var cdns = [
+          [
+            "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
+            "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"
+          ],
+          [
+            "https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js",
+            "https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"
+          ],
+          [
+            "https://unpkg.com/firebase@10.12.2/firebase-app-compat.js",
+            "https://unpkg.com/firebase@10.12.2/firebase-firestore-compat.js"
+          ]
+        ];
+        var idx = 0;
+        function tryNext() {
+          if (typeof firebase !== "undefined" && typeof firebase.firestore === "function") return Promise.resolve(true);
+          if (idx >= cdns.length) return Promise.resolve(false);
+          var pair = cdns[idx++];
+          var pApp = (typeof firebase !== "undefined" && firebase.apps) ? Promise.resolve() : loadScriptAsync(pair[0], 8000);
+          return pApp.then(function () {
+            if (typeof firebase !== "undefined" && typeof firebase.firestore === "function") return true;
+            return loadScriptAsync(pair[1], 8000).then(function () {
+              return (typeof firebase !== "undefined" && typeof firebase.firestore === "function");
+            });
+          }).catch(function () { return tryNext(); });
+        }
+        return tryNext();
+      }
 
       document.getElementById("brandBadge").textContent = brandName;
       document.getElementById("teacherFoot").textContent = teacherName + " • " + teacherPhone;
@@ -290,6 +371,15 @@
           codeTag.classList.add("hidden");
         }
 
+        var retryBtn = document.getElementById("retryOpenBtn");
+        if (retryBtn) {
+          if (o.showRetry) {
+            retryBtn.classList.remove("hidden");
+            retryBtn.onclick = function () { window.location.reload(); };
+          } else {
+            retryBtn.classList.add("hidden");
+          }
+        }
         var btn = document.getElementById("actionBtn");
         var def = getCachedDefaults();
         var showBtn = (typeof o.btnVisible === "boolean") ? o.btnVisible : def.btnVisible;
@@ -505,8 +595,14 @@
 
         // V30: نتحقق من الموعد الحقيقي مباشرةً من Firestore حتى يعمل نفس الرابط القديم فوراً بعد تمديده من لوحة التحكم
 
-        if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
-          showErr({ icon: "⚠️", title: "تعذر تحميل إعدادات النظام", msg: "تأكد من وجود ملف exam-config.js بجانب e.html." });
+        ensureFirebaseReadyAsync().then(function (okFb) {
+        if (!okFb || typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
+          showErr({
+            icon: "📶",
+            title: "تعذر الاتصال بالخادم — ضعف بالإنترنت",
+            msg: "تأكد من اتصالك بالإنترنت أو افتح الرابط من متصفح Chrome ثم اضغط «إعادة المحاولة الآن».",
+            showRetry: true
+          });
           return;
         }
         if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
@@ -650,7 +746,8 @@
             window.location.replace(finalUrl);
           });
         }).catch(function () {
-          showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول فتح الرابط مجدداً." });
+          showErr({ icon: "📶", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول فتح الرابط مجدداً.", showRetry: true });
+        });
         });
         });
         return;
@@ -662,8 +759,14 @@
         showErr({ icon: "🔗", title: "لم يتم العثور على رابط اختبار", msg: getCachedDefaults().expiredMsg });
         return;
       }
-      if (typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
-        showErr({ icon: "⚠️", title: "تعذر تحميل إعدادات النظام", msg: "تأكد من وجود ملف exam-config.js بجانب e.html." });
+      ensureFirebaseReadyAsync().then(function (okFb2) {
+      if (!okFb2 || typeof firebase === "undefined" || !cfg.firebaseConfig || !cfg.firebaseConfig.apiKey) {
+        showErr({
+          icon: "📶",
+          title: "تعذر الاتصال بالخادم — ضعف بالإنترنت",
+          msg: "تأكد من اتصالك بالإنترنت أو افتح الرابط من متصفح Chrome ثم اضغط «إعادة المحاولة الآن».",
+          showRetry: true
+        });
         return;
       }
       if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
@@ -713,7 +816,8 @@
           }
         });
       }).catch(function () {
-        showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول مجدداً." });
+        showErr({ icon: "📶", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول مجدداً.", showRetry: true });
+      });
       });
     })();
   </script>

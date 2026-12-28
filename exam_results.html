@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=38"></script>
-  <script src="fayroz-certs.js?v=38" defer></script>
+  <script src="exam-config.js?v=39"></script>
+  <script src="fayroz-certs.js?v=39" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -3201,7 +3201,7 @@
     /* ================= V24: CLEAN 2-ROW HEADER, ZERO OVERFLOW, AUTO MOBILE/TABLET/DESKTOP ================= */
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
     .container {
       width: 100%;
@@ -3693,23 +3693,31 @@
     body.dash-dark .gs-item:hover { background: #0f172a !important; }
     body.dash-dark .global-search-clear { background: #0f172a; color: #cbd5e1; }
 
-    /* Sticky Mini Bar on Scroll */
+    /* Sticky Mini Bar on Scroll (V39 Fixed: visible throughout page scroll on Mobile/Tablet/Desktop) */
     .sticky-mini-bar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 450;
-      background: rgba(15, 118, 110, 0.96);
+      z-index: 460;
+      background: rgba(15, 118, 110, 0.97);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: #ffffff;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.24);
       padding: 7px 12px;
       transform: translateY(-120%);
-      transition: transform 0.2s ease;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.2s ease;
+      will-change: transform, opacity;
     }
-    .sticky-mini-bar.visible { transform: translateY(0); }
+    .sticky-mini-bar.visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
     .sticky-mini-inner {
       max-width: 1320px;
       margin: 0 auto;
@@ -4095,6 +4103,63 @@
     body.dash-dark .absent-compare-box { background: #0f172a !important; border-color: #334155 !important; }
     body.dash-dark .absent-grp-card { background: #1e293b !important; border-color: #334155 !important; }
     body.dash-dark .absent-grp-head { color: #f8fafc !important; }
+
+    /* ================= V39: PURPLE TAKEN EXAMS BADGE & BULK OPEN/CLOSE MODAL ================= */
+    .b-purple-taken {
+      background: linear-gradient(135deg, #7c3aed, #9333ea) !important;
+      color: #ffffff !important;
+      border: 1px solid #6d28d9 !important;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.24);
+      font-weight: 900 !important;
+    }
+    .exam-taken-purple {
+      border-color: #a855f7 !important;
+      background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
+      box-shadow: 0 3px 10px rgba(147, 51, 234, 0.11);
+    }
+    .exam-taken-purple.active {
+      border-color: #7c3aed !important;
+      box-shadow: 0 5px 14px rgba(124, 58, 237, 0.24) !important;
+    }
+    .exam-picker-select.has-students-sel {
+      border-color: #9333ea !important;
+      background: linear-gradient(135deg, #faf5ff, #f3e8ff) !important;
+      color: #5b21b6 !important;
+      box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.14);
+    }
+    body.dash-dark .exam-taken-purple {
+      border-color: #9333ea !important;
+      background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 100%) !important;
+    }
+    body.dash-dark .exam-picker-select.has-students-sel {
+      border-color: #a855f7 !important;
+      background: #2e1065 !important;
+      color: #e9d5ff !important;
+    }
+    .bl-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 7px 0;
+    }
+    .bl-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .bl-pill.active {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+    body.dash-dark .bl-pill { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+    body.dash-dark .bl-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
   </style>
 </head>
 <body>
@@ -4137,7 +4202,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v38 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v39 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -4156,6 +4221,7 @@
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
 
           <div class="dd-cat-hdr">🔗 الامتحانات وقاعدة البيانات</div>
+          <button type="button" class="dd-item" id="openBulkLockExamsBtn"><span>🔓🔒 فتح / غلق الامتحانات دفعة واحدة</span><span class="badge b-react">سريع</span></button>
           <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل الروابط المختصرة والـ QR</span></button>
           <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🗂️ نقل ونسخ وتصنيف الامتحانات</span></button>
           <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 الأرشيف السنوي وتنظيف القاعدة</span></button>
@@ -4693,11 +4759,11 @@
           <label style="color:#5b21b6;">🔀 نظام بنك الأسئلة والخلط العشوائي لكل طالب (لمنع نقل الإجابات):</label>
           <div class="cp-two-col">
             <label class="chk-row" style="margin:0; background:#fff; border-color:#c4b5fd; color:#0f172a;">
-              <input type="checkbox" id="cpShuffleQuestionsChk" />
+              <input type="checkbox" id="cpShuffleQuestionsChk" checked />
               <span>🔀 خلط ترتيب الأسئلة عشوائياً</span>
             </label>
             <label class="chk-row" style="margin:0; background:#fff; border-color:#c4b5fd; color:#0f172a;">
-              <input type="checkbox" id="cpShuffleOptionsChk" />
+              <input type="checkbox" id="cpShuffleOptionsChk" checked />
               <span>🔀 خلط ترتيب الاختيارات (مع تثبيت صح/خطأ)</span>
             </label>
             <label class="chk-row" style="margin:0; background:#fff; border-color:#c4b5fd; color:#0f172a;">
@@ -7307,6 +7373,64 @@
     </div>
   </div>
 
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 34: BULK OPEN / CLOSE EXAMS BY GRADE, TERM & UNIT (V39)          -->
+  <!-- ===================================================================== -->
+  <div id="bulkLockExamsModal" class="modal-backdrop hidden" style="z-index:1780;">
+    <div class="modal" style="max-width:660px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">🔓🔒 فتح وغلق الامتحانات دفعة واحدة</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">اختر الصف أو الترم أو الوحدة واقفل أو افتح جميع امتحاناته بضغطة زر واحدة</div>
+        </div>
+        <button id="closeBulkLockExamsBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:6px; margin-bottom:7px;">
+        <div>
+          <label for="blGradeSel" style="display:block; font-size:0.73rem; font-weight:900; color:#475569; margin-bottom:2px;">🎓 الصف الدراسي:</label>
+          <select id="blGradeSel" class="nav-select"></select>
+        </div>
+        <div>
+          <label for="blTermSel" style="display:block; font-size:0.73rem; font-weight:900; color:#475569; margin-bottom:2px;">📅 الترم:</label>
+          <select id="blTermSel" class="nav-select">
+            <option value="all">كل الترمات</option>
+            <option value="term1">الترم الأول</option>
+            <option value="term2">الترم الثاني</option>
+          </select>
+        </div>
+        <div>
+          <label for="blUnitSel" style="display:block; font-size:0.73rem; font-weight:900; color:#475569; margin-bottom:2px;">📂 الوحدة / الشامل:</label>
+          <select id="blUnitSel" class="nav-select"><option value="all">كل الوحدات</option></select>
+        </div>
+      </div>
+
+      <div class="bl-filter-pills" id="blStatusPills">
+        <button type="button" class="bl-pill active" data-blst="all">🌍 الكل</button>
+        <button type="button" class="bl-pill" data-blst="open">🟢 المفتوحة فقط</button>
+        <button type="button" class="bl-pill" data-blst="closed">🔴 المغلقة فقط</button>
+        <button type="button" class="bl-pill" data-blst="taken">🟣 بها طلاب فقط</button>
+        <button type="button" class="bl-pill" data-blst="empty">⚪ جديدة (0 طالب)</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:7px;">
+        <span id="blSelectedCntBadge" class="badge b-react">المحدد: 0 امتحان</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" id="blSelAllBtn" class="btn btn-soft btn-sm">☑️ تحديد الكل</button>
+          <button type="button" id="blSelNoneBtn" class="btn btn-soft btn-sm">☐ إلغاء التحديد</button>
+        </div>
+      </div>
+
+      <div id="blExamsChecklist" class="db-exam-checklist" style="max-height:290px; margin-bottom:12px;"></div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" id="blOpenSelectedBtn" class="btn btn-success" disabled>🔓 فتح المحدد دفعة واحدة</button>
+        <button type="button" id="blCloseSelectedBtn" class="btn btn-danger" disabled>🔒 غلق المحدد دفعة واحدة</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const CFG = window.FAYROZ_EXAM_CONFIG || {};
     const COLS = CFG.collections || {
@@ -9047,20 +9171,32 @@
           const st = getExamLiveStatus(ex);
           const stIcon = st.cls === "b-open" ? "🟢" : (st.cls === "b-sched" ? "⏰" : "🔴");
           const tmTxt = getExamTimerBadgeText(ex);
+          const hasTaken = exRows.length > 0;
           const opt = document.createElement("option");
           opt.value = ex.examId;
-          opt.textContent = `${stIcon} ${ex.examTitle || ex.examId} (${exRows.length} طالب • ${tmTxt})`;
+          if (hasTaken) {
+            opt.textContent = `${stIcon}🟣 ${ex.examTitle || ex.examId} 【👥 ${exRows.length} طالب امتحنوا • ${tmTxt}】`;
+            opt.style.color = "#6d28d9";
+            opt.style.fontWeight = "900";
+            opt.style.backgroundColor = "#f5f3ff";
+          } else {
+            opt.textContent = `${stIcon} ${ex.examTitle || ex.examId} (جديد • 0 طالب • ${tmTxt})`;
+          }
           examSel.appendChild(opt);
 
-          // بطاقة اختيارية داخل الدرج
+          // بطاقة اختيارية داخل الدرج (بلون بنفسجي مميّز للامتحان الذي امتحنه الطلبة)
           const cat = classifyExamTermAndUnit(ex, activeGradeId);
-          let metaHtml = `<span>👤 ${exRows.length} طالب</span><span>${tmTxt}</span>`;
+          let metaHtml = hasTaken
+            ? `<span class="badge b-purple-taken">🟣 👥 ${exRows.length} طالب امتحنوا</span><span>${tmTxt}</span>`
+            : `<span style="color:#64748b;">⚪ جديد (0 طالب)</span><span>${tmTxt}</span>`;
           if (savedRoster.length > 0) {
             const { absent } = computeRosterMatches(savedRoster, exRows);
-            metaHtml = `<span>✅ ${exRows.length}</span><span style="color:#dc2626;">❌ غاب ${absent.length}</span><span>${tmTxt}</span>`;
+            metaHtml = (hasTaken
+              ? `<span class="badge b-purple-taken">🟣 ✅ ${exRows.length}</span>`
+              : `<span>✅ 0</span>`) + `<span style="color:#dc2626;">❌ غاب ${absent.length}</span><span>${tmTxt}</span>`;
           }
           const card = document.createElement("div");
-          card.className = "exam-mini-card" + (activeExamId === ex.examId ? " active" : "");
+          card.className = "exam-mini-card" + (hasTaken ? " exam-taken-purple" : "") + (activeExamId === ex.examId ? " active" : "");
           const isMiniEnded = isExamEndedNow(ex);
           card.innerHTML = `
             <div class="emc-head">
@@ -9089,6 +9225,11 @@
         });
 
         examSel.value = activeExamId;
+        const selExamSubCnt = allSubmissions.filter(s =>
+          s.gradeId === activeGradeId && s.examId === activeExamId &&
+          (activeGroup === "all" || rowMatchesSelectedGroup(s, activeGroup, activeGradeId))
+        ).length;
+        examSel.classList.toggle("has-students-sel", selExamSubCnt > 0);
         drawerBtn.setAttribute("data-cnt", String(exams.length));
         drawerBtn.classList.toggle("hidden", exams.length <= 1);
         drawerBtn.textContent = examStripGridMode ? "✕ إخفاء" : `⊞ الكل (${exams.length})`;
@@ -9118,6 +9259,8 @@
         }
         if (qExtra) {
           const extras = [];
+          const selAllSubCnt = allSubmissions.filter(s => s.examId === selectedEx.examId && (activeGroup === "all" || rowMatchesSelectedGroup(s, activeGroup, activeGradeId))).length;
+          if (selAllSubCnt > 0) extras.push(`<span class="badge b-purple-taken">🟣 امتحنه ${selAllSubCnt} طالب</span>`);
           if (selectedEx.requireSmartLink === true) extras.push(`<span class="badge b-react">🔒 رابط ذكي فقط</span>`);
           if (selectedEx.portalVisibility && selectedEx.portalVisibility !== "hidden") extras.push(`<span class="badge b-done">🏫 على البوابة</span>`);
           extras.push(selectedEx.allowBackNavigation === true
@@ -9287,9 +9430,9 @@
       }
 
       const sqChk = document.getElementById("cpShuffleQuestionsChk");
-      if (sqChk) sqChk.checked = (ex.shuffleQuestions === true);
+      if (sqChk) sqChk.checked = (ex.shuffleQuestions !== false);
       const soChk = document.getElementById("cpShuffleOptionsChk");
-      if (soChk) soChk.checked = (ex.shuffleOptions === true);
+      if (soChk) soChk.checked = (ex.shuffleOptions !== false);
       const arChk = document.getElementById("cpAvoidRepeatChk");
       if (arChk) arChk.checked = (ex.avoidRepeatQuestions !== false);
       const blChk = document.getElementById("cpBalancedLessonChk");
@@ -9402,13 +9545,22 @@
     document.querySelectorAll(".qsec-preset").forEach((b) => {
       b.addEventListener("click", () => { document.getElementById("questionSecInput").value = b.getAttribute("data-sec"); });
     });
+    function getCurrentShufflePatchFromModal() {
+      return {
+        shuffleQuestions: document.getElementById("cpShuffleQuestionsChk") ? document.getElementById("cpShuffleQuestionsChk").checked : true,
+        shuffleOptions: document.getElementById("cpShuffleOptionsChk") ? document.getElementById("cpShuffleOptionsChk").checked : true,
+        avoidRepeatQuestions: document.getElementById("cpAvoidRepeatChk") ? document.getElementById("cpAvoidRepeatChk").checked : true,
+        balancedByLesson: document.getElementById("cpBalancedLessonChk") ? document.getElementById("cpBalancedLessonChk").checked : true,
+        allowBackNavigation: document.getElementById("cpAllowBackNavChk") ? document.getElementById("cpAllowBackNavChk").checked : false
+      };
+    }
     document.getElementById("saveTimerSettingsBtn").addEventListener("click", () => {
       const mins = Math.max(5, Math.min(180, parseInt(document.getElementById("examDurationInput").value, 10) || 40));
-      updateSelectedExamCatalog({ timerMode: "total", durationMinutes: mins }, `⏱️ تم ضبط المؤقت الشامل على (${mins} دقيقة)`);
+      updateSelectedExamCatalog({ timerMode: "total", durationMinutes: mins, ...getCurrentShufflePatchFromModal() }, `⏱️ تم ضبط المؤقت الشامل على (${mins} دقيقة) مع حفظ خيارات الخلط تلقائياً`);
     });
     document.getElementById("saveTimerPerQBtn").addEventListener("click", () => {
       const secs = Math.max(15, Math.min(600, parseInt(document.getElementById("questionSecInput").value, 10) || 60));
-      updateSelectedExamCatalog({ timerMode: "per_question", questionTimeSeconds: secs }, `⚡ تم تفعيل مؤقت (${secs} ثانية لكل سؤال)`);
+      updateSelectedExamCatalog({ timerMode: "per_question", questionTimeSeconds: secs, ...getCurrentShufflePatchFromModal() }, `⚡ تم تفعيل مؤقت (${secs} ثانية لكل سؤال) مع حفظ خيارات الخلط تلقائياً`);
     });
     document.getElementById("saveQuestionLimitsBtn").addEventListener("click", () => {
       const mcqL = Math.max(0, parseInt(document.getElementById("mcqLimitInput").value, 10) || 0);
@@ -12087,14 +12239,16 @@
       const href = resolveExamHref(ex);
       const previewHref = buildTeacherPreviewHref(href);
       const st = getExamLiveStatus(ex);
+      const dirSubCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
       return `
-        <div class="dir-exam-item">
+        <div class="dir-exam-item${dirSubCnt > 0 ? " exam-taken-purple" : ""}">
           <div class="dir-exam-top">
             <strong class="dir-exam-title">${escapeHtml(ex.examTitle || ex.examId)}</strong>
             <span class="badge ${st.cls} ${isExamEndedNow(ex) ? "badge-extend-click dir-ext-badge" : ""}" data-eid="${escapeHtml(ex.examId)}" style="flex-shrink:0;" title="${isExamEndedNow(ex) ? "اضغط لتمديد الامتحان بنفس الرابط القديم" : ""}">${st.label}${isExamEndedNow(ex) ? " ⏱️" : ""}</span>
           </div>
           <div class="dir-exam-path-row">
             ${gradeBadge ? `<span class="badge b-react">${escapeHtml(gradeBadge)}</span>` : ""}
+            ${dirSubCnt > 0 ? `<span class="badge b-purple-taken">🟣 👥 ${dirSubCnt} طالب امتحنوا</span>` : ""}
             <span class="dir-exam-path" dir="ltr" title="${escapeHtml(ex.filePath || ex.fileName || "")}">📁 ${escapeHtml(ex.filePath || ex.fileName || "—")}</span>
           </div>
           ${href ? `
@@ -16963,8 +17117,10 @@
       mcqLimit: 0,
       essayLimit: 0,
       defaultMaxAttempts: 1,
-      shuffleQuestions: false,
-      shuffleOptions: false,
+      shuffleQuestions: true,
+      shuffleOptions: true,
+      avoidRepeatQuestions: true,
+      balancedByLesson: true,
       antiCheatEnabled: true,
       antiCheatMaxWarnings: 3,
       antiCheatGraceSeconds: 3,
@@ -17025,8 +17181,8 @@
         mcqLimit: Math.max(0, Number(ex.mcqLimit) || 0),
         essayLimit: Math.max(0, Number(ex.essayLimit) || 0),
         defaultMaxAttempts: Math.max(1, Number(ex.defaultMaxAttempts) || 1),
-        shuffleQuestions: ex.shuffleQuestions === true,
-        shuffleOptions: ex.shuffleOptions === true,
+        shuffleQuestions: ex.shuffleQuestions !== false,
+        shuffleOptions: ex.shuffleOptions !== false,
         antiCheatEnabled: ex.antiCheatEnabled !== false,
         antiCheatMaxWarnings: Math.max(1, Number(ex.antiCheatMaxWarnings) || 3),
         antiCheatLockOnCopy: ex.antiCheatLockOnCopy !== false,
@@ -17121,8 +17277,8 @@
           mcqLimit: Number(srcEx.mcqLimit) || 0,
           essayLimit: Number(srcEx.essayLimit) || 0,
           defaultMaxAttempts: Number(srcEx.defaultMaxAttempts) || 1,
-          shuffleQuestions: srcEx.shuffleQuestions === true,
-          shuffleOptions: srcEx.shuffleOptions === true,
+          shuffleQuestions: srcEx.shuffleQuestions !== false,
+          shuffleOptions: srcEx.shuffleOptions !== false,
           avoidRepeatQuestions: srcEx.avoidRepeatQuestions !== false,
           balancedByLesson: srcEx.balancedByLesson !== false,
           allowBackNavigation: srcEx.allowBackNavigation === true
@@ -21038,13 +21194,14 @@
         const schedPillHtml = formatQuickSchedulePill(it.ex, it.ended);
         const defMaxAtt = Math.max(1, Number(it.ex.defaultMaxAttempts) || 1);
         const card = document.createElement("div");
-        card.className = "qh-card" + (it.liveCount > 0 ? " is-live-card" : (it.pinned ? " is-pinned" : ""));
+        card.className = "qh-card" + (it.liveCount > 0 ? " is-live-card" : (it.pinned ? " is-pinned" : (it.totalCount > 0 ? " exam-taken-purple" : "")));
         card.innerHTML = `
           <div class="qh-card-top">
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
               <span class="badge b-react">${escapeHtml(it.gradeShort)}</span>
               <span class="badge b-soft">${escapeHtml(it.unitId)}</span>
               <span class="badge ${st.cls} ${it.ended ? "badge-extend-click qh-ended-badge-click" : ""}" title="${it.ended ? "اضغط هنا لتمديد الامتحان بنفس المستوى والرابط القديم" : ""}">${st.label}${it.ended ? " (اضغط للتمديد ⏱️)" : ""}</span>
+              ${it.totalCount > 0 ? `<span class="badge b-purple-taken">🟣 امتحنه ${it.totalCount} طالب</span>` : ""}
               ${it.pinned ? `<span class="badge b-prog">📌 مثبّت</span>` : ""}
               ${it.liveCount > 0 ? `<span class="badge b-done">⏳ ${it.liveCount} بيحل الآن</span>` : ""}
               ${it.cheatCnt > 0 ? `<span class="cheat-red-box">🚨 غش (${it.cheatCnt})</span>` : ""}
@@ -22157,7 +22314,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v38";
+    const DASH_VERSION = "v39";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
@@ -22390,37 +22547,73 @@
       const stickyPrintBtn = document.getElementById("stickyMiniPrintBtn");
       const stickyTopBtn = document.getElementById("stickyMiniTopBtn");
 
+      function getCurrentPageScrollTop() {
+        return Math.max(
+          window.scrollY || 0,
+          window.pageYOffset || 0,
+          (document.documentElement && document.documentElement.scrollTop) || 0,
+          (document.body && document.body.scrollTop) || 0
+        );
+      }
+
       function updateStickyMiniBarContentAndVisibility() {
         if (!stickyBar) return;
         const dashEl = document.getElementById("dashboardView");
         const isDashOpen = dashEl && !dashEl.classList.contains("hidden");
-        const isExamsView = activeMode === "exams";
-        const ctxEl = document.getElementById("contextStrip");
-        const passedThreshold = ctxEl
-          ? (ctxEl.getBoundingClientRect().bottom < 8)
-          : (window.scrollY > 360);
+        const topbarEl = document.querySelector("header.topbar");
+        const scrollTopNow = getCurrentPageScrollTop();
+        const passedHeader = topbarEl
+          ? (topbarEl.getBoundingClientRect().bottom < 4 || scrollTopNow > 130)
+          : (scrollTopNow > 130);
 
-        if (!isDashOpen || !isExamsView || !passedThreshold) {
+        if (!isDashOpen || !passedHeader) {
           stickyBar.classList.remove("visible");
           stickyBar.setAttribute("aria-hidden", "true");
           return;
         }
-        const ex = catalogById[activeExamId] || null;
-        const gInfo = GRADES_MAP[activeGradeId];
-        const grpTxt = activeGroup === "all" ? "كل المجموعات" : activeGroup;
-        if (stickyTitleEl) {
-          stickyTitleEl.textContent = ex
-            ? `${ex.examTitle || ex.examId} (${grpTxt})`
-            : `${gInfo ? gInfo.shortName : ""} • ${grpTxt}`;
+
+        const isExamsView = activeMode === "exams";
+        if (isExamsView) {
+          const ex = catalogById[activeExamId] || null;
+          const gInfo = GRADES_MAP[activeGradeId];
+          const grpTxt = activeGroup === "all" ? "كل المجموعات" : activeGroup;
+          if (stickyTitleEl) {
+            stickyTitleEl.textContent = ex
+              ? `${ex.examTitle || ex.examId} (${grpTxt})`
+              : `${gInfo ? gInfo.shortName : "الامتحانات"} • ${grpTxt}`;
+          }
+          const rowsNow = typeof getFilteredRows === "function" ? getFilteredRows() : [];
+          if (stickyCntEl) stickyCntEl.textContent = `${rowsNow.length} طالب`;
+          if (stickyCtrlBtn) stickyCtrlBtn.classList.toggle("hidden", !ex);
+          if (stickyPrintBtn) stickyPrintBtn.classList.toggle("hidden", rowsNow.length === 0);
+        } else {
+          const stuCntEl = document.getElementById("modeStudentsCount");
+          if (stickyTitleEl) stickyTitleEl.textContent = "👤 السجل الشامل للطلاب";
+          if (stickyCntEl) stickyCntEl.textContent = `${stuCntEl ? stuCntEl.textContent : "0"} طالب`;
+          if (stickyCtrlBtn) stickyCtrlBtn.classList.add("hidden");
+          if (stickyPrintBtn) stickyPrintBtn.classList.add("hidden");
         }
-        const rowsNow = typeof getFilteredRows === "function" ? getFilteredRows() : [];
-        if (stickyCntEl) stickyCntEl.textContent = `${rowsNow.length} طالب`;
-        if (stickyCtrlBtn) stickyCtrlBtn.classList.toggle("hidden", !ex);
         stickyBar.classList.add("visible");
         stickyBar.setAttribute("aria-hidden", "false");
       }
 
-      window.addEventListener("scroll", updateStickyMiniBarContentAndVisibility, { passive: true });
+      let stickyRafPending = false;
+      function scheduleStickyUpdate() {
+        if (stickyRafPending) return;
+        stickyRafPending = true;
+        requestAnimationFrame(() => {
+          stickyRafPending = false;
+          updateStickyMiniBarContentAndVisibility();
+        });
+      }
+
+      window.addEventListener("scroll", scheduleStickyUpdate, { passive: true });
+      document.addEventListener("scroll", scheduleStickyUpdate, { passive: true, capture: true });
+      if (document.body) document.body.addEventListener("scroll", scheduleStickyUpdate, { passive: true });
+      window.addEventListener("resize", scheduleStickyUpdate, { passive: true });
+      window.addEventListener("touchmove", scheduleStickyUpdate, { passive: true });
+      setInterval(updateStickyMiniBarContentAndVisibility, 650);
+
       if (stickyCtrlBtn) {
         stickyCtrlBtn.addEventListener("click", () => {
           const btn = document.getElementById("openExamControlBtn");
@@ -22428,7 +22621,11 @@
         });
       }
       if (stickyTopBtn) {
-        stickyTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+        stickyTopBtn.addEventListener("click", () => {
+          try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+          try { if (document.documentElement) document.documentElement.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+          try { if (document.body) document.body.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+        });
       }
 
       function openPrintableA4BlackWhiteSheet() {
@@ -22653,6 +22850,235 @@
       }
     })();
 
+
+    // ================= V39: BULK OPEN / CLOSE EXAMS CONTROLLER =================
+    (function initBulkLockExamsModal() {
+      const modal = document.getElementById("bulkLockExamsModal");
+      const openBtn = document.getElementById("openBulkLockExamsBtn");
+      const closeBtn = document.getElementById("closeBulkLockExamsBtn");
+      const gradeSel = document.getElementById("blGradeSel");
+      const termSel = document.getElementById("blTermSel");
+      const unitSel = document.getElementById("blUnitSel");
+      const listEl = document.getElementById("blExamsChecklist");
+      const cntBadge = document.getElementById("blSelectedCntBadge");
+      const openExecBtn = document.getElementById("blOpenSelectedBtn");
+      const closeExecBtn = document.getElementById("blCloseSelectedBtn");
+      if (!modal || !openBtn) return;
+
+      let blStatusFilter = "all";
+      let blSelectedIds = new Set();
+      let blVisibleIds = [];
+
+      function populateBlGrades() {
+        const prev = gradeSel.value;
+        gradeSel.innerHTML = `<option value="all">🌍 جميع الصفوف</option>`;
+        STAGES.forEach((st) => {
+          const og = document.createElement("optgroup");
+          og.label = st.name;
+          st.grades.forEach((g) => {
+            const c = getExamsForGrade(g.id).length;
+            const o = document.createElement("option");
+            o.value = g.id;
+            o.textContent = `${g.name} (${c})`;
+            og.appendChild(o);
+          });
+          gradeSel.appendChild(og);
+        });
+        if (prev && Array.from(gradeSel.options).some(o => o.value === prev)) {
+          gradeSel.value = prev;
+        } else if (activeGradeId && Array.from(gradeSel.options).some(o => o.value === activeGradeId)) {
+          gradeSel.value = activeGradeId;
+        }
+      }
+
+      function populateBlUnits() {
+        const prev = unitSel.value;
+        const gId = gradeSel.value;
+        const tId = termSel.value;
+        unitSel.innerHTML = `<option value="all">كل الوحدات</option>`;
+        const units = [];
+        const addUnitsFromSchema = (schema) => {
+          const terms = tId === "all" ? ["term1", "term2"] : [tId];
+          terms.forEach((tk) => {
+            (schema[tk] || []).forEach((u) => {
+              if (!units.some(x => x.id === u.id)) units.push(u);
+            });
+          });
+        };
+        if (gId === "all") {
+          addUnitsFromSchema(UNIT_SCHEMA_BY_TRACK.basic);
+        } else {
+          addUnitsFromSchema(getTrackSchema(gId));
+        }
+        units.forEach((u) => {
+          const o = document.createElement("option");
+          o.value = u.id;
+          o.textContent = u.label || u.id;
+          unitSel.appendChild(o);
+        });
+        if (prev && Array.from(unitSel.options).some(o => o.value === prev)) unitSel.value = prev;
+      }
+
+      function updateBlButtons() {
+        const n = blSelectedIds.size;
+        cntBadge.textContent = `المحدد: ${n} امتحان`;
+        openExecBtn.disabled = n === 0;
+        closeExecBtn.disabled = n === 0;
+      }
+
+      function renderBlList(autoSelectAllVisible) {
+        const gId = gradeSel.value;
+        const tId = termSel.value;
+        const uId = unitSel.value;
+
+        let exams = [];
+        if (gId === "all") {
+          STAGES.forEach((st) => st.grades.forEach((g) => {
+            getExamsForGrade(g.id).forEach((ex) => exams.push({ ex, g }));
+          }));
+        } else {
+          const g = GRADES_MAP[gId] || { id: gId, shortName: gId };
+          getExamsForGrade(gId).forEach((ex) => exams.push({ ex, g }));
+        }
+
+        const filtered = exams.filter(({ ex, g }) => {
+          const cat = classifyExamTermAndUnit(ex, g.id);
+          if (tId !== "all" && cat.termId !== tId) return false;
+          if (uId !== "all" && cat.unitId !== uId) return false;
+          const ended = isExamEndedNow(ex);
+          const subCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
+          if (blStatusFilter === "open" && ended) return false;
+          if (blStatusFilter === "closed" && !ended) return false;
+          if (blStatusFilter === "taken" && subCnt === 0) return false;
+          if (blStatusFilter === "empty" && subCnt > 0) return false;
+          return true;
+        });
+
+        blVisibleIds = filtered.map(x => x.ex.examId);
+        if (autoSelectAllVisible) {
+          blSelectedIds = new Set(blVisibleIds);
+        } else {
+          blSelectedIds = new Set(Array.from(blSelectedIds).filter(id => blVisibleIds.includes(id)));
+        }
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="empty-state" style="padding:14px;">لا توجد امتحانات مطابقة لهذا الاختيار.</div>`;
+          updateBlButtons();
+          return;
+        }
+
+        listEl.innerHTML = "";
+        filtered.forEach(({ ex, g }) => {
+          const st = getExamLiveStatus(ex);
+          const subCnt = allSubmissions.filter(s => s.examId === ex.examId).length;
+          const cat = classifyExamTermAndUnit(ex, g.id);
+          const row = document.createElement("label");
+          row.className = "db-exam-chk-row" + (subCnt > 0 ? " exam-taken-purple" : "");
+          row.innerHTML = `
+            <span class="db-exam-chk-left">
+              <input type="checkbox" class="row-chk bl-item-chk" value="${escapeHtml(ex.examId)}" ${blSelectedIds.has(ex.examId) ? "checked" : ""} />
+              <span class="db-exam-chk-title" title="${escapeHtml(ex.examTitle || ex.examId)}">
+                ${escapeHtml(ex.examTitle || ex.examId)}
+                <span class="sub-txt" style="display:block;">${escapeHtml(g.shortName || g.name || g.id)} • ${escapeHtml(cat.unitId)}</span>
+              </span>
+            </span>
+            <span style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+              ${subCnt > 0 ? `<span class="badge b-purple-taken">🟣 ${subCnt}</span>` : `<span class="badge b-soft">0</span>`}
+              <span class="badge ${st.cls}">${st.label}</span>
+            </span>
+          `;
+          const chk = row.querySelector(".bl-item-chk");
+          chk.addEventListener("change", () => {
+            if (chk.checked) blSelectedIds.add(ex.examId);
+            else blSelectedIds.delete(ex.examId);
+            updateBlButtons();
+          });
+          listEl.appendChild(row);
+        });
+        updateBlButtons();
+      }
+
+      async function applyBulkOpenClose(shouldClose) {
+        if (!db || !blSelectedIds.size) return;
+        const ids = Array.from(blSelectedIds);
+        const ok = await showConfirmDialog({
+          icon: shouldClose ? "🔒" : "🔓",
+          title: shouldClose ? `غلق ${ids.length} امتحان دفعة واحدة؟` : `فتح ${ids.length} امتحان دفعة واحدة؟`,
+          msg: shouldClose
+            ? `سيتم إغلاق (${ids.length}) امتحان فوراً ومنع دخول الطلاب إليها.`
+            : `سيتم فتح (${ids.length}) امتحان فوراً (مع إزالة أي موعد إغلاق منتهٍ) ليتاح للطلاب الدخول.`,
+          okText: shouldClose ? "🔒 غلق الكل الآن" : "🔓 فتح الكل الآن",
+          danger: shouldClose
+        });
+        if (!ok) return;
+
+        openExecBtn.disabled = true;
+        closeExecBtn.disabled = true;
+        try {
+          for (let i = 0; i < ids.length; i += 350) {
+            const chunk = ids.slice(i, i + 350);
+            const batch = db.batch();
+            chunk.forEach((eid) => {
+              const ex = catalogById[eid] || {};
+              const patch = {
+                isClosed: shouldClose,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              };
+              if (!shouldClose && ex.scheduleEnd && Date.parse(ex.scheduleEnd) <= Date.now()) {
+                patch.scheduleEnd = "";
+              }
+              batch.set(db.collection(COLS.catalog).doc(eid), patch, { merge: true });
+            });
+            await batch.commit();
+          }
+          showToast(
+            shouldClose
+              ? `🔒 تم غلق (${ids.length}) امتحان دفعة واحدة بنجاح!`
+              : `🔓 تم فتح (${ids.length}) امتحان دفعة واحدة بنجاح!`,
+            "success"
+          );
+          setTimeout(() => renderBlList(false), 300);
+        } catch (err) {
+          console.error(err);
+          showToast("⚠️ تعذر تنفيذ الإجراء الجماعي، تأكد من الاتصال بالإنترنت.", "error");
+        } finally {
+          updateBlButtons();
+        }
+      }
+
+      openBtn.addEventListener("click", () => {
+        closeAllDropdowns();
+        populateBlGrades();
+        populateBlUnits();
+        blStatusFilter = "all";
+        document.querySelectorAll("#blStatusPills .bl-pill").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-blst") === "all");
+        });
+        renderBlList(true);
+        modal.classList.remove("hidden");
+      });
+      closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+      gradeSel.addEventListener("change", () => { populateBlUnits(); renderBlList(true); });
+      termSel.addEventListener("change", () => { populateBlUnits(); renderBlList(true); });
+      unitSel.addEventListener("change", () => renderBlList(true));
+      document.querySelectorAll("#blStatusPills .bl-pill").forEach((b) => {
+        b.addEventListener("click", () => {
+          blStatusFilter = b.getAttribute("data-blst") || "all";
+          document.querySelectorAll("#blStatusPills .bl-pill").forEach(x => x.classList.toggle("active", x === b));
+          renderBlList(true);
+        });
+      });
+      document.getElementById("blSelAllBtn").addEventListener("click", () => {
+        blSelectedIds = new Set(blVisibleIds);
+        renderBlList(false);
+      });
+      document.getElementById("blSelNoneBtn").addEventListener("click", () => {
+        blSelectedIds.clear();
+        renderBlList(false);
+      });
+      openExecBtn.addEventListener("click", () => applyBulkOpenClose(false));
+      closeExecBtn.addEventListener("click", () => applyBulkOpenClose(true));
+    })();
   </script>
 </body>
 </html>
