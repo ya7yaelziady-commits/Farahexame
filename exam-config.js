@@ -610,6 +610,8 @@ window.FAYROZ_EXAM_CONFIG = {
       highestQuestionIdxReached: 0,
       livePickedAnswers: {},
       timedOutQIds: {},
+      timedOutQSnapshots: {},
+      lastViewedQ: null,
       endedByTimeout: false,
       kickedByTeacher: false,
       kickUnsubscribe: null,
@@ -2100,17 +2102,24 @@ window.FAYROZ_EXAM_CONFIG = {
     function getCurrentQuestionObjectAndIdx() {
       var arrays = getAllQuestionArraysOnPage();
       var primaryArr = arrays.length ? arrays[0].arr : [];
+      var usingCatalogKey = false;
+      if (!primaryArr.length && runtimeState.catalogDoc && Array.isArray(runtimeState.catalogDoc.answerKey) && runtimeState.catalogDoc.answerKey.length) {
+        primaryArr = runtimeState.catalogDoc.answerKey;
+        usingCatalogKey = true;
+      }
       if (!primaryArr.length) return { q: null, idx: -1, arr: primaryArr };
       var idx = -1;
-      try {
-        if (typeof state !== "undefined" && state && typeof state.currentIdx === "number" && state.currentIdx >= 0 && state.currentIdx < primaryArr.length) {
-          idx = state.currentIdx;
-        }
-      } catch (e) {}
-      if (idx === -1) {
+      if (!usingCatalogKey) {
         try {
-          if (typeof currentIdx === "number" && currentIdx >= 0 && currentIdx < primaryArr.length) idx = currentIdx;
-        } catch (e2) {}
+          if (typeof state !== "undefined" && state && typeof state.currentIdx === "number" && state.currentIdx >= 0 && state.currentIdx < primaryArr.length) {
+            idx = state.currentIdx;
+          }
+        } catch (e) {}
+        if (idx === -1) {
+          try {
+            if (typeof currentIdx === "number" && currentIdx >= 0 && currentIdx < primaryArr.length) idx = currentIdx;
+          } catch (e2) {}
+        }
       }
       if (idx === -1) {
         var qTxtEl = document.querySelector("#examScreen #questionText, #examScreen #qText, #examScreen .question-text, #examScreen .q-text");
@@ -2187,6 +2196,8 @@ window.FAYROZ_EXAM_CONFIG = {
     function commitChoiceForQuestion(q, optIndex, optText, essayText, curIdx) {
       if (!q || q.id === undefined || q.id === null) return;
       var sid = String(q.id);
+      if (runtimeState.timedOutQIds && runtimeState.timedOutQIds[sid]) delete runtimeState.timedOutQIds[sid];
+      if (runtimeState.timedOutQSnapshots && runtimeState.timedOutQSnapshots[sid]) delete runtimeState.timedOutQSnapshots[sid];
       if (essayText !== undefined && essayText !== null) {
         var cleanEss = String(essayText).trim();
         if (!cleanEss) return;
@@ -2364,25 +2375,48 @@ window.FAYROZ_EXAM_CONFIG = {
       }
     }
 
+    function hasStudentAnsweredQuestion(qObj) {
+      if (!qObj || qObj.id === undefined || qObj.id === null) return false;
+      var sid = String(qObj.id);
+      if (runtimeState.livePickedAnswers && runtimeState.livePickedAnswers[sid]) return true;
+      try {
+        if (typeof state !== "undefined" && state && state.answers) {
+          var sv = state.answers[qObj.id];
+          if (sv === undefined) sv = state.answers[sid];
+          if (sv !== undefined && sv !== null && sv !== "") return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function recordSpecificUnansweredTimedOutQ(qObj, qIdx) {
+      if (!qObj || qObj.id === undefined || qObj.id === null) return false;
+      var sid = String(qObj.id);
+      if (hasStudentAnsweredQuestion(qObj)) {
+        if (runtimeState.timedOutQIds[sid]) delete runtimeState.timedOutQIds[sid];
+        if (runtimeState.timedOutQSnapshots[sid]) delete runtimeState.timedOutQSnapshots[sid];
+        return false;
+      }
+      runtimeState.timedOutQIds[sid] = true;
+      runtimeState.timedOutQSnapshots[sid] = {
+        id: qObj.id,
+        qNum: (typeof qIdx === "number" && qIdx >= 0) ? (qIdx + 1) : (detectCurrentQuestionNum() || 0),
+        type: qObj.type || "mcq",
+        lessonName: qObj.lessonName || "",
+        text: getQText(qObj),
+        correctAnswer: getCorrectAnswerTextFromQ(qObj),
+        maxScore: Number(qObj.maxScore) || 1
+      };
+      runtimeState.endedByTimeout = true;
+      syncLiveAnswersSnapshotToCloud(true);
+      return true;
+    }
+
     function markCurrentQuestionTimedOutIfUnanswered() {
       var cur = getCurrentQuestionObjectAndIdx();
       if (!cur || !cur.q || cur.q.id === undefined) return;
-      var sid = String(cur.q.id);
       flushCurrentDomChoiceBeforeExpiry();
-      var hasAns = !!(runtimeState.livePickedAnswers && runtimeState.livePickedAnswers[sid]);
-      if (!hasAns) {
-        try {
-          if (typeof state !== "undefined" && state && state.answers) {
-            var sv = state.answers[cur.q.id];
-            if (sv !== undefined && sv !== null && sv !== "") hasAns = true;
-          }
-        } catch (e) {}
-      }
-      if (!hasAns) {
-        runtimeState.timedOutQIds[sid] = true;
-        runtimeState.endedByTimeout = true;
-        syncLiveAnswersSnapshotToCloud(true);
-      }
+      recordSpecificUnansweredTimedOutQ(cur.q, cur.idx);
     }
 
     function markAllUnansweredTimedOutOnExamExpiry() {
@@ -2586,6 +2620,10 @@ window.FAYROZ_EXAM_CONFIG = {
             var wrappedFinish = function () {
               try {
                 flushCurrentDomChoiceBeforeExpiry();
+                var lastQOnFin = getCurrentQuestionObjectAndIdx();
+                if (lastQOnFin && lastQOnFin.q && !hasStudentAnsweredQuestion(lastQOnFin.q)) {
+                  recordSpecificUnansweredTimedOutQ(lastQOnFin.q, lastQOnFin.idx);
+                }
                 restoreDroppedLiveAnswersIntoState();
               } catch (eF) {}
               return origFinish.apply(this, arguments);
@@ -2634,6 +2672,30 @@ window.FAYROZ_EXAM_CONFIG = {
           qOrderById[String(q.id)] = idx + 1;
         }
       });
+      var catKeyArr = (runtimeState.catalogDoc && Array.isArray(runtimeState.catalogDoc.answerKey)) ? runtimeState.catalogDoc.answerKey : [];
+      catKeyArr.forEach(function (q, idx) {
+        if (q && q.id !== undefined) {
+          var sK = String(q.id);
+          if (!qById[sK]) qById[sK] = q;
+          if (!qOrderById[sK]) qOrderById[sK] = idx + 1;
+        }
+      });
+      var snapMap = runtimeState.timedOutQSnapshots || {};
+      Object.keys(snapMap).forEach(function (sK) {
+        if (!qById[sK] && snapMap[sK]) qById[sK] = snapMap[sK];
+        if (!qOrderById[sK] && snapMap[sK] && snapMap[sK].qNum) qOrderById[sK] = snapMap[sK].qNum;
+      });
+
+      // جمع الأسئلة التي انتهى وقتها فعلاً بدون اختيار فقط (مع استبعاد أي سؤال تم اختيار إجابة له)
+      var rawToSet = runtimeState.timedOutQIds || {};
+      var cleanToIds = [];
+      var cleanToSet = {};
+      Object.keys(rawToSet).forEach(function (sid) {
+        if (rawToSet[sid] && !lp[sid]) {
+          cleanToSet[sid] = true;
+          cleanToIds.push(sid);
+        }
+      });
 
       var fdb = firebase.firestore();
       var docRef = fdb.collection(cols.submissions).doc(examId + "__" + sKey);
@@ -2642,12 +2704,39 @@ window.FAYROZ_EXAM_CONFIG = {
           if (!doc.exists) return;
           var d = doc.data() || {};
           var rev = Array.isArray(d.reviewItems) ? d.reviewItems.slice() : [];
+          var origScoreDoc = Number(d.score) || 0;
+          var origTotalDoc = Number(d.total) || 0;
           var patched = false;
           var recoveredLiveAnswer = false;
 
-          // V41: إضافة الأسئلة الناقصة غير المحلولة فقط لو كان reviewItems كاملاً (يحتوي على الإجابات الصحيحة المطابقة لدرجة الطالب) وعدد primaryArr يطابق إجمالي الامتحان
-          var origScoreDoc = Number(d.score) || 0;
-          var origTotalDoc = Number(d.total) || 0;
+          // حالة أ: ملف الامتحان لم يحفظ reviewItems (يحفظ wrongQuestionIds فقط) — نضيف الأسئلة التي عدّى وقتها بدون اختيار داخل wrongQuestionIds و timedOutQIds فوراً!
+          if (!rev.length) {
+            if (!cleanToIds.length) return;
+            var curWrongArr = Array.isArray(d.wrongQuestionIds) ? d.wrongQuestionIds.slice() : [];
+            var curWrongSet = {};
+            curWrongArr.forEach(function (id) { curWrongSet[String(id)] = true; });
+            var curToArr = Array.isArray(d.timedOutQIds) ? d.timedOutQIds.slice() : [];
+            var curToSet = {};
+            curToArr.forEach(function (id) { curToSet[String(id)] = true; });
+            var addedAnyLegacy = false;
+            cleanToIds.forEach(function (sid) {
+              var qMeta = qById[sid];
+              var realId = (qMeta && qMeta.id !== undefined) ? qMeta.id : sid;
+              if (!curWrongSet[sid]) { curWrongArr.push(realId); curWrongSet[sid] = true; addedAnyLegacy = true; }
+              if (!curToSet[sid]) { curToArr.push(realId); curToSet[sid] = true; addedAnyLegacy = true; }
+            });
+            if (addedAnyLegacy || d.endedByTimeout !== true) {
+              docRef.set({
+                wrongQuestionIds: curWrongArr,
+                timedOutQIds: curToArr,
+                endedByTimeout: true,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(function () {});
+            }
+            return;
+          }
+
+          // حالة ب: reviewItems موجودة — نتأكد أولاً هل هي كاملة (فيها الصح والغلط) أم تحفظ الأخطاء فقط
           var revEarnedNow = 0;
           var revMatchPrimary = 0;
           var existingMap = {};
@@ -2659,11 +2748,13 @@ window.FAYROZ_EXAM_CONFIG = {
             var mx0 = Number(it.maxScore) || 1;
             revEarnedNow += (it.type === "essay") ? (Number(it.score) || 0) : (it.isCorrect ? mx0 : 0);
           });
+          var revIsMistakesOnly = (origScoreDoc > 0 && revEarnedNow === 0 && rev.length < (origTotalDoc || primaryArr.length || 999));
+
+          // 1) إكمال الأسئلة الناقصة غير المحلولة عند مطابقة الدرجة (في الامتحانات ذات الكراسة الكاملة)
           var primaryFitsExamTotal = primaryArr.length > 0 && (!origTotalDoc || primaryArr.length <= origTotalDoc + 2);
           var missingInRev = primaryArr.length - revMatchPrimary;
           var expectedWrongBudgetCfg = origTotalDoc > 0 ? Math.ceil(Math.max(0, origTotalDoc - origScoreDoc)) : primaryArr.length;
-          var canSafelyCompleteMissing = primaryFitsExamTotal && missingInRev > 0 && (
-            (rev.length === 0 && origScoreDoc === 0) ||
+          var canSafelyCompleteMissing = !revIsMistakesOnly && primaryFitsExamTotal && missingInRev > 0 && (
             (revMatchPrimary > 0 && (origScoreDoc === 0 || Math.abs(revEarnedNow - origScoreDoc) <= 1) && missingInRev <= expectedWrongBudgetCfg + 1)
           );
 
@@ -2691,7 +2782,7 @@ window.FAYROZ_EXAM_CONFIG = {
                   type: isEssM ? "essay" : "mcq",
                   lessonName: q.lessonName || "",
                   text: getQText(q),
-                  userAnswer: "⏱️ انتهى الوقت ولم يُحل",
+                  userAnswer: "⏱️ انتهى الوقت بدون اختيار",
                   correctAnswer: corrTxtM,
                   isCorrect: false,
                   timedOut: true,
@@ -2729,8 +2820,36 @@ window.FAYROZ_EXAM_CONFIG = {
             if (rebuiltRev.length) rev = rebuiltRev;
           }
 
-          if (!rev.length) return;
+          // 2) V41 (الأهم): حقن أي سؤال مُتتبَّع انتهى وقته بدون تظليل أو اختيار داخل reviewItems حتى لو كان ملف الامتحان تجاهله!
+          var revByIdNow = {};
+          rev.forEach(function (it) { if (it && it.id !== undefined) revByIdNow[String(it.id)] = it; });
+          cleanToIds.forEach(function (sid) {
+            if (revByIdNow[sid]) return;
+            var qMeta = qById[sid] || snapMap[sid];
+            if (!qMeta) return;
+            var corrM = getCorrectAnswerTextFromQ(qMeta);
+            var injectedItem = {
+              id: qMeta.id !== undefined ? qMeta.id : sid,
+              qNum: qOrderById[sid] || Number(qMeta.qNum) || (rev.length + 1),
+              type: (qMeta.type === "essay") ? "essay" : "mcq",
+              lessonName: qMeta.lessonName || "",
+              text: getQText(qMeta) || String(qMeta.text || ""),
+              userAnswer: "⏱️ انتهى الوقت بدون اختيار",
+              correctAnswer: corrM,
+              isCorrect: false,
+              timedOut: true,
+              unanswered: true,
+              maxScore: Number(qMeta.maxScore) || 1
+            };
+            rev.push(injectedItem);
+            revByIdNow[sid] = injectedItem;
+            patched = true;
+          });
+          if (patched && rev.length > 1) {
+            rev.sort(function (a, b) { return (Number(a.qNum) || 9999) - (Number(b.qNum) || 9999); });
+          }
 
+          // 3) استرجاع أي إجابة اختارها الطالب في آخر ثانية ولم تُسجّل في reviewItems
           rev.forEach(function (it, idx) {
             if (!it) return;
             var sid = String(it.id);
@@ -2770,18 +2889,18 @@ window.FAYROZ_EXAM_CONFIG = {
             }
           });
 
-          var toSet = runtimeState.timedOutQIds || {};
+          // 4) تمييز الأسئلة غير المحلولة داخل reviewItems بعلامة «انتهى الوقت بدون اختيار» (فقط غير الصحيحة والفارغة أو المتتبَّعة)
           var isReasonTimeout = /انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(String(d.reason || "") + " " + String(d.timeSpent || "")) || runtimeState.endedByTimeout;
           var anyTimedOutFound = false;
           rev.forEach(function (it) {
             if (!it) return;
             var sid2 = String(it.id);
             var isEmptyAns = isEmptyStudentAnswerCfg(it.userAnswer);
-            if (!it.isCorrect && (toSet[sid2] || isEmptyAns)) {
-              if (it.timedOut !== true || it.unanswered !== true || (isEmptyAns && it.userAnswer !== "⏱️ انتهى الوقت ولم يُحل")) {
+            if (!it.isCorrect && (cleanToSet[sid2] || isEmptyAns)) {
+              if (it.timedOut !== true || it.unanswered !== true || (isEmptyAns && it.userAnswer !== "⏱️ انتهى الوقت بدون اختيار")) {
                 it.timedOut = true;
                 it.unanswered = true;
-                if (isEmptyAns) it.userAnswer = "⏱️ انتهى الوقت ولم يُحل";
+                if (isEmptyAns) it.userAnswer = "⏱️ انتهى الوقت بدون اختيار";
                 patched = true;
               }
               anyTimedOutFound = true;
@@ -2790,19 +2909,38 @@ window.FAYROZ_EXAM_CONFIG = {
           if (anyTimedOutFound && d.endedByTimeout !== true) patched = true;
 
           if (!patched) return;
-          var newScore = 0, newTotal = 0, newWrong = [];
+
+          var newWrong = [];
+          var wrongSeen = {};
+          var newScore = 0, newTotal = 0;
           rev.forEach(function (it) {
             var mx = Number(it.maxScore) || 1;
             var sc = (it.type === "essay") ? (Number(it.score) || 0) : (it.isCorrect ? mx : 0);
             newTotal += mx;
             newScore += sc;
-            if (sc < mx) newWrong.push(it.id);
+            if (sc < mx) {
+              var wk = String(it.id);
+              if (!wrongSeen[wk]) { wrongSeen[wk] = true; newWrong.push(it.id); }
+            }
           });
-          newScore = Math.round(newScore * 2) / 2;
-          // حماية: لا يُنقص هذا التحديث درجة الطالب الأصلية أبداً
-          if (origScoreDoc > newScore) {
+          cleanToIds.forEach(function (sid) {
+            if (!wrongSeen[sid]) {
+              var qm = qById[sid];
+              newWrong.push((qm && qm.id !== undefined) ? qm.id : sid);
+              wrongSeen[sid] = true;
+            }
+          });
+
+          if (revIsMistakesOnly) {
+            // إذا كانت reviewItems تحفظ الأخطاء فقط لا نغيّر درجة الطالب ولا الإجمالي
             newScore = origScoreDoc;
-            if (origTotalDoc > newTotal) newTotal = origTotalDoc;
+            newTotal = origTotalDoc || newTotal;
+          } else {
+            newScore = Math.round(newScore * 2) / 2;
+            if (origScoreDoc > newScore) {
+              newScore = origScoreDoc;
+              if (origTotalDoc > newTotal) newTotal = origTotalDoc;
+            }
           }
           var newPct = newTotal > 0 ? Math.round((newScore / newTotal) * 100) : 0;
           var hist = Array.isArray(d.attemptsHistory) ? d.attemptsHistory.slice() : [];
@@ -2812,6 +2950,7 @@ window.FAYROZ_EXAM_CONFIG = {
             lastH.total = newTotal;
             lastH.percentage = newPct;
           }
+          var finalTimedOutIds = rev.filter(function (x) { return x && !x.isCorrect && (x.timedOut === true || x.unanswered === true); }).map(function (x) { return x.id; });
           var updatePayload = {
             score: newScore,
             total: newTotal,
@@ -2819,8 +2958,8 @@ window.FAYROZ_EXAM_CONFIG = {
             reviewItems: rev,
             wrongQuestionIds: newWrong,
             attemptsHistory: hist,
-            endedByTimeout: !!(anyTimedOutFound || isReasonTimeout),
-            timedOutQIds: rev.filter(function (x) { return x && (x.timedOut === true || x.unanswered === true); }).map(function (x) { return x.id; }),
+            endedByTimeout: !!(anyTimedOutFound || isReasonTimeout || finalTimedOutIds.length > 0),
+            timedOutQIds: finalTimedOutIds,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
           if (primaryArr.length) {
@@ -2920,7 +3059,7 @@ window.FAYROZ_EXAM_CONFIG = {
               var ansLine = ok
                 ? ('<div style="color:#166534;">✅ إجابتك: <strong>' + escapeSafe(it.userAnswer || "") + '</strong></div>')
                 : (isTO
-                    ? '<div style="color:#c2410c;">⏱️ <strong>منتهي وقته:</strong> لم يتم الحل قبل انتهاء الوقت</div>'
+                    ? '<div style="color:#c2410c;">❌ <strong>خطأ — ⏱️ انتهى الوقت بدون اختيار:</strong> لم يتم تحديد إجابة قبل انتهاء الوقت</div>'
                     : ('<div style="color:#991b1b;">❌ إجابتك: <strong>' + escapeSafe(it.userAnswer || "لم يُجب") + '</strong></div>'));
               return '<div class="fz-cloud-res-rev-item ' + clsItem + '">' +
                 '<div style="font-weight:900;color:#0f172a;margin-bottom:4px;">' + (idx + 1) + ') ' + escapeSafe(it.text || "") + '</div>' +
@@ -4566,6 +4705,17 @@ window.FAYROZ_EXAM_CONFIG = {
           var qElNow = examScreenEl.querySelector("#questionText, #qText, .question-text, .q-text");
           var curT = qElNow ? String(qElNow.textContent || "").trim().slice(0, 60) : "";
           if (curT && curT !== __lastCenteredQText) {
+            // V41: عند انتقال الشاشة من سؤال لآخر، نتحقق فوراً من السؤال السابق لو عدّى بدون أي اختيار/تظليل
+            var prevViewed = runtimeState.lastViewedQ;
+            var curNowObj = getCurrentQuestionObjectAndIdx();
+            if (prevViewed && prevViewed.q && (!curNowObj.q || String(curNowObj.q.id) !== String(prevViewed.q.id))) {
+              if (!hasStudentAnsweredQuestion(prevViewed.q)) {
+                recordSpecificUnansweredTimedOutQ(prevViewed.q, prevViewed.idx);
+              }
+            }
+            if (curNowObj && curNowObj.q && curNowObj.q.id !== undefined) {
+              runtimeState.lastViewedQ = { q: curNowObj.q, idx: curNowObj.idx, sid: String(curNowObj.q.id) };
+            }
             __lastCenteredQText = curT;
             setTimeout(function () {
               scrollToExamQuestionStart("smooth");
@@ -6948,11 +7098,24 @@ window.FAYROZ_EXAM_CONFIG = {
           hideDuplicateNativeTimerBars(es, isPerQ);
         }
 
+        var curQNowTick = getCurrentQuestionObjectAndIdx();
+        if (qChanged || (isPerQ && jumpedUp)) {
+          var prevVQ = runtimeState.lastViewedQ;
+          if (prevVQ && prevVQ.q && (!curQNowTick.q || String(curQNowTick.q.id) !== String(prevVQ.q.id))) {
+            if (!hasStudentAnsweredQuestion(prevVQ.q)) {
+              recordSpecificUnansweredTimedOutQ(prevVQ.q, prevVQ.idx);
+            }
+          }
+        }
+        if (curQNowTick && curQNowTick.q && curQNowTick.q.id !== undefined) {
+          runtimeState.lastViewedQ = { q: curQNowTick.q, idx: curQNowTick.idx, sid: String(curQNowTick.q.id) };
+        }
+
         if (sec <= 2) {
           flushCurrentDomChoiceBeforeExpiry();
           if (sec <= 1) {
             if (isPerQ) markCurrentQuestionTimedOutIfUnanswered();
-            else markAllUnansweredTimedOutOnExamExpiry();
+            else if (sec === 0) markAllUnansweredTimedOutOnExamExpiry();
           }
         }
         if (qChanged) {
