@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=38"></script>
-  <script src="fayroz-certs.js?v=38" defer></script>
+  <script src="exam-config.js?v=39"></script>
+  <script src="fayroz-certs.js?v=39" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4095,6 +4095,183 @@
     body.dash-dark .absent-compare-box { background: #0f172a !important; border-color: #334155 !important; }
     body.dash-dark .absent-grp-card { background: #1e293b !important; border-color: #334155 !important; }
     body.dash-dark .absent-grp-head { color: #f8fafc !important; }
+
+    /* ================= V39: PURPLE STUDENT BADGE + TIMEOUT Q STYLE + KICK BTN + BULK OPEN/CLOSE MODAL ================= */
+    .purple-stu-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #f3e8ff, #ede9fe);
+      color: #6d28d9 !important;
+      border: 1.5px solid #c084fc;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.14);
+    }
+    .purple-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #9333ea;
+      box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.25);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .exam-mini-card.has-students {
+      border-color: #c084fc;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.08);
+    }
+    .paper-q-item.timeout {
+      background: #fff7ed;
+      border-color: #fb923c;
+    }
+    .pq-ans.stu-timeout {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+    }
+    .b-timeout {
+      background: #ffedd5;
+      color: #c2410c;
+      border: 1px solid #fb923c;
+    }
+    .btn-kick-sm {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      color: #991b1b;
+      border: 1.5px solid #f87171;
+      font-weight: 900;
+    }
+    .btn-kick-sm:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      border-color: #991b1b;
+    }
+    .b-kicked {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      color: #ffffff;
+      border: 1px solid #450a0a;
+    }
+    .bms-stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 10px;
+    }
+    .bms-stage-btn {
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .bms-stage-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 9px rgba(15, 118, 110, 0.22);
+    }
+    .bms-status-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .bms-status-btn {
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 900;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .bms-status-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.1);
+    }
+    .bms-status-btn.active[data-st="closed"] { color: #b91c1c; }
+    .bms-status-btn.active[data-st="open"] { color: #15803d; }
+    .bms-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding: 2px;
+      margin-bottom: 10px;
+    }
+    .bms-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 9px 11px;
+      transition: 0.14s;
+    }
+    .bms-row.is-checked {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.12);
+    }
+    .bms-row-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      flex: 1;
+      min-width: 200px;
+      cursor: pointer;
+    }
+    .bms-row-left input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: #0f766e;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .bms-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #cbd5e1;
+    }
+    @media (max-width: 480px) { .bms-footer { grid-template-columns: 1fr; } }
+    body.dash-dark .purple-stu-pill { background: #2e1065 !important; color: #e9d5ff !important; border-color: #9333ea !important; }
+    body.dash-dark .bms-stage-tabs, body.dash-dark .bms-status-seg { background: #0f172a !important; border-color: #334155 !important; }
+    body.dash-dark .bms-status-btn.active { background: #1e293b !important; color: #f8fafc !important; }
+    body.dash-dark .bms-row { background: #1e293b !important; border-color: #334155 !important; }
+    body.dash-dark .bms-row.is-checked { background: #132a2e !important; border-color: #0d9488 !important; }
+    body.dash-dark .paper-q-item.timeout { background: #2c1a0e !important; border-color: #ea580c !important; }
   </style>
 </head>
 <body>
@@ -4137,7 +4314,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v38 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v39 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -4156,6 +4333,7 @@
           <button type="button" class="dd-item" id="openIdentityBtn"><span>🪪 بيانات المعلم والواجهة</span></button>
 
           <div class="dd-cat-hdr">🔗 الامتحانات وقاعدة البيانات</div>
+          <button type="button" class="dd-item" id="openBulkExamStatusBtn"><span>🚦 فتح وغلق الامتحانات (شامل)</span><span id="bulkStatusMenuBadge" class="badge b-soft">0</span></button>
           <button type="button" class="dd-item" id="openLinksDirBtn"><span>🔗 دليل الروابط المختصرة والـ QR</span></button>
           <button type="button" class="dd-item" id="fixOldExamsBtn"><span>🗂️ نقل ونسخ وتصنيف الامتحانات</span></button>
           <button type="button" class="dd-item" id="openDbCleanupBtn"><span>🧹 الأرشيف السنوي وتنظيف القاعدة</span></button>
@@ -5843,6 +6021,16 @@
         <input type="checkbox" id="scShowCheatChk" checked />
         <span>🚨 إظهار تنبيه «تم رصد محاولة غش» داخل بطاقة النتيجة المرسلة لولي الأمر</span>
       </label>
+      <div id="scShowTimeoutWrap" style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:11px; padding:7px 10px; margin:4px 0 8px; display:flex; flex-direction:column; gap:6px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; font-weight:800; color:#92400e; cursor:pointer;">
+          <input type="checkbox" id="scShowTimeoutChk" style="width:16px; height:16px; accent-color:#d97706; flex-shrink:0;" />
+          <span>⏱️ إظهار تنبيه «انتهاء الوقت» في الشهادة / بطاقة النتيجة (تحكم مرن: شيل أو حط الصح)</span>
+        </label>
+        <div id="scTimeoutMsgRow" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="scTimeoutMsgInput" class="input" style="flex:1; min-width:180px; padding:5px 9px; font-size:0.78rem;" value="⏱️ خد بالك الوقت انتهى — ركّز في إدارة الوقت في الأسئلة والاختبارات اللي جاية!" placeholder="اكتب رسالة تنبيه انتهاء الوقت..." />
+          <button type="button" id="scApplyTimeoutMsgBtn" class="btn btn-amber btn-sm">✓ تطبيق</button>
+        </div>
+      </div>
       <div id="scPreviewStage" class="img-preview-stage">
         <div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة...</div>
       </div>
@@ -7304,6 +7492,44 @@
         <button id="closeBlockedDevicesBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
       </div>
       <div id="bdListBody" style="display:flex; flex-direction:column; gap:7px; max-height:55vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 34: BULK OPEN / CLOSE EXAMS MANAGER (BY STAGE & STATUS) (V39)    -->
+  <!-- ===================================================================== -->
+  <div id="bulkExamStatusModal" class="modal-backdrop hidden" style="z-index:1780;">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">🚦 إدارة فتح وغلق الامتحانات (شامل لكل المراحل)</h3>
+          <div style="font-size:0.76rem; color:#64748b; font-weight:700;">اختر المرحلة وحالة الامتحانات (مغلقة أو مفتوحة) ثم افتحها إلى ما لا نهاية أو أغلقها بضغطة واحدة</div>
+        </div>
+        <button id="closeBulkExamStatusBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div id="bmsStageTabs" class="bms-stage-tabs"></div>
+
+      <div id="bmsStatusSeg" class="bms-status-seg">
+        <button type="button" class="bms-status-btn active" data-st="closed">🔴 الامتحانات المغلقة (<span id="bmsCntClosed">0</span>)</button>
+        <button type="button" class="bms-status-btn" data-st="open">🟢 الامتحانات المفتوحة (<span id="bmsCntOpen">0</span>)</button>
+        <button type="button" class="bms-status-btn" data-st="all">📋 الكل (<span id="bmsCntAll">0</span>)</button>
+      </div>
+
+      <div id="bmsGradePills" class="qh-grade-pills"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:7px; align-items:center; margin-bottom:8px;">
+        <input type="text" id="bmsSearchInput" class="input" style="flex:1; min-width:170px; padding:7px 10px; font-size:0.83rem;" placeholder="🔎 ابحث باسم الامتحان أو الوحدة..." />
+        <button type="button" id="bmsSelectAllBtn" class="btn btn-soft btn-sm">☑️ تحديد الكل</button>
+        <button type="button" id="bmsSelectNoneBtn" class="btn btn-soft btn-sm">☐ إلغاء التحديد</button>
+        <span id="bmsSelectedBadge" class="badge b-react">المحدد: 0</span>
+      </div>
+
+      <div id="bmsExamsList" class="bms-list"></div>
+
+      <div class="bms-footer">
+        <button type="button" id="bmsOpenInfSelectedBtn" class="btn btn-success" disabled>🟢 فتح المحدد (مفتوح إلى ما لا نهاية ∞)</button>
+        <button type="button" id="bmsCloseSelectedBtn" class="btn btn-danger" disabled>🔴 غلق المحدد (مغلق حتى تفتحه)</button>
+      </div>
     </div>
   </div>
 
@@ -9049,18 +9275,22 @@
           const tmTxt = getExamTimerBadgeText(ex);
           const opt = document.createElement("option");
           opt.value = ex.examId;
-          opt.textContent = `${stIcon} ${ex.examTitle || ex.examId} (${exRows.length} طالب • ${tmTxt})`;
+          const stuCountOptTxt = exRows.length > 0 ? `🟣 ${exRows.length} طالب` : `0 طالب`;
+          opt.textContent = `${stIcon} ${ex.examTitle || ex.examId} (${stuCountOptTxt} • ${tmTxt})`;
           examSel.appendChild(opt);
 
           // بطاقة اختيارية داخل الدرج
           const cat = classifyExamTermAndUnit(ex, activeGradeId);
-          let metaHtml = `<span>👤 ${exRows.length} طالب</span><span>${tmTxt}</span>`;
+          const purpleStuMini = exRows.length > 0
+            ? `<span class="purple-stu-pill"><span class="purple-dot"></span> ${exRows.length} طالب</span>`
+            : `<span>👤 0 طالب</span>`;
+          let metaHtml = `${purpleStuMini}<span>${tmTxt}</span>`;
           if (savedRoster.length > 0) {
             const { absent } = computeRosterMatches(savedRoster, exRows);
-            metaHtml = `<span>✅ ${exRows.length}</span><span style="color:#dc2626;">❌ غاب ${absent.length}</span><span>${tmTxt}</span>`;
+            metaHtml = `${purpleStuMini}<span style="color:#dc2626;">❌ غاب ${absent.length}</span><span>${tmTxt}</span>`;
           }
           const card = document.createElement("div");
-          card.className = "exam-mini-card" + (activeExamId === ex.examId ? " active" : "");
+          card.className = "exam-mini-card" + (activeExamId === ex.examId ? " active" : "") + (exRows.length > 0 ? " has-students" : "");
           const isMiniEnded = isExamEndedNow(ex);
           card.innerHTML = `
             <div class="emc-head">
@@ -9118,6 +9348,13 @@
         }
         if (qExtra) {
           const extras = [];
+          const selExStuCount = allSubmissions.filter(s =>
+            s.gradeId === activeGradeId && s.examId === selectedEx.examId &&
+            (activeGroup === "all" || rowMatchesSelectedGroup(s, activeGroup, activeGradeId))
+          ).length;
+          if (selExStuCount > 0) {
+            extras.push(`<span class="purple-stu-pill" title="عدد الطلاب الذين دخلوا هذا الاختبار"><span class="purple-dot"></span> ${selExStuCount} طالب</span>`);
+          }
           if (selectedEx.requireSmartLink === true) extras.push(`<span class="badge b-react">🔒 رابط ذكي فقط</span>`);
           if (selectedEx.portalVisibility && selectedEx.portalVisibility !== "hidden") extras.push(`<span class="badge b-done">🏫 على البوابة</span>`);
           extras.push(selectedEx.allowBackNavigation === true
@@ -10202,7 +10439,7 @@
         dateStr: r.dateStr || new Date().toLocaleString("ar-EG"),
         finishedAtMs: Date.now()
       });
-      await db.collection(r._col || COLS.submissions).doc(r._docId).set({
+      const finPatch = {
         status: "completed",
         score: partial,
         total,
@@ -10210,11 +10447,34 @@
         grade,
         timeSpent: durLbl,
         reason: "انتهاء الوقت بدون تسليم",
+        endedByTimeout: true,
+        answeredCount: Math.min(Math.max(0, Number(r.answeredCount) || 0), total),
         attemptsUsed: hist.length,
         attemptsHistory: hist,
         finishedAtMs: Date.now(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
+      };
+      try {
+        if (!Array.isArray(r.reviewItems) || !r.reviewItems.length) {
+          const builtFin = buildNormalizedPaperItems(r);
+          if ((builtFin.mode === "full" || builtFin.mode === "reconstructed") && builtFin.items && builtFin.items.length) {
+            finPatch.reviewItems = builtFin.items.map((it) => ({
+              id: it.id,
+              type: it.type || "mcq",
+              lessonName: it.lessonName || "",
+              text: it.text || "",
+              userAnswer: it.userAnswer || (it.isTimedOut ? "⏱️ انتهى وقت السؤال (لم يُجب)" : "لم يُجب"),
+              correctAnswer: it.correctAnswer || "",
+              isCorrect: it.status === "ok",
+              timedOut: it.isTimedOut === true || it.status === "timeout",
+              maxScore: Number(it.maxScore) || 1
+            }));
+            finPatch.wrongQuestionIds = builtFin.items.filter(it => it.status !== "ok" && !it.excluded).map(it => it.id);
+            finPatch.timedOutQIds = builtFin.items.filter(it => it.isTimedOut || it.status === "timeout").map(it => it.id);
+          }
+        }
+      } catch (eFinRev) {}
+      await db.collection(r._col || COLS.submissions).doc(r._docId).set(finPatch, { merge: true });
     }
 
     document.getElementById("finalizeAllExpiredBtn").addEventListener("click", async () => {
@@ -10469,11 +10729,15 @@
         const hasEssays = Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0;
         const partial = (typeof r.partialScore === "number") ? r.partialScore : null;
 
+        const safeAnsweredCnt = Math.min(Math.max(0, Number(r.answeredCount) || 0), total);
+        const isKickedRow = r.kickedByTeacher === true && !(Number(r.reactivatedAtMs) > (Number(r.kickedAtMs) || 0));
         let stBadge = "";
-        if (expired) {
-          stBadge = `<span class="badge b-exp">⏱️ انتهى الوقت (حل ${r.answeredCount || 0}/${total})</span>`;
+        if (isKickedRow) {
+          stBadge = `<span class="badge b-kicked">⏻ مطرود (مغلق)</span>`;
+        } else if (expired) {
+          stBadge = `<span class="badge b-exp">⏱️ انتهى الوقت (حل ${safeAnsweredCnt}/${total})</span>`;
         } else if (isInProg) {
-          stBadge = `<span class="badge b-prog">⏳ جاري الحل (${r.answeredCount || 0}/${total})</span>`;
+          stBadge = `<span class="badge b-prog">⏳ جاري الحل (${safeAnsweredCnt}/${total})</span>`;
         } else if (isReactivated) {
           stBadge = `<span class="badge b-react">🔄 مُنشّط</span>`;
         } else {
@@ -10579,9 +10843,11 @@
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-btn" title="كراسة إجابة الطالب (الصح والغلط)">📝</button>` : ""}
               ${hasScoredResult ? `<button type="button" class="btn btn-sm btn-card-sm card-img-btn" title="بطاقة النتيجة والأخطاء (صورة للواتس)">🖼️</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-btn" title="إعادة تنشيط">🔄</button>
+              <button type="button" class="btn btn-sm btn-kick-sm kick-btn" title="طرد الطالب وغلق الامتحان عليه فوراً">⏻</button>
               <div class="menu-wrap">
                 <button type="button" class="btn btn-sm btn-soft row-more-btn">•••</button>
-                <div class="dropdown-panel hidden" style="min-width:190px;">
+                <div class="dropdown-panel hidden" style="min-width:205px;">
+                  <button type="button" class="dd-item danger kick-dd-btn"><span>⏻ طرد الطالب وإغلاق الامتحان</span></button>
                   ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
                   ${hasScoredResult ? `<button type="button" class="dd-item card-img-dd-btn"><span>🖼️ بطاقة النتيجة والأخطاء (صورة)</span></button>` : ""}
                   ${hasScoredResult ? `<button type="button" class="dd-item rank-cert-dd-btn"><span>🏆 شهادة الترتيب والتطور (هذا الامتحان)</span></button>` : ""}
@@ -10605,6 +10871,8 @@
         const ciDdBtn = tr.querySelector(".card-img-dd-btn"); if (ciDdBtn) ciDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentCardModal(r); });
         const rcDdBtn = tr.querySelector(".rank-cert-dd-btn"); if (rcDdBtn) rcDdBtn.addEventListener("click", () => { closeAllDropdowns(); const fp = findStudentPortfolioForRow(r); if (fp) openStudentRankCertModal(fp, r.examId); });
         tr.querySelector(".react-btn").addEventListener("click", () => openReactivateModal(r));
+        const kBtn = tr.querySelector(".kick-btn"); if (kBtn) kBtn.addEventListener("click", () => kickStudentFromExam(r));
+        const kDdBtn = tr.querySelector(".kick-dd-btn"); if (kDdBtn) kDdBtn.addEventListener("click", () => { closeAllDropdowns(); kickStudentFromExam(r); });
         const mBtn = tr.querySelector(".row-more-btn"); const mPanel = tr.querySelector(".dropdown-panel");
         mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) openAndPositionDropdown(mPanel, mBtn); });
         const fBtn = tr.querySelector(".fin-btn");
@@ -10646,7 +10914,8 @@
               ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn span-2" style="background:#fef3c7;color:#92400e;">✍️ تصحيح المقالي</button>` : ""}
               ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn span-2">🔒 تثبيت النتيجة</button>` : ""}
               <button type="button" class="btn btn-sm btn-edit-sm edit-stu-m-btn">✏️ تعديل</button>
-              ${hasScoredResult ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm span-2">📲 واتس ولي الأمر</a>` : ""}
+              <button type="button" class="btn btn-sm btn-kick-sm kick-m-btn" title="طرد الطالب وإغلاق الامتحان مباشرةً">⏻ طرد</button>
+              ${hasScoredResult ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm">📲 واتس</a>` : ""}
               <button type="button" class="btn btn-sm btn-danger-sm del-m-btn">🗑️ حذف</button>
             </div>
           </div>
@@ -10659,6 +10928,7 @@
         card.querySelector(".react-m-btn").addEventListener("click", () => openReactivateModal(r));
         card.querySelector(".edit-stu-m-btn").addEventListener("click", () => openEditStudentModal(r));
         card.querySelector(".prof-m-btn").addEventListener("click", () => openStudentPortfolioByRow(r));
+        const kmBtn = card.querySelector(".kick-m-btn"); if (kmBtn) kmBtn.addEventListener("click", () => kickStudentFromExam(r));
         card.querySelector(".del-m-btn").addEventListener("click", () => handleDeleteRow(r));
         const cimBtn = card.querySelector(".card-img-m-btn"); if (cimBtn) cimBtn.addEventListener("click", () => openStudentCardModal(r));
         mobWrap.appendChild(card);
@@ -11022,6 +11292,7 @@
           studentPhone: r.studentPhone || "",
           studentGroup: r.studentGroup || "",
           cheatLocked: false,
+          kickedByTeacher: false,
           attemptsUsed: used, maxAttempts: finalMax, attemptsHistory: hist,
           reactivatedAtMs: Date.now(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -12399,18 +12670,34 @@
     let paperDraftDirty = false;
     let paperDraftBaseline = { score: 0, total: 30, pct: 0 };
 
+    function isUnansweredTextDash(txt) {
+      const s = String(txt || "").trim();
+      return !s || /^(لم يُجب|لم يجب|—|-|بدون إجابة|⏱️|انتهى.*الوقت)/i.test(s);
+    }
+
+    function isRowTimedOutDash(r) {
+      if (!r) return false;
+      if (isRowExpired(r)) return true;
+      if (r.endedByTimeout === true) return true;
+      if (Array.isArray(r.timedOutQIds) && r.timedOutQIds.length > 0) return true;
+      const hay = `${r.reason || ""} ${r.timeSpent || ""}`;
+      if (/انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(hay)) return true;
+      if (Array.isArray(r.reviewItems) && r.reviewItems.some(it => it && (it.timedOut === true || (!it.isCorrect && isUnansweredTextDash(it.userAnswer))))) return true;
+      return false;
+    }
+
     function buildNormalizedPaperItems(r) {
       const essayMap = {};
       (Array.isArray(r.essayAnswers) ? r.essayAnswers : []).forEach((es) => {
         essayMap[String(es.id)] = es;
       });
       const cat = catalogById[r.examId];
+      const effKey = cat ? getEffectiveAnswerKeyForExam(cat) : [];
       const keyLessonMap = {};
-      if (cat && Array.isArray(cat.answerKey)) {
-        cat.answerKey.forEach(q => { if (q && q.id !== undefined) keyLessonMap[String(q.id)] = q.lessonName || ""; });
-      }
+      effKey.forEach(q => { if (q && q.id !== undefined) keyLessonMap[String(q.id)] = q.lessonName || ""; });
+      const timedOutIdSet = new Set((Array.isArray(r.timedOutQIds) ? r.timedOutQIds : []).map(String));
+      const rowTimedOutOverall = isRowTimedOutDash(r);
 
-      // 1) المصدر الأساسي: reviewItems المحفوظة مع النتيجة
       if (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) {
         return {
           mode: "full",
@@ -12419,9 +12706,15 @@
             const maxS = Number(it.maxScore || (es && es.maxScore)) || 1;
             const isExcluded = it.excluded === true;
             const isHiddenFromCard = it.hiddenFromCard === true;
+            const rawUserAns = it.userAnswer || "";
+            const isTO = !isExcluded && !it.isCorrect && (
+              it.timedOut === true ||
+              timedOutIdSet.has(String(it.id)) ||
+              isUnansweredTextDash(rawUserAns)
+            );
             let earnedScore = it.isCorrect ? maxS : 0;
-            let status = isExcluded ? "excluded" : (it.isCorrect ? "ok" : "bad");
-            let scoreTag = isExcluded ? "🚫 مستثنى من الدرجة" : (it.isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة");
+            let status = isExcluded ? "excluded" : (it.isCorrect ? "ok" : (isTO ? "timeout" : "bad"));
+            let scoreTag = isExcluded ? "🚫 مستثنى من الدرجة" : (it.isCorrect ? "✅ إجابة صحيحة" : (isTO ? "⏱️ منتهي وقته" : "❌ إجابة خاطئة"));
             if (it.type === "essay") {
               const got = (typeof it.earnedScore === "number")
                 ? it.earnedScore
@@ -12432,6 +12725,7 @@
               if (!isExcluded) {
                 if (earnedScore >= maxS) { status = "ok"; scoreTag = `✅ مقالي (${earnedScore}/${maxS})`; }
                 else if (earnedScore > 0) { status = "partial"; scoreTag = `🟡 مقالي (${earnedScore}/${maxS})`; }
+                else if (isTO) { status = "timeout"; scoreTag = `⏱️ منتهي وقته (0/${maxS})`; }
                 else { status = "bad"; scoreTag = `❌ مقالي (0/${maxS})`; }
               }
             }
@@ -12440,13 +12734,14 @@
               type: it.type || "mcq",
               lessonName: it.lessonName || keyLessonMap[String(it.id)] || "",
               text: it.text || "",
-              userAnswer: it.userAnswer || "لم يُجب",
+              userAnswer: isTO ? "⏱️ انتهى وقت السؤال (لم يُجب)" : (rawUserAns || "لم يُجب"),
               correctAnswer: it.correctAnswer || "",
               maxScore: maxS,
               earnedScore,
               excluded: isExcluded,
               hiddenFromCard: isHiddenFromCard,
               manualOverride: it.manualOverride === true,
+              isTimedOut: isTO,
               status,
               scoreTag
             };
@@ -12454,52 +12749,120 @@
         };
       }
 
-      // 2) احتياطي للامتحانات الأقدم: إعادة بناء الورقة من answerKey + wrongQuestionIds
-      if (cat && Array.isArray(cat.answerKey) && cat.answerKey.length > 0 && Array.isArray(r.wrongQuestionIds)) {
+      const liveMap = (r.liveAnswersMap && typeof r.liveAnswersMap === "object" && Object.keys(r.liveAnswersMap).length > 0)
+        ? r.liveAnswersMap
+        : ((r.answers && typeof r.answers === "object" && Object.keys(r.answers).length > 0) ? r.answers : null);
+
+      if (effKey.length > 0 && liveMap) {
+        return {
+          mode: "reconstructed",
+          items: effKey.map((q) => {
+            const sid = String(q.id);
+            const maxS = Number(q.maxScore) || 1;
+            const rawPicked = liveMap[sid];
+            const es = essayMap[sid];
+            if (q.type === "essay" || es) {
+              const stuTxt = (rawPicked && typeof rawPicked === "object" ? rawPicked.essayText : (typeof rawPicked === "string" ? rawPicked : "")) || (es && es.studentAnswer) || "";
+              const got = es ? (typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0)) : 0;
+              const isTO = !stuTxt.trim() || timedOutIdSet.has(sid);
+              const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
+              const scoreTag = status === "ok" ? `✅ مقالي (${got}/${maxS})` : (status === "partial" ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `⏱️ منتهي وقته (0/${maxS})` : `❌ مقالي (0/${maxS})`));
+              return {
+                id: q.id, type: "essay", lessonName: q.lessonName || "", text: q.text || (es && es.text) || "",
+                userAnswer: isTO ? "⏱️ انتهى وقت السؤال (لم يُجب)" : stuTxt,
+                correctAnswer: q.correctAnswer || (es && es.modelAnswer) || "",
+                maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
+                isTimedOut: isTO, status, scoreTag
+              };
+            }
+            const hasPick = rawPicked !== undefined && rawPicked !== null && rawPicked !== "";
+            if (!hasPick) {
+              return {
+                id: q.id, type: q.type || "mcq", lessonName: q.lessonName || "", text: q.text || "",
+                userAnswer: "⏱️ انتهى وقت السؤال (لم يُجب)",
+                correctAnswer: q.correctAnswer || "",
+                maxScore: maxS, earnedScore: 0, excluded: false, hiddenFromCard: false, manualOverride: false,
+                isTimedOut: true, status: "timeout", scoreTag: "⏱️ منتهي وقته"
+              };
+            }
+            let pickedText = "";
+            let isCorrect = false;
+            const opts = Array.isArray(q.options) ? q.options : [];
+            if (typeof rawPicked === "object") {
+              pickedText = rawPicked.optText || (typeof rawPicked.optIndex === "number" && opts[rawPicked.optIndex] !== undefined ? String(opts[rawPicked.optIndex]) : "");
+              if (typeof rawPicked.optIndex === "number" && typeof q.correct === "number") {
+                isCorrect = (rawPicked.optIndex === q.correct);
+              }
+            } else if (typeof rawPicked === "number" && opts[rawPicked] !== undefined) {
+              pickedText = String(opts[rawPicked]);
+              if (typeof q.correct === "number") isCorrect = (rawPicked === q.correct);
+            } else {
+              pickedText = String(rawPicked);
+            }
+            if (!isCorrect && pickedText && q.correctAnswer) {
+              isCorrect = normalizeArabic(pickedText) === normalizeArabic(q.correctAnswer);
+            }
+            return {
+              id: q.id, type: q.type || "mcq", lessonName: q.lessonName || "", text: q.text || "",
+              userAnswer: pickedText || "إجابة مسجلة",
+              correctAnswer: q.correctAnswer || "",
+              maxScore: maxS, earnedScore: isCorrect ? maxS : 0, excluded: false, hiddenFromCard: false, manualOverride: false,
+              isTimedOut: false,
+              status: isCorrect ? "ok" : "bad",
+              scoreTag: isCorrect ? "✅ إجابة صحيحة" : "❌ إجابة خاطئة"
+            };
+          })
+        };
+      }
+
+      if (effKey.length > 0 && Array.isArray(r.wrongQuestionIds)) {
         const wrongSet = new Set(r.wrongQuestionIds.map(String));
         return {
           mode: "reconstructed",
-          items: cat.answerKey.map((q) => {
-            const es = essayMap[String(q.id)];
+          items: effKey.map((q) => {
+            const sid = String(q.id);
+            const es = essayMap[sid];
             if (es) {
               const maxS = Number(es.maxScore) || 1;
               const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
-              const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
-              const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : `❌ مقالي (0/${maxS})`);
+              const isTO = isUnansweredTextDash(es.studentAnswer) || timedOutIdSet.has(sid);
+              const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
+              const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `⏱️ منتهي وقته (0/${maxS})` : `❌ مقالي (0/${maxS})`));
               return {
                 id: q.id, type: "essay", lessonName: q.lessonName || "", text: q.text || es.text || "",
-                userAnswer: es.studentAnswer || "لم يُجب",
+                userAnswer: isTO ? "⏱️ انتهى وقت السؤال (لم يُجب)" : (es.studentAnswer || "لم يُجب"),
                 correctAnswer: q.correctAnswer || es.modelAnswer || "",
                 maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
-                status, scoreTag
+                isTimedOut: isTO, status, scoreTag
               };
             }
-            const isWrong = wrongSet.has(String(q.id));
+            const isWrong = wrongSet.has(sid);
+            const isTO = timedOutIdSet.has(sid) || (isWrong && rowTimedOutOverall && isRowExpired(r));
             const maxS = Number(q.maxScore) || 1;
             return {
               id: q.id,
               type: q.type || "mcq",
               lessonName: q.lessonName || "",
               text: q.text || "",
-              userAnswer: isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة"),
+              userAnswer: isTO ? "⏱️ انتهى وقت السؤال (لم يُجب)" : (isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة")),
               correctAnswer: q.correctAnswer || "",
               maxScore: maxS,
               earnedScore: isWrong ? 0 : maxS,
               excluded: false,
               hiddenFromCard: false,
               manualOverride: false,
-              status: isWrong ? "bad" : "ok",
-              scoreTag: isWrong ? "❌ إجابة خاطئة" : "✅ إجابة صحيحة"
+              isTimedOut: isTO,
+              status: isWrong ? (isTO ? "timeout" : "bad") : "ok",
+              scoreTag: isWrong ? (isTO ? "⏱️ منتهي وقته" : "❌ إجابة خاطئة") : "✅ إجابة صحيحة"
             };
           })
         };
       }
 
-      // 3) احتياطي للمحاولات القديمة جداً (بدون reviewItems وبدون wrongQuestionIds)
-      if (cat && Array.isArray(cat.answerKey) && cat.answerKey.length > 0) {
+      if (effKey.length > 0) {
         return {
           mode: "key_only",
-          items: cat.answerKey.map((q) => {
+          items: effKey.map((q) => {
             const es = essayMap[String(q.id)];
             if (es) {
               const maxS = Number(es.maxScore) || 1;
@@ -12511,7 +12874,7 @@
                 userAnswer: es.studentAnswer || "لم يُجب",
                 correctAnswer: q.correctAnswer || es.modelAnswer || "",
                 maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
-                status, scoreTag
+                isTimedOut: false, status, scoreTag
               };
             }
             return {
@@ -12526,6 +12889,7 @@
               excluded: false,
               hiddenFromCard: false,
               manualOverride: false,
+              isTimedOut: false,
               status: "info",
               scoreTag: "📘 الإجابة النموذجية"
             };
@@ -12533,21 +12897,21 @@
         };
       }
 
-      // 4) إن وُجدت إجابات مقالية فقط
       if (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) {
         return {
           mode: "essay_only",
           items: r.essayAnswers.map((es) => {
             const maxS = Number(es.maxScore) || 1;
             const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
-            const status = got >= maxS ? "ok" : (got > 0 ? "partial" : "bad");
+            const isTO = isUnansweredTextDash(es.studentAnswer);
+            const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
             return {
               id: es.id, type: "essay", lessonName: "", text: es.text || "",
-              userAnswer: es.studentAnswer || "لم يُجب",
+              userAnswer: isTO ? "⏱️ انتهى وقت السؤال (لم يُجب)" : (es.studentAnswer || "لم يُجب"),
               correctAnswer: es.modelAnswer || "",
               maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
-              status,
-              scoreTag: `✍️ مقالي (${got}/${maxS})`
+              isTimedOut: isTO, status,
+              scoreTag: isTO ? `⏱️ منتهي وقته (0/${maxS})` : `✍️ مقالي (${got}/${maxS})`
             };
           })
         };
@@ -12557,7 +12921,7 @@
     }
 
     function computePaperDraftTotals(itemsList) {
-      let score = 0, total = 0, okCount = 0, partCount = 0, badCount = 0, exclCount = 0;
+      let score = 0, total = 0, okCount = 0, partCount = 0, badCount = 0, timeoutCount = 0, exclCount = 0;
       (itemsList || []).forEach((it) => {
         if (it.excluded === true) { exclCount++; return; }
         const mx = Number(it.maxScore) || 1;
@@ -12567,16 +12931,18 @@
           score += got;
           if (got >= mx) okCount++;
           else if (got > 0) partCount++;
+          else if (it.status === "timeout" || it.isTimedOut) timeoutCount++;
           else badCount++;
         } else {
           if (it.status === "ok") { score += mx; okCount++; }
+          else if (it.status === "timeout" || it.isTimedOut) timeoutCount++;
           else badCount++;
         }
       });
       score = Math.round(score * 2) / 2;
       total = Math.round(total * 2) / 2;
       const pct = total > 0 ? Math.round((score / total) * 100) : 0;
-      return { score, total, pct, okCount, partCount, badCount, exclCount };
+      return { score, total, pct, okCount, partCount, badCount, timeoutCount, exclCount };
     }
 
     function recalcPaperItemDisplayStatus(it) {
@@ -12591,10 +12957,12 @@
         it.earnedScore = got;
         if (got >= mx) { it.status = "ok"; it.scoreTag = `✅ مقالي (${got}/${mx})`; }
         else if (got > 0) { it.status = "partial"; it.scoreTag = `🟡 مقالي (${got}/${mx})`; }
+        else if (it.isTimedOut) { it.status = "timeout"; it.scoreTag = `⏱️ منتهي وقته (0/${mx})`; }
         else { it.status = "bad"; it.scoreTag = `❌ مقالي (0/${mx})`; }
       } else {
         if (it.status === "ok") { it.earnedScore = mx; it.scoreTag = it.manualOverride ? "✅ صح (بقرار المعلم)" : "✅ إجابة صحيحة"; }
-        else { it.earnedScore = 0; it.scoreTag = it.manualOverride ? "❌ خطأ (بقرار المعلم)" : "❌ إجابة خاطئة"; }
+        else if (it.status === "timeout" || (it.isTimedOut && !it.manualOverride)) { it.status = "timeout"; it.earnedScore = 0; it.scoreTag = "⏱️ منتهي وقته"; }
+        else { it.status = "bad"; it.earnedScore = 0; it.scoreTag = it.manualOverride ? "❌ خطأ (بقرار المعلم)" : "❌ إجابة خاطئة"; }
       }
     }
 
@@ -12605,19 +12973,23 @@
       const calc = computePaperDraftTotals(paperDraftItems);
       const newGrade = getGradeLabelDash(calc.pct);
       const newWrong = [];
+      const newTimedOut = [];
       const newRev = paperDraftItems.map((it) => {
         const mx = Number(it.maxScore) || 1;
         const isOk = !it.excluded && (it.status === "ok");
+        const isTO = !it.excluded && !isOk && (it.status === "timeout" || it.isTimedOut === true);
         const got = it.excluded ? 0 : (it.type === "essay" ? Math.max(0, Math.min(mx, Number(it.earnedScore) || 0)) : (isOk ? mx : 0));
         if (!it.excluded && got < mx) newWrong.push(it.id);
+        if (isTO) newTimedOut.push(it.id);
         const obj = {
           id: it.id,
           type: it.type || "mcq",
           lessonName: it.lessonName || "",
           text: it.text || "",
-          userAnswer: it.userAnswer || "لم يُجب",
+          userAnswer: it.userAnswer || (isTO ? "⏱️ انتهى وقت السؤال (لم يُجب)" : "لم يُجب"),
           correctAnswer: it.correctAnswer || "",
           isCorrect: isOk,
+          timedOut: isTO,
           maxScore: mx,
           excluded: it.excluded === true,
           hiddenFromCard: it.hiddenFromCard === true,
@@ -12658,6 +13030,7 @@
         percentage: calc.pct,
         grade: newGrade,
         wrongQuestionIds: newWrong,
+        timedOutQIds: newTimedOut,
         reviewItems: newRev,
         attemptsHistory: hist,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -12676,6 +13049,7 @@
           percentage: calc.pct,
           grade: newGrade,
           wrongQuestionIds: newWrong,
+          timedOutQIds: newTimedOut,
           reviewItems: newRev,
           attemptsHistory: hist
         });
@@ -12718,11 +13092,14 @@
       const displayOk = canEditPaper ? calc.okCount : `${scoreVal}`;
       const displayBad = canEditPaper ? `${calc.badCount}${calc.partCount ? ` (+${calc.partCount} جزئي)` : ""}` : `${Math.max(0, Math.round((total - scoreVal) * 10) / 10)}`;
 
+      const fourthStatHtml = (canEditPaper && calc.timeoutCount > 0)
+        ? `<div class="paper-stat" style="background:#fff7ed;border-color:#fb923c;"><div class="k">منتهي وقته ⏱️</div><div class="v" style="color:#c2410c;">${calc.timeoutCount}</div></div>`
+        : `<div class="paper-stat"><div class="k">الوقت المستغرق</div><div class="v" style="font-size:0.8rem;">${escapeHtml(r.timeSpent || "—")}</div></div>`;
       document.getElementById("spPaperSummary").innerHTML = `
         <div class="paper-stat"><div class="k">الدرجة</div><div class="v">${scoreVal}/${total} (${pctVal}%)</div></div>
         <div class="paper-stat ok"><div class="k">${canEditPaper ? "صحيحة ✅" : "درجات صحيحة ✅"}</div><div class="v">${displayOk}</div></div>
         <div class="paper-stat bad"><div class="k">${canEditPaper ? "خاطئة ❌" : "درجات مفقودة ❌"}</div><div class="v">${displayBad}</div></div>
-        <div class="paper-stat"><div class="k">الوقت المستغرق</div><div class="v" style="font-size:0.8rem;">${escapeHtml(r.timeSpent || "—")}</div></div>
+        ${fourthStatHtml}
       `;
 
       const footerEl = document.getElementById("spPaperSaveFooter");
@@ -12746,9 +13123,10 @@
       if (canEditPaper && items.length > 0) {
         const filterDefs = [
           { id: "all", label: `الكل (${items.length})` },
-          { id: "bad", label: `❌ الأخطاء (${calc.badCount + calc.partCount})` },
-          { id: "ok",  label: `✅ الصحيحة (${calc.okCount})` }
+          { id: "bad", label: `❌ الأخطاء (${calc.badCount + calc.partCount})` }
         ];
+        if (calc.timeoutCount > 0) filterDefs.push({ id: "timeout", label: `⏱️ منتهي وقته (${calc.timeoutCount})` });
+        filterDefs.push({ id: "ok",  label: `✅ الصحيحة (${calc.okCount})` });
         if (calc.exclCount > 0) filterDefs.push({ id: "excluded", label: `🚫 المستثناة (${calc.exclCount})` });
         filterDefs.forEach((f) => {
           const b = document.createElement("button");
@@ -12842,6 +13220,7 @@
         ? items.filter((it) => {
             if (activePaperFilter === "ok") return !it.excluded && it.status === "ok";
             if (activePaperFilter === "bad") return !it.excluded && (it.status === "bad" || it.status === "partial");
+            if (activePaperFilter === "timeout") return !it.excluded && (it.status === "timeout" || it.isTimedOut === true);
             if (activePaperFilter === "excluded") return it.excluded === true;
             return true;
           })
@@ -12866,8 +13245,9 @@
             </div>
           `;
         }
-        const badgeCls = it.excluded ? "b-soft" : (it.status === "ok" ? "b-done" : (it.status === "partial" ? "b-prog" : "b-weak"));
-        const stuAnsCls = it.excluded ? "stu-part" : (it.status === "ok" ? "stu-ok" : (it.status === "partial" ? "stu-part" : "stu-bad"));
+        const isTOItem = !it.excluded && (it.status === "timeout" || it.isTimedOut === true);
+        const badgeCls = it.excluded ? "b-soft" : (it.status === "ok" ? "b-done" : (isTOItem ? "b-timeout" : (it.status === "partial" ? "b-prog" : "b-weak")));
+        const stuAnsCls = it.excluded ? "stu-part" : (it.status === "ok" ? "stu-ok" : (isTOItem ? "stu-timeout" : (it.status === "partial" ? "stu-part" : "stu-bad")));
 
         let controlsHtml = "";
         if (canEditPaper) {
@@ -12899,7 +13279,11 @@
               </div>
             </div>
             <div class="pq-ans ${stuAnsCls}">
-              ${it.excluded ? "🚫" : (it.status === "ok" ? "✅" : (it.status === "partial" ? "🟡" : "❌"))} <strong>إجابة الطالب:</strong> ${escapeHtml(it.userAnswer)}
+              ${it.excluded ? "🚫 <strong>مستثنى:</strong> " + escapeHtml(it.userAnswer)
+                : (it.status === "ok" ? "✅ <strong>إجابة الطالب:</strong> " + escapeHtml(it.userAnswer)
+                : (isTOItem ? "⏱️ <strong>منتهي وقته:</strong> لم يُجب الطالب قبل انتهاء وقت السؤال"
+                : (it.status === "partial" ? "🟡 <strong>إجابة الطالب:</strong> " + escapeHtml(it.userAnswer)
+                : "❌ <strong>إجابة الطالب (خطأ):</strong> " + escapeHtml(it.userAnswer))))}
             </div>
             ${(!it.excluded && it.status !== "ok") ? `<div class="pq-ans model-ok">✔️ <strong>الإجابة الصحيحة:</strong> ${escapeHtml(it.correctAnswer)}</div>` : ""}
             ${controlsHtml}
@@ -13019,7 +13403,7 @@
       const rowsHtml = items.map((it, i) => `
         <div class="q ${it.status}">
           <div class="qt"><strong>${i + 1})</strong> ${escapeHtml(it.text)} <span class="tag">${it.scoreTag}</span></div>
-          ${it.status !== "info" ? `<div class="ans">إجابة الطالب: ${escapeHtml(it.userAnswer)}</div>` : ""}
+          ${it.status !== "info" ? `<div class="ans">${(it.status === "timeout" || it.isTimedOut) ? "⏱️ منتهي وقته (لم يُجب قبل انتهاء الوقت)" : ("إجابة الطالب: " + escapeHtml(it.userAnswer))}</div>` : ""}
           ${it.status !== "ok" ? `<div class="cor">✔️ الإجابة الصحيحة: ${escapeHtml(it.correctAnswer)}</div>` : ""}
         </div>
       `).join("");
@@ -13805,14 +14189,16 @@
       const th = resolveCardTheme(activeScTheme, 'turquoise');
       const built = buildNormalizedPaperItems(r);
       const items = built.items || [];
-      const mistakes = items.filter(it => !it.excluded && !it.hiddenFromCard && (it.status === "bad" || it.status === "partial"));
+      const mistakes = items.filter(it => !it.excluded && !it.hiddenFromCard && (it.status === "bad" || it.status === "partial" || it.status === "timeout" || it.isTimedOut));
       const hasPerQ = (built.mode === "full" || built.mode === "reconstructed");
       const effCard = getEffectiveRowResult(r);
       const total = effCard.total;
       const score = effCard.score;
       const pct = effCard.percentage;
       const okCount = hasPerQ ? items.filter(it => !it.excluded && it.status === "ok").length : score;
-      const realBadAll = hasPerQ ? items.filter(it => !it.excluded && (it.status === "bad" || it.status === "partial")).length : Math.max(0, Math.round((total - score) * 10) / 10);
+      const wrongOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "bad" || it.status === "partial")).length : 0;
+      const timedOutOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "timeout" || it.isTimedOut)).length : 0;
+      const realBadAll = hasPerQ ? (wrongOnlyCnt + timedOutOnlyCnt) : Math.max(0, Math.round((total - score) * 10) / 10);
       const badCount = realBadAll;
       const delta = findStudentProgressDelta(r);
 
@@ -13822,20 +14208,28 @@
       const tctx = tempC.getContext("2d");
 
       const measuredMistakes = mistakes.slice(0, 20).map((m, idx) => {
+        const isTO = (m.status === "timeout" || m.isTimedOut === true);
         tctx.font = "800 22px Cairo, Tahoma, Arial";
         const qLines = wrapCanvasText(tctx, `${idx + 1}) ${m.text}`, W - 150);
         tctx.font = "700 20px Cairo, Tahoma, Arial";
-        const uLines = wrapCanvasText(tctx, `❌ إجابتك: ${m.userAnswer}`, W - 170);
-        const cLines = wrapCanvasText(tctx, `✅ الصحيح: ${m.correctAnswer}`, W - 170);
+        const uLabel = isTO ? "⏱️ منتهي وقته: لم يتم الحل قبل انتهاء وقت السؤال" : `❌ إجابتك (خطأ): ${m.userAnswer}`;
+        const uLines = wrapCanvasText(tctx, uLabel, W - 170);
+        const cLines = wrapCanvasText(tctx, `✅ الإجابة الصحيحة: ${m.correctAnswer}`, W - 170);
         const boxH = 26 + qLines.length * 32 + uLines.length * 28 + cLines.length * 28 + 26;
-        return { qLines, uLines, cLines, boxH };
+        return { qLines, uLines, cLines, boxH, isTO };
       });
 
       const swAnalysis = computeStrongWeakLessonsForRow(r);
       const cheatCardInfo = getStudentCheatInfo(r);
       const showCheatOnCard = (cheatCardInfo.totalCheats > 0 || cheatCardInfo.isLocked) &&
         document.getElementById("scShowCheatChk") && document.getElementById("scShowCheatChk").checked;
-      const extraTopH = (swAnalysis ? 82 : 0) + (showCheatOnCard ? 66 : 0);
+      const showTimeoutOnCard = !!(document.getElementById("scShowTimeoutChk") && document.getElementById("scShowTimeoutChk").checked);
+      const timeoutMsgText = (document.getElementById("scTimeoutMsgInput") && document.getElementById("scTimeoutMsgInput").value.trim()) ||
+        "⏱️ خد بالك الوقت انتهى — ركّز في إدارة الوقت في الأسئلة والاختبارات اللي جاية!";
+      tctx.font = "900 20px Cairo, Tahoma, Arial";
+      const timeoutBannerLines = showTimeoutOnCard ? wrapCanvasText(tctx, timeoutMsgText, W - 140).slice(0, 2) : [];
+      const timeoutBannerH = showTimeoutOnCard ? (28 + timeoutBannerLines.length * 28) : 0;
+      const extraTopH = (swAnalysis ? 82 : 0) + (showCheatOnCard ? 66 : 0) + (showTimeoutOnCard ? (timeoutBannerH + 14) : 0);
 
       const mistakesTotalH = measuredMistakes.length
         ? (64 + measuredMistakes.reduce((s, m) => s + m.boxH + 14, 0))
@@ -13957,27 +14351,46 @@
         y += 66;
       }
 
+      // 3) V39: شريط تنبيه انتهاء الوقت المرن (يظهر ويختفي حسب الشيك بوكس)
+      if (showTimeoutOnCard && timeoutBannerLines.length) {
+        ctx.fillStyle = "#fff7ed"; ctx.strokeStyle = "#ea580c"; ctx.lineWidth = 2.5;
+        ctx.fillRect(52, y, W - 104, timeoutBannerH); ctx.strokeRect(52, y, W - 104, timeoutBannerH);
+        ctx.textAlign = "center"; ctx.fillStyle = "#9a3412"; ctx.font = "900 20px Cairo, Tahoma, Arial";
+        timeoutBannerLines.forEach((ln, li) => {
+          ctx.fillText(ln, W / 2, y + 32 + li * 28);
+        });
+        y += timeoutBannerH + 14;
+      }
+
       if (measuredMistakes.length === 0) {
+        const cleanGradeLbl = (r.grade && !/جاري\s*الحل/i.test(r.grade)) ? r.grade : (effCard.grade || getGradeLabelDash(pct));
         ctx.fillStyle = "#f0fdf4"; ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3;
         ctx.fillRect(52, y, W - 104, 130); ctx.strokeRect(52, y, W - 104, 130);
         ctx.textAlign = "center";
         ctx.fillStyle = "#15803d"; ctx.font = "900 34px Cairo, Tahoma, Arial";
         ctx.fillText(badCount === 0 ? "🏆 ممتاز! الدرجة النهائية بدون أي أخطاء 🎉" : "🌟 أحسنت! تم رصد نتيجتك بنجاح", W / 2, y + 58);
         ctx.fillStyle = "#166534"; ctx.font = "700 22px Cairo, Tahoma, Arial";
-        ctx.fillText(`التقدير: ${r.grade || getGradeLabelDash(pct)} — استمر في التفوق!`, W / 2, y + 102);
+        ctx.fillText(`التقدير: ${cleanGradeLbl} — استمر في التفوق!`, W / 2, y + 102);
       } else {
         ctx.textAlign = "right";
-        ctx.fillStyle = "#b91c1c"; ctx.font = "900 26px Cairo, Tahoma, Arial";
-        ctx.fillText(`📌 مراجعة الأسئلة التي أخطأ فيها الطالب (${mistakes.length} سؤال):`, W - 60, y + 26);
+        ctx.fillStyle = "#b91c1c"; ctx.font = "900 25px Cairo, Tahoma, Arial";
+        const headingMist = (timedOutOnlyCnt > 0 && wrongOnlyCnt > 0)
+          ? `📌 مراجعة الأخطاء والأسئلة المنتهية الوقت (❌ ${wrongOnlyCnt} خطأ • ⏱️ ${timedOutOnlyCnt} منتهي وقته):`
+          : (timedOutOnlyCnt > 0 && wrongOnlyCnt === 0
+              ? `⏱️ الأسئلة التي انتهى وقتها وإجاباتها الصحيحة (${timedOutOnlyCnt} سؤال):`
+              : `📌 مراجعة الأسئلة التي أخطأ فيها الطالب (${mistakes.length} سؤال):`);
+        ctx.fillText(headingMist, W - 60, y + 26);
         y += 48;
         measuredMistakes.forEach((m) => {
-          ctx.fillStyle = "#fff5f5"; ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 2;
+          ctx.fillStyle = m.isTO ? "#fff7ed" : "#fff5f5";
+          ctx.strokeStyle = m.isTO ? "#fb923c" : "#fca5a5";
+          ctx.lineWidth = 2;
           ctx.fillRect(52, y, W - 104, m.boxH); ctx.strokeRect(52, y, W - 104, m.boxH);
           let cy = y + 32;
           ctx.textAlign = "right";
           ctx.fillStyle = "#0f172a"; ctx.font = "800 22px Cairo, Tahoma, Arial";
           m.qLines.forEach((ln) => { ctx.fillText(ln, W - 74, cy); cy += 32; });
-          ctx.fillStyle = "#b91c1c"; ctx.font = "700 20px Cairo, Tahoma, Arial";
+          ctx.fillStyle = m.isTO ? "#c2410c" : "#b91c1c"; ctx.font = "800 20px Cairo, Tahoma, Arial";
           m.uLines.forEach((ln) => { ctx.fillText(ln, W - 84, cy); cy += 28; });
           ctx.fillStyle = "#15803d"; ctx.font = "800 20px Cairo, Tahoma, Arial";
           m.cLines.forEach((ln) => { ctx.fillText(ln, W - 84, cy); cy += 28; });
@@ -14070,6 +14483,20 @@
         const hasCh = (ci.totalCheats > 0 || ci.isLocked);
         wrap.classList.toggle("hidden", !hasCh);
         chk.checked = hasCh;
+      }
+      const toChk = document.getElementById("scShowTimeoutChk");
+      const toRow = document.getElementById("scTimeoutMsgRow");
+      const toInp = document.getElementById("scTimeoutMsgInput");
+      if (toChk) {
+        const hasTO = isRowTimedOutDash(r);
+        toChk.checked = hasTO;
+        if (toRow) toRow.classList.toggle("hidden", !hasTO);
+      }
+      if (toInp) {
+        try {
+          const savedToMsg = localStorage.getItem("fayroz_cert_timeout_msg_v1");
+          if (savedToMsg && savedToMsg.trim()) toInp.value = savedToMsg;
+        } catch (e) {}
       }
       studentCardModal.classList.remove("hidden");
       document.getElementById("scModalTitle").textContent = `🖼️ بطاقة نتيجة: ${r.studentName || ""}`;
@@ -17722,10 +18149,13 @@
       if (lay.showExam !== false) drawAtPct(exTitle, lay.examX, lay.examY, lay.examSize, lay.examColor, "800", lay.examMaxW);
 
       if (lay.showNote !== false || lay.showDate !== false) {
-        const notePart = lay.showNote !== false ? activeFooter : "";
+        const scToChk = (!isManualFree) ? document.getElementById("scShowTimeoutChk") : null;
+        const scToInp = (!isManualFree) ? document.getElementById("scTimeoutMsgInput") : null;
+        const timeoutCertNote = (scToChk && scToChk.checked && scToInp && scToInp.value.trim()) ? scToInp.value.trim() : "";
+        const notePart = lay.showNote !== false ? (timeoutCertNote || activeFooter) : timeoutCertNote;
         const datePart = lay.showDate !== false ? ((rowOrSample && rowOrSample.dateStr) || new Date().toLocaleDateString("ar-EG")) : "";
         const bottomTxt = [notePart, datePart].filter(Boolean).join("  •  ");
-        if (bottomTxt) drawAtPct(bottomTxt, lay.noteX, lay.noteY, lay.noteSize, lay.noteColor, "700", lay.noteMaxW);
+        if (bottomTxt) drawAtPct(bottomTxt, lay.noteX, lay.noteY, lay.noteSize, timeoutCertNote ? "#b45309" : lay.noteColor, timeoutCertNote ? "900" : "700", lay.noteMaxW);
       }
 
       if (lay.showStamp !== false) {
@@ -20919,7 +21349,7 @@
           const gShort = (GRADES_MAP[r.gradeId] && GRADES_MAP[r.gradeId].shortName) || r.gradeName || r.gradeId || "";
           const exTitle = r.examTitle || (catalogById[r.examId] && catalogById[r.examId].examTitle) || r.examId || "";
           const total = Number(r.total) || 30;
-          const ansCnt = Number(r.answeredCount) || 0;
+          const ansCnt = Math.min(Math.max(0, Number(r.answeredCount) || 0), total);
           const minsAgo = r.startedAtMs ? Math.max(0, Math.round((Date.now() - Number(r.startedAtMs)) / 60000)) : 0;
           const ci = getStudentCheatInfo(r);
           const hasLiveCheat = ci.totalCheats > 0 || ci.isLocked || !!(r.concurrentDeviceAlert && r.concurrentDeviceAlert.ts);
@@ -20945,6 +21375,7 @@
               <button type="button" class="btn btn-primary btn-sm qh-open-ex-btn">📋 فتح سجل امتحانه</button>
               ${hasLiveCheat ? `<button type="button" class="btn btn-danger btn-sm qh-live-cheat-paper-btn">🚨 سجل الغش</button>` : ""}
               <button type="button" class="btn btn-reactivate-sm btn-sm qh-react-live-btn">🔄 تنشيط / فك قفل</button>
+              <button type="button" class="btn btn-kick-sm btn-sm qh-kick-live-btn">⏻ طرد وإغلاق</button>
             </div>
           `;
           card.querySelector(".qh-card-title").addEventListener("click", () => jumpDirectlyToExam(r.examId, r.gradeId));
@@ -20960,6 +21391,8 @@
             quickExamsHubModal.classList.add("hidden");
             openReactivateModal(r);
           });
+          const qkBtn = card.querySelector(".qh-kick-live-btn");
+          if (qkBtn) qkBtn.addEventListener("click", () => kickStudentFromExam(r));
           listBody.appendChild(card);
         });
         return;
@@ -21057,7 +21490,9 @@
             <button type="button" class="qh-att-pill qh-att-btn" title="اضغط لتعديل عدد المحاولات المسموحة أو زيادتها للكل أو لمجموعة محددة">🔢 المحاولات المسموحة: ${defMaxAtt} ✏️</button>
           </div>
           <div class="qh-card-meta">
-            <span>👥 دخلوا: <strong>${it.totalCount}</strong></span>
+            ${it.totalCount > 0
+              ? `<span class="purple-stu-pill"><span class="purple-dot"></span> دخلوا: ${it.totalCount} طالب</span>`
+              : `<span>👥 دخلوا: <strong>0</strong></span>`}
             <span>✅ أنهوا: <strong>${it.doneCount}</strong></span>
             ${it.avgPct !== null ? `<span>📊 المتوسط: <strong>${it.avgPct}%</strong></span>` : ""}
             ${it.recentCount > 0 ? `<span style="color:#15803d;">🔥 نشط اليوم (${it.recentCount})</span>` : ""}
@@ -22157,7 +22592,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v38";
+    const DASH_VERSION = "v39";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
@@ -22651,6 +23086,314 @@
       if (stickyPrintBtn) {
         stickyPrintBtn.addEventListener("click", openPrintableA4BlackWhiteSheet);
       }
+    })();
+
+    // =========================================================================
+    // V39 MODULE: KICK STUDENT (⏻) + BULK OPEN/CLOSE MANAGER + TIMEOUT CERT CHK
+    // =========================================================================
+    async function kickStudentFromExam(r) {
+      if (!db || !r || !r._docId) return;
+      const ok = await showConfirm({
+        title: "⏻ طرد الطالب وغلق الامتحان فوراً",
+        message: `هل تريد طرد «${r.studentName || "الطالب"}» وإغلاق الاختبار عليه مباشرةً؟\n\nسيُغلق الامتحان فوراً على شاشة الطالب ولن يتمكن من الإكمال أو إعادة الدخول إلا إذا قمت بتنشيطه يدوياً لاحقاً.`,
+        confirmText: "⏻ نعم، اطرده وأغلق الامتحان",
+        danger: true,
+        icon: "⏻"
+      });
+      if (!ok) return;
+      try {
+        const eff = getEffectiveRowResult(r);
+        const total = Number(r.total) || eff.total || 30;
+        const sc = eff.hasResult ? eff.score : (typeof r.partialScore === "number" ? r.partialScore : (Number(r.score) || 0));
+        const pct = total > 0 ? Math.round((sc / total) * 100) : 0;
+        const used = Math.max(1, getAttemptsUsed(r));
+        const exactDocId = (r._col === COLS.submissions && r._docId) ? String(r._docId) : `${r.examId}__${r.studentKey || r._docId}`;
+        await db.collection(COLS.submissions).doc(exactDocId).set({
+          kickedByTeacher: true,
+          kickedAtMs: Date.now(),
+          status: "completed",
+          cheatLocked: true,
+          score: sc,
+          total,
+          percentage: pct,
+          grade: getGradeLabelDash(pct),
+          reason: "⏻ تم طرد الطالب وإغلاق الامتحان مباشرةً بواسطة المعلم",
+          attemptsUsed: used,
+          maxAttempts: used,
+          finishedAtMs: Date.now(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        showToast(`⏻ تم طرد «${r.studentName || "الطالب"}» وإغلاق الاختبار عليه مباشرةً!`, "warn", 4000);
+      } catch (err) {
+        showToast("⚠️ تعذر طرد الطالب: " + err.message, "error");
+      }
+    }
+
+    (function wireTimeoutCertControls() {
+      const toChk = document.getElementById("scShowTimeoutChk");
+      const toRow = document.getElementById("scTimeoutMsgRow");
+      const toInp = document.getElementById("scTimeoutMsgInput");
+      const toApply = document.getElementById("scApplyTimeoutMsgBtn");
+      if (toChk) {
+        toChk.addEventListener("change", () => {
+          if (toRow) toRow.classList.toggle("hidden", !toChk.checked);
+          renderCurrentStudentCard();
+        });
+      }
+      if (toApply && toInp) {
+        toApply.addEventListener("click", () => {
+          try { localStorage.setItem("fayroz_cert_timeout_msg_v1", toInp.value.trim()); } catch (e) {}
+          renderCurrentStudentCard();
+          showToast("✅ تم تحديث رسالة انتهاء الوقت في الشهادة!", "success", 2200);
+        });
+      }
+    })();
+
+    (function initBulkExamStatusManager() {
+      const modal = document.getElementById("bulkExamStatusModal");
+      if (!modal) return;
+      let bmsStageId = (STAGES[0] && STAGES[0].id) || "primary";
+      let bmsGradeId = "all";
+      let bmsStatusFilter = "closed";
+      let bmsSelectedIds = new Set();
+
+      function getAllCatalogExamsForStage(stId) {
+        const stObj = STAGES.find(s => s.id === stId);
+        const gIds = new Set((stObj && stObj.grades ? stObj.grades : []).map(g => g.id));
+        const out = [];
+        Object.values(catalogById).forEach((ex) => {
+          if (!ex || !ex.examId) return;
+          if (gIds.has(ex.gradeId)) out.push(ex);
+        });
+        return out;
+      }
+
+      function isExamClosedOrEndedForBms(ex) {
+        return isExamEndedNow(ex);
+      }
+
+      function updateBulkStatusMenuBadge() {
+        const badge = document.getElementById("bulkStatusMenuBadge");
+        if (!badge) return;
+        const allEx = Object.values(catalogById).filter(e => e && e.examId);
+        const closedCnt = allEx.filter(isExamClosedOrEndedForBms).length;
+        badge.textContent = `${closedCnt} مغلق`;
+        badge.className = "badge " + (closedCnt > 0 ? "b-closed" : "b-open");
+      }
+
+      function renderBmsModal() {
+        updateBulkStatusMenuBadge();
+
+        const stTabs = document.getElementById("bmsStageTabs");
+        stTabs.innerHTML = "";
+        STAGES.forEach((st) => {
+          const cnt = getAllCatalogExamsForStage(st.id).length;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bms-stage-btn" + (bmsStageId === st.id ? " active" : "");
+          if (bmsStageId === st.id && st.color) btn.style.background = st.color;
+          btn.innerHTML = `<span>${escapeHtml(st.name.replace("المرحلة ", ""))}</span><span class="badge b-soft" style="font-size:0.68rem;">${cnt}</span>`;
+          btn.addEventListener("click", () => {
+            bmsStageId = st.id;
+            bmsGradeId = "all";
+            bmsSelectedIds.clear();
+            renderBmsModal();
+          });
+          stTabs.appendChild(btn);
+        });
+
+        const stageExams = getAllCatalogExamsForStage(bmsStageId);
+        const closedAll = stageExams.filter(isExamClosedOrEndedForBms);
+        const openAll = stageExams.filter(e => !isExamClosedOrEndedForBms(e));
+        document.getElementById("bmsCntClosed").textContent = String(closedAll.length);
+        document.getElementById("bmsCntOpen").textContent = String(openAll.length);
+        document.getElementById("bmsCntAll").textContent = String(stageExams.length);
+
+        document.querySelectorAll("#bmsStatusSeg .bms-status-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-st") === bmsStatusFilter);
+        });
+
+        const byStatus = bmsStatusFilter === "closed" ? closedAll : (bmsStatusFilter === "open" ? openAll : stageExams);
+
+        const stObj = STAGES.find(s => s.id === bmsStageId) || STAGES[0];
+        const gPillsWrap = document.getElementById("bmsGradePills");
+        gPillsWrap.innerHTML = `<button type="button" class="qh-grade-pill ${bmsGradeId === "all" ? "active" : ""}" data-gid="all">الكل (${byStatus.length})</button>`;
+        (stObj && stObj.grades ? stObj.grades : []).forEach((g) => {
+          const gCnt = byStatus.filter(e => e.gradeId === g.id).length;
+          gPillsWrap.innerHTML += `<button type="button" class="qh-grade-pill ${bmsGradeId === g.id ? "active" : ""}" data-gid="${escapeHtml(g.id)}">${escapeHtml(g.shortName || g.name)} (${gCnt})</button>`;
+        });
+        gPillsWrap.querySelectorAll(".qh-grade-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            bmsGradeId = btn.getAttribute("data-gid") || "all";
+            renderBmsModal();
+          });
+        });
+
+        const q = normalizeArabic(document.getElementById("bmsSearchInput").value || "");
+        const filtered = byStatus.filter((ex) => {
+          if (bmsGradeId !== "all" && ex.gradeId !== bmsGradeId) return false;
+          if (q) {
+            const cat = classifyExamTermAndUnit(ex, ex.gradeId);
+            const hay = normalizeArabic(`${ex.examTitle || ""} ${ex.examId || ""} ${cat.unitId} ${cat.termName}`);
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const subCounts = {};
+        allSubmissions.forEach((s) => {
+          if (s && s.examId) subCounts[s.examId] = (subCounts[s.examId] || 0) + 1;
+        });
+
+        filtered.sort((a, b) => (subCounts[b.examId] || 0) - (subCounts[a.examId] || 0));
+
+        const listEl = document.getElementById("bmsExamsList");
+        listEl.innerHTML = "";
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="empty-state" style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:13px;">لا توجد امتحانات ${bmsStatusFilter === "closed" ? "مغلقة" : (bmsStatusFilter === "open" ? "مفتوحة" : "")} في هذا القسم حالياً.</div>`;
+        } else {
+          filtered.forEach((ex) => {
+            const isClosedNow = isExamClosedOrEndedForBms(ex);
+            const st = getExamLiveStatus(ex);
+            const gShort = (GRADES_MAP[ex.gradeId] && GRADES_MAP[ex.gradeId].shortName) || ex.gradeName || ex.gradeId;
+            const cat = classifyExamTermAndUnit(ex, ex.gradeId);
+            const stuCnt = subCounts[ex.examId] || 0;
+            const checked = bmsSelectedIds.has(ex.examId);
+            const hasInfOpen = !isClosedNow && !ex.scheduleEnd;
+
+            const row = document.createElement("div");
+            row.className = "bms-row" + (checked ? " is-checked" : "");
+            row.innerHTML = `
+              <label class="bms-row-left">
+                <input type="checkbox" class="bms-item-chk" ${checked ? "checked" : ""} />
+                <div style="min-width:0; flex:1;">
+                  <div style="font-weight:900; font-size:0.86rem; color:#0f172a; line-height:1.4;">${escapeHtml(ex.examTitle || ex.examId)}</div>
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:4px;">
+                    <span class="badge b-react">${escapeHtml(gShort)}</span>
+                    <span class="badge b-soft">${escapeHtml(cat.unitId)}</span>
+                    <span class="badge ${st.cls}">${isClosedNow ? "🔴 مغلق" : (hasInfOpen ? "🟢 مفتوح ∞" : st.label)}</span>
+                    ${stuCnt > 0 ? `<span class="purple-stu-pill"><span class="purple-dot"></span> ${stuCnt} طالب</span>` : `<span class="badge b-soft">0 طالب</span>`}
+                  </div>
+                </div>
+              </label>
+              <div style="display:flex; gap:5px; align-items:center; flex-shrink:0;">
+                ${isClosedNow
+                  ? `<button type="button" class="btn btn-success btn-sm bms-one-open-btn">🔓 فتح ∞</button>`
+                  : `<button type="button" class="btn btn-danger-sm btn-sm bms-one-close-btn">🔒 غلق</button>`}
+              </div>
+            `;
+            row.querySelector(".bms-item-chk").addEventListener("change", (ev) => {
+              if (ev.target.checked) bmsSelectedIds.add(ex.examId);
+              else bmsSelectedIds.delete(ex.examId);
+              row.classList.toggle("is-checked", ev.target.checked);
+              syncBmsButtons();
+            });
+            const oneOpen = row.querySelector(".bms-one-open-btn");
+            if (oneOpen) oneOpen.addEventListener("click", () => applyBulkOpenClose([ex], false));
+            const oneClose = row.querySelector(".bms-one-close-btn");
+            if (oneClose) oneClose.addEventListener("click", () => applyBulkOpenClose([ex], true));
+            listEl.appendChild(row);
+          });
+        }
+        syncBmsButtons();
+      }
+
+      function syncBmsButtons() {
+        const cnt = bmsSelectedIds.size;
+        document.getElementById("bmsSelectedBadge").textContent = `المحدد: ${cnt}`;
+        document.getElementById("bmsOpenInfSelectedBtn").disabled = (cnt === 0);
+        document.getElementById("bmsCloseSelectedBtn").disabled = (cnt === 0);
+      }
+
+      async function applyBulkOpenClose(examList, makeClosed) {
+        if (!db || !examList || !examList.length) return;
+        const ok = await showConfirm({
+          title: makeClosed ? "🔴 غلق الامتحانات المحددة" : "🟢 فتح الامتحانات إلى ما لا نهاية (∞)",
+          message: makeClosed
+            ? `سيتم غلق (${examList.length}) امتحان الآن ولن تُفتح مرة أخرى إلا عندما تقوم أنت بفتحها.`
+            : `سيتم فتح (${examList.length}) امتحان وإلغاء أي جدول غلق مؤقت لتبقى مفتوحة إلى ما لا نهاية حتى تغلقها أنت.`,
+          confirmText: makeClosed ? `🔒 غلق (${examList.length}) الآن` : `🔓 فتح (${examList.length}) إلى ما لا نهاية`,
+          danger: makeClosed,
+          icon: makeClosed ? "🔴" : "🟢"
+        });
+        if (!ok) return;
+        try {
+          for (const ex of examList) {
+            const patch = makeClosed
+              ? {
+                  examId: ex.examId,
+                  gradeId: ex.gradeId || activeGradeId,
+                  isClosed: true,
+                  endedAtMs: Date.now(),
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }
+              : {
+                  examId: ex.examId,
+                  gradeId: ex.gradeId || activeGradeId,
+                  isClosed: false,
+                  scheduleStart: "",
+                  scheduleEnd: "",
+                  endedAtMs: 0,
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+            await db.collection(COLS.catalog).doc(ex.examId).set(patch, { merge: true });
+            if (catalogById[ex.examId]) Object.assign(catalogById[ex.examId], patch);
+          }
+          bmsSelectedIds.clear();
+          renderBmsModal();
+          renderExamCards();
+          renderQuickExamsHubBadges();
+          showToast(
+            makeClosed
+              ? `🔴 تم غلق (${examList.length}) امتحان بنجاح حتى تقوم بفتحها.`
+              : `🟢 تم فتح (${examList.length}) امتحان مفتوحة إلى ما لا نهاية (∞)!`,
+            "success",
+            3600
+          );
+        } catch (err) {
+          showToast("⚠️ تعذر التحديث: " + err.message, "error");
+        }
+      }
+
+      const openBtn = document.getElementById("openBulkExamStatusBtn");
+      if (openBtn) {
+        openBtn.addEventListener("click", () => {
+          closeAllDropdowns();
+          bmsSelectedIds.clear();
+          renderBmsModal();
+          modal.classList.remove("hidden");
+        });
+      }
+      document.getElementById("closeBulkExamStatusBtn").addEventListener("click", () => modal.classList.add("hidden"));
+      document.querySelectorAll("#bmsStatusSeg .bms-status-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          bmsStatusFilter = b.getAttribute("data-st") || "closed";
+          bmsSelectedIds.clear();
+          renderBmsModal();
+        });
+      });
+      document.getElementById("bmsSearchInput").addEventListener("input", renderBmsModal);
+      document.getElementById("bmsSelectAllBtn").addEventListener("click", () => {
+        document.querySelectorAll("#bmsExamsList .bms-item-chk").forEach((c) => {
+          if (!c.checked) { c.checked = true; c.dispatchEvent(new Event("change")); }
+        });
+      });
+      document.getElementById("bmsSelectNoneBtn").addEventListener("click", () => {
+        bmsSelectedIds.clear();
+        renderBmsModal();
+      });
+      document.getElementById("bmsOpenInfSelectedBtn").addEventListener("click", () => {
+        const list = Array.from(bmsSelectedIds).map(id => catalogById[id]).filter(Boolean);
+        applyBulkOpenClose(list, false);
+      });
+      document.getElementById("bmsCloseSelectedBtn").addEventListener("click", () => {
+        const list = Array.from(bmsSelectedIds).map(id => catalogById[id]).filter(Boolean);
+        applyBulkOpenClose(list, true);
+      });
+
+      setTimeout(updateBulkStatusMenuBadge, 2500);
+      setInterval(updateBulkStatusMenuBadge, 15000);
     })();
 
   </script>

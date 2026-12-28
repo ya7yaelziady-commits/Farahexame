@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v38",
+  runtimeVersion: "v39",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v38";
+  var FZ_RUNTIME_VERSION = "v39";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -597,6 +597,14 @@ window.FAYROZ_EXAM_CONFIG = {
       allowBackNavigation: false,
       highestQuestionIdxReached: 0,
       livePickedAnswers: {},
+      timedOutQIds: {},
+      endedByTimeout: false,
+      kickedByTeacher: false,
+      kickUnsubscribe: null,
+      encouragementMilestonesHit: {},
+      examStartedEncouraged: false,
+      resultEncouraged: false,
+      liveAnswersSyncTimer: null,
       savedCloudResultDoc: null,
       timerSoundEnabled: (function () { try { return localStorage.getItem("fayroz_timer_sound") !== "0"; } catch (e) { return true; } })()
     };
@@ -803,6 +811,16 @@ window.FAYROZ_EXAM_CONFIG = {
       ".fz-cloud-res-rev-item { border-radius:12px; padding:10px 12px; border:1.5px solid #e2e8f0; background:#f8fafc; font-size:0.84rem; font-weight:700; line-height:1.6; }",
       ".fz-cloud-res-rev-item.ok { background:#f0fdf4; border-color:#86efac; }",
       ".fz-cloud-res-rev-item.bad { background:#fef2f2; border-color:#fca5a5; }",
+      ".fz-cloud-res-rev-item.timeout { background:#fff7ed; border-color:#fb923c; }",
+      ".fz-encourage-toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:99996; pointer-events:none; background:linear-gradient(135deg,#0f766e,#0d9488); color:#ffffff; padding:10px 18px; border-radius:999px; font-weight:900; font-size:0.88rem; box-shadow:0 12px 30px rgba(15,118,110,0.34); border:2px solid #99f6e4; max-width:92vw; text-align:center; line-height:1.5; animation:fzEncIn 0.24s cubic-bezier(.22,1,.36,1); transition:opacity 0.28s ease, transform 0.28s ease; }",
+      ".fz-encourage-toast.tone-gold { background:linear-gradient(135deg,#b45309,#d97706); border-color:#fde68a; box-shadow:0 12px 30px rgba(217,119,6,0.35); }",
+      ".fz-encourage-toast.tone-violet { background:linear-gradient(135deg,#6d28d9,#7c3aed); border-color:#ddd6fe; box-shadow:0 12px 30px rgba(124,58,237,0.35); }",
+      ".fz-encourage-toast.tone-green { background:linear-gradient(135deg,#15803d,#16a34a); border-color:#86efac; box-shadow:0 12px 30px rgba(22,163,74,0.35); }",
+      ".fz-encourage-toast.fade-out { opacity:0; transform:translateX(-50%) translateY(-10px) scale(0.95); }",
+      "@keyframes fzEncIn { from{opacity:0;transform:translateX(-50%) translateY(-16px) scale(0.94);} to{opacity:1;transform:translateX(-50%) translateY(0) scale(1);} }",
+      ".fz-kicked-overlay { position:fixed; inset:0; z-index:999999; background:rgba(15,23,42,0.96); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:18px; }",
+      ".fz-kicked-card { background:#ffffff; border:3px solid #dc2626; border-radius:24px; max-width:440px; width:100%; padding:28px 22px; text-align:center; box-shadow:0 24px 60px rgba(220,38,38,0.45); animation:fzPop 0.2s ease-out; }",
+      ".fz-kicked-ico { width:72px; height:72px; border-radius:50%; background:#fee2e2; color:#dc2626; font-size:2.2rem; font-weight:900; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; border:3px solid #f87171; }",
       ".fz-ph-stage canvas { display:block; width:100%; height:auto; touch-action:none; cursor:grab; }",
       ".fz-ph-stage canvas:active { cursor:grabbing; }",
       ".fz-ph-seg { display:grid; grid-template-columns:1fr 1fr; gap:5px; background:#e2e8f0; padding:4px; border-radius:11px; margin:7px 0; }",
@@ -2180,7 +2198,290 @@ window.FAYROZ_EXAM_CONFIG = {
         } catch (e2) {}
       }
       try { if (typeof saveLocalState === "function") saveLocalState(); } catch (eS) {}
+      syncLiveAnswersSnapshotToCloud(false);
+      checkAndShowProgressEncouragement();
     }
+
+    // =========================================================================
+    // V39: عبارات التشجيع المتحركة (تظهر 1.8 ثانية وتختفي تلقائياً بدون تعطيل الحل)
+    // =========================================================================
+    var fzEncourageHideTimer = null;
+    function showEncouragementBanner(msg, tone, durationMs) {
+      if (!msg) return;
+      try {
+        var old = document.getElementById("fzEncourageToast");
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        if (fzEncourageHideTimer) { clearTimeout(fzEncourageHideTimer); fzEncourageHideTimer = null; }
+        var el = document.createElement("div");
+        el.id = "fzEncourageToast";
+        el.className = "fz-encourage-toast" + (tone ? (" tone-" + tone) : "");
+        el.setAttribute("role", "status");
+        el.textContent = msg;
+        document.body.appendChild(el);
+        var dur = Math.max(1200, Number(durationMs) || 1900);
+        fzEncourageHideTimer = setTimeout(function () {
+          el.classList.add("fade-out");
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 300);
+        }, dur);
+      } catch (e) {}
+    }
+
+    function getTotalQuestionsCountNow() {
+      var arrs = getAllQuestionArraysOnPage();
+      if (arrs.length && arrs[0].arr && arrs[0].arr.length) return arrs[0].arr.length;
+      try {
+        var el = document.querySelector("#qCounter, #questionCounter, .q-counter");
+        if (el && el.textContent) {
+          var norm = el.textContent.replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+          var m = norm.match(/(\d+)\s*(?:\/|من)\s*(\d+)/);
+          if (m && parseInt(m[2], 10) > 0) return parseInt(m[2], 10);
+        }
+      } catch (e) {}
+      return 0;
+    }
+
+    function checkAndShowProgressEncouragement() {
+      if (!isExamActiveNow()) return;
+      var totalQ = getTotalQuestionsCountNow();
+      if (totalQ < 4) return;
+      var curInfo = getCurrentQuestionObjectAndIdx();
+      var curPos = (curInfo && curInfo.idx >= 0) ? (curInfo.idx + 1) : detectCurrentQuestionNum();
+      var pickedCnt = Object.keys(runtimeState.livePickedAnswers || {}).length;
+      var progressCount = Math.max(pickedCnt, curPos > 1 ? (curPos - 1) : 0);
+      if (progressCount <= 0) return;
+      var pct = Math.min(99, Math.round((progressCount / totalQ) * 100));
+      var rem = Math.max(0, totalQ - progressCount);
+
+      var milestones = [
+        { p: 90, tone: "violet", msg: "🎯 اللمسة الأخيرة (" + pct + "%)! باقي " + (rem === 1 ? "سؤال واحد فقط" : (rem + " أسئلة فقط")) + " — راجع واختمها بقوة!" },
+        { p: 75, tone: "gold",   msg: "🏆 عاش يا بطل! عدّيت " + pct + "% — باقي " + rem + " سؤال وهتخلص الامتحان!" },
+        { p: 50, tone: "green",  msg: "🌟 نص الطريق عدّى (" + pct + "%)! أداء ممتاز يا بطل، باقي " + rem + " سؤال بس!" },
+        { p: 25, tone: "",       msg: "⚡ ربع الامتحان خلص (" + pct + "%)! باقي " + rem + " سؤال — ركّز في كل كلمة!" },
+        { p: 10, tone: "",       msg: "🔥 بداية قوية يا بطل (" + pct + "%)! باقي " + rem + " سؤال — كمّل بنفس التركيز!" }
+      ];
+      for (var i = 0; i < milestones.length; i++) {
+        var ms = milestones[i];
+        if (pct >= ms.p) {
+          if (!runtimeState.encouragementMilestonesHit[ms.p]) {
+            for (var j = i; j < milestones.length; j++) runtimeState.encouragementMilestonesHit[milestones[j].p] = true;
+            showEncouragementBanner(ms.msg, ms.tone, 2000);
+          }
+          break;
+        }
+      }
+    }
+
+    function showResultCompletionEncouragement() {
+      if (runtimeState.resultEncouraged) return;
+      runtimeState.resultEncouraged = true;
+      setTimeout(function () {
+        var info = extractStudentResultSummaryFromDom();
+        if (!info || info.pct === null || isNaN(info.pct)) {
+          showEncouragementBanner("✅ تم تسليم الامتحان بنجاح — بالتوفيق دائماً يا بطل!", "green", 2200);
+          return;
+        }
+        var p = Math.round(info.pct);
+        if (p >= 90) {
+          showEncouragementBanner("🏆 عالمي يا بطل! حققت " + p + "% — مستوى مشرّف جداً، استمر على القمة!", "gold", 2300);
+        } else if (p >= 75) {
+          showEncouragementBanner("🌟 ممتاز يا بطل! نتيجتك " + p + "% — خطوة صغيرة وتقفل الدرجة النهائية!", "green", 2200);
+        } else if (p >= 50) {
+          showEncouragementBanner("💪 أحسنت (" + p + "%)! راجع أخطاءك وهتعلى أكتر في الامتحان الجاي!", "", 2200);
+        } else {
+          showEncouragementBanner("🤍 ولا يهمك (" + p + "%)! كل بطل بيبدأ بالتجربة — راجع الدرس وهتبدع المرة الجاية!", "violet", 2300);
+        }
+      }, 320);
+    }
+
+    // =========================================================================
+    // V39: مزامنة الإجابات الحية والأسئلة المنتهي وقتها للسحابة + تصحيح answeredCount
+    // =========================================================================
+    function syncLiveAnswersSnapshotToCloud(forceImmediate) {
+      if (teacherMaster.active && teacherMaster.mode === "silent") return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview && !isTeacherStudentSim) return; } catch (e) {}
+      if (!examId || typeof firebase === "undefined" || !firebase.apps.length) return;
+      captureActiveStudentIdentity();
+      var sKey = runtimeState.activeStudentKey;
+      if (!sKey) return;
+
+      function doWrite() {
+        runtimeState.liveAnswersSyncTimer = null;
+        try {
+          var arrays = getAllQuestionArraysOnPage();
+          var primaryArr = arrays.length ? arrays[0].arr : [];
+          var validIdSet = {};
+          primaryArr.forEach(function (q) { if (q && q.id !== undefined) validIdSet[String(q.id)] = true; });
+          var totalQ = primaryArr.length || 0;
+
+          var lp = runtimeState.livePickedAnswers || {};
+          var compactMap = {};
+          var validAnswered = 0;
+          Object.keys(lp).forEach(function (sid) {
+            var rec = lp[sid];
+            if (!rec) return;
+            if (!totalQ || validIdSet[sid]) validAnswered++;
+            compactMap[sid] = rec.isEssay
+              ? { isEssay: true, essayText: String(rec.essayText || "").slice(0, 600) }
+              : { isEssay: false, optIndex: rec.optIndex, optText: String(rec.optText || "").slice(0, 260) };
+          });
+          var toArr = Object.keys(runtimeState.timedOutQIds || {}).filter(function (k) { return runtimeState.timedOutQIds[k]; });
+          var patch = {
+            liveAnswersMap: compactMap,
+            timedOutQIds: toArr,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          if (totalQ > 0) {
+            patch.answeredCount = Math.min(validAnswered, totalQ);
+          }
+          if (toArr.length > 0 || runtimeState.endedByTimeout) {
+            patch.endedByTimeout = true;
+          }
+          firebase.firestore().collection(cols.submissions).doc(examId + "__" + sKey).set(patch, { merge: true }).catch(function () {});
+        } catch (eW) {}
+      }
+
+      if (forceImmediate) {
+        if (runtimeState.liveAnswersSyncTimer) { clearTimeout(runtimeState.liveAnswersSyncTimer); runtimeState.liveAnswersSyncTimer = null; }
+        doWrite();
+      } else {
+        if (runtimeState.liveAnswersSyncTimer) clearTimeout(runtimeState.liveAnswersSyncTimer);
+        runtimeState.liveAnswersSyncTimer = setTimeout(doWrite, 2200);
+      }
+    }
+
+    function markCurrentQuestionTimedOutIfUnanswered() {
+      var cur = getCurrentQuestionObjectAndIdx();
+      if (!cur || !cur.q || cur.q.id === undefined) return;
+      var sid = String(cur.q.id);
+      flushCurrentDomChoiceBeforeExpiry();
+      var hasAns = !!(runtimeState.livePickedAnswers && runtimeState.livePickedAnswers[sid]);
+      if (!hasAns) {
+        try {
+          if (typeof state !== "undefined" && state && state.answers) {
+            var sv = state.answers[cur.q.id];
+            if (sv !== undefined && sv !== null && sv !== "") hasAns = true;
+          }
+        } catch (e) {}
+      }
+      if (!hasAns) {
+        runtimeState.timedOutQIds[sid] = true;
+        runtimeState.endedByTimeout = true;
+        syncLiveAnswersSnapshotToCloud(true);
+      }
+    }
+
+    function markAllUnansweredTimedOutOnExamExpiry() {
+      var arrays = getAllQuestionArraysOnPage();
+      var primaryArr = arrays.length ? arrays[0].arr : [];
+      if (!primaryArr.length) return;
+      flushCurrentDomChoiceBeforeExpiry();
+      var anyMarked = false;
+      primaryArr.forEach(function (q) {
+        if (!q || q.id === undefined) return;
+        var sid = String(q.id);
+        var hasAns = !!(runtimeState.livePickedAnswers && runtimeState.livePickedAnswers[sid]);
+        if (!hasAns) {
+          try {
+            if (typeof state !== "undefined" && state && state.answers) {
+              var sv = state.answers[q.id];
+              if (sv !== undefined && sv !== null && sv !== "") hasAns = true;
+            }
+          } catch (e) {}
+        }
+        if (!hasAns) {
+          runtimeState.timedOutQIds[sid] = true;
+          anyMarked = true;
+        }
+      });
+      if (anyMarked) {
+        runtimeState.endedByTimeout = true;
+        syncLiveAnswersSnapshotToCloud(true);
+      }
+    }
+
+    // =========================================================================
+    // V39: مستمع الطرد والغلق الفوري من المعلم (⏻ طرد مباشر)
+    // =========================================================================
+    function showTeacherKickedOverlay(reasonText) {
+      var old = document.getElementById("fzTeacherKickedOverlay");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var b = runtimeState.brandingDoc || {};
+      var tName = (b.teacherName && String(b.teacherName).trim()) || cfg.teacherName || "الأستاذ يحيى علي الزيادي";
+      var waPhone = String(b.teacherPhone || cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
+      if (/^01\d{9}$/.test(waPhone)) waPhone = "2" + waPhone;
+      var waHref = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent("السلام عليكم يا أستاذ، تم إغلاق الاختبار وإخراجي من الجلسة، برجاء المراجعة.");
+      var wrap = document.createElement("div");
+      wrap.id = "fzTeacherKickedOverlay";
+      wrap.className = "fz-kicked-overlay";
+      wrap.innerHTML =
+        '<div class="fz-kicked-card">' +
+          '<div class="fz-kicked-ico">⏻</div>' +
+          '<h3 style="color:#b91c1c;font-size:1.18rem;font-weight:900;margin-bottom:8px;">تم إغلاق الاختبار وإخراجك من الجلسة</h3>' +
+          '<p style="color:#334155;font-size:0.9rem;font-weight:700;line-height:1.75;margin-bottom:14px;">' +
+            escapeSafe(reasonText || "قام المعلم بإنهاء جلستك وإغلاق الاختبار مباشرةً.") +
+            '<br/>لا يمكنك استكمال أو إعادة الدخول لهذا الاختبار إلا بإذن من <strong>' + escapeSafe(tName) + '</strong>.' +
+          '</p>' +
+          '<a href="' + escapeSafe(waHref) + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;width:100%;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;text-decoration:none;font-weight:900;font-size:0.92rem;">📲 تواصل مع الأستاذ عبر واتساب</a>' +
+        '</div>';
+      document.body.appendChild(wrap);
+    }
+
+    function enforceTeacherKickLock(d) {
+      if (runtimeState.kickedByTeacher) return;
+      if (teacherMaster.active && teacherMaster.mode === "silent") return;
+      runtimeState.kickedByTeacher = true;
+      antiCheat.locked = true;
+      detachLiveKickListener();
+      try { playWarningBeep(); } catch (e) {}
+      try {
+        flushCurrentDomChoiceBeforeExpiry();
+        restoreDroppedLiveAnswersIntoState();
+      } catch (e2) {}
+      try {
+        var es = document.getElementById("examScreen");
+        if (es) { es.classList.add("hidden"); es.style.display = "none"; }
+        var ss = document.getElementById("startScreen");
+        if (ss) { ss.classList.add("hidden"); ss.style.display = "none"; }
+      } catch (e3) {}
+      try {
+        if (examId) localStorage.removeItem("fayroz_exam_state_" + examId);
+      } catch (e4) {}
+      showTeacherKickedOverlay((d && d.reason) || "تم إغلاق الاختبار وإخراج الطالب مباشرةً بواسطة المعلم.");
+    }
+
+    function detachLiveKickListener() {
+      if (typeof runtimeState.kickUnsubscribe === "function") {
+        try { runtimeState.kickUnsubscribe(); } catch (e) {}
+      }
+      runtimeState.kickUnsubscribe = null;
+    }
+
+    function armLiveKickListener() {
+      if (runtimeState.kickUnsubscribe || !examId) return;
+      if (teacherMaster.active && teacherMaster.mode === "silent") return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview && !isTeacherStudentSim) return; } catch (e) {}
+      if (typeof firebase === "undefined" || !firebase.apps.length) return;
+      captureActiveStudentIdentity();
+      var sKey = runtimeState.activeStudentKey;
+      if (!sKey) return;
+      try {
+        var fdb = firebase.firestore();
+        runtimeState.kickUnsubscribe = fdb.collection(cols.submissions).doc(examId + "__" + sKey).onSnapshot(function (snap) {
+          if (!snap.exists) return;
+          var d = snap.data() || {};
+          if (d.kickedByTeacher === true) {
+            var reactMs = Number(d.reactivatedAtMs) || 0;
+            var kickMs = Number(d.kickedAtMs) || 0;
+            if (!reactMs || reactMs < kickMs) {
+              enforceTeacherKickLock(d);
+            }
+          }
+        }, function () {});
+      } catch (e) {}
+    }
+    window.addEventListener("beforeunload", detachLiveKickListener);
 
     function flushCurrentDomChoiceBeforeExpiry() {
       if (!isExamActiveNow()) return;
@@ -2289,7 +2590,8 @@ window.FAYROZ_EXAM_CONFIG = {
     function reconcileLivePickedAnswersOnResult() {
       var lp = runtimeState.livePickedAnswers || {};
       var lpKeys = Object.keys(lp);
-      if (!lpKeys.length || window.__fzLiveAnsReconciled) return;
+      var toKeys = Object.keys(runtimeState.timedOutQIds || {}).filter(function (k) { return runtimeState.timedOutQIds[k]; });
+      if ((!lpKeys.length && !toKeys.length && !runtimeState.endedByTimeout) || window.__fzLiveAnsReconciled) return;
       if (teacherMaster.active && teacherMaster.mode === "silent") return;
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview && !isTeacherStudentSim) return; } catch (e) {}
       captureActiveStudentIdentity();
@@ -2345,6 +2647,26 @@ window.FAYROZ_EXAM_CONFIG = {
             }
           });
 
+          // V39: وسم الأسئلة التي انتهى وقتها بدون إجابة بشكل صريح في reviewItems
+          var toSet = runtimeState.timedOutQIds || {};
+          var isReasonTimeout = /انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(String(d.reason || "") + " " + String(d.timeSpent || "")) || runtimeState.endedByTimeout;
+          var anyTimedOutFound = false;
+          rev.forEach(function (it) {
+            if (!it) return;
+            var sid2 = String(it.id);
+            var ua2 = String(it.userAnswer || "").trim();
+            var isEmptyAns = !ua2 || /^(لم يُجب|لم يجب|—|-|بدون إجابة)$/i.test(ua2);
+            if (!it.isCorrect && (toSet[sid2] || (isReasonTimeout && isEmptyAns))) {
+              if (it.timedOut !== true) {
+                it.timedOut = true;
+                if (isEmptyAns) it.userAnswer = "⏱️ انتهى وقت السؤال (لم يُجب)";
+                patched = true;
+              }
+              anyTimedOutFound = true;
+            }
+          });
+          if (anyTimedOutFound && d.endedByTimeout !== true) patched = true;
+
           if (!patched) return;
           var newScore = 0, newTotal = 0, newWrong = [];
           rev.forEach(function (it) {
@@ -2370,6 +2692,8 @@ window.FAYROZ_EXAM_CONFIG = {
             reviewItems: rev,
             wrongQuestionIds: newWrong,
             attemptsHistory: hist,
+            endedByTimeout: !!(anyTimedOutFound || isReasonTimeout),
+            timedOutQIds: rev.filter(function (x) { return x && x.timedOut === true; }).map(function (x) { return x.id; }),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(function () {});
 
@@ -2458,9 +2782,16 @@ window.FAYROZ_EXAM_CONFIG = {
           '<div class="fz-cloud-res-rev">' +
             revItems.map(function (it, idx) {
               var ok = !!it.isCorrect;
-              return '<div class="fz-cloud-res-rev-item ' + (ok ? "ok" : "bad") + '">' +
+              var isTO = !ok && (it.timedOut === true || /^(لم يُجب|لم يجب|⏱️)/.test(String(it.userAnswer || "").trim()));
+              var clsItem = ok ? "ok" : (isTO ? "timeout" : "bad");
+              var ansLine = ok
+                ? ('<div style="color:#166534;">✅ إجابتك: <strong>' + escapeSafe(it.userAnswer || "") + '</strong></div>')
+                : (isTO
+                    ? '<div style="color:#c2410c;">⏱️ <strong>منتهي وقته:</strong> لم يتم الحل قبل انتهاء الوقت</div>'
+                    : ('<div style="color:#991b1b;">❌ إجابتك: <strong>' + escapeSafe(it.userAnswer || "لم يُجب") + '</strong></div>'));
+              return '<div class="fz-cloud-res-rev-item ' + clsItem + '">' +
                 '<div style="font-weight:900;color:#0f172a;margin-bottom:4px;">' + (idx + 1) + ') ' + escapeSafe(it.text || "") + '</div>' +
-                '<div style="color:' + (ok ? "#166534" : "#991b1b") + ';">' + (ok ? "✅" : "❌") + ' إجابتك: <strong>' + escapeSafe(it.userAnswer || "لم يُجب") + '</strong></div>' +
+                ansLine +
                 (!ok && it.correctAnswer ? '<div style="color:#15803d;margin-top:2px;">✔️ الإجابة الصحيحة: <strong>' + escapeSafe(it.correctAnswer) + '</strong></div>' : '') +
               '</div>';
             }).join("") +
@@ -2560,6 +2891,10 @@ window.FAYROZ_EXAM_CONFIG = {
       fdb.collection(cols.submissions).doc(examId + "__" + candKey).get().then(function (doc) {
         if (!doc.exists) return;
         var d = doc.data() || {};
+        if (d.kickedByTeacher === true && !(Number(d.reactivatedAtMs) > (Number(d.kickedAtMs) || 0))) {
+          enforceTeacherKickLock(d);
+          return;
+        }
         if (hasExhaustedCompletedAttempt(d, runtimeState.catalogDoc)) {
           showSavedCompletedResultScreen(d);
         } else {
@@ -3093,6 +3428,14 @@ window.FAYROZ_EXAM_CONFIG = {
             var d = doc.data() || {};
             if (d.studentName && !namesLikelySameStudent(enteredName, d.studentName)) {
               finishDupBlock(docId);
+              return;
+            }
+            if (d.kickedByTeacher === true && !(Number(d.reactivatedAtMs) > (Number(d.kickedAtMs) || 0))) {
+              dupCheckSettled = true;
+              clearTimeout(dupTimeoutId);
+              startBtn.disabled = false;
+              startBtn.textContent = origText;
+              enforceTeacherKickLock(d);
               return;
             }
             if (hasExhaustedCompletedAttempt(d, runtimeState.catalogDoc)) {
@@ -3986,22 +4329,54 @@ window.FAYROZ_EXAM_CONFIG = {
             if (window.getComputedStyle(simBar).display !== "none") topPad = simBar.offsetHeight + 10;
           } catch (e) {}
         }
+        var vpH = (window.visualViewport && window.visualViewport.height) || window.innerHeight || document.documentElement.clientHeight || 660;
         var topbar = es.querySelector(".exam-topbar, .exam-header, .top-meta");
         var qCard = es.querySelector(".q-card, .question-card");
+        var navBar = es.querySelector(".nav-bar, .nav-btns, .exam-nav");
+        var heroEl = document.querySelector("header, .hero, .header-card, .topbar");
+        var minYBelowHero = 0;
+        if (heroEl && heroEl.offsetHeight > 0) {
+          try {
+            if (window.getComputedStyle(heroEl).display !== "none") {
+              minYBelowHero = Math.max(0, Math.round(heroEl.getBoundingClientRect().bottom + window.scrollY + 4));
+            }
+          } catch (eH) {}
+        }
+
+        var blockTopAbs = Math.round(es.getBoundingClientRect().top + window.scrollY);
+        var blockBottomAbs = blockTopAbs + (es.offsetHeight || 0);
+
         if (qCard && topbar) {
-          // نستخدم موضع .q-card الثابت (غير sticky) ونطرح ارتفاع .exam-topbar لضمان دقة الموضع حتى لو كان الشريط مثبتاً
-          var qTopAbs = qCard.getBoundingClientRect().top + window.scrollY;
+          var qRect = qCard.getBoundingClientRect();
+          var qTopAbs = qRect.top + window.scrollY;
           var tbGap = 7;
           try {
             var mb = parseFloat(window.getComputedStyle(topbar).marginBottom);
             if (!isNaN(mb) && mb >= 0) tbGap = mb;
           } catch (e) {}
-          return Math.max(0, Math.round(qTopAbs - topbar.offsetHeight - tbGap - topPad));
+          blockTopAbs = Math.max(0, Math.round(qTopAbs - topbar.offsetHeight - tbGap));
+          blockBottomAbs = Math.round(qRect.bottom + window.scrollY);
+          if (navBar && navBar.offsetHeight > 0) {
+            var navBot = Math.round(navBar.getBoundingClientRect().bottom + window.scrollY);
+            if (navBot > blockBottomAbs) blockBottomAbs = navBot;
+          }
+        } else if (qCard) {
+          var qR2 = qCard.getBoundingClientRect();
+          blockTopAbs = Math.max(0, Math.round(qR2.top + window.scrollY));
+          blockBottomAbs = Math.round(qR2.bottom + window.scrollY);
         }
-        if (qCard) {
-          return Math.max(0, Math.round(qCard.getBoundingClientRect().top + window.scrollY - topPad));
+
+        var blockH = Math.max(120, blockBottomAbs - blockTopAbs);
+        var availH = Math.max(200, vpH - topPad);
+        var alignedTopY = Math.max(minYBelowHero, blockTopAbs - topPad);
+
+        // V39: التعرف التلقائي على أبعاد الشاشة وتوسيط السؤال والاختيارات في منتصف الشاشة بالضبط
+        if (blockH < availH - 20) {
+          var centerOffset = Math.floor((availH - blockH) / 2);
+          var centeredY = Math.round(blockTopAbs - topPad - centerOffset);
+          return Math.max(minYBelowHero, Math.min(alignedTopY, centeredY));
         }
-        return Math.max(0, Math.round(es.getBoundingClientRect().top + window.scrollY - topPad));
+        return alignedTopY;
       }
 
       function scrollToExamQuestionStart(behavior) {
@@ -4045,8 +4420,30 @@ window.FAYROZ_EXAM_CONFIG = {
         if (!isExamActiveNow()) return;
         var t = ev.target && ev.target.closest ? ev.target.closest("#nextBtn, #prevBtn, .next-btn, .prev-btn, .q-dot, #qMapGrid button") : null;
         if (t) {
-          setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 45);
+          setTimeout(function () {
+            scrollToExamQuestionStart("smooth");
+            checkAndShowProgressEncouragement();
+          }, 55);
         }
+      });
+      var __lastCenteredQText = "";
+      if (typeof MutationObserver !== "undefined") {
+        var qAutoCenterObs = new MutationObserver(function () {
+          if (!isExamActiveNow()) return;
+          var qElNow = examScreenEl.querySelector("#questionText, #qText, .question-text, .q-text");
+          var curT = qElNow ? String(qElNow.textContent || "").trim().slice(0, 60) : "";
+          if (curT && curT !== __lastCenteredQText) {
+            __lastCenteredQText = curT;
+            setTimeout(function () {
+              scrollToExamQuestionStart("smooth");
+              checkAndShowProgressEncouragement();
+            }, 60);
+          }
+        });
+        qAutoCenterObs.observe(examScreenEl, { childList: true, subtree: true, characterData: true });
+      }
+      window.addEventListener("orientationchange", function () {
+        if (isExamActiveNow()) setTimeout(function () { scrollToExamQuestionStart("auto"); }, 350);
       });
 
       // تفعيل منع pull-to-refresh + العلامة المائية + التمرير التلقائي للسؤال عند فتح الامتحان
@@ -4056,8 +4453,16 @@ window.FAYROZ_EXAM_CONFIG = {
           var runningNow = isExamActiveNow();
           document.body.classList.toggle("fz-exam-running", runningNow);
           if (runningNow && !__wasRunningExam) {
-            setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 50);
-            setTimeout(function () { scrollToExamQuestionStart("auto"); }, 260);
+            armLiveKickListener();
+            if (!runtimeState.examStartedEncouraged) {
+              runtimeState.examStartedEncouraged = true;
+              showEncouragementBanner("🚀 بسم الله توكلنا على الله! ابدأ بتركيز وثقة يا بطل 💪", "green", 2000);
+            }
+            setTimeout(function () { scrollToExamQuestionStart("auto"); }, 40);
+            setTimeout(function () { scrollToExamQuestionStart("smooth"); }, 220);
+            setTimeout(function () { scrollToExamQuestionStart("auto"); }, 520);
+          } else if (!runningNow && __wasRunningExam) {
+            detachLiveKickListener();
           }
           __wasRunningExam = runningNow;
           updateLiveAntiCheatBadge();
@@ -6405,9 +6810,14 @@ window.FAYROZ_EXAM_CONFIG = {
 
         if (sec <= 2) {
           flushCurrentDomChoiceBeforeExpiry();
+          if (sec <= 1) {
+            if (isPerQ) markCurrentQuestionTimedOutIfUnanswered();
+            else markAllUnansweredTimedOutOnExamExpiry();
+          }
         }
         if (qChanged) {
           restoreDroppedLiveAnswersIntoState();
+          setTimeout(checkAndShowProgressEncouragement, 120);
         }
 
         if (sec >= 0 && sec <= 5 && trackedMaxSec > 5) {
@@ -7939,6 +8349,8 @@ window.FAYROZ_EXAM_CONFIG = {
             }));
           }
         } catch (eM) {}
+        detachLiveKickListener();
+        showResultCompletionEncouragement();
         reconcileLivePickedAnswersOnResult();
         applyStudentWaButtonPolicy();
         attachStudentPhotoBtnToDefaultCert();
