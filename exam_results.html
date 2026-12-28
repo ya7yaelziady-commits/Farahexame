@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=42"></script>
-  <script src="fayroz-certs.js?v=42" defer></script>
+  <script src="exam-config.js?v=43"></script>
+  <script src="fayroz-certs.js?v=43" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4125,18 +4125,18 @@
       box-shadow: 0 3px 10px rgba(124, 58, 237, 0.08);
     }
     .paper-q-item.timeout {
-      background: #fff7ed;
-      border-color: #fb923c;
+      background: #eff6ff;
+      border-color: #60a5fa;
     }
     .pq-ans.stu-timeout {
-      background: #ffedd5;
-      color: #9a3412;
-      border: 1px solid #fdba74;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
     }
     .b-timeout {
-      background: #ffedd5;
-      color: #c2410c;
-      border: 1px solid #fb923c;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #60a5fa;
     }
     .btn-kick-sm {
       background: linear-gradient(135deg, #fee2e2, #fecaca);
@@ -4271,7 +4271,7 @@
     body.dash-dark .bms-status-btn.active { background: #1e293b !important; color: #f8fafc !important; }
     body.dash-dark .bms-row { background: #1e293b !important; border-color: #334155 !important; }
     body.dash-dark .bms-row.is-checked { background: #132a2e !important; border-color: #0d9488 !important; }
-    body.dash-dark .paper-q-item.timeout { background: #2c1a0e !important; border-color: #ea580c !important; }
+    body.dash-dark .paper-q-item.timeout { background: #172554 !important; border-color: #3b82f6 !important; }
 
     /* ================= V40: DRAGGABLE RANK BADGE STYLES ON TOUCH STAGE ================= */
     .cs-drag-item.is-rank-badge.rk-ribbon {
@@ -4359,7 +4359,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v42 • محصّن ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v43 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -8327,6 +8327,8 @@
     // ================= V29: مطابقة ذكية لأسئلة صح/خطأ والاختيارات وإعادة بناء تحليل الدروس =================
     function cleanAnswerDecorations(str) {
       return normalizeArabic(String(str || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;|&amp;|&lt;|&gt;|&quot;|&#39;/gi, " ")
         .replace(/[✔️✓✔✅❌✘✖×✗☑️🔘⭕🔴🟢🟡🔵⬜⬛•·▪▫►◄]/g, " ")
         .replace(/[()\[\]{}«»"':؛،,.!؟\-–—]/g, " "));
     }
@@ -10590,57 +10592,71 @@
     async function finalizeExpiredRow(r) {
       if (!db || !r) return;
       const total = Number(r.total) || 30;
-      const partial = (typeof r.partialScore === "number") ? r.partialScore : (Number(r.score) || 0);
-      const pct = total > 0 ? Math.round((partial / total) * 100) : 0;
+      const builtFin = (!Array.isArray(r.reviewItems) || !r.reviewItems.length) ? buildNormalizedPaperItems(r) : null;
+      const hasBuiltFull = !!(builtFin && (builtFin.mode === "full" || builtFin.mode === "reconstructed") && !builtFin.partialMistakesOnly && builtFin.items && builtFin.items.length);
+      let computedScore = (typeof r.partialScore === "number") ? r.partialScore : (Number(r.score) || 0);
+      let computedTotal = total;
+      if (hasBuiltFull) {
+        const gSc = Math.round(builtFin.items.reduce((s, it) => s + (it.excluded ? 0 : (Number(it.earnedScore) || 0)), 0) * 2) / 2;
+        const gTot = builtFin.items.reduce((s, it) => s + (it.excluded ? 0 : (Number(it.maxScore) || 1)), 0) || total;
+        if (gSc > computedScore || (typeof r.partialScore !== "number" && !r.score)) {
+          computedScore = gSc;
+          computedTotal = gTot;
+        }
+      }
+      const pct = computedTotal > 0 ? Math.round((computedScore / computedTotal) * 100) : 0;
       const grade = getGradeLabelDash(pct);
       const hist = getAttemptsHistory(r).slice();
       const attemptNum = r.currentAttemptNumber || (hist.length + 1);
       const ex = catalogById[r.examId] || {};
-      const durLbl = ex.timerMode === "per_question" ? "انتهى وقت الأسئلة" : `${Number(ex.durationMinutes) || 40} دقيقة (انتهى الوقت)`;
+      const safeAnsCnt = Math.min(Math.max(0, Number(r.answeredCount) || 0), computedTotal);
+      const finishedAll = safeAnsCnt >= computedTotal;
+      const durLbl = finishedAll ? "إتمام الاختبار" : (ex.timerMode === "per_question" ? "انتهى وقت الأسئلة" : `${Number(ex.durationMinutes) || 40} دقيقة (انتهى الوقت)`);
+      const reasonTxt = finishedAll ? "إتمام الاختبار (تثبيت من اللوحة)" : "انتهاء الوقت بدون تسليم";
       hist.push({
         attemptNumber: attemptNum,
-        score: partial,
-        total,
+        score: computedScore,
+        total: computedTotal,
         percentage: pct,
         grade,
         timeSpent: durLbl,
-        reason: "انتهاء الوقت بدون تسليم",
+        reason: reasonTxt,
         dateStr: r.dateStr || new Date().toLocaleString("ar-EG"),
         finishedAtMs: Date.now()
       });
       const finPatch = {
         status: "completed",
-        score: partial,
-        total,
+        score: computedScore,
+        total: computedTotal,
         percentage: pct,
         grade,
         timeSpent: durLbl,
-        reason: "انتهاء الوقت بدون تسليم",
-        endedByTimeout: true,
-        answeredCount: Math.min(Math.max(0, Number(r.answeredCount) || 0), total),
+        reason: reasonTxt,
+        endedByTimeout: !finishedAll,
+        answeredCount: safeAnsCnt,
         attemptsUsed: hist.length,
         attemptsHistory: hist,
         finishedAtMs: Date.now(),
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
       try {
-        if (!Array.isArray(r.reviewItems) || !r.reviewItems.length) {
-          const builtFin = buildNormalizedPaperItems(r);
-          if ((builtFin.mode === "full" || builtFin.mode === "reconstructed") && builtFin.items && builtFin.items.length) {
-            finPatch.reviewItems = builtFin.items.map((it) => ({
-              id: it.id,
-              type: it.type || "mcq",
-              lessonName: it.lessonName || "",
-              text: it.text || "",
-              userAnswer: it.userAnswer || (it.isTimedOut ? "⏱️ انتهى وقت السؤال (لم يُجب)" : "لم يُجب"),
-              correctAnswer: it.correctAnswer || "",
-              isCorrect: it.status === "ok",
-              timedOut: it.isTimedOut === true || it.status === "timeout",
-              maxScore: Number(it.maxScore) || 1
-            }));
-            finPatch.wrongQuestionIds = builtFin.items.filter(it => it.status !== "ok" && !it.excluded).map(it => it.id);
-            finPatch.timedOutQIds = builtFin.items.filter(it => it.isTimedOut || it.status === "timeout").map(it => it.id);
-          }
+        if (hasBuiltFull) {
+          finPatch.reviewItems = builtFin.items.map((it, qi) => ({
+            id: it.id,
+            qNum: Number(it.qNum) || (qi + 1),
+            type: it.type || "mcq",
+            lessonName: it.lessonName || "",
+            text: it.text || "",
+            userAnswer: it.isTimedOut ? "⏱️ انتهى الوقت بدون اختيار" : (it.userAnswer || "لم يُجب"),
+            correctAnswer: it.correctAnswer || "",
+            isCorrect: it.status === "ok",
+            timedOut: it.isTimedOut === true || it.status === "timeout",
+            unanswered: it.isTimedOut === true || it.status === "timeout",
+            maxScore: Number(it.maxScore) || 1
+          }));
+          finPatch.wrongQuestionIds = builtFin.items.filter(it => it.status !== "ok" && !it.excluded).map(it => it.id);
+          finPatch.timedOutQIds = builtFin.items.filter(it => it.isTimedOut || it.status === "timeout").map(it => it.id);
+          finPatch.endedByTimeout = finPatch.timedOutQIds.length > 0;
         }
       } catch (eFinRev) {}
       await db.collection(r._col || COLS.submissions).doc(r._docId).set(finPatch, { merge: true });
@@ -10978,7 +10994,9 @@
         const isSelected = selectionMode && selectedDocKeys.has(rowKey);
         const rkObj = scopeRankMap[rowKey] || null;
         const rankBeforeNameHtml = rkObj ? formatRankBadgeHtml(rkObj.rank, rkObj.isTied) : "";
-        const canViewPaper = isDone || hist.length > 0 || expired || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0) || (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) || (Array.isArray(r.lessonsBreakdown) && r.lessonsBreakdown.length > 0);
+        const hasLiveMapAns = !!(r.liveAnswersMap && typeof r.liveAnswersMap === "object" && Object.keys(r.liveAnswersMap).length > 0);
+        const canFinalizeStuck = expired || (isInProg && (safeAnsweredCnt >= total || hasLiveMapAns));
+        const canViewPaper = isDone || hist.length > 0 || expired || hasLiveMapAns || (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) || (Array.isArray(r.wrongQuestionIds) && r.wrongQuestionIds.length > 0) || (Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0) || (Array.isArray(r.lessonsBreakdown) && r.lessonsBreakdown.length > 0);
         const rowExObj = catalogById[r.examId] || null;
         const rowExTitle = (rowExObj && rowExObj.examTitle) || r.examTitle || r.examId || "";
         const rowExUnit = classifyExamTermAndUnit(rowExObj || r, r.gradeId || activeGradeId).unitId || "";
@@ -11021,7 +11039,7 @@
                   ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
                   ${hasScoredResult ? `<button type="button" class="dd-item card-img-dd-btn"><span>🖼️ بطاقة النتيجة والأخطاء (صورة)</span></button>` : ""}
                   ${hasScoredResult ? `<button type="button" class="dd-item rank-cert-dd-btn"><span>🏆 شهادة الترتيب والتطور (هذا الامتحان)</span></button>` : ""}
-                  ${expired ? `<button type="button" class="dd-item fin-btn"><span>🔒 تثبيت النتيجة الجزئية</span></button>` : ""}
+                  ${canFinalizeStuck ? `<button type="button" class="dd-item fin-btn"><span>🔒 ${expired ? "تثبيت النتيجة الجزئية" : "تثبيت التسليم والدرجة الآن"}</span></button>` : ""}
                   <button type="button" class="dd-item edit-stu-btn"><span>✏️ تعديل الاسم / المجموعة</span></button>
                   <button type="button" class="dd-item prof-btn"><span>👤 ملف الطالب الشامل</span></button>
                   ${hasScoredResult ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="dd-item"><span>📲 إرسال لولي الأمر</span></a>` : ""}
@@ -11082,7 +11100,7 @@
               <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
               <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤 ملفه</button>
               ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn span-2" style="background:#fef3c7;color:#92400e;">✍️ تصحيح المقالي</button>` : ""}
-              ${expired ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn span-2">🔒 تثبيت النتيجة</button>` : ""}
+              ${canFinalizeStuck ? `<button type="button" class="btn btn-sm btn-soft fin-m-btn span-2" style="background:#dcfce7;color:#166534;border-color:#86efac;">🔒 ${expired ? "تثبيت النتيجة" : "تثبيت التسليم والدرجة"}</button>` : ""}
               <button type="button" class="btn btn-sm btn-edit-sm edit-stu-m-btn">✏️ تعديل</button>
               ${canKickNow ? `<button type="button" class="btn btn-sm btn-kick-sm kick-m-btn span-2" title="طرد الطالب وإيقاف امتحانه مباشرةً">⏻ طرد وإيقاف الامتحان</button>` : ""}
               ${hasScoredResult ? `<a href="${buildParentWhatsappLink(r)}" target="_blank" class="btn btn-sm btn-wa-sm span-2">📲 واتس ولي الأمر</a>` : ""}
@@ -12943,7 +12961,7 @@
           const isTO = !isExcluded && !it.isCorrect && isTrulyEmptyAns;
           let earnedScore = it.isCorrect ? maxS : 0;
           let status = isExcluded ? "excluded" : (it.isCorrect ? "ok" : (isTO ? "timeout" : "bad"));
-          let scoreTag = isExcluded ? "🚫 مستثنى من الدرجة" : (it.isCorrect ? "✅ إجابة صحيحة" : (isTO ? "❌ خطأ • ⏱️ انتهى الوقت" : "❌ إجابة خاطئة"));
+          let scoreTag = isExcluded ? "🚫 مستثنى من الدرجة" : (it.isCorrect ? "✅ إجابة صحيحة" : (isTO ? "⏱️ انتهى الوقت" : "❌ إجابة خاطئة"));
           if (it.type === "essay") {
             const got = (typeof it.earnedScore === "number")
               ? it.earnedScore
@@ -13141,47 +13159,59 @@
       const isPerfectScore = !!(effRow.hasResult && effRow.total > 0 && effRow.score >= effRow.total);
       if (targetKeyPool.length > 0 && Array.isArray(r.wrongQuestionIds) && (hasAnyWrongOrToId || isPerfectScore)) {
         const wrongSet = new Set(r.wrongQuestionIds.map(String));
-        return {
-          mode: "reconstructed",
-          items: targetKeyPool.map((q, qi) => {
-            const sid = String(q.id);
-            const es = essayMap[sid];
-            if (es) {
-              const maxS = Number(es.maxScore) || 1;
-              const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
-              const isTO = isUnansweredTextDash(es.studentAnswer);
-              const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
-              const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `❌ خطأ • ⏱️ انتهى الوقت (0/${maxS})` : `❌ مقالي (0/${maxS})`));
-              return {
-                id: q.id, qNum: qi + 1, type: "essay", lessonName: q.lessonName || "", text: q.text || es.text || "",
-                userAnswer: isTO ? "⏱️ انتهى الوقت بدون اختيار" : (es.studentAnswer || "لم يُجب"),
-                correctAnswer: q.correctAnswer || es.modelAnswer || "",
-                maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
-                isTimedOut: isTO, status, scoreTag
-              };
-            }
-            const isWrong = wrongSet.has(sid) || timedOutIdSet.has(sid);
-            const isTO = timedOutIdSet.has(sid);
-            const maxS = Number(q.maxScore) || 1;
+        const reconItems = targetKeyPool.map((q, qi) => {
+          const sid = String(q.id);
+          const es = essayMap[sid];
+          if (es) {
+            const maxS = Number(es.maxScore) || 1;
+            const got = typeof es.teacherScore === "number" ? es.teacherScore : (Number(es.autoScore) || 0);
+            const isTO = isUnansweredTextDash(es.studentAnswer);
+            const status = got >= maxS ? "ok" : (got > 0 ? "partial" : (isTO ? "timeout" : "bad"));
+            const scoreTag = got >= maxS ? `✅ مقالي (${got}/${maxS})` : (got > 0 ? `🟡 مقالي (${got}/${maxS})` : (isTO ? `⏱️ انتهى الوقت (0/${maxS})` : `❌ مقالي (0/${maxS})`));
             return {
-              id: q.id,
-              qNum: qi + 1,
-              type: q.type || "mcq",
-              lessonName: q.lessonName || "",
-              text: q.text || "",
-              userAnswer: isTO ? "⏱️ انتهى الوقت بدون اختيار" : (isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة")),
-              correctAnswer: q.correctAnswer || "",
-              maxScore: maxS,
-              earnedScore: isWrong ? 0 : maxS,
-              excluded: false,
-              hiddenFromCard: false,
-              manualOverride: false,
-              isTimedOut: isTO,
-              status: isWrong ? (isTO ? "timeout" : "bad") : "ok",
-              scoreTag: isWrong ? (isTO ? "❌ خطأ • ⏱️ انتهى الوقت" : "❌ إجابة خاطئة") : "✅ إجابة صحيحة"
+              id: q.id, qNum: qi + 1, type: "essay", lessonName: q.lessonName || "", text: q.text || es.text || "",
+              userAnswer: isTO ? "⏱️ انتهى الوقت بدون اختيار" : (es.studentAnswer || "لم يُجب"),
+              correctAnswer: q.correctAnswer || es.modelAnswer || "",
+              maxScore: maxS, earnedScore: got, excluded: false, hiddenFromCard: false, manualOverride: false,
+              isTimedOut: isTO, status, scoreTag
             };
-          })
-        };
+          }
+          const isWrong = wrongSet.has(sid) || timedOutIdSet.has(sid);
+          const isTO = timedOutIdSet.has(sid);
+          const maxS = Number(q.maxScore) || 1;
+          return {
+            id: q.id,
+            qNum: qi + 1,
+            type: q.type || "mcq",
+            lessonName: q.lessonName || "",
+            text: q.text || "",
+            userAnswer: isTO ? "⏱️ انتهى الوقت بدون اختيار" : (isWrong ? "أخطأ الطالب في هذا السؤال" : (q.correctAnswer || "إجابة صحيحة")),
+            correctAnswer: q.correctAnswer || "",
+            maxScore: maxS,
+            earnedScore: isWrong ? 0 : maxS,
+            excluded: false,
+            hiddenFromCard: false,
+            manualOverride: false,
+            isTimedOut: isTO,
+            status: isWrong ? (isTO ? "timeout" : "bad") : "ok",
+            scoreTag: isWrong ? (isTO ? "⏱️ انتهى الوقت" : "❌ إجابة خاطئة") : "✅ إجابة صحيحة"
+          };
+        });
+        // V43 صمّام تناسق صارم: يمنع عرض 29 إجابة صحيحة وخطأ واحد لطالب درجته الفعلية 10/30 (جزئي)!
+        const reconWrongCnt = reconItems.filter(it => it.status !== "ok").length;
+        const reconConsistent = !effRow.hasResult || isPerfectScore || (
+          expectedWrongBudgetGlobal <= 2
+            ? true
+            : (reconWrongCnt >= Math.max(1, expectedWrongBudgetGlobal - 2) && reconWrongCnt <= expectedWrongBudgetGlobal + 3)
+        );
+        if (reconConsistent) {
+          return { mode: "reconstructed", items: reconItems };
+        }
+        // لو القائمة جزئية غير مكتملة (مثل 1 خطأ مسجّل فقط من 20 خطأ حقيقي) نُرجع الأخطاء المعروفة فقط مع partialMistakesOnly=true بدون تلفيق 29 إجابة صحيحة!
+        const onlyKnownBad = reconItems.filter(it => it.status !== "ok");
+        if (onlyKnownBad.length > 0) {
+          return { mode: "full", items: onlyKnownBad, partialMistakesOnly: true };
+        }
       }
 
       const literallyZeroTimedOut = (effRow.hasResult && effRow.score === 0 && (isRowExpired(r) || rowTimedOutOverall));
@@ -13431,7 +13461,7 @@
       const mode = paperDraftMode || "none";
       const calc = computePaperDraftTotals(items);
       const effR = getEffectiveRowResult(r);
-      const isMistakesOnlyPaper = (canEditPaper && effR.hasResult && effR.score > 0 && calc.okCount === 0 && items.length < effR.total);
+      const isMistakesOnlyPaper = (canEditPaper && effR.hasResult && ((effR.score > 0 && calc.okCount === 0 && items.length < effR.total) || (calc.okCount > effR.score + 2)));
       const total = (canEditPaper && !isMistakesOnlyPaper) ? calc.total : effR.total;
       const scoreVal = (canEditPaper && !isMistakesOnlyPaper) ? calc.score : effR.score;
       const pctVal = (canEditPaper && !isMistakesOnlyPaper) ? calc.pct : effR.percentage;
@@ -13442,10 +13472,13 @@
 
       const totalMistakesPaper = calc.badCount + calc.partCount + calc.timeoutCount;
       const displayOk = (canEditPaper && !isMistakesOnlyPaper) ? calc.okCount : `${scoreVal}`;
-      const displayBad = canEditPaper ? `${totalMistakesPaper}${calc.partCount ? ` (منها ${calc.partCount} جزئي)` : ""}` : `${Math.max(0, Math.round((total - scoreVal) * 10) / 10)}`;
+      const trueMissingCnt = Math.max(0, Math.round((total - scoreVal) * 10) / 10);
+      const displayBad = (canEditPaper && !isMistakesOnlyPaper)
+        ? `${totalMistakesPaper}${calc.partCount ? ` (منها ${calc.partCount} جزئي)` : ""}`
+        : `${trueMissingCnt}`;
 
       const fourthStatHtml = (canEditPaper && calc.timeoutCount > 0)
-        ? `<div class="paper-stat" style="background:#fff7ed;border-color:#fb923c;"><div class="k">منتهي وقته ⏱️</div><div class="v" style="color:#c2410c;">${calc.timeoutCount}</div></div>`
+        ? `<div class="paper-stat" style="background:#eff6ff;border-color:#60a5fa;"><div class="k">منتهي وقته ⏱️</div><div class="v" style="color:#1d4ed8;">${calc.timeoutCount}</div></div>`
         : `<div class="paper-stat"><div class="k">الوقت المستغرق</div><div class="v" style="font-size:0.8rem;">${escapeHtml(r.timeSpent || "—")}</div></div>`;
       document.getElementById("spPaperSummary").innerHTML = `
         <div class="paper-stat"><div class="k">الدرجة</div><div class="v">${scoreVal}/${total} (${pctVal}%)</div></div>
@@ -13633,7 +13666,7 @@
             <div class="pq-ans ${stuAnsCls}">
               ${it.excluded ? "🚫 <strong>مستثنى:</strong> " + escapeHtml(it.userAnswer)
                 : (it.status === "ok" ? "✅ <strong>إجابة الطالب:</strong> " + escapeHtml(it.userAnswer)
-                : (isTOItem ? "❌ <strong>خطأ — ⏱️ انتهى الوقت بدون اختيار:</strong> لم يحدّد الطالب إجابة قبل انتهاء وقت السؤال"
+                : (isTOItem ? "⏱️ <strong>انتهى الوقت بدون اختيار:</strong> لم يحدّد الطالب إجابة قبل انتهاء وقت السؤال"
                 : (it.status === "partial" ? "🟡 <strong>إجابة الطالب:</strong> " + escapeHtml(it.userAnswer)
                 : "❌ <strong>إجابة الطالب (خطأ):</strong> " + escapeHtml(it.userAnswer))))}
             </div>
@@ -14642,15 +14675,18 @@
       let rawOkItems = hasPerQ ? items.filter(it => !it.excluded && it.status === "ok").length : 0;
       let mistakes = items.filter(it => !it.excluded && !it.hiddenFromCard && (it.status === "bad" || it.status === "partial" || it.status === "timeout" || it.isTimedOut));
 
-      // V41: صمّام أمان يمنع تماماً عرض 30 سؤالاً كأخطاء/منتهي وقته لطالب ناجح (مثلاً 25/30)
+      // V43: صمّام أمان ثنائي الاتجاه يمنع عرض أخطاء زائدة أو إجابات صحيحة ملفّقة (مثل 29 صح لطالب جايب 10/30!)
+      const isPartialCardMistakes = !!(built.partialMistakesOnly || (hasPerQ && effCard.hasResult && rawOkItems > score + 2));
       if (hasPerQ && score > 0 && rawOkItems === 0 && mistakes.length > expectedWrongMax + 1) {
         hasPerQ = false;
         mistakes = [];
       }
-      const okCount = hasPerQ ? (rawOkItems > 0 ? rawOkItems : score) : score;
+      const okCount = (hasPerQ && !isPartialCardMistakes && rawOkItems > 0) ? rawOkItems : score;
       const wrongOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "bad" || it.status === "partial")).length : 0;
       const timedOutOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "timeout" || it.isTimedOut)).length : 0;
-      const realBadAll = hasPerQ ? (wrongOnlyCnt + timedOutOnlyCnt) : Math.max(0, Math.round((total - score) * 10) / 10);
+      const realBadAll = (hasPerQ && !isPartialCardMistakes)
+        ? (wrongOnlyCnt + timedOutOnlyCnt)
+        : Math.max(0, Math.round((total - score) * 10) / 10);
       const badCount = realBadAll;
       const delta = findStudentProgressDelta(r);
 
@@ -14665,7 +14701,7 @@
         tctx.font = "800 22px Cairo, Tahoma, Arial";
         const qLines = wrapCanvasText(tctx, `سؤال ${qNumDisp}) ${m.text}`, W - 150);
         tctx.font = "800 20px Cairo, Tahoma, Arial";
-        const uLabel = isTO ? "❌ خطأ — ⏱️ انتهى الوقت بدون اختيار" : `❌ إجابتك (خطأ): ${m.userAnswer}`;
+        const uLabel = isTO ? "⏱️ انتهى الوقت بدون اختيار" : `❌ إجابتك (خطأ): ${m.userAnswer}`;
         const uLines = wrapCanvasText(tctx, uLabel, W - 170);
         const cLines = wrapCanvasText(tctx, `✅ الإجابة الصحيحة: ${m.correctAnswer || "—"}`, W - 170);
         const boxH = 26 + qLines.length * 32 + uLines.length * 28 + cLines.length * 28 + 26;
@@ -14844,23 +14880,26 @@
       } else {
         ctx.textAlign = "right";
         ctx.fillStyle = "#b91c1c"; ctx.font = "900 25px Cairo, Tahoma, Arial";
-        const headingMist = (timedOutOnlyCnt > 0 && wrongOnlyCnt > 0)
+        const partialGapNote = (isPartialCardMistakes && mistakes.length < expectedWrongMax)
+          ? `📌 الأخطاء المرصودة (${mistakes.length} من أصل ${badCount} — محاولة غير مكتملة التسليم):`
+          : "";
+        const headingMist = partialGapNote || ((timedOutOnlyCnt > 0 && wrongOnlyCnt > 0)
           ? `📌 مراجعة الأخطاء (${mistakes.length} سؤال — منها ${timedOutOnlyCnt} ⏱️ انتهى وقته بدون اختيار):`
           : (timedOutOnlyCnt > 0 && wrongOnlyCnt === 0
               ? `📌 مراجعة الأخطاء (${timedOutOnlyCnt} سؤال — ⏱️ انتهى الوقت بدون اختيار):`
-              : `📌 مراجعة الأسئلة التي أخطأ فيها الطالب (${mistakes.length} سؤال):`);
+              : `📌 مراجعة الأسئلة التي أخطأ فيها الطالب (${mistakes.length} سؤال):`));
         ctx.fillText(headingMist, W - 60, y + 26);
         y += 48;
         measuredMistakes.forEach((m) => {
-          ctx.fillStyle = m.isTO ? "#fff7ed" : "#fff5f5";
-          ctx.strokeStyle = m.isTO ? "#fb923c" : "#fca5a5";
+          ctx.fillStyle = m.isTO ? "#eff6ff" : "#fff5f5";
+          ctx.strokeStyle = m.isTO ? "#60a5fa" : "#fca5a5";
           ctx.lineWidth = 2;
           ctx.fillRect(52, y, W - 104, m.boxH); ctx.strokeRect(52, y, W - 104, m.boxH);
           let cy = y + 32;
           ctx.textAlign = "right";
           ctx.fillStyle = "#0f172a"; ctx.font = "800 22px Cairo, Tahoma, Arial";
           m.qLines.forEach((ln) => { ctx.fillText(ln, W - 74, cy); cy += 32; });
-          ctx.fillStyle = m.isTO ? "#c2410c" : "#b91c1c"; ctx.font = "800 20px Cairo, Tahoma, Arial";
+          ctx.fillStyle = m.isTO ? "#1d4ed8" : "#b91c1c"; ctx.font = "800 20px Cairo, Tahoma, Arial";
           m.uLines.forEach((ln) => { ctx.fillText(ln, W - 84, cy); cy += 28; });
           ctx.fillStyle = "#15803d"; ctx.font = "800 20px Cairo, Tahoma, Arial";
           m.cLines.forEach((ln) => { ctx.fillText(ln, W - 84, cy); cy += 28; });
@@ -23123,7 +23162,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v42";
+    const DASH_VERSION = "v43";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
