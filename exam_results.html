@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=39"></script>
-  <script src="fayroz-certs.js?v=39" defer></script>
+  <script src="exam-config.js?v=40"></script>
+  <script src="fayroz-certs.js?v=40" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4160,6 +4160,48 @@
     }
     body.dash-dark .bl-pill { background: #0f172a; border-color: #334155; color: #cbd5e1; }
     body.dash-dark .bl-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    /* ================= V40: INSTANT FORCE-CLOSE BUTTON & TIMEOUT NOTICE BOX ================= */
+    .btn-force-close-sm {
+      background: linear-gradient(135deg, #fee2e2, #fecaca) !important;
+      color: #b91c1c !important;
+      border: 1.5px solid #ef4444 !important;
+      font-weight: 900 !important;
+    }
+    .btn-force-close-sm:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+      color: #ffffff !important;
+    }
+    .force-close-quick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1.5px solid #ef4444;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.14s;
+    }
+    .force-close-quick-pill:hover { background: #dc2626; color: #fff; }
+    .sc-timeout-ctrl-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin: 4px 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    body.dash-dark .sc-timeout-ctrl-box {
+      background: #29200e !important;
+      border-color: #d97706 !important;
+    }
   </style>
 </head>
 <body>
@@ -4202,7 +4244,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v39 • محدّث ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v40 • محدّث ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -5342,6 +5384,14 @@
               <input type="text" id="tierMsgLowInput" class="input" style="font-size:0.82rem; padding:6px 9px;" placeholder="مثال: لا تستسلم! ذاكر الدرس كويس واسأل الأستاذ في الحصة والجاي أفضل بإذن الله 🤍" />
             </div>
           </div>
+          <div class="sc-timeout-ctrl-box" style="margin-top:9px;">
+            <label style="display:flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:900; color:#92400e; cursor:pointer;">
+              <input type="checkbox" id="showTimeoutCertNoticeGlobalChk" checked style="width:16px;height:16px;accent-color:#d97706;" />
+              <span>⏱️ إظهار تنبيه «انتهاء وقت الأسئلة» بلون مميز على شهادة وبطاقة الطالب الذي انتهى وقته تلقائياً</span>
+            </label>
+            <input type="text" id="globalTimeoutNoticeTextInput" class="input" style="font-size:0.8rem; padding:6px 9px;" placeholder="⏱️ تم انتهاء وقت الأسئلة تلقائياً — حاول في المرة القادمة أن تكون إجابتك أسرع لتُنهي جميع الأسئلة!" />
+            <div style="font-size:0.72rem; font-weight:700; color:#78350f;">يمكنك تفعيلها أو إخفاؤها عاماً من هنا، كما يمكنك التحكم فيها وتعديلها أو إضافتها لكل طالب على حدة داخل نافذة الشهادة.</div>
+          </div>
         </div>
 
         <div id="customCertStudioSection" class="cert-studio-box">
@@ -5909,6 +5959,19 @@
         <input type="checkbox" id="scShowCheatChk" checked />
         <span>🚨 إظهار تنبيه «تم رصد محاولة غش» داخل بطاقة النتيجة المرسلة لولي الأمر</span>
       </label>
+      <div id="scTimeoutControlBox" class="sc-timeout-ctrl-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.79rem; font-weight:900; color:#92400e; cursor:pointer;">
+            <input type="checkbox" id="scShowTimeoutChk" style="width:16px;height:16px;accent-color:#d97706;" />
+            <span>⏱️ إظهار رسالة «انتهاء وقت الأسئلة» بلون مميز على البطاقة / الشهادة</span>
+          </label>
+          <span id="scTimedOutAutoBadge" class="badge b-prog hidden">⏱️ انتهى وقته تلقائياً</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="scTimeoutMsgInput" class="input" style="flex:1; min-width:180px; padding:5px 9px; font-size:0.78rem;" placeholder="⏱️ تم انتهاء وقت الأسئلة تلقائياً — حاول في المرة القادمة أن تكون إجابتك أسرع لتُنهي جميع الأسئلة!" />
+          <button id="scApplyTimeoutBtn" type="button" class="btn btn-amber btn-sm">✓ تطبيق</button>
+        </div>
+      </div>
       <div id="scPreviewStage" class="img-preview-stage">
         <div style="color:#fff; padding:24px; font-weight:800;">⏳ جاري رسم بطاقة النتيجة...</div>
       </div>
@@ -7425,8 +7488,8 @@
       <div id="blExamsChecklist" class="db-exam-checklist" style="max-height:290px; margin-bottom:12px;"></div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" id="blOpenSelectedBtn" class="btn btn-success" disabled>🔓 فتح المحدد دفعة واحدة</button>
-        <button type="button" id="blCloseSelectedBtn" class="btn btn-danger" disabled>🔒 غلق المحدد دفعة واحدة</button>
+        <button type="button" id="blOpenSelectedBtn" class="btn btn-success" style="white-space:normal; line-height:1.35; padding:9px 6px; font-size:0.82rem;" disabled>🔓 فتح المحدد</button>
+        <button type="button" id="blCloseSelectedBtn" class="btn btn-danger" style="white-space:normal; line-height:1.35; padding:9px 6px; font-size:0.82rem;" disabled>🔒 غلق المحدد</button>
       </div>
     </div>
   </div>
@@ -7629,7 +7692,9 @@
         btnLabel: "📲 تواصل مع الأستاذ عبر واتساب",
         btnUrl: ""
       },
-      endedRetentionDays: 0
+      endedRetentionDays: 0,
+      showTimeoutNoticeOnCert: true,
+      timeoutNoticeText: ""
     };
 
     function getBrandName() { return (brandingConfig.brandName && brandingConfig.brandName.trim()) || CFG.brandName || "الفيروز في العلوم والكيمياء"; }
@@ -10621,8 +10686,12 @@
         const hasEssays = Array.isArray(r.essayAnswers) && r.essayAnswers.length > 0;
         const partial = (typeof r.partialScore === "number") ? r.partialScore : null;
 
+        const isForceClosed = isRowForceClosedByTeacher(r);
+        const canForceCloseNow = (isInProg || expired) && !isForceClosed;
         let stBadge = "";
-        if (expired) {
+        if (isForceClosed) {
+          stBadge = `<span class="badge b-exp">⛔ أغلقه المستر</span>`;
+        } else if (expired) {
           stBadge = `<span class="badge b-exp">⏱️ انتهى الوقت (حل ${r.answeredCount || 0}/${total})</span>`;
         } else if (isInProg) {
           stBadge = `<span class="badge b-prog">⏳ جاري الحل (${r.answeredCount || 0}/${total})</span>`;
@@ -10730,10 +10799,12 @@
               ${hasEssays ? `<button type="button" class="btn btn-sm btn-amber essay-btn" style="background:#fef3c7;color:#92400e;" title="مراجعة المقالي">✍️</button>` : ""}
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-btn" title="كراسة إجابة الطالب (الصح والغلط)">📝</button>` : ""}
               ${hasScoredResult ? `<button type="button" class="btn btn-sm btn-card-sm card-img-btn" title="بطاقة النتيجة والأخطاء (صورة للواتس)">🖼️</button>` : ""}
+              ${canForceCloseNow ? `<button type="button" class="btn btn-sm btn-force-close-sm force-close-btn" title="إنهاء وإغلاق الامتحان فوراً على هذا الطالب">⛔</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-btn" title="إعادة تنشيط">🔄</button>
               <div class="menu-wrap">
                 <button type="button" class="btn btn-sm btn-soft row-more-btn">•••</button>
                 <div class="dropdown-panel hidden" style="min-width:190px;">
+                  ${canForceCloseNow ? `<button type="button" class="dd-item danger force-close-dd-btn"><span>⛔ إنهاء وإغلاق الامتحان فوراً</span></button>` : ""}
                   ${canViewPaper ? `<button type="button" class="dd-item paper-dd-btn"><span>📝 كراسة إجابة الطالب</span></button>` : ""}
                   ${hasScoredResult ? `<button type="button" class="dd-item card-img-dd-btn"><span>🖼️ بطاقة النتيجة والأخطاء (صورة)</span></button>` : ""}
                   ${hasScoredResult ? `<button type="button" class="dd-item rank-cert-dd-btn"><span>🏆 شهادة الترتيب والتطور (هذا الامتحان)</span></button>` : ""}
@@ -10757,6 +10828,8 @@
         const ciDdBtn = tr.querySelector(".card-img-dd-btn"); if (ciDdBtn) ciDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentCardModal(r); });
         const rcDdBtn = tr.querySelector(".rank-cert-dd-btn"); if (rcDdBtn) rcDdBtn.addEventListener("click", () => { closeAllDropdowns(); const fp = findStudentPortfolioForRow(r); if (fp) openStudentRankCertModal(fp, r.examId); });
         tr.querySelector(".react-btn").addEventListener("click", () => openReactivateModal(r));
+        const fcBtn = tr.querySelector(".force-close-btn"); if (fcBtn) fcBtn.addEventListener("click", () => forceCloseStudentExam(r));
+        const fcDdBtn = tr.querySelector(".force-close-dd-btn"); if (fcDdBtn) fcDdBtn.addEventListener("click", () => { closeAllDropdowns(); forceCloseStudentExam(r); });
         const mBtn = tr.querySelector(".row-more-btn"); const mPanel = tr.querySelector(".dropdown-panel");
         mBtn.addEventListener("click", (e) => { e.stopPropagation(); const h = mPanel.classList.contains("hidden"); closeAllDropdowns(); if (h) openAndPositionDropdown(mPanel, mBtn); });
         const fBtn = tr.querySelector(".fin-btn");
@@ -10785,6 +10858,7 @@
           ${rowExamBadgeMobileHtml}
           <div class="sc-meta">
             ${stBadge}
+            ${canForceCloseNow ? `<button type="button" class="force-close-quick-pill force-close-quick-btn" title="إنهاء وإغلاق الامتحان فوراً على الطالب">⛔ إنهاء فوري</button>` : ""}
             <span class="badge ${attBadgeCls}">${attBadgeMobileTxt}</span>
             ${cheatTag}
           </div>
@@ -10793,6 +10867,7 @@
             <div class="sc-actions">
               ${canViewPaper ? `<button type="button" class="btn btn-sm btn-paper-sm paper-m-btn">📝 إجابته</button>` : ""}
               ${hasScoredResult ? `<button type="button" class="btn btn-sm btn-card-sm card-img-m-btn">🖼️ الشهادة</button>` : ""}
+              ${canForceCloseNow ? `<button type="button" class="btn btn-sm btn-force-close-sm force-close-m-btn span-2">⛔ إنهاء الامتحان فوراً</button>` : ""}
               <button type="button" class="btn btn-sm btn-reactivate-sm react-m-btn">🔄 تنشيط</button>
               <button type="button" class="btn btn-sm btn-profile-sm prof-m-btn">👤 ملفه</button>
               ${hasEssays ? `<button type="button" class="btn btn-sm essay-m-btn span-2" style="background:#fef3c7;color:#92400e;">✍️ تصحيح المقالي</button>` : ""}
@@ -10809,6 +10884,8 @@
         const pmBtn = card.querySelector(".paper-m-btn"); if (pmBtn) pmBtn.addEventListener("click", () => openStudentPaperModal(r));
         const fmBtn = card.querySelector(".fin-m-btn"); if (fmBtn) fmBtn.addEventListener("click", async () => { await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
         card.querySelector(".react-m-btn").addEventListener("click", () => openReactivateModal(r));
+        const fcMBtn = card.querySelector(".force-close-m-btn"); if (fcMBtn) fcMBtn.addEventListener("click", () => forceCloseStudentExam(r));
+        const fcQBtn = card.querySelector(".force-close-quick-btn"); if (fcQBtn) fcQBtn.addEventListener("click", () => forceCloseStudentExam(r));
         card.querySelector(".edit-stu-m-btn").addEventListener("click", () => openEditStudentModal(r));
         card.querySelector(".prof-m-btn").addEventListener("click", () => openStudentPortfolioByRow(r));
         card.querySelector(".del-m-btn").addEventListener("click", () => handleDeleteRow(r));
@@ -10991,6 +11068,10 @@
       const tmH = document.getElementById("tierMsgHighInput"); if (tmH) tmH.value = tm.high || "";
       const tmM = document.getElementById("tierMsgMidInput");  if (tmM) tmM.value = tm.mid || "";
       const tmL = document.getElementById("tierMsgLowInput");  if (tmL) tmL.value = tm.low || "";
+      const toChk = document.getElementById("showTimeoutCertNoticeGlobalChk");
+      if (toChk) toChk.checked = (draftBranding.showTimeoutNoticeOnCert !== false);
+      const toInp = document.getElementById("globalTimeoutNoticeTextInput");
+      if (toInp) toInp.value = draftBranding.timeoutNoticeText || "";
       renderGreetingScopeUI();
       renderGradeGreetingsUI();
       if (typeof updateAnnouncementsMenuBadge === "function") updateAnnouncementsMenuBadge();
@@ -11114,6 +11195,8 @@
           mid:  (document.getElementById("tierMsgMidInput")  && document.getElementById("tierMsgMidInput").value.trim())  || "",
           low:  (document.getElementById("tierMsgLowInput")  && document.getElementById("tierMsgLowInput").value.trim())  || ""
         };
+        draftBranding.showTimeoutNoticeOnCert = document.getElementById("showTimeoutCertNoticeGlobalChk") ? !!document.getElementById("showTimeoutCertNoticeGlobalChk").checked : true;
+        draftBranding.timeoutNoticeText = (document.getElementById("globalTimeoutNoticeTextInput") && document.getElementById("globalTimeoutNoticeTextInput").value.trim()) || "";
         draftBranding.customColors = { primary: document.getElementById("brCustomPrimary").value || "#0f766e", accent: document.getElementById("brCustomAccent").value || "#0284c7", bg: document.getElementById("brCustomBg").value || "#e6f7f5" };
         await db.collection(COLS.settings).doc("branding_v1").set({ ...draftBranding, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         brandingConfig = JSON.parse(JSON.stringify(draftBranding));
@@ -11127,6 +11210,62 @@
 
     // Reactivation Modal
     const reactivateModal = document.getElementById("reactivateModal");
+    function isRowForceClosedByTeacher(r) {
+      if (!r || r.forceClosedByTeacher !== true) return false;
+      const fcMs = Number(r.forceClosedAtMs) || 0;
+      const reMs = Number(r.reactivatedAtMs) || 0;
+      return !(reMs > fcMs && fcMs > 0);
+    }
+
+    async function forceCloseStudentExam(r) {
+      if (!db || !r) return;
+      const ok = await showConfirm({
+        icon: "⛔",
+        title: "إلغاء وإغلاق الامتحان فوراً على الطالب؟",
+        message: `هل تريد إلغاء وإغلاق الامتحان الآن على الطالب «${r.studentName || "الطالب"}»؟\nسيُغلق الامتحان عنده في نفس اللحظة ويخرج من الأسئلة فوراً وتظهر له رسالة: «تم غلق الامتحان من قِبل المستر — راجع المستر».`,
+        confirmText: "⛔ نعم، أغلق الامتحان فوراً",
+        danger: true
+      });
+      if (!ok) return;
+      const exactDocId = (r._col === COLS.submissions && r._docId) ? String(r._docId) : `${r.examId}__${r.studentKey || r._docId}`;
+      const hist = getAttemptsHistory(r);
+      const eff = getEffectiveRowResult(r);
+      const nowMs = Date.now();
+      const dateStrNow = new Date(nowMs).toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      try {
+        const payload = {
+          examId: r.examId,
+          gradeId: r.gradeId || activeGradeId || "",
+          examTitle: r.examTitle || (catalogById[r.examId] && catalogById[r.examId].examTitle) || "",
+          studentKey: r.studentKey || r._docId || "",
+          studentName: r.studentName || "",
+          studentPhone: r.studentPhone || "",
+          studentGroup: r.studentGroup || "",
+          status: "completed",
+          forceClosedByTeacher: true,
+          forceClosedAtMs: nowMs,
+          forceCloseMsg: "تم غلق الامتحان من قِبل المستر — راجع المستر.",
+          timeSpent: "⛔ تم الإغلاق من قِبل المستر",
+          reason: "⛔ تم غلق الامتحان من قِبل المستر",
+          finishedAtMs: nowMs,
+          dateStr: r.dateStr || dateStrNow,
+          attemptsUsed: Math.max(Number(r.attemptsUsed) || 0, hist.length, 1),
+          maxAttempts: Math.max(Number(r.maxAttempts) || 0, Number(catalogById[r.examId] && catalogById[r.examId].defaultMaxAttempts) || 1, 1),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (eff.hasResult) {
+          payload.score = eff.score;
+          payload.total = eff.total;
+          payload.percentage = eff.percentage;
+        }
+        await db.collection(COLS.submissions).doc(exactDocId).set(payload, { merge: true });
+        showToast(`⛔ تم إغلاق وإنهاء الامتحان فوراً على «${r.studentName || "الطالب"}»!`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("⚠️ تعذر إغلاق الامتحان على الطالب: " + err.message, "error");
+      }
+    }
+
     function openReactivateModal(r) {
       reactivateTarget = r;
       const used = getAttemptsUsed(r);
@@ -11174,6 +11313,7 @@
           studentPhone: r.studentPhone || "",
           studentGroup: r.studentGroup || "",
           cheatLocked: false,
+          forceClosedByTeacher: false,
           attemptsUsed: used, maxAttempts: finalMax, attemptsHistory: hist,
           reactivatedAtMs: Date.now(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -13954,6 +14094,73 @@
       return { diff, prevPct: prevEff.percentage };
     }
 
+    const DEFAULT_TIMEOUT_CERT_MSG = "⏱️ تم انتهاء وقت الأسئلة تلقائياً — حاول في المرة القادمة أن تكون إجابتك أسرع لتُنهي جميع الأسئلة!";
+
+    function isRowTimedOut(r) {
+      if (!r) return false;
+      if (r.timedOut === true) return true;
+      if (isRowExpiredUnfinished(r)) return true;
+      const hay = String((r.timeSpent || "") + " " + (r.reason || "") + " " + (r.finishReason || ""));
+      if (/انته[ىي]\s*(?:الوقت|وقت)|انتهت\s*المدة|timeout/i.test(hay)) return true;
+      const hist = getAttemptsHistory(r);
+      if (hist.length) {
+        const lastH = hist[hist.length - 1] || {};
+        const hHay = String((lastH.timeSpent || "") + " " + (lastH.reason || ""));
+        if (/انته[ىي]\s*(?:الوقت|وقت)|انتهت\s*المدة|timeout/i.test(hHay)) return true;
+      }
+      return false;
+    }
+
+    function getActiveScTimeoutMessage(r) {
+      const chk = document.getElementById("scShowTimeoutChk");
+      if (chk) {
+        if (!chk.checked) return "";
+        const inp = document.getElementById("scTimeoutMsgInput");
+        return (inp && inp.value.trim()) || (brandingConfig.timeoutNoticeText && brandingConfig.timeoutNoticeText.trim()) || DEFAULT_TIMEOUT_CERT_MSG;
+      }
+      if (brandingConfig.showTimeoutNoticeOnCert === false) return "";
+      if (!isRowTimedOut(r)) return "";
+      return (brandingConfig.timeoutNoticeText && brandingConfig.timeoutNoticeText.trim()) || DEFAULT_TIMEOUT_CERT_MSG;
+    }
+
+    function drawTimeoutPillOnDashCert(ctx, W, yPos, textStr, scaleFactor) {
+      if (!ctx || !textStr) return;
+      const sf = scaleFactor || 1;
+      const padX = Math.round(28 * sf);
+      const boxH = Math.round(52 * sf);
+      const maxW = Math.round(W * 0.88);
+      let fontPx = Math.round(21 * sf);
+      ctx.save();
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `900 ${fontPx}px Cairo, Tahoma, Arial`;
+      let tw = ctx.measureText(textStr).width;
+      if (tw > maxW - padX * 2) {
+        fontPx = Math.max(12, Math.floor(fontPx * ((maxW - padX * 2) / tw)));
+        ctx.font = `900 ${fontPx}px Cairo, Tahoma, Arial`;
+        tw = ctx.measureText(textStr).width;
+      }
+      const bw = Math.min(maxW, Math.round(tw + padX * 2));
+      const bx = Math.round((W - bw) / 2);
+      const by = Math.round(yPos - boxH / 2);
+      ctx.fillStyle = "#fef3c7";
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = Math.max(2.5, Math.round(3 * sf));
+      if (typeof ctx.roundRect === "function") {
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, boxH, Math.round(boxH / 2));
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillRect(bx, by, bw, boxH);
+        ctx.strokeRect(bx, by, bw, boxH);
+      }
+      ctx.fillStyle = "#b45309";
+      ctx.fillText(textStr, W / 2, yPos);
+      ctx.restore();
+    }
+
     async function generateStudentCardPng(r) {
       if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
       const th = resolveCardTheme(activeScTheme, 'turquoise');
@@ -13989,7 +14196,8 @@
       const cheatCardInfo = getStudentCheatInfo(r);
       const showCheatOnCard = (cheatCardInfo.totalCheats > 0 || cheatCardInfo.isLocked) &&
         document.getElementById("scShowCheatChk") && document.getElementById("scShowCheatChk").checked;
-      const extraTopH = (swAnalysis ? 82 : 0) + (showCheatOnCard ? 66 : 0);
+      const timeoutCardMsg = getActiveScTimeoutMessage(r);
+      const extraTopH = (swAnalysis ? 82 : 0) + (showCheatOnCard ? 66 : 0) + (timeoutCardMsg ? 68 : 0);
 
       const mistakesTotalH = measuredMistakes.length
         ? (64 + measuredMistakes.reduce((s, m) => s + m.boxH + 14, 0))
@@ -14111,6 +14319,12 @@
         y += 66;
       }
 
+      // 3) شريط تنبيه انتهاء وقت الأسئلة تلقائياً بلون مميز (مرن: قابل للإظهار/الإخفاء والتعديل)
+      if (timeoutCardMsg) {
+        drawTimeoutPillOnDashCert(ctx, W, y + 27, timeoutCardMsg, 1.0);
+        y += 68;
+      }
+
       if (measuredMistakes.length === 0) {
         ctx.fillStyle = "#f0fdf4"; ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3;
         ctx.fillRect(52, y, W - 104, 130); ctx.strokeRect(52, y, W - 104, 130);
@@ -14225,6 +14439,13 @@
         wrap.classList.toggle("hidden", !hasCh);
         chk.checked = hasCh;
       }
+      const toChkSc = document.getElementById("scShowTimeoutChk");
+      const toInpSc = document.getElementById("scTimeoutMsgInput");
+      const toBadgeSc = document.getElementById("scTimedOutAutoBadge");
+      const didTimeout = isRowTimedOut(r);
+      if (toBadgeSc) toBadgeSc.classList.toggle("hidden", !didTimeout);
+      if (toChkSc) toChkSc.checked = !!(didTimeout && brandingConfig.showTimeoutNoticeOnCert !== false);
+      if (toInpSc) toInpSc.value = (brandingConfig.timeoutNoticeText && brandingConfig.timeoutNoticeText.trim()) || DEFAULT_TIMEOUT_CERT_MSG;
       studentCardModal.classList.remove("hidden");
       document.getElementById("scModalTitle").textContent = `🖼️ بطاقة نتيجة: ${r.studentName || ""}`;
       renderCurrentStudentCard();
@@ -14238,6 +14459,15 @@
       });
     });
     document.getElementById("closeStudentCardBtn").addEventListener("click", () => studentCardModal.classList.add("hidden"));
+    const scShowTimeoutChkEl = document.getElementById("scShowTimeoutChk");
+    if (scShowTimeoutChkEl) scShowTimeoutChkEl.addEventListener("change", () => renderCurrentStudentCard());
+    const scApplyTimeoutBtnEl = document.getElementById("scApplyTimeoutBtn");
+    if (scApplyTimeoutBtnEl) scApplyTimeoutBtnEl.addEventListener("click", () => {
+      const chk = document.getElementById("scShowTimeoutChk");
+      if (chk && !chk.checked) chk.checked = true;
+      renderCurrentStudentCard();
+      showToast("✅ تم تحديث رسالة انتهاء الوقت على الشهادة!", "success");
+    });
     document.getElementById("scApplyNameBtn").addEventListener("click", async () => {
       if (!currentScRow) return;
       const newNm = (document.getElementById("scCustomNameInput").value || "").trim();
@@ -17932,6 +18162,12 @@
         ctx.fillText("مكان الصورة", pxC, pyC + pSz * 0.18);
         ctx.restore();
       }
+      if (!isManualFree && rowOrSample) {
+        const tplTimeoutMsg = getActiveScTimeoutMessage(rowOrSample);
+        if (tplTimeoutMsg) {
+          drawTimeoutPillOnDashCert(ctx, W, Math.round(H * 0.90), tplTimeoutMsg, scaleF);
+        }
+      }
       return canvas.toDataURL("image/png");
     }
 
@@ -21100,6 +21336,7 @@
             <div class="qh-card-actions">
               <button type="button" class="btn btn-primary btn-sm qh-open-ex-btn">📋 فتح سجل امتحانه</button>
               ${hasLiveCheat ? `<button type="button" class="btn btn-danger btn-sm qh-live-cheat-paper-btn">🚨 سجل الغش</button>` : ""}
+              <button type="button" class="btn btn-danger btn-sm qh-force-close-live-btn">⛔ إنهاء فوري</button>
               <button type="button" class="btn btn-reactivate-sm btn-sm qh-react-live-btn">🔄 تنشيط / فك قفل</button>
             </div>
           `;
@@ -21116,6 +21353,8 @@
             quickExamsHubModal.classList.add("hidden");
             openReactivateModal(r);
           });
+          const qhFcBtn = card.querySelector(".qh-force-close-live-btn");
+          if (qhFcBtn) qhFcBtn.addEventListener("click", () => forceCloseStudentExam(r));
           listBody.appendChild(card);
         });
         return;
@@ -22314,7 +22553,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v39";
+    const DASH_VERSION = "v40";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
@@ -23001,13 +23240,13 @@
       async function applyBulkOpenClose(shouldClose) {
         if (!db || !blSelectedIds.size) return;
         const ids = Array.from(blSelectedIds);
-        const ok = await showConfirmDialog({
+        const ok = await showConfirm({
           icon: shouldClose ? "🔒" : "🔓",
           title: shouldClose ? `غلق ${ids.length} امتحان دفعة واحدة؟` : `فتح ${ids.length} امتحان دفعة واحدة؟`,
-          msg: shouldClose
+          message: shouldClose
             ? `سيتم إغلاق (${ids.length}) امتحان فوراً ومنع دخول الطلاب إليها.`
             : `سيتم فتح (${ids.length}) امتحان فوراً (مع إزالة أي موعد إغلاق منتهٍ) ليتاح للطلاب الدخول.`,
-          okText: shouldClose ? "🔒 غلق الكل الآن" : "🔓 فتح الكل الآن",
+          confirmText: shouldClose ? "🔒 غلق الكل الآن" : "🔓 فتح الكل الآن",
           danger: shouldClose
         });
         if (!ok) return;
