@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v45",
+  runtimeVersion: "v46",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v45";
+  var FZ_RUNTIME_VERSION = "v46";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -629,6 +629,7 @@ window.FAYROZ_EXAM_CONFIG = {
       resultEncouraged: false,
       liveAnswersSyncTimer: null,
       savedCloudResultDoc: null,
+      cloudDeviceLock: null,
       timerSoundEnabled: (function () { try { return localStorage.getItem("fayroz_timer_sound") !== "0"; } catch (e) { return true; } })()
     };
     if (smartTicket && smartTicket.valid && smartTicket.requireRegisteredCodeOnly) {
@@ -1248,11 +1249,46 @@ window.FAYROZ_EXAM_CONFIG = {
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return null; } catch (e) {}
       try {
         var raw = localStorage.getItem(getDeviceLockKey());
-        if (!raw) return null;
-        var obj = JSON.parse(raw);
-        if (obj && (obj.studentKey || obj.studentName)) return obj;
+        if (raw) {
+          var obj = JSON.parse(raw);
+          if (obj && (obj.studentKey || obj.studentName)) return obj;
+        }
       } catch (e) {}
+      if (runtimeState.cloudDeviceLock && runtimeState.cloudDeviceLock.unlocked !== true &&
+          (runtimeState.cloudDeviceLock.studentKey || runtimeState.cloudDeviceLock.studentName)) {
+        return runtimeState.cloudDeviceLock;
+      }
       return null;
+    }
+
+    function logSiblingAttemptOnOriginalStudent(fdb, targetStuKey, attemptObj) {
+      if (!fdb || !examId || !targetStuKey || !attemptObj) return;
+      try {
+        var cleanKey = normCodeKey(targetStuKey);
+        if (!cleanKey) return;
+        var tStr = attemptObj.timeStr || new Date().toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+        var entry = {
+          siblingName: String(attemptObj.siblingName || "").trim(),
+          siblingCode: String(attemptObj.siblingCode || "").trim(),
+          siblingGroup: String(attemptObj.siblingGroup || "").trim(),
+          status: String(attemptObj.status || "pending"),
+          kind: String(attemptObj.kind || "request_sent"),
+          deviceModel: String(attemptObj.deviceModel || "").trim(),
+          deviceId: String(attemptObj.deviceId || "").trim(),
+          deviceFingerprint: String(attemptObj.deviceFingerprint || "").trim(),
+          smartLinkCode: String(attemptObj.smartLinkCode || (runtimeState.smartTicket && runtimeState.smartTicket.code) || ""),
+          reqId: String(attemptObj.reqId || ""),
+          timeStr: tStr,
+          ts: Date.now()
+        };
+        fdb.collection(cols.submissions).doc(examId + "__" + cleanKey).set({
+          __fzInternalSync: true,
+          siblingAttemptLog: firebase.firestore.FieldValue.arrayUnion(entry),
+          lastSiblingAttemptAtMs: Date.now(),
+          lastSiblingAttemptName: entry.siblingName,
+          lastSiblingAttemptStatus: entry.status
+        }, { merge: true }).catch(function () {});
+      } catch (eLogSib) {}
     }
 
     function saveDeviceLockForThisExam(studentName, studentKey, studentGroup) {
@@ -1556,6 +1592,19 @@ window.FAYROZ_EXAM_CONFIG = {
         if (sName.length < 4) { errEl.textContent = "⚠️ من فضلك اكتب اسم الأخ ثلاثياً بشكل صحيح."; errEl.style.display = "block"; return; }
         if (normCodeKey(sCode).length < 2) { errEl.textContent = "⚠️ من فضلك اكتب كود أو رقم موبايل الأخ."; errEl.style.display = "block"; return; }
         if (namesLikelySameStudent(sName, firstStuName) || (firstStuKey && normCodeKey(sCode) === firstStuKey)) {
+          if (firstStuKey && typeof firebase !== "undefined" && firebase.apps.length) {
+            var devSelf = getOrCreateDeviceInfo();
+            logSiblingAttemptOnOriginalStudent(firebase.firestore(), firstStuKey, {
+              siblingName: sName,
+              siblingCode: sCode,
+              siblingGroup: sGrp,
+              status: "blocked_same_student",
+              kind: "self_sibling_attempt",
+              deviceModel: devSelf.deviceModel,
+              deviceId: devSelf.deviceId,
+              deviceFingerprint: devSelf.deviceFingerprint
+            });
+          }
           errEl.textContent = "⚠️ هذا نفس اسم أو كود الطالب السابق! لإعادة المحاولة لنفس الطالب اطلب من الأستاذ «تنشيط محاولة» وليس دخول أخ.";
           errEl.style.display = "block"; return;
         }
@@ -1579,6 +1628,7 @@ window.FAYROZ_EXAM_CONFIG = {
           gradeName: gradeNameNow,
           firstStudentName: firstStuName,
           firstStudentKey: firstStuKey,
+          firstStudentGroup: (lock && lock.studentGroup) || "",
           siblingName: sName,
           siblingCode: sCode,
           siblingKey: normCodeKey(sCode),
@@ -1587,9 +1637,23 @@ window.FAYROZ_EXAM_CONFIG = {
           deviceModel: dev.deviceModel,
           deviceLabel: dev.deviceLabel,
           deviceFingerprint: dev.deviceFingerprint || "",
+          smartLinkCode: (runtimeState.smartTicket && runtimeState.smartTicket.code) || "",
           createdAtMs: Date.now(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }).then(function () {
+          if (firstStuKey) {
+            logSiblingAttemptOnOriginalStudent(fdb, firstStuKey, {
+              siblingName: sName,
+              siblingCode: sCode,
+              siblingGroup: sGrp,
+              status: "pending",
+              kind: "request_sent",
+              reqId: reqId,
+              deviceModel: dev.deviceModel,
+              deviceId: dev.deviceId,
+              deviceFingerprint: dev.deviceFingerprint || ""
+            });
+          }
           btn.style.display = "none";
           var waitBox = document.getElementById("fzSibWaitBox");
           var waPhone = (cfg.teacherWhatsapp || "201004999884").replace(/\D+/g, "");
@@ -2543,7 +2607,8 @@ window.FAYROZ_EXAM_CONFIG = {
       return "⏱️ انتهى الوقت قبل الوصول للسؤال";
     }
 
-    function buildLiveReviewSnapshotCfg() {
+    function buildLiveReviewSnapshotCfg(isRealTimeout) {
+      var markTimedOutNow = (isRealTimeout === true);
       mergeNativeStateAnswersIntoLiveMapCfg();
       var arrays = getAllQuestionArraysOnPage();
       var primaryArr = arrays.length ? arrays[0].arr : [];
@@ -2580,9 +2645,9 @@ window.FAYROZ_EXAM_CONFIG = {
         var maxS = Number(q.maxScore) || 1;
         totalMaxScore += maxS;
         if (!rec) {
-          var unansLbl = getUnansweredReasonLabelCfg(sid);
           var skippedNext = !!passedMap[sid];
           var wasViewed = viewedArr.indexOf(sid) !== -1;
+          var unansLbl = markTimedOutNow ? getUnansweredReasonLabelCfg(sid) : "لم يُجب بعد";
           liveReviewItems.push({
             id: q.id,
             qNum: qi + 1,
@@ -2592,14 +2657,17 @@ window.FAYROZ_EXAM_CONFIG = {
             userAnswer: unansLbl,
             correctAnswer: corrTxt,
             isCorrect: false,
-            timedOut: true,
+            timedOut: markTimedOutNow,
+            pending: !markTimedOutNow,
             unanswered: true,
             skippedNext: skippedNext,
             reachedByStudent: wasViewed || skippedNext,
             maxScore: maxS
           });
-          wrongIds.push(q.id);
-          unansweredIds.push(q.id);
+          if (markTimedOutNow) {
+            wrongIds.push(q.id);
+            unansweredIds.push(q.id);
+          }
         } else if (rec.isEssay && rec.essayText) {
           var gr = gradeFlexibleEssay(rec.essayText, q);
           earnedScore += gr.score;
@@ -2774,7 +2842,7 @@ window.FAYROZ_EXAM_CONFIG = {
       runtimeState.autoExpiredSubmitTriggered = true;
 
       try {
-        var snap = buildLiveReviewSnapshotCfg();
+        var snap = buildLiveReviewSnapshotCfg(true);
         if (!snap.liveReviewItems.length) return;
         var fdb = firebase.firestore();
         var docRef = fdb.collection(cols.submissions).doc(examId + "__" + sKey);
@@ -3079,8 +3147,10 @@ window.FAYROZ_EXAM_CONFIG = {
                   clearTimeout(runtimeState.liveAnswersSyncTimer);
                   runtimeState.liveAnswersSyncTimer = null;
                 }
+                var finReasonArg = (arguments && arguments[0]) ? String(arguments[0]) : "";
+                var isFinArgTimeout = /انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(finReasonArg);
                 var lastQOnFin = getCurrentQuestionObjectAndIdx();
-                if (lastQOnFin && lastQOnFin.q && !runtimeState.currentScreenClickedAnyOpt && !hasStudentAnsweredQuestion(lastQOnFin.q)) {
+                if (isFinArgTimeout && lastQOnFin && lastQOnFin.q && !runtimeState.currentScreenClickedAnyOpt && !hasStudentAnsweredQuestion(lastQOnFin.q)) {
                   recordSpecificUnansweredTimedOutQ(lastQOnFin.q, lastQOnFin.idx);
                 }
                 restoreDroppedLiveAnswersIntoState();
@@ -3253,13 +3323,27 @@ window.FAYROZ_EXAM_CONFIG = {
             return;
           }
 
-          var rev = Array.isArray(d.reviewItems) ? d.reviewItems.slice() : [];
+          var rawReasonDoc = String(d.reason || "");
+          var isReasonTimeoutDoc = /انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(rawReasonDoc + " " + String(d.timeSpent || ""));
+          var isNormalCompletionDoc = !isReasonTimeoutDoc && /إتمام|اكتمال|تسليم\s*يدوي|أنهى/i.test(rawReasonDoc);
+          var revRaw0 = Array.isArray(d.reviewItems) ? d.reviewItems.slice() : [];
+          // V46: تنظيف أي عناصر وهمية بلا نص سؤال وبلا إجابة صحيحة أو متسربة من حالة الحل
+          var rev = revRaw0.filter(function (it) {
+            if (!it || typeof it !== "object") return false;
+            var txtClean = String(it.text || "").trim();
+            var corrClean = String(it.correctAnswer || "").trim();
+            var uClean = String(it.userAnswer || "").trim();
+            var isGhostEmpty = (!txtClean && (!corrClean || corrClean === "—")) && (it.timedOut === true || it.unanswered === true || isEmptyStudentAnswerCfg(uClean));
+            if (isGhostEmpty) return false;
+            if (isNormalCompletionDoc && /انتهى الوقت قبل الوصول للسؤال/.test(uClean)) return false;
+            return true;
+          });
+          var patched = (rev.length !== revRaw0.length) || (Array.isArray(d.liveReviewItems) && d.liveReviewItems.length > 0);
           var origScoreDoc = Number(d.score) || 0;
           var origTotalDoc = Number(d.total) || 0;
-          var unans = collectFinalUnansweredTimedOutIds(rev);
+          var unans = isNormalCompletionDoc ? { ids: [], set: {} } : collectFinalUnansweredTimedOutIds(rev);
           var cleanToIds = unans.ids;
           var cleanToSet = unans.set;
-          var patched = false;
           var recoveredLiveAnswer = false;
 
           if (!rev.length) {
@@ -3376,11 +3460,13 @@ window.FAYROZ_EXAM_CONFIG = {
           var revByIdNow = {};
           rev.forEach(function (it) { if (it && it.id !== undefined) revByIdNow[String(it.id)] = it; });
           var revAlreadyFullRec = origTotalDoc > 0 && rev.length >= origTotalDoc;
-          if (!revAlreadyFullRec) cleanToIds.forEach(function (sid) {
+          if (!revAlreadyFullRec && !isNormalCompletionDoc) cleanToIds.forEach(function (sid) {
             if (revByIdNow[sid]) return;
             var qMeta = qById[sid] || snapMap[sid];
             if (!qMeta) return;
+            var qTxtChk = getQText(qMeta) || String(qMeta.text || "");
             var corrM = getCorrectAnswerTextFromQ(qMeta);
+            if (!String(qTxtChk).trim() || !String(corrM).trim()) return;
             var injectedItem = {
               id: qMeta.id !== undefined ? qMeta.id : sid,
               qNum: qOrderById[sid] || Number(qMeta.qNum) || (rev.length + 1),
@@ -3509,16 +3595,19 @@ window.FAYROZ_EXAM_CONFIG = {
             lastH.total = newTotal;
             lastH.percentage = newPct;
           }
-          var finalTimedOutIds = rev.filter(function (x) { return x && !x.isCorrect && (x.timedOut === true || x.unanswered === true); }).map(function (x) { return x.id; });
+          var finalTimedOutIds = isNormalCompletionDoc
+            ? []
+            : rev.filter(function (x) { return x && !x.isCorrect && (x.timedOut === true || x.unanswered === true) && String(x.text || "").trim(); }).map(function (x) { return x.id; });
           var updatePayload = {
             __fzInternalSync: true,
             score: newScore,
             total: newTotal,
             percentage: newPct,
             reviewItems: rev,
+            liveReviewItems: [],
             wrongQuestionIds: newWrong,
             attemptsHistory: hist,
-            endedByTimeout: !!(anyTimedOutFound || isReasonTimeout || finalTimedOutIds.length > 0),
+            endedByTimeout: isNormalCompletionDoc ? false : !!(anyTimedOutFound || isReasonTimeout || finalTimedOutIds.length > 0),
             timedOutQIds: finalTimedOutIds,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
@@ -3999,12 +4088,17 @@ window.FAYROZ_EXAM_CONFIG = {
           if (!samePerson) {
             var passValid = sibPass && (!sibPass.lockName || namesLikelySameStudent(enteredName, sibPass.studentName));
             if (!passValid) {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              playWarningBeep();
-              openSiblingPermissionModal(enteredName, enteredCodeRaw);
-              return;
+              // V46: نترك الفحص السحابي أدناه يفحص أولاً إن كان الأستاذ قد نشّط دخول الأخ من داخل المجموعة!
+              runtimeState.__needsCloudGroupSiblingGrant = {
+                firstStudentName: devLock.studentName || "",
+                firstStudentKey: devLock.studentKey || "",
+                firstStudentGroup: devLock.studentGroup || ""
+              };
+            } else {
+              runtimeState.__needsCloudGroupSiblingGrant = null;
             }
+          } else {
+            runtimeState.__needsCloudGroupSiblingGrant = null;
           }
         }
 
@@ -4030,20 +4124,31 @@ window.FAYROZ_EXAM_CONFIG = {
         var digitsOnly = codeKey.replace(/\D+/g, "");
         var altDocId = (digitsOnly && digitsOnly !== codeKey) ? (examId + "__" + digitsOnly) : "";
 
+        var activeGroupGrantToConsume = null;
+        var activeDlockForSiblingUpdate = null;
+
         function proceedNormally() {
           runtimeState.activeStudentKey = codeKey;
           runtimeState.activeStudentName = enteredName;
-          saveDeviceLockForThisExam(enteredName, codeKey, gSel ? gSel.value : "");
+          var chosenGrpSave = (gSel && gSel.value) ? String(gSel.value).trim() : "";
+          var devSave = getOrCreateDeviceInfo();
+          var smartCodeSave = (runtimeState.smartTicket && runtimeState.smartTicket.code) || "";
+
+          // إذا دخل الأخ بإذن أو تنشيط مجموعة، لا نمسح قفل الطالب الأول الأصلي في السحابة بل نضيف الأخ إلى allowedSiblings
+          if (!activeDlockForSiblingUpdate && !sibPass) {
+            saveDeviceLockForThisExam(enteredName, codeKey, chosenGrpSave);
+          }
+
           if (runtimeState.deviceLockEnabled && examId && enteredName.length >= 4) {
             try {
               var nlockIdSave = "nlock_" + examId + "__" + hashNormStudentName(enteredName);
-              var devSave = getOrCreateDeviceInfo();
               fdb.collection(cols.settings).doc(nlockIdSave).set({
                 type: "exam_name_lock",
                 examId: examId,
                 gradeId: gradeId || "",
                 studentName: enteredName,
                 studentKey: codeKey,
+                studentGroup: chosenGrpSave,
                 deviceId: devSave.deviceId,
                 deviceModel: devSave.deviceModel,
                 deviceFingerprint: devSave.deviceFingerprint || "",
@@ -4052,10 +4157,72 @@ window.FAYROZ_EXAM_CONFIG = {
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
               }, { merge: true }).catch(function () {});
             } catch (exNl) {}
+
+            // V46: قفل سحابي صارم ببصمة التليفون لنفس الامتحان ونفس الرابط (dlock_)
+            try {
+              if (devSave.deviceFingerprint) {
+                var dlockIdSave = "dlock_" + examId + "__" + devSave.deviceFingerprint;
+                if (activeDlockForSiblingUpdate || sibPass) {
+                  fdb.collection(cols.settings).doc(dlockIdSave).set({
+                    allowedSiblings: firebase.firestore.FieldValue.arrayUnion({
+                      studentName: enteredName,
+                      studentKey: codeKey,
+                      studentGroup: chosenGrpSave,
+                      ts: Date.now()
+                    }),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                  }, { merge: true }).catch(function () {});
+                } else {
+                  var dlockData = {
+                    type: "exam_device_lock",
+                    examId: examId,
+                    gradeId: gradeId || "",
+                    studentName: enteredName,
+                    studentKey: codeKey,
+                    studentGroup: chosenGrpSave,
+                    deviceId: devSave.deviceId,
+                    deviceModel: devSave.deviceModel,
+                    deviceFingerprint: devSave.deviceFingerprint,
+                    smartLinkCode: smartCodeSave,
+                    unlocked: false,
+                    createdAtMs: Date.now(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                  };
+                  runtimeState.cloudDeviceLock = dlockData;
+                  fdb.collection(cols.settings).doc(dlockIdSave).set(dlockData, { merge: true }).catch(function () {});
+                }
+              }
+            } catch (exDl) {}
+          }
+
+          if (activeGroupGrantToConsume && activeGroupGrantToConsume.id) {
+            fdb.collection(cols.settings).doc(activeGroupGrantToConsume.id).set({
+              used: true,
+              usedByName: enteredName,
+              usedByCode: enteredCodeRaw,
+              usedByGroup: chosenGrpSave,
+              usedOnExamId: examId,
+              usedDeviceFingerprint: devSave.deviceFingerprint || "",
+              usedAtMs: Date.now(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(function () {});
+            if (activeDlockForSiblingUpdate && activeDlockForSiblingUpdate.studentKey) {
+              logSiblingAttemptOnOriginalStudent(fdb, activeDlockForSiblingUpdate.studentKey, {
+                siblingName: enteredName,
+                siblingCode: enteredCodeRaw,
+                siblingGroup: chosenGrpSave,
+                status: "approved_group",
+                kind: "group_sibling_activated",
+                deviceModel: devSave.deviceModel,
+                deviceId: devSave.deviceId,
+                deviceFingerprint: devSave.deviceFingerprint || ""
+              });
+            }
           }
           if (sibPass && sibPass.reqId) {
             fdb.collection(cols.settings).doc(sibPass.reqId).set({ status: "used", usedAtMs: Date.now() }, { merge: true }).catch(function () {});
           }
+          runtimeState.__needsCloudGroupSiblingGrant = null;
           clearApprovedSiblingPass();
           inputs.codeEl.classList.remove("fz-code-error-ring");
           startBtn.disabled = false;
@@ -4141,7 +4308,7 @@ window.FAYROZ_EXAM_CONFIG = {
           if (dupCheckSettled) return;
           dupCheckSettled = true;
           proceedNormally();
-        }, 3200);
+        }, 5200);
         function checkNameLockThenProceed() {
           if (!runtimeState.deviceLockEnabled || !examId || enteredName.length < 4) {
             if (dupCheckSettled) return;
@@ -4245,9 +4412,195 @@ window.FAYROZ_EXAM_CONFIG = {
           });
         }
 
+        function findMatchingGroupSiblingGrant(chosenGrpNorm, callback) {
+          var gNormTarget = normAr(chosenGrpNorm || "").replace(/^ال/, "");
+          fdb.collection(cols.settings).where("type", "==", "group_sibling_grant").get().then(function (snap) {
+            var matched = null;
+            var nowMs = Date.now();
+            snap.forEach(function (doc) {
+              if (matched) return;
+              var gd = doc.data() || {};
+              if (gd.used === true) return;
+              if (gd.expiresAtMs && nowMs > Number(gd.expiresAtMs)) return;
+              if (gd.gradeId && gradeId && gd.gradeId !== gradeId) return;
+              if (gd.examId && gd.examId !== "all" && gd.examId !== examId) return;
+              // إلزام تطابق المجموعة (لا يُسمح بدخول أخ من مجموعة أو صف آخر!)
+              var grantGrpNorm = normAr(gd.groupName || "").replace(/^ال/, "");
+              if (grantGrpNorm && gNormTarget && grantGrpNorm !== gNormTarget) return;
+              // تطابق اسم الأخ أو كوده (أو تنشيط مفتوح لأخ مسجّل داخل نفس المجموعة)
+              var nameOk = !gd.siblingName || namesLikelySameStudent(enteredName, gd.siblingName);
+              var codeOk = !gd.siblingCode || (normCodeKey(gd.siblingCode) === codeKey);
+              if (nameOk && codeOk) {
+                matched = { id: doc.id, data: gd };
+              }
+            });
+            callback(matched);
+          }).catch(function () {
+            callback(null);
+          });
+        }
+
+        function checkPhoneFingerprintLockThenNameLock() {
+          if (!runtimeState.deviceLockEnabled || !examId) {
+            checkNameLockThenProceed();
+            return;
+          }
+          var curDevFp = getOrCreateDeviceInfo();
+          var fpKey = curDevFp.deviceFingerprint || "";
+          var chosenGrpNow = (gSel && gSel.value) ? String(gSel.value).trim() : "";
+
+          function evaluateDeviceLockObj(dlObj) {
+            if (dupCheckSettled) return;
+            if (!dlObj || dlObj.unlocked === true || (!dlObj.studentKey && !dlObj.studentName)) {
+              checkNameLockThenProceed();
+              return;
+            }
+            var sameCodeD = !!(dlObj.studentKey && normCodeKey(dlObj.studentKey) === codeKey);
+            var sameNameD = !!(dlObj.studentName && namesLikelySameStudent(enteredName, dlObj.studentName));
+            var isUnlockedD = isStudentUnlockedByTeacher(dlObj.studentKey, dlObj.studentName, dlObj.createdAtMs || dlObj.lockedAtMs) ||
+                              isStudentUnlockedByTeacher(codeKey, enteredName, dlObj.createdAtMs || dlObj.lockedAtMs);
+            if (isUnlockedD) {
+              checkNameLockThenProceed();
+              return;
+            }
+
+            // 1) نفس الطالب غيّر الكود/الرقم على نفس بصمة التليفون (حتى في متصفح خفي!)
+            if (sameNameD && dlObj.studentKey && !sameCodeD) {
+              dupCheckSettled = true;
+              clearTimeout(dupTimeoutId);
+              logSiblingAttemptOnOriginalStudent(fdb, dlObj.studentKey, {
+                siblingName: enteredName + " (غيّر الكود إلى " + enteredCodeRaw + ")",
+                siblingCode: enteredCodeRaw,
+                siblingGroup: chosenGrpNow,
+                status: "blocked_fp",
+                kind: "same_phone_code_change",
+                deviceModel: curDevFp.deviceModel,
+                deviceId: curDevFp.deviceId,
+                deviceFingerprint: fpKey
+              });
+              startBtn.disabled = false;
+              startBtn.textContent = origText;
+              inputs.codeEl.classList.add("fz-code-error-ring");
+              playWarningBeep();
+              showAlertModal(
+                "🚫 ممنوع تغيير الكود لإعادة الامتحان من نفس التليفون!",
+                "بصمة هذا التليفون مسجّلة بالفعل على هذا الاختبار باسم (<strong>" + escapeSafe(dlObj.studentName || enteredName) + "</strong>) بالكود (<strong>" + escapeSafe(dlObj.studentKey) + "</strong>).<br/><br/>" +
+                "🛡️ لا يمكن إعادة نفس الامتحان بتغيير الرقم أو فتح متصفح خفي — استخدم كودك الأصلي أو اطلب من الأستاذ <strong>«تنشيط محاولة»</strong>.",
+                "↩️ استرجاع كودي الأصلي",
+                true,
+                function () {
+                  inputs.codeEl.value = dlObj.studentKey;
+                  inputs.codeEl.classList.remove("fz-code-error-ring");
+                  inputs.codeEl.focus();
+                }
+              );
+              return;
+            }
+
+            // 2) نفس الطالب بنفس الكود → يُسمح بالمرور للتحقق المعتاد من المحاولات
+            if (sameCodeD || sameNameD) {
+              checkNameLockThenProceed();
+              return;
+            }
+
+            // 3) شخص آخر يحاول الدخول على نفس الامتحان بنفس بصمة التليفون!
+            // هل سبق السماح لهذا الأخ على هذا الجهاز؟
+            var allowedList = Array.isArray(dlObj.allowedSiblings) ? dlObj.allowedSiblings : [];
+            var alreadyAllowedSib = allowedList.some(function (s) {
+              return s && ((s.studentKey && normCodeKey(s.studentKey) === codeKey) || (s.studentName && namesLikelySameStudent(enteredName, s.studentName)));
+            });
+            if (alreadyAllowedSib) {
+              activeDlockForSiblingUpdate = dlObj;
+              checkNameLockThenProceed();
+              return;
+            }
+            var passValidCloud = sibPass && (!sibPass.lockName || namesLikelySameStudent(enteredName, sibPass.studentName));
+            if (passValidCloud) {
+              activeDlockForSiblingUpdate = dlObj;
+              checkNameLockThenProceed();
+              return;
+            }
+
+            // 4) فحص «تنشيط دخول أخ داخل المجموعة» المعتمد من الأستاذ (لا يعمل إلا داخل نفس المجموعة والصف!)
+            findMatchingGroupSiblingGrant(chosenGrpNow, function (grantHit) {
+              if (dupCheckSettled) return;
+              if (grantHit) {
+                activeGroupGrantToConsume = grantHit;
+                activeDlockForSiblingUpdate = dlObj;
+                showSoftWarningToast("✅ تم التحقق من تنشيط الأستاذ لدخول الأخ داخل مجموعة (" + escapeSafe(grantHit.data.groupName || chosenGrpNow) + ") — جاري فتح الامتحان!", 3500);
+                checkNameLockThenProceed();
+                return;
+              }
+              // 🚫 حظر فوري + تسجيل محاولة التحايل على سجل الطالب الأصلي + فتح نافذة طلب إذن الأخ إن كان أخاً حقيقياً
+              dupCheckSettled = true;
+              clearTimeout(dupTimeoutId);
+              runtimeState.cloudDeviceLock = dlObj;
+              if (dlObj.studentKey) {
+                logSiblingAttemptOnOriginalStudent(fdb, dlObj.studentKey, {
+                  siblingName: enteredName,
+                  siblingCode: enteredCodeRaw,
+                  siblingGroup: chosenGrpNow,
+                  status: "blocked_fp",
+                  kind: "same_phone_attempt",
+                  deviceModel: curDevFp.deviceModel,
+                  deviceId: curDevFp.deviceId,
+                  deviceFingerprint: fpKey
+                });
+              }
+              startBtn.disabled = false;
+              startBtn.textContent = origText;
+              playWarningBeep();
+              showAlertModal(
+                "🔒 هذا التليفون مسجّل لطالب آخر في نفس الامتحان!",
+                "بصمة هذا الهاتف مسجّلة بالفعل على هذا الاختبار باسم: <strong>" + escapeSafe(dlObj.studentName || dlObj.studentKey) + "</strong>" +
+                (dlObj.studentGroup ? (" (مجموعة: <strong>" + escapeSafe(dlObj.studentGroup) + "</strong>)") : "") + ".<br/><br/>" +
+                "🛡️ <strong>ممنوع الدخول على نفس الامتحان محاولة ثانية باسم أو كود مختلف من نفس التليفون</strong> (حتى من المتصفح الخفي أو متصفح آخر).<br/>" +
+                "👨‍👩‍👧‍👦 إذا كان لك <strong>أخ حقيقي في نفس الصف والمجموعة</strong>، اضغط بالأسفل لإرسال طلب إذن للأستاذ أو اطلب منه <strong>«تنشيط أخ داخل مجموعتك»</strong>.",
+                "👨‍👩‍👧‍👦 طلب إذن دخول أخ من الأستاذ",
+                true,
+                function () {
+                  openSiblingPermissionModal(enteredName, enteredCodeRaw);
+                }
+              );
+            });
+          }
+
+          if (!fpKey) {
+            if (runtimeState.__needsCloudGroupSiblingGrant) {
+              evaluateDeviceLockObj(runtimeState.__needsCloudGroupSiblingGrant);
+            } else {
+              checkNameLockThenProceed();
+            }
+            return;
+          }
+
+          fdb.collection(cols.settings).doc("dlock_" + examId + "__" + fpKey).get().then(function (dDoc) {
+            if (dupCheckSettled) return;
+            if (dDoc.exists) {
+              var dd = dDoc.data() || {};
+              if (dd.unlocked !== true && (dd.studentKey || dd.studentName)) {
+                runtimeState.cloudDeviceLock = dd;
+                evaluateDeviceLockObj(dd);
+                return;
+              }
+            }
+            if (runtimeState.__needsCloudGroupSiblingGrant) {
+              evaluateDeviceLockObj(runtimeState.__needsCloudGroupSiblingGrant);
+            } else {
+              checkNameLockThenProceed();
+            }
+          }).catch(function () {
+            if (runtimeState.__needsCloudGroupSiblingGrant) {
+              evaluateDeviceLockObj(runtimeState.__needsCloudGroupSiblingGrant);
+            } else {
+              checkNameLockThenProceed();
+            }
+          });
+        }
+
         function finishDupProceed() {
           if (dupCheckSettled) return;
-          checkNameLockThenProceed();
+          checkPhoneFingerprintLockThenNameLock();
         }
         function finishDupBlock(targetId) {
           if (dupCheckSettled) return;
@@ -5267,13 +5620,10 @@ window.FAYROZ_EXAM_CONFIG = {
           var qElNow = examScreenEl.querySelector("#questionText, #qText, .question-text, .q-text");
           var curT = qElNow ? String(qElNow.textContent || "").trim().slice(0, 60) : "";
           if (curT && curT !== __lastCenteredQText) {
-            // V42: عند انتقال الشاشة من سؤال لآخر، لا نعتبر السؤال السابق «انتهى وقته بدون اختيار» إلا لو لم يضغط الطالب على أي اختيار فيه إطلاقاً
+            // V46: التنقل العادي بين الأسئلة لا يُعتبر انتهاء وقت أبداً (فقط انتهاء المؤقت الحقيقي هو من يوسم السؤال بانتهاء الوقت)
             var prevViewed = runtimeState.lastViewedQ;
             var curNowObj = getCurrentQuestionObjectAndIdx();
             if (prevViewed && prevViewed.q && (!curNowObj.q || String(curNowObj.q.id) !== String(prevViewed.q.id))) {
-              if (!runtimeState.currentScreenClickedAnyOpt && !hasStudentAnsweredQuestion(prevViewed.q)) {
-                recordSpecificUnansweredTimedOutQ(prevViewed.q, prevViewed.idx);
-              }
               runtimeState.currentScreenClickedAnyOpt = !!(curNowObj && curNowObj.q && hasStudentAnsweredQuestion(curNowObj.q));
             }
             if (curNowObj && curNowObj.q && curNowObj.q.id !== undefined) {
@@ -6891,28 +7241,35 @@ window.FAYROZ_EXAM_CONFIG = {
         clearTimeout(runtimeState.liveAnswersSyncTimer);
         runtimeState.liveAnswersSyncTimer = null;
       }
+      var out = {};
+      Object.keys(rawData).forEach(function (k) { out[k] = rawData[k]; });
+      // V46: مسح liveReviewItems المؤقتة نهائياً عند التسليم حتى لا تتسرب مع merge:true!
+      out.liveReviewItems = [];
+      var reasonStrOut = String(out.reason || "");
+      var isTimeoutReasonOut = /انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(reasonStrOut + " " + String(out.timeSpent || ""));
+      var isNormalCompletionOut = !isTimeoutReasonOut && /إتمام|اكتمال|تسليم\s*يدوي|أنهى/i.test(reasonStrOut);
+
       try {
         flushCurrentDomChoiceBeforeExpiry();
-        var curOnWrite = getCurrentQuestionObjectAndIdx();
-        if (curOnWrite && curOnWrite.q && !runtimeState.currentScreenClickedAnyOpt && !hasStudentAnsweredQuestion(curOnWrite.q)) {
-          var sidW = String(curOnWrite.q.id);
-          runtimeState.timedOutQIds[sidW] = true;
-          if (!runtimeState.timedOutQSnapshots[sidW]) {
-            runtimeState.timedOutQSnapshots[sidW] = {
-              id: curOnWrite.q.id,
-              qNum: (curOnWrite.idx >= 0 ? curOnWrite.idx + 1 : detectCurrentQuestionNum() || 0),
-              type: curOnWrite.q.type || "mcq",
-              lessonName: curOnWrite.q.lessonName || "",
-              text: getQText(curOnWrite.q),
-              correctAnswer: getCorrectAnswerTextFromQ(curOnWrite.q),
-              maxScore: Number(curOnWrite.q.maxScore) || 1
-            };
+        if (isTimeoutReasonOut) {
+          var curOnWrite = getCurrentQuestionObjectAndIdx();
+          if (curOnWrite && curOnWrite.q && !runtimeState.currentScreenClickedAnyOpt && !hasStudentAnsweredQuestion(curOnWrite.q)) {
+            var sidW = String(curOnWrite.q.id);
+            runtimeState.timedOutQIds[sidW] = true;
+            if (!runtimeState.timedOutQSnapshots[sidW]) {
+              runtimeState.timedOutQSnapshots[sidW] = {
+                id: curOnWrite.q.id,
+                qNum: (curOnWrite.idx >= 0 ? curOnWrite.idx + 1 : detectCurrentQuestionNum() || 0),
+                type: curOnWrite.q.type || "mcq",
+                lessonName: curOnWrite.q.lessonName || "",
+                text: getQText(curOnWrite.q),
+                correctAnswer: getCorrectAnswerTextFromQ(curOnWrite.q),
+                maxScore: Number(curOnWrite.q.maxScore) || 1
+              };
+            }
           }
         }
       } catch (ePre) {}
-
-      var out = {};
-      Object.keys(rawData).forEach(function (k) { out[k] = rawData[k]; });
 
       var meta = collectAllQuestionMetaMapCfg();
       var primaryArr = meta.primaryArr;
@@ -6983,56 +7340,73 @@ window.FAYROZ_EXAM_CONFIG = {
         if (autoRev.length > 0) out.reviewItems = autoRev;
       }
 
-      var unans = collectFinalUnansweredTimedOutIds(out.reviewItems);
+      var unans = isNormalCompletionOut ? { ids: [], set: {} } : collectFinalUnansweredTimedOutIds(out.reviewItems);
       var cleanToIds = unans.ids;
       var cleanToSet = unans.set;
 
       if (Array.isArray(out.reviewItems)) {
-        var revCopy = out.reviewItems.map(function (it) {
-          if (!it || typeof it !== "object") return it;
+        var seenRevIds = {};
+        var seenRevTexts = {};
+        var revCopy = [];
+        out.reviewItems.forEach(function (it, idx) {
+          if (!it || typeof it !== "object") return;
           var c = {};
           Object.keys(it).forEach(function (k) { c[k] = it[k]; });
-          return c;
-        });
-        var revById = {};
-        revCopy.forEach(function (it, idx) {
-          if (!it || it.id === undefined) return;
-          var sid = String(it.id);
-          revById[sid] = it;
-          if (!it.qNum) it.qNum = qOrderById[sid] || (idx + 1);
-          if (!it.correctAnswer && qById[sid]) {
+          var sid = (c.id !== undefined && c.id !== null) ? String(c.id) : ("IDX_" + (idx + 1));
+          if (!c.qNum) c.qNum = qOrderById[sid] || (idx + 1);
+          if (!c.correctAnswer && qById[sid]) {
             var filledCorr = getCorrectAnswerTextFromQ(qById[sid]);
-            if (filledCorr) it.correctAnswer = filledCorr;
+            if (filledCorr) c.correctAnswer = filledCorr;
           }
-          var isEmptyAns = isEmptyStudentAnswerCfg(it.userAnswer);
-          // V42 القاعدة الذهبية: إذا اختار الطالب إجابة حقيقية (!isEmptyAns)، يستحيل اعتباره «انتهى الوقت بدون اختيار»!
+          var txtClean = String(c.text || "").trim();
+          var corrClean = String(c.correctAnswer || "").trim();
+          var isEmptyAns = isEmptyStudentAnswerCfg(c.userAnswer);
+          // V46: حذف أي عنصر شبح بلا نص سؤال وبلا إجابة صحيحة
+          if (isEmptyAns && !txtClean && (!corrClean || corrClean === "—")) return;
+          if (isNormalCompletionOut && /انتهى الوقت قبل الوصول للسؤال/.test(String(c.userAnswer || ""))) return;
+          // منع التكرار بالمعرّف أو بنص السؤال
+          if (seenRevIds[sid]) return;
+          var normTxtKey = txtClean ? normAr(stripHtmlAndPunctForMatchCfg(txtClean)) : "";
+          if (normTxtKey && normTxtKey.length >= 10 && seenRevTexts[normTxtKey]) return;
+          seenRevIds[sid] = true;
+          if (normTxtKey && normTxtKey.length >= 10) seenRevTexts[normTxtKey] = true;
+
           if (!isEmptyAns) {
-            it.timedOut = false;
-            it.unanswered = false;
-          } else if (!it.isCorrect) {
-            it.timedOut = true;
-            it.unanswered = true;
-            if (!/^⏱️/.test(String(it.userAnswer || "").trim())) {
-              it.userAnswer = getUnansweredReasonLabelCfg(sid);
+            c.timedOut = false;
+            c.unanswered = false;
+          } else if (!c.isCorrect) {
+            c.timedOut = !isNormalCompletionOut;
+            c.unanswered = true;
+            if (!/^⏱️/.test(String(c.userAnswer || "").trim())) {
+              c.userAnswer = isNormalCompletionOut ? "لم يُجب" : getUnansweredReasonLabelCfg(sid);
             }
           }
+          revCopy.push(c);
         });
-        // نحقن فقط الأسئلة التي لم تُدرج أصلاً في reviewItems ولم يُختر لها أي إجابة
+        var revById = {};
+        revCopy.forEach(function (it) { if (it && it.id !== undefined) revById[String(it.id)] = it; });
+
+        // نحقن الأسئلة المنتهي وقتها فقط عند انتهاء الوقت فعلياً (وليس عند إتمام جميع الأسئلة) وبشرط وجود نص وإجابة صحيحة
         var expectedTotalOut = Number(out.total) || 0;
         var revAlreadyComplete = expectedTotalOut > 0 && revCopy.length >= expectedTotalOut;
-        if (!revAlreadyComplete) {
+        if (!revAlreadyComplete && !isNormalCompletionOut && isTimeoutReasonOut) {
           cleanToIds.forEach(function (sid) {
             if (revById[sid]) return;
             var qm = qById[sid];
             if (!qm) return;
+            var qmTxt = String(getQText(qm) || qm.text || "").trim();
+            var qmCorr = String(getCorrectAnswerTextFromQ(qm) || "").trim();
+            if (!qmTxt || !qmCorr) return;
+            var qmNorm = normAr(stripHtmlAndPunctForMatchCfg(qmTxt));
+            if (qmNorm && qmNorm.length >= 10 && seenRevTexts[qmNorm]) return;
             var newIt = {
               id: qm.id !== undefined ? qm.id : sid,
               qNum: qOrderById[sid] || Number(qm.qNum) || (revCopy.length + 1),
               type: (qm.type === "essay") ? "essay" : "mcq",
               lessonName: qm.lessonName || "",
-              text: getQText(qm) || String(qm.text || ""),
+              text: qmTxt,
               userAnswer: "⏱️ انتهى الوقت بدون اختيار",
-              correctAnswer: getCorrectAnswerTextFromQ(qm),
+              correctAnswer: qmCorr,
               isCorrect: false,
               timedOut: true,
               unanswered: true,
@@ -7040,6 +7414,7 @@ window.FAYROZ_EXAM_CONFIG = {
             };
             revCopy.push(newIt);
             revById[sid] = newIt;
+            if (qmNorm && qmNorm.length >= 10) seenRevTexts[qmNorm] = true;
           });
         }
         if (revCopy.length > 1) {
@@ -7047,9 +7422,8 @@ window.FAYROZ_EXAM_CONFIG = {
         }
         out.reviewItems = revCopy;
 
-        var mergedWrong = Array.isArray(out.wrongQuestionIds) ? out.wrongQuestionIds.slice() : [];
+        var mergedWrong = [];
         var wSeen = {};
-        mergedWrong.forEach(function (x) { wSeen[String(x)] = true; });
         var finalToList = [];
         var toSeen = {};
         revCopy.forEach(function (it) {
@@ -7058,15 +7432,14 @@ window.FAYROZ_EXAM_CONFIG = {
           var mx = Number(it.maxScore) || 1;
           var sc = (it.type === "essay") ? (Number(it.score) || 0) : (it.isCorrect ? mx : 0);
           if (sc < mx && !wSeen[sid]) { mergedWrong.push(it.id); wSeen[sid] = true; }
-          if (!it.isCorrect && isEmptyStudentAnswerCfg(it.userAnswer) && !toSeen[sid]) {
+          if (!isNormalCompletionOut && !it.isCorrect && isEmptyStudentAnswerCfg(it.userAnswer) && !toSeen[sid]) {
             finalToList.push(it.id);
             toSeen[sid] = true;
           }
         });
         out.wrongQuestionIds = mergedWrong;
-        // V42/V45: نكتب timedOutQIds دائماً + نضبط total و percentage على الإجمالي الكامل للامتحان لمنع أي درجة أو نسبة وهمية!
-        out.timedOutQIds = finalToList;
-        out.endedByTimeout = (finalToList.length > 0) || /انته[ىا]\s*الوقت|انتهاء\s*الوقت/i.test(String(out.reason || ""));
+        out.timedOutQIds = isNormalCompletionOut ? [] : finalToList;
+        out.endedByTimeout = isNormalCompletionOut ? false : ((finalToList.length > 0) || isTimeoutReasonOut);
         out.visitedQuestionIds = (runtimeState.viewedQuestionIds || []).slice();
         out.passedNextQuestionIds = Object.keys(runtimeState.passedNextQuestionIds || {}).filter(function (k) { return runtimeState.passedNextQuestionIds[k]; });
         var fullExamTotalMax = primaryArr.reduce(function (sum, q) { return sum + (Number(q && q.maxScore) || 1); }, 0);
@@ -7086,7 +7459,10 @@ window.FAYROZ_EXAM_CONFIG = {
             }
           }
         }
-      } else if (cleanToIds.length > 0) {
+      } else if (isNormalCompletionOut) {
+        out.timedOutQIds = [];
+        out.endedByTimeout = false;
+      } else if (cleanToIds.length > 0 && isTimeoutReasonOut) {
         var curW = Array.isArray(out.wrongQuestionIds) ? out.wrongQuestionIds.slice() : [];
         var wS = {};
         curW.forEach(function (x) { wS[String(x)] = true; });
@@ -7095,13 +7471,14 @@ window.FAYROZ_EXAM_CONFIG = {
         curTO.forEach(function (x) { toS[String(x)] = true; });
         cleanToIds.forEach(function (sid) {
           var qm = qById[sid];
+          if (!qm) return;
           var rid = (qm && qm.id !== undefined) ? qm.id : sid;
           if (!wS[sid]) { curW.push(rid); wS[sid] = true; }
           if (!toS[sid]) { curTO.push(rid); toS[sid] = true; }
         });
         out.wrongQuestionIds = curW;
         out.timedOutQIds = curTO;
-        out.endedByTimeout = true;
+        out.endedByTimeout = curTO.length > 0;
       }
 
       return out;
@@ -7620,7 +7997,38 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function computeDeviceHardwareFingerprint(modelCore) {
-      if (cachedDeviceFp && cachedDetailedModel) return cachedDeviceFp;
+      if (cachedDeviceFp) return cachedDeviceFp;
+      var gpu = "";
+      var gpuVendor = "";
+      try {
+        var cv = document.createElement("canvas");
+        var gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
+        if (gl) {
+          var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          if (dbg) {
+            gpu = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "").trim();
+            gpuVendor = String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || "").trim();
+          }
+        }
+      } catch (e) {}
+      var dpr = Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100;
+      var scr = (window.screen ? (Math.min(screen.width || 0, screen.height || 0) + "x" + Math.max(screen.width || 0, screen.height || 0) + "@" + dpr) : "");
+      var cDepth = (window.screen && screen.colorDepth) ? String(screen.colorDepth) : "";
+      var tz = "";
+      try { tz = (Intl && Intl.DateTimeFormat) ? String(Intl.DateTimeFormat().resolvedOptions().timeZone || "") : ""; } catch (e) {}
+      var ua = String(navigator.userAgent || "");
+      var osFam = /Android/i.test(ua) ? "Android"
+        : (/iPhone|iPad|iPod/i.test(ua) ? "iOS"
+        : (/Windows/i.test(ua) ? "Windows"
+        : (/Mac OS|Macintosh/i.test(ua) ? "Mac"
+        : (/Linux/i.test(ua) ? "Linux" : "Other"))));
+      // بصمة هاردوير موحّدة ثابتة عبر المتصفح الخفي وكل المتصفحات على نفس التليفون
+      var rawStable = [osFam, scr, cDepth, navigator.hardwareConcurrency || 0, navigator.maxTouchPoints || 0, gpuVendor, gpu, tz].join("|");
+      cachedDeviceFp = "FP2_" + fnvHash36(rawStable);
+      return cachedDeviceFp;
+    }
+
+    function computeLegacyDeviceFingerprint(modelCore) {
       var gpu = "";
       try {
         var cv = document.createElement("canvas");
@@ -7632,13 +8040,7 @@ window.FAYROZ_EXAM_CONFIG = {
       } catch (e) {}
       var scr = (window.screen ? (Math.min(screen.width || 0, screen.height || 0) + "x" + Math.max(screen.width || 0, screen.height || 0) + "@" + (window.devicePixelRatio || 1)) : "");
       var raw = [modelCore || "", scr, navigator.hardwareConcurrency || "", navigator.maxTouchPoints || "", gpu].join("|");
-      var h = 2166136261;
-      for (var i = 0; i < raw.length; i++) {
-        h ^= raw.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      cachedDeviceFp = "FP_" + (h >>> 0).toString(36).toUpperCase();
-      return cachedDeviceFp;
+      return "FP_" + fnvHash36(raw);
     }
 
     function getOrCreateDeviceInfo() {
@@ -7665,7 +8067,8 @@ window.FAYROZ_EXAM_CONFIG = {
       var modelCore = cachedDetailedModel || parseModelFromUserAgent();
       var fullLabel = modelCore + " • " + br;
       var fp = computeDeviceHardwareFingerprint(modelCore);
-      return { deviceId: devId, deviceModel: fullLabel, deviceLabel: fullLabel, deviceFingerprint: fp };
+      var legacyFp = computeLegacyDeviceFingerprint(modelCore);
+      return { deviceId: devId, deviceModel: fullLabel, deviceLabel: fullLabel, deviceFingerprint: fp, legacyDeviceFingerprint: legacyFp };
     }
 
     function resolveDetailedDeviceModelAsync(cb) {
@@ -10169,6 +10572,23 @@ window.FAYROZ_EXAM_CONFIG = {
         fdb.collection(cols.settings).doc("blocked_devices_v1").get().then(function (bDoc) {
           if (bDoc.exists) checkBlockedDevicesDoc(bDoc.data() || {});
         }).catch(function () {});
+
+        // 0.1) V46: تحميل قفل بصمة التليفون السحابي لهذا الامتحان (يعمل حتى في المتصفح الخفي أو متصفح ثانٍ على نفس الهاتف!)
+        if (examId && !isTeacherStudentSim && !teacherMaster.active) {
+          try {
+            var bootDevFp = getOrCreateDeviceInfo().deviceFingerprint;
+            if (bootDevFp) {
+              fdb.collection(cols.settings).doc("dlock_" + examId + "__" + bootDevFp).get().then(function (dLockDoc) {
+                if (!dLockDoc.exists) return;
+                var dd = dLockDoc.data() || {};
+                if (dd.unlocked !== true && (dd.studentKey || dd.studentName)) {
+                  runtimeState.cloudDeviceLock = dd;
+                  try { mountRememberStudentAndLockBar(); } catch (eBar) {}
+                }
+              }).catch(function () {});
+            }
+          } catch (eDlBoot) {}
+        }
 
         // 0.5) V41: التحقق المشفّر (SHA-256) من جلسة المعلم أو توكن فك التعلق الموقّت عبر security_v1
         (function verifyCloudTeacherAndResetTokens() {

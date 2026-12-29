@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=45"></script>
-  <script src="fayroz-certs.js?v=45" defer></script>
+  <script src="exam-config.js?v=46"></script>
+  <script src="fayroz-certs.js?v=46" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -287,6 +287,14 @@
       padding: 2px 8px; border-radius: 7px; font-size: 0.71rem; font-weight: 900;
       margin-top: 3px;
     }
+    .sib-attempt-pill {
+      display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      background: #fffbeb; color: #92400e; border: 1.5px solid #f59e0b;
+      padding: 2px 8px; border-radius: 7px; font-size: 0.71rem; font-weight: 900;
+      margin-top: 3px; cursor: pointer;
+    }
+    .sib-attempt-pill.is-blocked { background: #fef2f2; color: #b91c1c; border-color: #f87171; }
+    .sib-attempt-pill.is-ok { background: #f0fdf4; color: #166534; border-color: #86efac; }
 
     .input {
       width: 100%;
@@ -4359,7 +4367,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v45 • محصّن ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v46 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -4658,6 +4666,7 @@
               <option value="fast_suspect">⚡ حل سريع مشبوه فقط</option>
               <option value="shared_device">📱 جهاز مشترك (أكثر من طالب)</option>
               <option value="dup_intruder">🔐 محاولات دخول بكود زميل / تعدد أجهزة</option>
+              <option value="sibling_attempt">👨‍👩‍👧‍👦 محاولات إرسال طلب أخ</option>
               <option value="teacher_test">🧪 تجارب المعلم فقط</option>
               <option value="real_only">🎓 الطلاب الحقيقيون فقط (إخفاء التجارب)</option>
             </select>
@@ -5584,6 +5593,7 @@
       <div id="reactDeviceCtrlWrap" style="margin-top:12px; padding-top:12px; border-top:1.5px dashed #cbd5e1; display:flex; flex-direction:column; gap:7px;">
         <div id="reactDeviceInfoTxt" style="font-size:0.78rem; font-weight:800; color:#334155;">📱 التحكم في جهاز الطالب:</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button id="reactGroupSiblingBtn" type="button" class="btn btn-amber btn-sm" style="width:100%;">👨‍👩‍👧‍👦 تنشيط دخول أخ داخل مجموعته فقط</button>
           <button id="reactBreakDeviceLockBtn" type="button" class="btn btn-outline btn-sm" style="flex:1;">🔓 كسر قفل التليفون الواحد</button>
           <button id="reactToggleBlockDevBtn" type="button" class="btn btn-danger-sm btn-sm hidden" style="flex:1;">🚫 إلغاء / حظر جهازه</button>
         </div>
@@ -7637,6 +7647,74 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 35: IN-GROUP SIBLING ACTIVATION (V46 — STRICT GROUP & EXAM LOCK) -->
+  <!-- ===================================================================== -->
+  <div id="groupSiblingModal" class="modal-backdrop hidden" style="z-index:1790;">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:#0f766e;">👨‍👩‍👧‍👦 تنشيط دخول أخ داخل المجموعة</h3>
+          <div id="gsibSubTitle" style="font-size:0.76rem; color:#64748b; font-weight:800;">يسمح بدخول أخ حقيقي داخل نفس المجموعة والصف فقط (لمرة واحدة) مع بقاء بصمة التليفون محمية ضد أي محاولة ثانية</div>
+        </div>
+        <button id="closeGroupSiblingModalBtn" type="button" class="btn btn-outline btn-sm">✕ إغلاق</button>
+      </div>
+
+      <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:10px;">
+        <div class="cp-two-col">
+          <div>
+            <label for="gsibGradeSel" style="display:block; font-size:0.75rem; font-weight:900; color:#0f766e; margin-bottom:3px;">🎓 الصف الدراسي:</label>
+            <select id="gsibGradeSel" class="nav-select"></select>
+          </div>
+          <div>
+            <label for="gsibGroupSel" style="display:block; font-size:0.75rem; font-weight:900; color:#0f766e; margin-bottom:3px;">👥 المجموعة (مقيّدة):</label>
+            <select id="gsibGroupSel" class="nav-select"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="gsibExamSel" style="display:block; font-size:0.75rem; font-weight:900; color:#0f766e; margin-bottom:3px;">📋 الامتحان المستهدف:</label>
+          <select id="gsibExamSel" class="nav-select"></select>
+        </div>
+
+        <div id="gsibRosterPickWrap" class="hidden">
+          <label for="gsibRosterStudentSel" style="display:block; font-size:0.75rem; font-weight:900; color:#15803d; margin-bottom:3px;">⚡ اختر الأخ مباشرةً من قائمة طلاب المجموعة (أو اكتبه بالأسفل):</label>
+          <select id="gsibRosterStudentSel" class="nav-select"></select>
+        </div>
+
+        <div class="cp-two-col">
+          <div>
+            <label for="gsibNameInput" style="display:block; font-size:0.75rem; font-weight:900; color:#334155; margin-bottom:3px;">👤 اسم الأخ ثلاثياً *:</label>
+            <input type="text" id="gsibNameInput" class="input" style="font-size:0.84rem; padding:7px 10px;" placeholder="اكتب اسم الأخ المسموح له..." />
+          </div>
+          <div>
+            <label for="gsibCodeInput" style="display:block; font-size:0.75rem; font-weight:900; color:#334155; margin-bottom:3px;">🔢 كود / موبايل الأخ (اختياري):</label>
+            <input type="text" id="gsibCodeInput" class="input" dir="ltr" style="font-size:0.84rem; padding:7px 10px; text-align:right;" placeholder="اختياري — لزيادة الأمان" />
+          </div>
+        </div>
+
+        <div class="cp-inline" style="justify-content:space-between;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label for="gsibHoursSel" style="font-size:0.76rem; font-weight:900; color:#334155;">⏳ مدة التنشيط:</label>
+            <select id="gsibHoursSel" class="nav-select" style="width:auto;">
+              <option value="2">2 ساعتان</option>
+              <option value="6" selected>6 ساعات</option>
+              <option value="24">24 ساعة (يوم)</option>
+              <option value="48">48 ساعة</option>
+            </select>
+          </div>
+          <button id="gsibSaveGrantBtn" type="button" class="btn btn-success btn-sm">✅ تفعيل دخول الأخ داخل المجموعة</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+        <strong style="font-size:0.82rem; color:#0f172a;">📋 تنشيطات الإخوة النشطة داخل هذه المجموعة:</strong>
+        <button id="gsibClearUsedBtn" type="button" class="btn btn-soft btn-sm">🧹 مسح المستخدمة/المنتهية</button>
+      </div>
+      <div id="gsibActiveGrantsList" style="display:flex; flex-direction:column; gap:6px; max-height:34vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <script>
     const CFG = window.FAYROZ_EXAM_CONFIG || {};
     const COLS = CFG.collections || {
@@ -7799,6 +7877,7 @@
       pill.className = "badge " + (ok ? "b-done" : "b-soft");
     }
     let siblingRequestsList = [];
+    let groupSiblingGrantsList = [];
     let siblingOtpsList = [];
     let shortLinksByExamId = {};
     let shortLinksByCode = {};
@@ -9115,6 +9194,17 @@
           });
         }
         if (typeof renderSiblingAuthUI === "function") renderSiblingAuthUI();
+        if (typeof renderKPIsAndTable === "function") renderKPIsAndTable();
+      }, () => {});
+
+      // V46: مزامنة تنشيطات الإخوة داخل المجموعات (group_sibling_grant)
+      db.collection(COLS.settings).where("type", "==", "group_sibling_grant").onSnapshot((snap) => {
+        addTodayLocalReads(countBillableSnapshotReads(snap));
+        const gList = [];
+        snap.forEach((d) => gList.push({ id: d.id, ...d.data() }));
+        gList.sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
+        groupSiblingGrantsList = gList;
+        if (typeof renderGroupSiblingGrantsList === "function") renderGroupSiblingGrantsList();
       }, () => {});
 
       // مزامنة أكواد السماح المؤقتة (sibling_otp)
@@ -10768,6 +10858,9 @@
           const hasConc = !!(r.concurrentDeviceAlert && r.concurrentDeviceAlert.deviceModel);
           if (!hasDup && !hasMultiDev && !hasConc) return false;
         }
+        if (status === "sibling_attempt") {
+          if (!getRowSiblingAttempts(r).length) return false;
+        }
         if (status === "teacher_test" && !isTeacherTestRow(r)) return false;
         if (status === "real_only" && isTeacherTestRow(r)) return false;
         if (tier !== "all") {
@@ -10998,10 +11091,25 @@
         const dupIntruderHtml = lastDup
           ? `<div class="dup-intruder-pill">🚨 حاول غيره الدخول بكوده (${dupAttArr.length}×): ${escapeHtml(lastDup.deviceModel || lastDup.deviceLabel || "موبايل آخر")} — باسم «${escapeHtml(lastDup.enteredName || "—")}»</div>`
           : "";
+        const sibAttArr = getRowSiblingAttempts(r);
+        const lastSib = sibAttArr.length ? sibAttArr[sibAttArr.length - 1] : null;
+        const sibStLbl = lastSib
+          ? (lastSib.status === "approved" || lastSib.status === "approved_group" || lastSib.status === "used" ? "✅ تمت الموافقة"
+            : (lastSib.status === "rejected" ? "❌ مرفوض"
+            : (lastSib.status === "blocked_fp" || lastSib.status === "blocked_same_student" ? "🚫 مرفوض تلقائياً ببصمة الهاتف"
+            : "⏳ بانتظار موافقتك")))
+          : "";
+        const sibPillCls = lastSib
+          ? ((lastSib.status === "blocked_fp" || lastSib.status === "blocked_same_student" || lastSib.status === "rejected") ? " is-blocked"
+            : ((lastSib.status === "approved" || lastSib.status === "approved_group" || lastSib.status === "used") ? " is-ok" : ""))
+          : "";
+        const sibAttemptHtml = lastSib
+          ? `<div class="sib-attempt-pill${sibPillCls}" data-open-sib-modal="1" title="اضغط لفتح إدارة طلبات الإخوة أو راجع ورقة الطالب للتفاصيل الكاملة">👨‍👩‍👧‍👦 محاولة طلب دخول أخ (${sibAttArr.length}×): «${escapeHtml(lastSib.siblingName || "—")}»${lastSib.siblingGroup ? ` (${escapeHtml(lastSib.siblingGroup)})` : ""} — ${sibStLbl}</div>`
+          : "";
         const rawTeacherNoteHtml = (r.teacherNote && String(r.teacherNote).trim())
           ? `<div class="teacher-note-pill">📝 ${escapeHtml(r.teacherNote)}</div>`
           : "";
-        const teacherNoteHtml = `${deviceModelHtml}${multiDeviceHtml}${concAlertHtml}${dupIntruderHtml}${rawTeacherNoteHtml}`;
+        const teacherNoteHtml = `${deviceModelHtml}${multiDeviceHtml}${concAlertHtml}${dupIntruderHtml}${sibAttemptHtml}${rawTeacherNoteHtml}`;
 
         let scoreHtmlDesktop = `<span style="color:#94a3b8;">—</span>`;
         let scoreHtmlMobile = `<span style="color:#94a3b8;">—</span>`;
@@ -11099,6 +11207,7 @@
         if (trChk) trChk.addEventListener("change", () => toggleRowSelection(rowKey, trChk.checked));
         const eBtn = tr.querySelector(".essay-btn"); if (eBtn) eBtn.addEventListener("click", () => openEssayReviewModal(r));
         const pBtn = tr.querySelector(".paper-btn"); if (pBtn) pBtn.addEventListener("click", () => openStudentPaperModal(r));
+        const sPillTr = tr.querySelector(".sib-attempt-pill"); if (sPillTr) sPillTr.addEventListener("click", () => openSiblingAuthModal("requests"));
         const pDdBtn = tr.querySelector(".paper-dd-btn"); if (pDdBtn) pDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentPaperModal(r); });
         const ciBtn = tr.querySelector(".card-img-btn"); if (ciBtn) ciBtn.addEventListener("click", () => openStudentCardModal(r));
         const ciDdBtn = tr.querySelector(".card-img-dd-btn"); if (ciDdBtn) ciDdBtn.addEventListener("click", () => { closeAllDropdowns(); openStudentCardModal(r); });
@@ -11157,6 +11266,7 @@
         if (cChk) cChk.addEventListener("change", () => toggleRowSelection(rowKey, cChk.checked));
         const emBtn = card.querySelector(".essay-m-btn"); if (emBtn) emBtn.addEventListener("click", () => openEssayReviewModal(r));
         const pmBtn = card.querySelector(".paper-m-btn"); if (pmBtn) pmBtn.addEventListener("click", () => openStudentPaperModal(r));
+        const sPillCard = card.querySelector(".sib-attempt-pill"); if (sPillCard) sPillCard.addEventListener("click", () => openSiblingAuthModal("requests"));
         const fmBtn = card.querySelector(".fin-m-btn"); if (fmBtn) fmBtn.addEventListener("click", async () => { await finalizeExpiredRow(r); showToast(`✅ تم تثبيت نتيجة «${r.studentName}»`, "success"); });
         card.querySelector(".react-m-btn").addEventListener("click", () => openReactivateModal(r));
         card.querySelector(".edit-stu-m-btn").addEventListener("click", () => openEditStudentModal(r));
@@ -12004,7 +12114,9 @@
         const rArr = (draftRostersByGrade[gid] && draftRostersByGrade[gid][gName]) || [];
         const row = document.createElement("div");
         row.className = "gm-item";
-        row.innerHTML = `<span>${idx + 1}) ${escapeHtml(gName)}</span><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-edit-sm ren-btn" title="تعديل اسم المجموعة">✏️ تعديل</button><button type="button" class="btn btn-sm btn-profile-sm r-btn">📋 الطلاب (${rArr.length})</button><button type="button" class="btn btn-sm btn-danger-sm d-btn">حذف</button></div>`;
+        const grpGrantCnt = groupSiblingGrantsList.filter(g => !g.used && (!g.expiresAtMs || Date.now() < Number(g.expiresAtMs)) && g.gradeId === gid && normalizeArabic(g.groupName || "").replace(/^ال/, "") === normalizeArabic(gName).replace(/^ال/, "")).length;
+        row.innerHTML = `<span>${idx + 1}) ${escapeHtml(gName)}</span><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-amber sib-grp-btn" title="تنشيط دخول أخ حقيقي داخل هذه المجموعة فقط">👨‍👩‍👧‍👦 تنشيط أخ${grpGrantCnt ? ` (${grpGrantCnt})` : ""}</button><button type="button" class="btn btn-sm btn-edit-sm ren-btn" title="تعديل اسم المجموعة">✏️ تعديل</button><button type="button" class="btn btn-sm btn-profile-sm r-btn">📋 الطلاب (${rArr.length})</button><button type="button" class="btn btn-sm btn-danger-sm d-btn">حذف</button></div>`;
+        row.querySelector(".sib-grp-btn").addEventListener("click", () => openGroupSiblingModal({ gradeId: gid, groupName: gName, examId: activeExamId || "" }));
         row.querySelector(".ren-btn").addEventListener("click", async () => {
           const newNameRaw = window.prompt("اكتب الاسم الجديد للمجموعة:", gName);
           if (newNameRaw === null) return;
@@ -12934,13 +13046,41 @@
       return !s || /^(لم يُجب|لم يجب|لم يجاوب|لم يجيب|لم يحل|لم يُحل|لم تتم الإجابة|غير مجاب|بدون إجابة|لا توجد إجابة|تخطي|تجاوز|—|-|null|undefined|⏱️|انتهى)/i.test(s);
     }
 
+    function isRowCompletedAllQuestionsDash(r) {
+      if (!r || r.status !== "completed") return false;
+      const reasonS = String(r.reason || "");
+      const hay = `${reasonS} ${r.timeSpent || ""}`;
+      if (/انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(hay)) return false;
+      return /إتمام|اكتمال|تسليم\s*يدوي|أنهى/i.test(reasonS);
+    }
+
+    function isGhostEmptyTimeoutItemDash(it) {
+      if (!it || typeof it !== "object") return false;
+      const txt = String(it.text || "").trim();
+      const corr = String(it.correctAnswer || "").trim();
+      const uAns = String(it.userAnswer || "").trim();
+      const looksTimeoutOrEmpty = (it.isTimedOut === true || it.timedOut === true || it.status === "timeout" || isUnansweredTextDash(uAns));
+      return looksTimeoutOrEmpty && (!txt || !corr || corr === "—");
+    }
+
     function isRowTimedOutDash(r) {
       if (!r) return false;
       if (isRowExpired(r)) return true;
       const hay = `${r.reason || ""} ${r.timeSpent || ""}`;
       if (/انته[ىا]\s*الوقت|انتهاء\s*الوقت|انتهى\s*وقت/i.test(hay)) return true;
+      // V46: إذا أنهى الطالب الامتحان بسبب «إتمام جميع الأسئلة»، لا يُعتبر منتهي الوقت إلا لو وُجد سؤال حقيقي (بنص وإجابة صحيحة) فارغ فعلاً
+      if (isRowCompletedAllQuestionsDash(r)) {
+        if (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) {
+          const hasRealUnans = r.reviewItems.some(it =>
+            it && !it.isCorrect && !isGhostEmptyTimeoutItemDash(it) &&
+            isUnansweredTextDash(it.userAnswer) && !/انتهى الوقت قبل الوصول للسؤال/.test(String(it.userAnswer || ""))
+          );
+          return hasRealUnans;
+        }
+        return false;
+      }
       if (Array.isArray(r.reviewItems) && r.reviewItems.length > 0) {
-        if (r.reviewItems.some(it => it && !it.isCorrect && isUnansweredTextDash(it.userAnswer))) return true;
+        if (r.reviewItems.some(it => it && !it.isCorrect && !isGhostEmptyTimeoutItemDash(it) && isUnansweredTextDash(it.userAnswer))) return true;
       }
       if (r.endedByTimeout === true) return true;
       if (Array.isArray(r.timedOutQIds) && r.timedOutQIds.length > 0) return true;
@@ -13006,12 +13146,13 @@
         return "⏱️ انتهى الوقت بدون اختيار";
       }
 
+      const rowCompletedAllQ = isRowCompletedAllQuestionsDash(r);
       const sourceReviewArr = (Array.isArray(r.reviewItems) && r.reviewItems.length > 0)
         ? r.reviewItems
-        : ((Array.isArray(r.liveReviewItems) && r.liveReviewItems.length > 0) ? r.liveReviewItems : null);
+        : ((r.status !== "completed" && Array.isArray(r.liveReviewItems) && r.liveReviewItems.length > 0) ? r.liveReviewItems : null);
 
       if (sourceReviewArr && sourceReviewArr.length > 0) {
-        const mapped = sourceReviewArr.map((it, idx) => {
+        const rawMapped = sourceReviewArr.map((it, idx) => {
           const sid = String(it.id);
           const es = essayMap[sid];
           const kq = keyById[sid] || (it.text ? (keyByNormText[cleanAnswerDecorations(it.text)] || null) : null);
@@ -13058,13 +13199,43 @@
           };
         });
 
+        // V46: تصفية العناصر الشبحية (الفارغة بلا نص أو المتسربة من liveReviewItems) ومنع التكرار وضبط السقف الرياضي للدرجة
+        const seenMapIds = new Set();
+        const seenMapTxts = new Set();
+        let mapped = rawMapped.filter((m) => {
+          if (!m) return false;
+          if (isGhostEmptyTimeoutItemDash(m)) return false;
+          if (rowCompletedAllQ && /انتهى الوقت قبل الوصول للسؤال/.test(String(m.userAnswer || ""))) return false;
+          const sidM = String(m.id);
+          if (seenMapIds.has(sidM)) return false;
+          const normT = m.text ? cleanAnswerDecorations(m.text) : "";
+          if (normT && normT.length >= 10 && seenMapTxts.has(normT)) return false;
+          seenMapIds.add(sidM);
+          if (normT && normT.length >= 10) seenMapTxts.add(normT);
+          return true;
+        });
+        if (effRow.hasResult && effRow.total > 0) {
+          const realBadNow = mapped.filter(m => !m.excluded && (m.status === "bad" || m.status === "partial"));
+          const toItemsNow = mapped.filter(m => !m.excluded && m.status === "timeout");
+          if (realBadNow.length + toItemsNow.length > expectedWrongBudgetGlobal) {
+            const allowedToCount = Math.max(0, expectedWrongBudgetGlobal - realBadNow.length);
+            let keptTo = 0;
+            mapped = mapped.filter((m) => {
+              if (m.excluded || m.status !== "timeout") return true;
+              if (rowCompletedAllQ) return false;
+              if (keptTo < allowedToCount) { keptTo++; return true; }
+              return false;
+            });
+          }
+        }
+
         const mappedOkCnt = mapped.filter(m => !m.excluded && m.status === "ok").length;
         const mappedBadAllCnt = mapped.filter(m => !m.excluded && m.status !== "ok").length;
         const revMissingAllMistakes = !!(effRow.hasResult && expectedWrongBudgetGlobal >= 1 && mappedBadAllCnt === 0 && liveMap);
         if (revMissingAllMistakes || (effRow.hasResult && effRow.score > 0 && mappedOkCnt === 0 && mappedBadAllCnt > expectedWrongBudgetGlobal + 1)) {
           // سجل قديم تالف أو ناقص الأخطاء: نسقط لإعادة البناء من liveMap / wrongQuestionIds / key_only
         } else {
-          if (timedOutIdSet.size > 0) {
+          if (timedOutIdSet.size > 0 && !rowCompletedAllQ) {
             const presentIds = new Set(mapped.map(m => String(m.id)));
             let curMistakes = mappedBadAllCnt;
             timedOutIdSet.forEach((sid) => {
@@ -13097,7 +13268,7 @@
           }
 
           const expQs = getStudentExpectedKeyQuestions();
-          if (expQs.length > mapped.length) {
+          if (!rowCompletedAllQ && expQs.length > mapped.length) {
             const presentMap = {};
             mapped.forEach(m => { presentMap[String(m.id)] = m; });
             const matchedInExp = expQs.filter(q => !!presentMap[String(q.id)]).length;
@@ -13647,15 +13818,25 @@
       const pDevModel = String(r.deviceModel || r.deviceLabel || "").trim();
       const pDevHist = Array.isArray(r.deviceHistory) ? r.deviceHistory.filter(Boolean) : [];
       const pDupList = Array.isArray(r.duplicateCodeAttempts) ? r.duplicateCodeAttempts.filter(Boolean) : [];
+      const pSibList = getRowSiblingAttempts(r);
       const pConc = (r.concurrentDeviceAlert && r.concurrentDeviceAlert.deviceModel) ? r.concurrentDeviceAlert : null;
       const pSharedPeers = getSharedDevicePeers(r);
-      if (pDevModel || pDevHist.length || pDupList.length || pConc || pSharedPeers.length) {
-        const hasRisk = pDupList.length > 0 || !!pConc || pDevHist.length > 1 || pSharedPeers.length > 0;
+      if (pDevModel || pDevHist.length || pDupList.length || pSibList.length || pConc || pSharedPeers.length) {
+        const hasRisk = pDupList.length > 0 || pSibList.length > 0 || !!pConc || pDevHist.length > 1 || pSharedPeers.length > 0;
         let secLines = "";
-        if (pDevModel) secLines += `<div style="font-size:0.8rem;font-weight:800;color:#0f172a;margin-bottom:4px;">📱 <strong>موبايل الطالب:</strong> ${escapeHtml(pDevModel)}${r.deviceId ? ` <span style="color:#64748b;" dir="ltr">(${escapeHtml(r.deviceId)})</span>` : ""}</div>`;
+        if (pDevModel) secLines += `<div style="font-size:0.8rem;font-weight:800;color:#0f172a;margin-bottom:4px;">📱 <strong>موبايل الطالب:</strong> ${escapeHtml(pDevModel)}${r.deviceFingerprint ? ` • <span style="color:#0f766e;" dir="ltr">${escapeHtml(r.deviceFingerprint)}</span>` : ""}${r.deviceId ? ` <span style="color:#64748b;" dir="ltr">(${escapeHtml(r.deviceId)})</span>` : ""}</div>`;
         if (pSharedPeers.length) secLines += `<div style="font-size:0.79rem;font-weight:800;color:#9a3412;margin-bottom:4px;">👥 <strong>طلاب آخرون دخلوا من نفس الجهاز في هذا الامتحان:</strong> ${escapeHtml(pSharedPeers.join("، "))}</div>`;
         if (pDevHist.length > 1) secLines += `<div style="font-size:0.79rem;font-weight:800;color:#991b1b;margin-bottom:4px;">🔄 <strong>كل الأجهزة التي فتحت هذا الكود (${pDevHist.length}):</strong> ${escapeHtml(pDevHist.join("  ←  "))}</div>`;
         if (pConc) secLines += `<div style="font-size:0.79rem;font-weight:900;color:#b91c1c;margin-bottom:4px;">⚡ <strong>محاولة فتح متزامن من موبايل ثانٍ أثناء الحل:</strong> ${escapeHtml(pConc.deviceModel)}${pConc.timeStr ? ` (${escapeHtml(pConc.timeStr)})` : ""}</div>`;
+        if (pSibList.length) {
+          secLines += `<div style="font-size:0.79rem;font-weight:900;color:#92400e;margin:5px 0 3px;">👨‍👩‍👧‍👦 سجل محاولات إرسال طلب أخ / فتح الامتحان من نفس التليفون (${pSibList.length}):</div>` +
+            `<div class="cheat-log-list">${pSibList.map((s, k) => {
+              const stL = s.status === "approved" || s.status === "approved_group" || s.status === "used" ? "✅ موافقة"
+                : (s.status === "rejected" ? "❌ مرفوض"
+                : (s.status === "blocked_fp" || s.status === "blocked_same_student" ? "🚫 مرفوض ببصمة الهاتف" : "⏳ طلب معلّق"));
+              return `<div class="cheat-log-entry" style="background:#fffbeb;border-color:#fcd34d;color:#78350f;"><span>${k + 1}) باسم «${escapeHtml(s.siblingName || "—")}»${s.siblingGroup ? ` (${escapeHtml(s.siblingGroup)})` : ""}${s.siblingCode ? ` • كود: ${escapeHtml(s.siblingCode)}` : ""} — <strong>${stL}</strong></span><span style="color:#64748b;" dir="ltr">${escapeHtml(s.timeStr || "")}</span></div>`;
+            }).join("")}</div>`;
+        }
         if (pDupList.length) {
           secLines += `<div style="font-size:0.79rem;font-weight:900;color:#991b1b;margin:4px 0 3px;">🔐 سجل محاولات الدخول بكود هذا الطالب (${pDupList.length}):</div>` +
             `<div class="cheat-log-list">${pDupList.map((d, k) => `<div class="cheat-log-entry"><span>${k + 1}) باسم «${escapeHtml(d.enteredName || "—")}» — 📱 ${escapeHtml(d.deviceModel || d.deviceLabel || "موبايل آخر")}</span><span style="color:#64748b;" dir="ltr">${escapeHtml(d.timeStr || "")}</span></div>`).join("")}</div>`;
@@ -14773,21 +14954,31 @@
       const expectedWrongMax = Math.ceil(Math.max(0, total - score));
       let hasPerQ = (built.mode === "full" || built.mode === "reconstructed");
       let rawOkItems = hasPerQ ? items.filter(it => !it.excluded && it.status === "ok").length : 0;
-      let mistakes = items.filter(it => !it.excluded && !it.hiddenFromCard && (it.status === "bad" || it.status === "partial" || it.status === "timeout" || it.isTimedOut));
+      let mistakes = items.filter(it =>
+        !it.excluded && !it.hiddenFromCard &&
+        !isGhostEmptyTimeoutItemDash(it) &&
+        (it.status === "bad" || it.status === "partial" || it.status === "timeout" || it.isTimedOut)
+      );
 
-      // V43: صمّام أمان ثنائي الاتجاه يمنع عرض أخطاء زائدة أو إجابات صحيحة ملفّقة (مثل 29 صح لطالب جايب 10/30!)
+      // V46: صمّام أمان صارم يمنع عرض أخطاء أكثر من (الإجمالي - الدرجة) أو عناصر شبحية فارغة
       const isPartialCardMistakes = !!(built.partialMistakesOnly || (hasPerQ && effCard.hasResult && rawOkItems > score + 2));
+      if (mistakes.length > expectedWrongMax && effCard.hasResult && total > 0) {
+        const realMist = mistakes.filter(it => it.status !== "timeout" && !it.isTimedOut);
+        const toMist = mistakes.filter(it => it.status === "timeout" || it.isTimedOut);
+        mistakes = realMist.concat(toMist.slice(0, Math.max(0, expectedWrongMax - realMist.length))).slice(0, expectedWrongMax);
+      }
       if (hasPerQ && score > 0 && rawOkItems === 0 && mistakes.length > expectedWrongMax + 1) {
         hasPerQ = false;
         mistakes = [];
       }
-      const okCount = (hasPerQ && !isPartialCardMistakes && rawOkItems > 0) ? rawOkItems : score;
-      const wrongOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "bad" || it.status === "partial")).length : 0;
-      const timedOutOnlyCnt = hasPerQ ? items.filter(it => !it.excluded && (it.status === "timeout" || it.isTimedOut)).length : 0;
-      const realBadAll = (hasPerQ && !isPartialCardMistakes)
+      const okCount = (hasPerQ && !isPartialCardMistakes && rawOkItems > 0 && Math.abs(rawOkItems - score) <= 1) ? rawOkItems : score;
+      const wrongOnlyCnt = mistakes.filter(it => it.status === "bad" || it.status === "partial").length;
+      const timedOutOnlyCnt = mistakes.filter(it => it.status === "timeout" || it.isTimedOut).length;
+      const mathBadAll = Math.max(0, Math.round((total - score) * 10) / 10);
+      const realBadAll = (hasPerQ && !isPartialCardMistakes && (wrongOnlyCnt + timedOutOnlyCnt) <= mathBadAll)
         ? (wrongOnlyCnt + timedOutOnlyCnt)
-        : Math.max(0, Math.round((total - score) * 10) / 10);
-      const badCount = realBadAll;
+        : mathBadAll;
+      const badCount = Math.min(realBadAll, mathBadAll);
       const delta = findStudentProgressDelta(r);
 
       const W = 1080;
@@ -19866,6 +20057,64 @@
     let lastGeneratedOtpMsg = "";
     let lastGeneratedOtpCode = "";
 
+    function getRowSiblingAttempts(r) {
+      if (!r) return [];
+      const out = [];
+      const seenReqIds = new Set();
+      const rawLog = Array.isArray(r.siblingAttemptLog) ? r.siblingAttemptLog : [];
+      rawLog.forEach((ev) => {
+        if (!ev || typeof ev !== "object") return;
+        if (ev.reqId) seenReqIds.add(String(ev.reqId));
+        out.push(ev);
+      });
+      const rKey = String(r.studentKey || r._docId || "").trim().toUpperCase();
+      const rNameNorm = normalizeArabic(r.studentName || "");
+      (siblingRequestsList || []).forEach((req) => {
+        if (!req || req.examId !== r.examId) return;
+        const fKey = String(req.firstStudentKey || "").trim().toUpperCase();
+        const fNameNorm = normalizeArabic(req.firstStudentName || "");
+        const matchKey = !!(rKey && fKey && rKey === fKey);
+        const matchName = !!(rNameNorm && fNameNorm && (rNameNorm === fNameNorm || rNameNorm.includes(fNameNorm) || fNameNorm.includes(rNameNorm)));
+        const matchFp = !!(r.deviceFingerprint && req.deviceFingerprint && r.deviceFingerprint === req.deviceFingerprint);
+        if (!matchKey && !matchName && !matchFp) return;
+        if (req.id && seenReqIds.has(String(req.id))) {
+          const idx = out.findIndex(x => String(x.reqId) === String(req.id));
+          if (idx !== -1) out[idx] = { ...out[idx], status: req.status || out[idx].status };
+          return;
+        }
+        out.push({
+          siblingName: req.siblingName || "",
+          siblingCode: req.siblingCode || "",
+          siblingGroup: req.siblingGroup || "",
+          status: req.status || "pending",
+          kind: "request_sent",
+          deviceModel: req.deviceModel || req.deviceLabel || "",
+          deviceId: req.deviceId || "",
+          deviceFingerprint: req.deviceFingerprint || "",
+          reqId: req.id || "",
+          timeStr: req.createdAtMs ? new Date(req.createdAtMs).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : "",
+          ts: Number(req.createdAtMs) || 0
+        });
+      });
+      out.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+      return out;
+    }
+
+    function isStudentInGroupRosterDash(gid, gName, stuName, stuCode) {
+      const roster = getSavedRosterFor(gid, gName);
+      if (!roster || !roster.length) return { hasRoster: false, found: false };
+      const nTarget = normalizeArabic(stuName || "");
+      const cTarget = String(stuCode || "").replace(/\s+/g, "").toUpperCase();
+      const found = roster.some((line) => {
+        const ln = normalizeArabic(line);
+        const lc = String(line || "").replace(/\s+/g, "").toUpperCase();
+        if (cTarget.length >= 2 && lc.includes(cTarget)) return true;
+        if (nTarget.length >= 4 && ln.includes(nTarget)) return true;
+        return false;
+      });
+      return { hasRoster: true, found };
+    }
+
     async function updateSiblingRequestStatus(reqObj, newStatus) {
       if (!db || !reqObj || !reqObj.id) return;
       try {
@@ -19874,6 +20123,35 @@
           decidedAtMs: Date.now(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
+        if (reqObj.examId && reqObj.firstStudentKey) {
+          const tStr = new Date().toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+          db.collection(COLS.submissions).doc(`${reqObj.examId}__${String(reqObj.firstStudentKey).trim().toUpperCase()}`).set({
+            siblingAttemptLog: firebase.firestore.FieldValue.arrayUnion({
+              siblingName: reqObj.siblingName || "",
+              siblingCode: reqObj.siblingCode || "",
+              siblingGroup: reqObj.siblingGroup || "",
+              status: newStatus,
+              kind: "teacher_decision",
+              reqId: reqObj.id,
+              deviceModel: reqObj.deviceModel || "",
+              deviceFingerprint: reqObj.deviceFingerprint || "",
+              timeStr: tStr,
+              ts: Date.now()
+            }),
+            lastSiblingAttemptStatus: newStatus
+          }, { merge: true }).catch(() => {});
+        }
+        if (newStatus === "approved" && reqObj.examId && reqObj.deviceFingerprint) {
+          db.collection(COLS.settings).doc(`dlock_${reqObj.examId}__${reqObj.deviceFingerprint}`).set({
+            allowedSiblings: firebase.firestore.FieldValue.arrayUnion({
+              studentName: reqObj.siblingName || "",
+              studentKey: String(reqObj.siblingKey || reqObj.siblingCode || "").trim().toUpperCase(),
+              studentGroup: reqObj.siblingGroup || "",
+              ts: Date.now()
+            }),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+        }
         showToast(
           newStatus === "approved"
             ? `✅ تمت الموافقة على دخول «${reqObj.siblingName}» — سيُفتح الامتحان عنده تلقائياً الآن!`
@@ -19900,6 +20178,15 @@
         : (st === "used" ? `<span class="badge b-react">✓ دخل الامتحان</span>`
         : `<span class="badge b-closed">❌ مرفوض</span>`));
       const timeTxt = r.createdAtMs ? new Date(r.createdAtMs).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }) : "";
+      const rosterChk = isStudentInGroupRosterDash(r.gradeId, r.siblingGroup, r.siblingName, r.siblingCode);
+      const rosterPill = rosterChk.hasRoster
+        ? (rosterChk.found
+            ? `<span class="badge b-done">✅ مسجّل في كشف المجموعة</span>`
+            : `<span class="badge b-closed">⚠️ غير مسجّل في كشف «${escapeHtml(r.siblingGroup || "")}»</span>`)
+        : "";
+      const diffGrpNote = (r.firstStudentGroup && r.siblingGroup && normalizeArabic(r.firstStudentGroup) !== normalizeArabic(r.siblingGroup))
+        ? `<span class="badge b-prog">⚠️ مجموعة مختلفة عن أخيه (${escapeHtml(r.firstStudentGroup)})</span>`
+        : "";
       return `
         <div class="sib-req-card ${st}" data-reqid="${escapeHtml(r.id)}">
           <div class="sib-req-top">
@@ -19907,12 +20194,13 @@
               <strong style="font-size:0.88rem; color:#0f172a;">👤 الأخ الطالب: ${escapeHtml(r.siblingName || "—")}</strong>
               <span class="sub-txt" style="display:inline; margin-right:6px;">(${escapeHtml(r.siblingGroup || "")} • <span dir="ltr">${escapeHtml(r.siblingCode || "")}</span>)</span>
             </div>
-            ${stBadge}
+            <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">${rosterPill}${diffGrpNote}${stBadge}</div>
           </div>
           <div class="sub-txt" style="color:#334155;">
             🔒 الطالب السابق على نفس الجهاز: <strong>${escapeHtml(r.firstStudentName || "—")}</strong>
             • 📋 ${escapeHtml(r.examTitle || r.examId || "")}
             ${(r.deviceModel || r.deviceLabel) ? ` • 📱 ${escapeHtml(r.deviceModel || r.deviceLabel)}` : ""}
+            ${r.deviceFingerprint ? ` • 🔑 <span dir="ltr">${escapeHtml(r.deviceFingerprint)}</span>` : ""}
             ${timeTxt ? ` • 🕒 ${escapeHtml(timeTxt)}` : ""}
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
@@ -22933,6 +23221,13 @@
                 unlockedAtMs: nowMs
               }, { merge: true });
             }
+            if (r.examId && r.deviceFingerprint) {
+              const dlId = `dlock_${r.examId}__${String(r.deviceFingerprint).trim()}`;
+              batch.set(db.collection(COLS.settings).doc(dlId), {
+                unlocked: true,
+                unlockedAtMs: nowMs
+              }, { merge: true });
+            }
           });
           await batch.commit();
         }
@@ -22946,6 +23241,187 @@
       if (!reactivateTarget) return;
       const r = reactivateTarget;
       await breakStudentSingleDeviceLock(r.studentName || "", [r.studentKey, r.studentPhone].filter(Boolean), [r], r.examId);
+    });
+
+    // =========================================================================
+    // V46 MODULE: IN-GROUP SIBLING ACTIVATION (تنشيط دخول أخ داخل مجموعته فقط)
+    // =========================================================================
+    const groupSiblingModal = document.getElementById("groupSiblingModal");
+    let gsibContextOriginalRow = null;
+
+    function populateGroupSiblingGradeAndGroup(targetGradeId, targetGroupName, targetExamId) {
+      const gSel = document.getElementById("gsibGradeSel");
+      const grpSel = document.getElementById("gsibGroupSel");
+      const exSel = document.getElementById("gsibExamSel");
+      const rWrap = document.getElementById("gsibRosterPickWrap");
+      const rSel = document.getElementById("gsibRosterStudentSel");
+
+      gSel.innerHTML = ALL_GRADES.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
+      const chosenGid = (targetGradeId && GRADES_MAP[targetGradeId]) ? targetGradeId : (activeGradeId || (ALL_GRADES[0] && ALL_GRADES[0].id) || "prep1");
+      gSel.value = chosenGid;
+
+      function refreshGroupsForGrade(prefGrp) {
+        const gid = gSel.value;
+        const grps = getGroupsForGrade(gid);
+        grpSel.innerHTML = grps.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+        if (prefGrp && grps.includes(prefGrp)) grpSel.value = prefGrp;
+        refreshRosterForSelectedGroup();
+        refreshExamsForSelectedGrade(targetExamId);
+        renderGroupSiblingGrantsList();
+      }
+
+      function refreshExamsForSelectedGrade(prefExam) {
+        const gid = gSel.value;
+        const exList = getExamsForGrade(gid);
+        exSel.innerHTML =
+          exList.map(ex => `<option value="${escapeHtml(ex.examId)}">📋 ${escapeHtml(ex.examTitle || ex.examId)}</option>`).join("") +
+          `<option value="all">🎓 أي امتحان في هذا الصف (مرة واحدة فقط)</option>`;
+        if (prefExam && [...exSel.options].some(o => o.value === prefExam)) exSel.value = prefExam;
+      }
+
+      function refreshRosterForSelectedGroup() {
+        const gid = gSel.value;
+        const gName = grpSel.value;
+        const roster = getSavedRosterFor(gid, gName);
+        if (roster && roster.length) {
+          rWrap.classList.remove("hidden");
+          rSel.innerHTML = `<option value="">— اختر اسماً من كشف «${escapeHtml(gName)}» (${roster.length} طالب) —</option>` +
+            roster.map(line => `<option value="${escapeHtml(line)}">${escapeHtml(line)}</option>`).join("");
+        } else {
+          rWrap.classList.add("hidden");
+          rSel.innerHTML = "";
+        }
+      }
+
+      gSel.onchange = () => refreshGroupsForGrade("");
+      grpSel.onchange = () => { refreshRosterForSelectedGroup(); renderGroupSiblingGrantsList(); };
+      rSel.onchange = () => {
+        const raw = rSel.value || "";
+        if (!raw) return;
+        const parts = raw.split(/\s*[-–—|,]\s*/).map(p => p.trim()).filter(Boolean);
+        let code = "", name = raw;
+        if (parts.length >= 2 && /^[0-9A-Za-z٠-٩]{2,}$/.test(parts[0])) {
+          code = parts[0];
+          name = parts[1];
+        }
+        document.getElementById("gsibNameInput").value = name;
+        if (code) document.getElementById("gsibCodeInput").value = code;
+      };
+
+      refreshGroupsForGrade(targetGroupName || "");
+    }
+
+    function renderGroupSiblingGrantsList() {
+      const box = document.getElementById("gsibActiveGrantsList");
+      if (!box) return;
+      const gid = (document.getElementById("gsibGradeSel") && document.getElementById("gsibGradeSel").value) || "";
+      const gName = (document.getElementById("gsibGroupSel") && document.getElementById("gsibGroupSel").value) || "";
+      const gNorm = normalizeArabic(gName).replace(/^ال/, "");
+      const list = groupSiblingGrantsList.filter(it =>
+        (!gid || it.gradeId === gid) &&
+        (!gNorm || normalizeArabic(it.groupName || "").replace(/^ال/, "") === gNorm)
+      );
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state" style="padding:12px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px;">لا توجد تنشيطات إخوة مسجلة لهذه المجموعة حالياً.</div>`;
+        return;
+      }
+      const now = Date.now();
+      box.innerHTML = list.map((it) => {
+        const isExpired = !!(it.expiresAtMs && now > Number(it.expiresAtMs));
+        const stBadge = it.used === true
+          ? `<span class="badge b-react">✓ استُخدم</span>`
+          : (isExpired ? `<span class="badge b-closed">⏰ منتهي</span>` : `<span class="badge b-done">🟢 نشط (${formatRemainingShort(it.expiresAtMs)})</span>`);
+        const exLbl = it.examId === "all" ? "أي امتحان بالصف (مرة واحدة)" : (it.examTitle || it.examId || "");
+        return `
+          <div class="sib-req-card ${it.used ? "used" : (isExpired ? "rejected" : "approved")}">
+            <div class="sib-req-top">
+              <div><strong>👤 ${escapeHtml(it.siblingName || "—")}</strong>${it.siblingCode ? ` <span class="sub-txt" style="display:inline;" dir="ltr">(${escapeHtml(it.siblingCode)})</span>` : ""}</div>
+              ${stBadge}
+            </div>
+            <div class="sub-txt">👥 ${escapeHtml(it.groupName || "")} • 📋 ${escapeHtml(exLbl)}${it.originalStudentName ? ` • أخو: ${escapeHtml(it.originalStudentName)}` : ""}</div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" class="btn btn-sm btn-danger-sm gsib-del-btn" data-gid="${escapeHtml(it.id)}">🗑️ إلغاء وحذف</button>
+            </div>
+          </div>`;
+      }).join("");
+      box.querySelectorAll(".gsib-del-btn").forEach((b) => {
+        b.addEventListener("click", () => deleteSiblingDoc(b.getAttribute("data-gid")));
+      });
+    }
+
+    function openGroupSiblingModal(opts) {
+      const o = opts || {};
+      gsibContextOriginalRow = o.originalRow || null;
+      document.getElementById("gsibNameInput").value = "";
+      document.getElementById("gsibCodeInput").value = "";
+      const subEl = document.getElementById("gsibSubTitle");
+      if (subEl) {
+        subEl.textContent = gsibContextOriginalRow
+          ? `تنشيط دخول أخ للطالب «${gsibContextOriginalRow.studentName}» داخل مجموعته (${gsibContextOriginalRow.studentGroup || ""}) فقط — لا يعمل لأي صف أو مجموعة أخرى`
+          : "يسمح بدخول أخ حقيقي داخل نفس المجموعة والصف فقط (لمرة واحدة) مع بقاء بصمة التليفون محمية ضد أي محاولة ثانية";
+      }
+      populateGroupSiblingGradeAndGroup(o.gradeId || activeGradeId, o.groupName || "", o.examId || activeExamId || "");
+      groupSiblingModal.classList.remove("hidden");
+    }
+
+    document.getElementById("closeGroupSiblingModalBtn").addEventListener("click", () => groupSiblingModal.classList.add("hidden"));
+    document.getElementById("reactGroupSiblingBtn").addEventListener("click", () => {
+      if (!reactivateTarget) return;
+      const r = reactivateTarget;
+      reactivateModal.classList.add("hidden");
+      openGroupSiblingModal({ gradeId: r.gradeId, groupName: r.studentGroup, examId: r.examId, originalRow: r });
+    });
+
+    document.getElementById("gsibSaveGrantBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const gid = document.getElementById("gsibGradeSel").value;
+      const gName = document.getElementById("gsibGroupSel").value;
+      const exId = document.getElementById("gsibExamSel").value || "all";
+      const sName = (document.getElementById("gsibNameInput").value || "").trim();
+      const sCode = (document.getElementById("gsibCodeInput").value || "").trim();
+      const hrs = Math.max(1, Number(document.getElementById("gsibHoursSel").value) || 6);
+      if (sName.length < 4) { showToast("⚠️ اكتب اسم الأخ ثلاثياً أولاً.", "warn"); return; }
+      if (!gName) { showToast("⚠️ اختر المجموعة أولاً.", "warn"); return; }
+      const exObj = catalogById[exId];
+      const grantId = `gsib_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await db.collection(COLS.settings).doc(grantId).set({
+          type: "group_sibling_grant",
+          id: grantId,
+          gradeId: gid,
+          gradeName: (GRADES_MAP[gid] && GRADES_MAP[gid].name) || gid,
+          groupName: gName,
+          examId: exId,
+          examTitle: exId === "all" ? "أي امتحان بالصف (مرة واحدة)" : ((exObj && exObj.examTitle) || exId),
+          siblingName: sName,
+          siblingCode: sCode,
+          originalStudentName: (gsibContextOriginalRow && gsibContextOriginalRow.studentName) || "",
+          originalStudentKey: (gsibContextOriginalRow && gsibContextOriginalRow.studentKey) || "",
+          used: false,
+          createdAtMs: Date.now(),
+          expiresAtMs: Date.now() + hrs * 3600 * 1000,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById("gsibNameInput").value = "";
+        document.getElementById("gsibCodeInput").value = "";
+        showToast(`✅ تم تنشيط دخول الأخ «${sName}» داخل مجموعة «${gName}» لمدة ${hrs} ساعات (لمرة واحدة)!`, "success", 4500);
+        renderGmList();
+      } catch (err) {
+        showToast("⚠️ تعذر حفظ التنشيط: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("gsibClearUsedBtn").addEventListener("click", async () => {
+      if (!db) return;
+      const now = Date.now();
+      const oldList = groupSiblingGrantsList.filter(it => it.used === true || (it.expiresAtMs && now > Number(it.expiresAtMs)));
+      if (!oldList.length) { showToast("ℹ️ لا توجد تنشيطات منتهية أو مستخدمة.", "info"); return; }
+      try {
+        const batch = db.batch();
+        oldList.slice(0, 400).forEach(it => batch.delete(db.collection(COLS.settings).doc(it.id)));
+        await batch.commit();
+        showToast(`🧹 تم مسح (${oldList.length}) تنشيط قديم بنجاح!`, "success");
+      } catch (err) { showToast("⚠️ تعذر المسح: " + err.message, "error"); }
     });
     document.getElementById("reactToggleBlockDevBtn").addEventListener("click", async () => {
       if (!reactivateTarget) return;

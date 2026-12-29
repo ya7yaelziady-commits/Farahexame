@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=45"></script>
+  <script src="exam-config.js?v=46"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -243,21 +243,40 @@
         } catch (e) { devId = "DEV_TMP_" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
 
         var gpu = "";
+        var gpuVendor = "";
         try {
           var cv = document.createElement("canvas");
           var gl = cv.getContext("webgl") || cv.getContext("experimental-webgl");
           if (gl) {
             var dbg = gl.getExtension("WEBGL_debug_renderer_info");
-            gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : "";
+            if (dbg) {
+              gpu = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "").trim();
+              gpuVendor = String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) || "").trim();
+            }
           }
         } catch (e) {}
-        var scr = (window.screen ? (Math.min(screen.width || 0, screen.height || 0) + "x" + Math.max(screen.width || 0, screen.height || 0) + "@" + (window.devicePixelRatio || 1)) : "");
+        var dpr = Math.round((Number(window.devicePixelRatio) || 1) * 100) / 100;
+        var scr = (window.screen ? (Math.min(screen.width || 0, screen.height || 0) + "x" + Math.max(screen.width || 0, screen.height || 0) + "@" + dpr) : "");
+        var cDepth = (window.screen && screen.colorDepth) ? String(screen.colorDepth) : "";
+        var tz = "";
+        try { tz = (Intl && Intl.DateTimeFormat) ? String(Intl.DateTimeFormat().resolvedOptions().timeZone || "") : ""; } catch (e) {}
+        var ua = String(navigator.userAgent || "");
+        var osFam = /Android/i.test(ua) ? "Android"
+          : (/iPhone|iPad|iPod/i.test(ua) ? "iOS"
+          : (/Windows/i.test(ua) ? "Windows"
+          : (/Mac OS|Macintosh/i.test(ua) ? "Mac"
+          : (/Linux/i.test(ua) ? "Linux" : "Other"))));
+        var rawStable = [osFam, scr, cDepth, navigator.hardwareConcurrency || 0, navigator.maxTouchPoints || 0, gpuVendor, gpu, tz].join("|");
+        var stableFp = "FP2_" + fnvHash36(rawStable);
+
         var modelCore = "";
         try { modelCore = localStorage.getItem("fayroz_device_model_v1") || ""; } catch (e) {}
-        var raw = [modelCore, scr, navigator.hardwareConcurrency || "", navigator.maxTouchPoints || "", gpu].join("|");
+        var rawLegacy = [modelCore, scr, navigator.hardwareConcurrency || "", navigator.maxTouchPoints || "", gpu].join("|");
+        var legacyFp = "FP_" + fnvHash36(rawLegacy);
         return {
           deviceId: devId,
-          deviceFingerprint: "FP_" + fnvHash36(raw)
+          deviceFingerprint: stableFp,
+          legacyFingerprint: legacyFp
         };
       }
 
@@ -563,9 +582,11 @@
 
             if (!isTeacherBypass) {
               var alreadyIn = (usedIds.indexOf(dev.deviceId) !== -1) ||
-                (dev.deviceFingerprint && usedFps.indexOf(dev.deviceFingerprint) !== -1);
+                (dev.deviceFingerprint && usedFps.indexOf(dev.deviceFingerprint) !== -1) ||
+                (dev.legacyFingerprint && usedFps.indexOf(dev.legacyFingerprint) !== -1);
               if (!alreadyIn) {
-                if (maxDev > 0 && usedIds.length >= maxDev) {
+                var effectiveUsed = Math.max(usedIds.length, usedFps.length);
+                if (maxDev > 0 && effectiveUsed >= maxDev) {
                   return { _err: "device_limit", d: d };
                 }
                 usedIds.push(dev.deviceId);
@@ -575,7 +596,7 @@
                 tx.update(sRef, {
                   usedDeviceIds: usedIds,
                   usedFingerprints: usedFps,
-                  usedCount: usedIds.length,
+                  usedCount: Math.max(usedIds.length, usedFps.length),
                   lastUsedAtMs: Date.now()
                 });
               }
