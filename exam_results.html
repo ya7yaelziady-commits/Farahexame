@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=47"></script>
-  <script src="fayroz-certs.js?v=47" defer></script>
+  <script src="exam-config.js?v=48"></script>
+  <script src="fayroz-certs.js?v=48" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4367,7 +4367,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v47 • محصّن ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v48 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -13152,8 +13152,28 @@
     let paperDraftDirty = false;
     let paperDraftBaseline = { score: 0, total: 30, pct: 0 };
 
+    function isCorruptedObjTextDash(txt) {
+      return /^\s*\[object\s+object\]\s*$/i.test(String(txt || "").trim());
+    }
+
+    function safeAnswerTextDash(val) {
+      if (val === null || val === undefined) return "";
+      if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+        const s = String(val).trim();
+        return isCorruptedObjTextDash(s) ? "" : s;
+      }
+      if (typeof val === "object") {
+        const cand = val.userAnswer ?? val.optText ?? val.text ?? val.essayText ?? val.studentAnswer ?? val.answer ?? val.label ?? "";
+        if (cand !== null && cand !== undefined && typeof cand !== "object") {
+          const cs = String(cand).trim();
+          return isCorruptedObjTextDash(cs) ? "" : cs;
+        }
+      }
+      return "";
+    }
+
     function isUnansweredTextDash(txt) {
-      const s = String(txt || "").trim();
+      const s = safeAnswerTextDash(txt);
       return !s || /^(?:—+|-+|–+)$/.test(s) || /^(لم يُجب|لم يجب|لم يجاوب|لم يجيب|لم يحل|لم يُحل|لم تتم الإجابة|غير مجاب|بدون إجابة|لا توجد إجابة|تخطي|تجاوز|null|undefined|⏱️|انتهى)/i.test(s);
     }
 
@@ -13270,8 +13290,18 @@
           const maxS = Number(it.maxScore || (es && es.maxScore) || (kq && kq.maxScore)) || 1;
           const isExcluded = it.excluded === true;
           const isHiddenFromCard = it.hiddenFromCard === true;
-          const rawUserAns = String(it.userAnswer || "").trim();
-          const isTrulyEmptyAns = isUnansweredTextDash(rawUserAns);
+          const isWasCorruptedObj = isCorruptedObjTextDash(it.userAnswer) || (typeof it.userAnswer === "object" && it.userAnswer !== null);
+          let rawUserAns = safeAnswerTextDash(it.userAnswer);
+          if (!rawUserAns && isWasCorruptedObj) {
+            const lpRecFix = liveMap ? liveMap[sid] : null;
+            const recTxtFix = safeAnswerTextDash(lpRecFix);
+            if (recTxtFix) rawUserAns = stripOptionPrefixDash(recTxtFix) || recTxtFix;
+            else if (lpRecFix && typeof lpRecFix === "object" && typeof lpRecFix.optIndex === "number" && kq && Array.isArray(kq.options) && kq.options[lpRecFix.optIndex] !== undefined) {
+              rawUserAns = safeAnswerTextDash(kq.options[lpRecFix.optIndex]);
+            }
+            if (!rawUserAns) rawUserAns = "⚠️ سجل قديم قبل تحديث v48 (لم يُحفظ نص الاختيار)";
+          }
+          const isTrulyEmptyAns = !isWasCorruptedObj && isUnansweredTextDash(rawUserAns);
           // V42 القاعدة الذهبية: لو الطالب فعلاً اختار إجابة (rawUserAns غير فارغ)، يُعرض اختياره الحقيقي ولا يُحسب «انتهى الوقت بدون اختيار» أبداً!
           const isTO = !isExcluded && !it.isCorrect && isTrulyEmptyAns;
           let earnedScore = it.isCorrect ? maxS : 0;
@@ -13336,10 +13366,12 @@
             if (normTW && normTW.length >= 10 && seenMapTxts.has(normTW)) return;
             const rawLpW = liveMap ? liveMap[sidW] : null;
             let uAnsW = "أخطأ الطالب في هذا السؤال";
-            if (rawLpW && typeof rawLpW === "object" && rawLpW.optText) {
-              uAnsW = stripOptionPrefixDash(String(rawLpW.optText)) || String(rawLpW.optText);
+            if (rawLpW && typeof rawLpW === "object" && safeAnswerTextDash(rawLpW.optText)) {
+              const cleanLpTxt = safeAnswerTextDash(rawLpW.optText);
+              uAnsW = stripOptionPrefixDash(cleanLpTxt) || cleanLpTxt;
             } else if (typeof rawLpW === "number" && Array.isArray(kqW.options) && kqW.options[rawLpW] !== undefined) {
-              uAnsW = stripOptionPrefixDash(String(kqW.options[rawLpW])) || String(kqW.options[rawLpW]);
+              const optClean = safeAnswerTextDash(kqW.options[rawLpW]);
+              if (optClean) uAnsW = stripOptionPrefixDash(optClean) || optClean;
             }
             mapped.push({
               id: kqW.id,
@@ -13532,7 +13564,7 @@
           let isCorrect = false;
           const opts = Array.isArray(q.options) ? q.options : [];
           if (typeof rawPicked === "object") {
-            const rawOptTxt = rawPicked.optText || (typeof rawPicked.optIndex === "number" && opts[rawPicked.optIndex] !== undefined ? String(opts[rawPicked.optIndex]) : "");
+            const rawOptTxt = safeAnswerTextDash(rawPicked.optText) || (typeof rawPicked.optIndex === "number" && opts[rawPicked.optIndex] !== undefined ? safeAnswerTextDash(opts[rawPicked.optIndex]) : "");
             pickedText = stripOptionPrefixDash(rawOptTxt) || String(rawOptTxt || "").trim();
             if (pickedText && q.correctAnswer) {
               isCorrect = answersMatchSmart(pickedText, q.correctAnswer, q.isTrueFalse);
@@ -23895,7 +23927,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v45";
+    const DASH_VERSION = "v48";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

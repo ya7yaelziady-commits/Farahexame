@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v47",
+  runtimeVersion: "v48",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -146,7 +146,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v47";
+  var FZ_RUNTIME_VERSION = "v48";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -2217,6 +2217,73 @@ window.FAYROZ_EXAM_CONFIG = {
         .trim();
     }
 
+    // V48: استخراج آمن 100% لنص الاختيار أو الإجابة (يمنع ظهور [object Object] في جميع قوالب الامتحانات)
+    function isCorruptedObjTextCfg(val) {
+      return /^\s*\[object\s+object\]\s*$/i.test(String(val || "").trim());
+    }
+
+    function getOptionTextCfg(opt) {
+      if (opt === null || opt === undefined) return "";
+      if (typeof opt === "string" || typeof opt === "number" || typeof opt === "boolean") {
+        var s = String(opt);
+        return isCorruptedObjTextCfg(s) ? "" : s;
+      }
+      if (typeof opt === "object") {
+        var cand = opt.text !== undefined ? opt.text
+          : (opt.label !== undefined ? opt.label
+          : (opt.value !== undefined ? opt.value
+          : (opt.title !== undefined ? opt.title
+          : (opt.optText !== undefined ? opt.optText
+          : (opt.answer !== undefined ? opt.answer : "")))));
+        if (cand !== null && cand !== undefined && typeof cand !== "object") {
+          var cs = String(cand);
+          return isCorruptedObjTextCfg(cs) ? "" : cs;
+        }
+      }
+      return "";
+    }
+
+    function extractSafeAnswerTextCfg(val) {
+      if (val === null || val === undefined) return "";
+      if (typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+        var s = String(val).trim();
+        return isCorruptedObjTextCfg(s) ? "" : s;
+      }
+      if (typeof val === "object") {
+        var cand = val.userAnswer !== undefined ? val.userAnswer
+          : (val.essayText !== undefined ? val.essayText
+          : (val.studentAnswer !== undefined ? val.studentAnswer
+          : (val.optText !== undefined ? val.optText
+          : (val.text !== undefined ? val.text
+          : (val.answer !== undefined ? val.answer
+          : (val.value !== undefined ? val.value : ""))))));
+        if (cand !== null && cand !== undefined && typeof cand !== "object") {
+          var cs = String(cand).trim();
+          return isCorruptedObjTextCfg(cs) ? "" : cs;
+        }
+      }
+      return "";
+    }
+
+    function findInNativeStateAnswersCfg(qId) {
+      try {
+        if (typeof state === "undefined" || !state || !state.answers || typeof state.answers !== "object") return null;
+        var sid = String(qId);
+        if (Array.isArray(state.answers)) {
+          for (var i = 0; i < state.answers.length; i++) {
+            var el = state.answers[i];
+            if (el && typeof el === "object" && el.id !== undefined && String(el.id) === sid) return el;
+          }
+          return null;
+        }
+        var sv = state.answers[qId];
+        if (sv === undefined) sv = state.answers[sid];
+        return (sv !== undefined && sv !== null && sv !== "") ? sv : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function extractCleanOptionTextFromEl(el) {
       if (!el) return "";
       try {
@@ -2300,8 +2367,9 @@ window.FAYROZ_EXAM_CONFIG = {
       if (!matchedQ) {
         var idx = -1;
         try {
-          if (typeof state !== "undefined" && state && typeof state.currentIdx === "number" && state.currentIdx >= 0 && state.currentIdx < primaryArr.length) {
-            idx = state.currentIdx;
+          if (typeof state !== "undefined" && state) {
+            var stIdx = (typeof state.currentIdx === "number") ? state.currentIdx : ((typeof state.currentIndex === "number") ? state.currentIndex : -1);
+            if (stIdx >= 0 && stIdx < primaryArr.length) idx = stIdx;
           }
         } catch (e) {}
         if (idx === -1) {
@@ -2331,13 +2399,15 @@ window.FAYROZ_EXAM_CONFIG = {
       var domNorm = normAr(cleanDomTxt);
       if (optsArr.length && domNorm) {
         for (var k = 0; k < optsArr.length; k++) {
-          var on = normAr(stripOptionPrefixCfg(optsArr[k]));
+          var rawOptStr = getOptionTextCfg(optsArr[k]);
+          var on = normAr(stripOptionPrefixCfg(rawOptStr));
           if (on && (on === domNorm || (on.length >= 4 && domNorm.indexOf(on) !== -1))) {
-            return { optIndex: k, optText: String(optsArr[k]) };
+            return { optIndex: k, optText: rawOptStr };
           }
         }
       }
-      var finalTxt = cleanDomTxt || ((rawIdx >= 0 && optsArr[rawIdx] !== undefined) ? String(optsArr[rawIdx]) : "");
+      var fallbackOptStr = (rawIdx >= 0 && optsArr[rawIdx] !== undefined) ? getOptionTextCfg(optsArr[rawIdx]) : "";
+      var finalTxt = (!isCorruptedObjTextCfg(cleanDomTxt) && cleanDomTxt) ? cleanDomTxt : fallbackOptStr;
       return { optIndex: rawIdx, optText: finalTxt };
     }
 
@@ -2349,7 +2419,7 @@ window.FAYROZ_EXAM_CONFIG = {
         var tv = String(ta.value || "").trim();
         return tv ? { isEssay: true, essayText: tv } : null;
       }
-      var optEls = es.querySelectorAll(".opt-btn, .option-btn, .option, .opt, .opt-card, label.opt-label, #optionsContainer button, #optionsList button, #optionsContainer > div, #optionsList > div");
+      var optEls = es.querySelectorAll(".option-item, .opt-btn, .option-btn, .option, .opt, .opt-card, label.opt-label, #optionsContainer button, #optionsList button, #optionsContainer > div, #optionsList > div");
       var list = Array.prototype.slice.call(optEls || []).filter(function (el) {
         if (!el || el.offsetParent === null) return false;
         if (el.closest && (el.closest(".nav-bar") || el.closest(".nav-btns") || el.closest(".fz-comfort-bar") || el.closest(".exam-topbar"))) return false;
@@ -2397,22 +2467,25 @@ window.FAYROZ_EXAM_CONFIG = {
       if (runtimeState.timedOutQIds && runtimeState.timedOutQIds[sid]) delete runtimeState.timedOutQIds[sid];
       if (runtimeState.timedOutQSnapshots && runtimeState.timedOutQSnapshots[sid]) delete runtimeState.timedOutQSnapshots[sid];
       if (essayText !== undefined && essayText !== null) {
-        var cleanEss = String(essayText).trim();
+        var cleanEss = extractSafeAnswerTextCfg(essayText);
         if (!cleanEss) return;
         runtimeState.essayResponses[sid] = cleanEss;
         runtimeState.livePickedAnswers[sid] = { isEssay: true, essayText: cleanEss, qId: q.id, qIdx: curIdx, ts: Date.now() };
         try {
-          if (typeof state !== "undefined" && state && typeof state === "object") {
+          if (typeof state !== "undefined" && state && typeof state === "object" && !Array.isArray(state.answers)) {
             if (!state.answers || typeof state.answers !== "object") state.answers = {};
             state.answers[q.id] = cleanEss;
           }
         } catch (e) {}
       } else if (typeof optIndex === "number" && optIndex >= 0) {
         var optsArr = (q && (q.options || q.opts || q.choices)) || [];
-        var finalTxt = (optsArr[optIndex] !== undefined) ? String(optsArr[optIndex]) : String(optText || "");
+        var optFromQ = (optsArr[optIndex] !== undefined) ? getOptionTextCfg(optsArr[optIndex]) : "";
+        var safeOptTxt = extractSafeAnswerTextCfg(optText);
+        var finalTxt = optFromQ || safeOptTxt;
         runtimeState.livePickedAnswers[sid] = { isEssay: false, optIndex: optIndex, optText: finalTxt, qId: q.id, qIdx: curIdx, ts: Date.now() };
         try {
-          if (typeof state !== "undefined" && state && typeof state === "object") {
+          // V48: حظر تام للكتابة بالمفتاح state.answers[q.id] إذا كان state.answers مصفوفة (Array) حتى لا يمسح إجابات الأسئلة الأولى!
+          if (typeof state !== "undefined" && state && typeof state === "object" && !Array.isArray(state.answers)) {
             if (!state.answers || typeof state.answers !== "object") state.answers = {};
             state.answers[q.id] = optIndex;
           }
@@ -2561,15 +2634,19 @@ window.FAYROZ_EXAM_CONFIG = {
     function snapshotLocalExamStateAnswersCfg() {
       try {
         if (!examId) return;
-        var rawLocal = localStorage.getItem("fayroz_exam_state_" + examId);
+        var rawLocal = localStorage.getItem("fayroz_exam_state_" + examId) || localStorage.getItem("fayroz_active_" + examId);
         if (!rawLocal) return;
         var parsedLocal = JSON.parse(rawLocal);
         if (parsedLocal && parsedLocal.answers && typeof parsedLocal.answers === "object") {
-          var keys = Object.keys(parsedLocal.answers);
-          if (keys.length > 0) {
-            var copyAns = {};
-            keys.forEach(function (k) { copyAns[k] = parsedLocal.answers[k]; });
-            runtimeState.lastSavedLocalAnswers = copyAns;
+          if (Array.isArray(parsedLocal.answers)) {
+            if (parsedLocal.answers.length > 0) runtimeState.lastSavedLocalAnswers = parsedLocal.answers.slice();
+          } else {
+            var keys = Object.keys(parsedLocal.answers);
+            if (keys.length > 0) {
+              var copyAns = {};
+              keys.forEach(function (k) { copyAns[k] = parsedLocal.answers[k]; });
+              runtimeState.lastSavedLocalAnswers = copyAns;
+            }
           }
         }
       } catch (eSnap) {}
@@ -2591,6 +2668,32 @@ window.FAYROZ_EXAM_CONFIG = {
           keys.forEach(function (rawK) {
             var v = ansObj[rawK];
             if (v === undefined || v === null || v === "") return;
+            // V48: دعم كامل لمصفوفة كائنات الإجابات (مثل exam10.html حيث كل عنصر هو { id, type, userAnswer, isCorrect, ... })
+            if (typeof v === "object" && v.id !== undefined) {
+              var objSid = String(v.id);
+              var objEntry = qMap[objSid];
+              var objQ = objEntry ? objEntry.q : null;
+              var objQi = objEntry ? objEntry.qi : -1;
+              if (!isAuthoritative && lp[objSid]) return;
+              var safeTxtObj = extractSafeAnswerTextCfg(v);
+              if (v.type === "essay" || (objQ && objQ.type === "essay")) {
+                if (safeTxtObj && !isEmptyStudentAnswerCfg(safeTxtObj)) {
+                  lp[objSid] = { isEssay: true, essayText: safeTxtObj, qId: v.id, qIdx: objQi, ts: Date.now() };
+                }
+              } else if (safeTxtObj && !isEmptyStudentAnswerCfg(safeTxtObj)) {
+                var matchedIdxObj = -1;
+                var objOpts = (objQ && (objQ.options || objQ.opts || objQ.choices)) || [];
+                var safeNormObj = normAr(stripOptionPrefixCfg(safeTxtObj));
+                for (var oi0 = 0; oi0 < objOpts.length; oi0++) {
+                  if (normAr(stripOptionPrefixCfg(getOptionTextCfg(objOpts[oi0]))) === safeNormObj) {
+                    matchedIdxObj = oi0;
+                    break;
+                  }
+                }
+                lp[objSid] = { isEssay: false, optIndex: matchedIdxObj, optText: safeTxtObj, qId: v.id, qIdx: objQi, ts: Date.now() };
+              }
+              return;
+            }
             var sid = String(rawK);
             var entry = qMap[sid];
             // دعم المصفوفات أو المفاتيح الفهرسية (0..N-1) إذا لم يطابق id مباشرةً
@@ -2605,32 +2708,36 @@ window.FAYROZ_EXAM_CONFIG = {
             var q = entry ? entry.q : null;
             var qi = entry ? entry.qi : -1;
             if (q && q.type === "essay") {
-              var esStr = (typeof v === "object" && v.essayText) ? String(v.essayText).trim() : String(v).trim();
+              var esStr = extractSafeAnswerTextCfg(v);
               if (esStr) lp[sid] = { isEssay: true, essayText: esStr, qId: q.id, qIdx: qi, ts: Date.now() };
             } else if (typeof v === "object") {
-              if (v.isEssay && v.essayText) {
-                lp[sid] = { isEssay: true, essayText: String(v.essayText).trim(), qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
+              if (v.isEssay && extractSafeAnswerTextCfg(v.essayText)) {
+                lp[sid] = { isEssay: true, essayText: extractSafeAnswerTextCfg(v.essayText), qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
               } else if (typeof v.optIndex === "number" && v.optIndex >= 0) {
                 var optsO = (q && (q.options || q.opts || q.choices)) || [];
-                lp[sid] = { isEssay: false, optIndex: v.optIndex, optText: String(v.optText || (optsO[v.optIndex] !== undefined ? optsO[v.optIndex] : "")), qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
+                var txtO = extractSafeAnswerTextCfg(v.optText) || (optsO[v.optIndex] !== undefined ? getOptionTextCfg(optsO[v.optIndex]) : "");
+                lp[sid] = { isEssay: false, optIndex: v.optIndex, optText: txtO, qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
+              } else {
+                var anyTxtO = extractSafeAnswerTextCfg(v);
+                if (anyTxtO) lp[sid] = { isEssay: false, optIndex: -1, optText: anyTxtO, qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
               }
             } else if (typeof v === "number" && v >= 0) {
               var opts = (q && (q.options || q.opts || q.choices)) || [];
-              lp[sid] = { isEssay: false, optIndex: v, optText: opts[v] !== undefined ? String(opts[v]) : "", qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
-            } else if (typeof v === "string" && v.trim()) {
-              lp[sid] = { isEssay: false, optIndex: -1, optText: v.trim(), qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
+              lp[sid] = { isEssay: false, optIndex: v, optText: opts[v] !== undefined ? getOptionTextCfg(opts[v]) : "", qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
+            } else if (typeof v === "string" && extractSafeAnswerTextCfg(v)) {
+              lp[sid] = { isEssay: false, optIndex: -1, optText: extractSafeAnswerTextCfg(v), qId: q ? q.id : rawK, qIdx: qi, ts: Date.now() };
             }
           });
         }
 
-        // V47: قراءة إجابات ملف الامتحان الرسمية أولاً كمصدر موثوق (تُصحّح أي سؤال أخطأ التقاطه أثناء النقر السريع!)
-        try { if (runtimeState.lastSavedLocalAnswers && Object.keys(runtimeState.lastSavedLocalAnswers).length) ingestMap(runtimeState.lastSavedLocalAnswers, true); } catch (e0) {}
+        // V48: قراءة إجابات ملف الامتحان الرسمية أولاً كمصدر موثوق (يدعم كل من state.answers ككائن أو كمصفوفة كائنات!)
+        try { if (runtimeState.lastSavedLocalAnswers && (Array.isArray(runtimeState.lastSavedLocalAnswers) ? runtimeState.lastSavedLocalAnswers.length : Object.keys(runtimeState.lastSavedLocalAnswers).length)) ingestMap(runtimeState.lastSavedLocalAnswers, true); } catch (e0) {}
         try { if (typeof state !== "undefined" && state && state.answers) ingestMap(state.answers, true); } catch (e1) {}
         try { if (typeof answers !== "undefined" && answers && typeof answers === "object") ingestMap(answers, true); } catch (e2) {}
         try { if (window.answers && typeof window.answers === "object") ingestMap(window.answers, true); } catch (e3) {}
         try {
           if (examId) {
-            var rawLocal2 = localStorage.getItem("fayroz_exam_state_" + examId);
+            var rawLocal2 = localStorage.getItem("fayroz_exam_state_" + examId) || localStorage.getItem("fayroz_active_" + examId);
             if (rawLocal2) {
               var parsedLocal2 = JSON.parse(rawLocal2);
               if (parsedLocal2 && parsedLocal2.answers) ingestMap(parsedLocal2.answers, true);
@@ -2733,7 +2840,7 @@ window.FAYROZ_EXAM_CONFIG = {
           });
         } else {
           var opts = (q.options || q.opts || q.choices) || [];
-          var chosenTxt = String(rec.optText || "") || ((typeof rec.optIndex === "number" && opts[rec.optIndex] !== undefined) ? String(opts[rec.optIndex]) : "");
+          var chosenTxt = extractSafeAnswerTextCfg(rec.optText) || ((typeof rec.optIndex === "number" && opts[rec.optIndex] !== undefined) ? getOptionTextCfg(opts[rec.optIndex]) : "");
           var cIdx = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
           var isOk = corrTxt
             ? answersMatchChemCfg(chosenTxt, corrTxt)
@@ -2834,13 +2941,7 @@ window.FAYROZ_EXAM_CONFIG = {
       if (!qObj || qObj.id === undefined || qObj.id === null) return false;
       var sid = String(qObj.id);
       if (runtimeState.livePickedAnswers && runtimeState.livePickedAnswers[sid]) return true;
-      try {
-        if (typeof state !== "undefined" && state && state.answers) {
-          var sv = state.answers[qObj.id];
-          if (sv === undefined) sv = state.answers[sid];
-          if (sv !== undefined && sv !== null && sv !== "") return true;
-        }
-      } catch (e) {}
+      if (findInNativeStateAnswersCfg(qObj.id) !== null) return true;
       return false;
     }
 
@@ -2956,14 +3057,7 @@ window.FAYROZ_EXAM_CONFIG = {
         if (!q || q.id === undefined) return;
         var sid = String(q.id);
         var hasAns = !!(runtimeState.livePickedAnswers && runtimeState.livePickedAnswers[sid]);
-        if (!hasAns) {
-          try {
-            if (typeof state !== "undefined" && state && state.answers) {
-              var sv = state.answers[q.id];
-              if (sv !== undefined && sv !== null && sv !== "") hasAns = true;
-            }
-          } catch (e) {}
-        }
+        if (!hasAns && findInNativeStateAnswersCfg(q.id) !== null) hasAns = true;
         if (!hasAns) {
           runtimeState.timedOutQIds[sid] = true;
           anyMarked = true;
@@ -2978,7 +3072,7 @@ window.FAYROZ_EXAM_CONFIG = {
         setTimeout(function () {
           if (runtimeState.examFinishedFlag) return;
           try {
-            restoreDroppedLiveAnswersIntoState();
+            restoreDroppedLiveAnswersIntoState(true);
             if (typeof window.finishExam === "function") {
               window.finishExam("انتهاء الوقت");
             }
@@ -3095,13 +3189,60 @@ window.FAYROZ_EXAM_CONFIG = {
       }
     }
 
-    function restoreDroppedLiveAnswersIntoState() {
+    function restoreDroppedLiveAnswersIntoState(isOnFinish) {
       try {
         if (typeof state === "undefined" || !state || typeof state !== "object") return;
-        if (!state.answers || typeof state.answers !== "object") state.answers = {};
         var lp = runtimeState.livePickedAnswers || {};
         var arrays = getAllQuestionArraysOnPage();
         var primaryArr = arrays.length ? arrays[0].arr : [];
+        var qBySid = {};
+        primaryArr.forEach(function (q) { if (q && q.id !== undefined) qBySid[String(q.id)] = q; });
+
+        // V48: إذا كان state.answers مصفوفة كائنات (مثل exam10.html) لا نكتب فيها أبداً بالمفتاح state.answers[id]!
+        // وعند الإنهاء فقط (finishExam) نُدرج آخر إجابة اختارها الطالب قبل انتهاء الوقت ككائن إجابة سليم 100% لو لم تكن موجودة بالفعل.
+        if (Array.isArray(state.answers)) {
+          if (isOnFinish !== true) return;
+          var presentSet = {};
+          state.answers.forEach(function (el) {
+            if (el && typeof el === "object" && el.id !== undefined) presentSet[String(el.id)] = true;
+          });
+          Object.keys(lp).forEach(function (sid) {
+            if (presentSet[sid]) return;
+            var rec = lp[sid];
+            var q = qBySid[sid];
+            if (!rec || !q) return;
+            var corrT = getCorrectAnswerTextFromQ(q);
+            var maxS = Number(q.maxScore) || 1;
+            if (rec.isEssay && extractSafeAnswerTextCfg(rec.essayText)) {
+              var essTxt = extractSafeAnswerTextCfg(rec.essayText);
+              var grE = gradeFlexibleEssay(essTxt, q);
+              state.answers.push({
+                id: q.id, type: "essay", lesson: q.lesson, text: getQText(q),
+                userAnswer: essTxt, correctAnswer: corrT, maxScore: maxS,
+                earned: grE.score, matchedKeywords: grE.matchedGroups || [],
+                isCorrect: grE.isCorrect, timedOut: false
+              });
+              presentSet[sid] = true;
+            } else if (!rec.isEssay) {
+              var optsQ = (q.options || q.opts || q.choices) || [];
+              var chTxt = extractSafeAnswerTextCfg(rec.optText) || ((typeof rec.optIndex === "number" && optsQ[rec.optIndex] !== undefined) ? getOptionTextCfg(optsQ[rec.optIndex]) : "");
+              if (!chTxt) return;
+              var pickedObj = (typeof rec.optIndex === "number" && optsQ[rec.optIndex] && typeof optsQ[rec.optIndex] === "object") ? optsQ[rec.optIndex] : null;
+              var isOkP = pickedObj && typeof pickedObj.isCorrect === "boolean"
+                ? pickedObj.isCorrect
+                : (corrT ? answersMatchChemCfg(chTxt, corrT) : false);
+              state.answers.push({
+                id: q.id, type: "mcq", lesson: q.lesson, text: getQText(q),
+                userAnswer: chTxt, correctAnswer: corrT, maxScore: maxS,
+                isCorrect: !!isOkP, timedOut: false
+              });
+              presentSet[sid] = true;
+            }
+          });
+          return;
+        }
+
+        if (!state.answers || typeof state.answers !== "object") state.answers = {};
         var idTypeMap = {};
         primaryArr.forEach(function (q) { if (q && q.id !== undefined) idTypeMap[String(q.id)] = q.id; });
         Object.keys(lp).forEach(function (sid) {
@@ -3138,7 +3279,7 @@ window.FAYROZ_EXAM_CONFIG = {
             setTimeout(restoreDroppedLiveAnswersIntoState, 90);
             return;
           }
-          var optSelStr = ".opt-btn, .option-btn, .option, .opt, .opt-card, .choice-btn, .choice, .answer-btn, label.opt-label, #optionsContainer button, #optionsList button, #optionsBox button, .options-grid button, .options button, #optionsContainer > div, #optionsList > div, #optionsBox > div, .options-grid > div";
+          var optSelStr = ".option-item, .opt-btn, .option-btn, .option, .opt, .opt-card, .choice-btn, .choice, .answer-btn, label.opt-label, #optionsContainer button, #optionsList button, #optionsBox button, .options-grid button, .options button, #optionsContainer > div, #optionsList > div, #optionsBox > div, .options-grid > div";
           var optEl = t.closest(optSelStr);
           if (optEl && !(optEl.closest && optEl.closest(".nav-bar, .nav-btns, .exam-nav, .fz-comfort-bar, .exam-topbar, #qMapGrid"))) {
             runtimeState.currentScreenClickedAnyOpt = true;
@@ -3200,7 +3341,7 @@ window.FAYROZ_EXAM_CONFIG = {
                 if (isFinArgTimeout && lastQOnFin && lastQOnFin.q && !runtimeState.currentScreenClickedAnyOpt && !hasStudentAnsweredQuestion(lastQOnFin.q)) {
                   recordSpecificUnansweredTimedOutQ(lastQOnFin.q, lastQOnFin.idx);
                 }
-                restoreDroppedLiveAnswersIntoState();
+                restoreDroppedLiveAnswersIntoState(true);
                 runtimeState.examFinishedFlag = true;
               } catch (eF) {}
               return origFinish.apply(this, arguments);
@@ -3216,17 +3357,28 @@ window.FAYROZ_EXAM_CONFIG = {
     }
 
     function isEmptyStudentAnswerCfg(txt) {
-      var s = String(txt || "").trim();
+      var s = extractSafeAnswerTextCfg(txt);
       return !s || /^(?:—+|-+|–+)$/.test(s) || /^(لم يُجب|لم يجب|لم يجاوب|لم يجيب|لم يحل|لم يُحل|لم تتم الإجابة|غير مجاب|بدون إجابة|لا توجد إجابة|تخطي|تجاوز|null|undefined|⏱️|انتهى)/i.test(s);
     }
 
     function getCorrectAnswerTextFromQ(q) {
       if (!q) return "";
-      if (q.type === "essay") return String(q.modelAnswer || q.correctAnswer || "");
+      if (q.type === "essay") return extractSafeAnswerTextCfg(q.modelAnswer || q.correctAnswer || "");
       var opts = q.options || q.opts || q.choices || [];
+      if (Array.isArray(opts)) {
+        for (var i = 0; i < opts.length; i++) {
+          if (opts[i] && typeof opts[i] === "object" && opts[i].isCorrect === true) {
+            var ot = getOptionTextCfg(opts[i]);
+            if (ot) return ot;
+          }
+        }
+      }
       var cIdx = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
-      if (cIdx >= 0 && opts[cIdx] !== undefined) return String(opts[cIdx]);
-      return String(q.correctAnswer || "");
+      if (cIdx >= 0 && opts[cIdx] !== undefined) {
+        var ct = getOptionTextCfg(opts[cIdx]);
+        if (ct) return ct;
+      }
+      return extractSafeAnswerTextCfg(q.correctAnswer || "");
     }
 
     function reconcileLivePickedAnswersOnResult() {
@@ -3303,7 +3455,7 @@ window.FAYROZ_EXAM_CONFIG = {
                     });
                   } else {
                     var optsR = (q.options || q.opts || q.choices) || [];
-                    var chosenR = String(recR.optText || "") || ((typeof recR.optIndex === "number" && optsR[recR.optIndex] !== undefined) ? String(optsR[recR.optIndex]) : "");
+                    var chosenR = extractSafeAnswerTextCfg(recR.optText) || ((typeof recR.optIndex === "number" && optsR[recR.optIndex] !== undefined) ? getOptionTextCfg(optsR[recR.optIndex]) : "");
                     var cIdxR = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
                     var okR = corrTxtR
                       ? answersMatchChemCfg(chosenR, corrTxtR)
@@ -3483,7 +3635,7 @@ window.FAYROZ_EXAM_CONFIG = {
                     recoveredLiveAnswer = true;
                   } else if (!recM.isEssay && typeof recM.optIndex === "number" && recM.optIndex >= 0) {
                     var optsM = (q.options || q.opts || q.choices) || [];
-                    var chosenM = String(recM.optText || "") || ((optsM[recM.optIndex] !== undefined) ? String(optsM[recM.optIndex]) : "");
+                    var chosenM = extractSafeAnswerTextCfg(recM.optText) || ((optsM[recM.optIndex] !== undefined) ? getOptionTextCfg(optsM[recM.optIndex]) : "");
                     if (chosenM) {
                       var cIdxM = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
                       itemNew.userAnswer = chosenM;
@@ -3557,7 +3709,7 @@ window.FAYROZ_EXAM_CONFIG = {
               recoveredLiveAnswer = true;
             } else if (!rec.isEssay && typeof rec.optIndex === "number" && rec.optIndex >= 0) {
               var opts = (q && (q.options || q.opts || q.choices)) || [];
-              var chosenTxt = String(rec.optText || "") || ((opts[rec.optIndex] !== undefined) ? String(opts[rec.optIndex]) : "");
+              var chosenTxt = extractSafeAnswerTextCfg(rec.optText) || ((opts[rec.optIndex] !== undefined) ? getOptionTextCfg(opts[rec.optIndex]) : "");
               if (!chosenTxt) return;
               it.userAnswer = chosenTxt;
               it.timedOut = false;
@@ -5737,7 +5889,10 @@ window.FAYROZ_EXAM_CONFIG = {
 
     function detectActiveQuestionIndexZeroBased() {
       try {
-        if (typeof state !== "undefined" && state && typeof state.currentIdx === "number") return state.currentIdx;
+        if (typeof state !== "undefined" && state) {
+          if (typeof state.currentIdx === "number") return state.currentIdx;
+          if (typeof state.currentIndex === "number") return state.currentIndex;
+        }
       } catch (e) {}
       try {
         if (typeof currentIdx === "number") return currentIdx;
@@ -6489,9 +6644,17 @@ window.FAYROZ_EXAM_CONFIG = {
       if ("question" in q) q.question = val;
     }
     function setQOptions(q, opts, corr) {
-      if ("options" in q || (!("opts" in q) && !("choices" in q))) q.options = opts.slice();
-      if ("opts" in q) q.opts = opts.slice();
-      if ("choices" in q) q.choices = opts.slice();
+      var curOpts = (q && (q.options || q.opts || q.choices)) || [];
+      var usesObjOpts = Array.isArray(curOpts) && curOpts.length > 0 && typeof curOpts[0] === "object" && curOpts[0] !== null && ("text" in curOpts[0]);
+      var finalOpts = opts.map(function (o, idx) {
+        var oTxt = getOptionTextCfg(o);
+        if (usesObjOpts) return { text: oTxt, isCorrect: idx === corr };
+        return oTxt;
+      });
+      if ("options" in q || (!("opts" in q) && !("choices" in q))) q.options = finalOpts.slice();
+      if ("opts" in q) q.opts = finalOpts.slice();
+      if ("choices" in q) q.choices = finalOpts.slice();
+      if (usesObjOpts && finalOpts[corr]) q.correctAnswer = finalOpts[corr].text;
       if ("correct" in q || (!("ans" in q) && !("answer" in q))) q.correct = corr;
       if ("ans" in q) q.ans = corr;
       if ("answer" in q && typeof q.answer === "number") q.answer = corr;
@@ -6579,8 +6742,8 @@ window.FAYROZ_EXAM_CONFIG = {
             var useOpts = ed.options.slice();
             var origOpts = q.options || q.opts || q.choices || [];
             if (ed.isTrueFalse && Array.isArray(origOpts) && origOpts.length === 2 && isTrueFalseQuestion(q)) {
-              var o0T = /صح|صواب|صحيح|true/.test(normAr(origOpts[0])) && !/خطا|خطأ|غلط|false/.test(normAr(origOpts[0]));
-              var e0T = /صح|صواب|صحيح|true/.test(normAr(useOpts[0])) && !/خطا|خطأ|غلط|false/.test(normAr(useOpts[0]));
+              var o0T = /صح|صواب|صحيح|true/.test(normAr(getOptionTextCfg(origOpts[0]))) && !/خطا|خطأ|غلط|false/.test(normAr(getOptionTextCfg(origOpts[0])));
+              var e0T = /صح|صواب|صحيح|true/.test(normAr(getOptionTextCfg(useOpts[0]))) && !/خطا|خطأ|غلط|false/.test(normAr(getOptionTextCfg(useOpts[0])));
               if (o0T === e0T) useOpts = origOpts.slice();
             }
             setQOptions(q, useOpts, Number(ed.correct) || 0);
@@ -6872,8 +7035,8 @@ window.FAYROZ_EXAM_CONFIG = {
       var opts = (q && (q.options || q.opts || q.choices)) || [];
       if (!q || !Array.isArray(opts) || opts.length !== 2) return false;
       if (q.isTrueFalse === true) return true;
-      var a = normAr(opts[0]);
-      var b = normAr(opts[1]);
+      var a = normAr(getOptionTextCfg(opts[0]));
+      var b = normAr(getOptionTextCfg(opts[1]));
       var hasT = /صح|صواب|صحيح|true/.test(a) || /صح|صواب|صحيح|true/.test(b);
       var hasF = /خطا|خطأ|غلط|false/.test(a) || /خطا|خطأ|غلط|false/.test(b);
       return hasT && hasF;
@@ -6988,8 +7151,12 @@ window.FAYROZ_EXAM_CONFIG = {
           var opts = q && (q.options || q.opts || q.choices);
           if (!q || q.type === "essay" || !Array.isArray(opts) || opts.length < 2) return;
           if (isTrueFalseQuestion(q)) return;
-          var curCorr = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : 0));
-          var pairs = opts.map(function (opt, idx) { return { text: opt, isCorrect: idx === curCorr }; });
+          var hasObjOptsShuf = opts.length > 0 && typeof opts[0] === "object" && opts[0] !== null && ("text" in opts[0]);
+          var curCorr = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
+          var pairs = opts.map(function (opt, idx) {
+            var isOkOpt = hasObjOptsShuf && typeof opt.isCorrect === "boolean" ? opt.isCorrect : (idx === (curCorr >= 0 ? curCorr : 0));
+            return { text: getOptionTextCfg(opt), isCorrect: isOkOpt };
+          });
           pairs = fisherYatesShuffle(pairs);
           var newOpts = pairs.map(function (p) { return p.text; });
           var newIdx = pairs.findIndex(function (p) { return p.isCorrect; });
@@ -7219,13 +7386,7 @@ window.FAYROZ_EXAM_CONFIG = {
       }
       function isAnsweredAnywhere(sid, rawId) {
         if (lp[sid] || answeredInRevSet[sid]) return true;
-        try {
-          if (typeof state !== "undefined" && state && state.answers) {
-            var sv = state.answers[rawId !== undefined ? rawId : sid];
-            if (sv === undefined) sv = state.answers[sid];
-            if (sv !== undefined && sv !== null && sv !== "") return true;
-          }
-        } catch (e) {}
+        if (findInNativeStateAnswersCfg(rawId !== undefined ? rawId : sid) !== null) return true;
         return false;
       }
       var cleanSet = {};
@@ -7392,7 +7553,7 @@ window.FAYROZ_EXAM_CONFIG = {
             });
           } else {
             var optsA = (q.options || q.opts || q.choices) || [];
-            var chosenA = String(recA.optText || "") || ((typeof recA.optIndex === "number" && optsA[recA.optIndex] !== undefined) ? String(optsA[recA.optIndex]) : "");
+            var chosenA = extractSafeAnswerTextCfg(recA.optText) || ((typeof recA.optIndex === "number" && optsA[recA.optIndex] !== undefined) ? getOptionTextCfg(optsA[recA.optIndex]) : "");
             var cIdxA = Number(q.correct !== undefined ? q.correct : (q.ans !== undefined ? q.ans : -1));
             var okA = hasOrigWrongTruth
               ? !origRawWrongSet[sidA]
@@ -7433,6 +7594,13 @@ window.FAYROZ_EXAM_CONFIG = {
           }
           var txtClean = String(c.text || "").trim();
           var corrClean = String(c.correctAnswer || "").trim();
+          if (c.userAnswer !== undefined && (typeof c.userAnswer === "object" || isCorruptedObjTextCfg(c.userAnswer))) {
+            var recoveredUA = extractSafeAnswerTextCfg(c.userAnswer);
+            if (!recoveredUA && lp[sid]) {
+              recoveredUA = lp[sid].isEssay ? extractSafeAnswerTextCfg(lp[sid].essayText) : extractSafeAnswerTextCfg(lp[sid].optText);
+            }
+            c.userAnswer = recoveredUA;
+          }
           var isEmptyAns = isEmptyStudentAnswerCfg(c.userAnswer);
           // V47: حذف فقط العناصر الشبحية الفارغة بلا نص سؤال وبلا إجابة صحيحة
           if (isEmptyAns && !txtClean && (!corrClean || corrClean === "—")) return;
@@ -7483,7 +7651,7 @@ window.FAYROZ_EXAM_CONFIG = {
             var qmWNorm = normAr(stripHtmlAndPunctForMatchCfg(qmWTxt));
             if (qmWNorm && qmWNorm.length >= 10 && seenRevTexts[qmWNorm]) return;
             var recW = lp[sidW];
-            var uAnsW = (recW && !recW.isEssay && recW.optText) ? String(recW.optText) : "أخطأ الطالب في هذا السؤال";
+            var uAnsW = (recW && !recW.isEssay && extractSafeAnswerTextCfg(recW.optText)) ? extractSafeAnswerTextCfg(recW.optText) : "أخطأ الطالب في هذا السؤال";
             var missIt = {
               id: qmW.id !== undefined ? qmW.id : wid,
               qNum: qOrderById[sidW] || Number(qmW.qNum) || (revCopy.length + 1),
