@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v48",
+  runtimeVersion: "v49",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -63,6 +63,7 @@ window.FAYROZ_EXAM_CONFIG = {
     lockOnCopy: true,           // احتساب محاولة النسخ والضغط المطوّل تلقائياً ضمن عدّاد الغش والإغلاق
     preventDuplicateCode: true, // منع دخول طالب بكود مستخدم لزميل آخر
     deviceLockEnabled: true,    // قفل الجهاز على طالب واحد في الامتحان (دخول الأخ بإذن الأستاذ أو كود 4 أرقام)
+    blockIncognito: true,       // منع الدخول من وضع التصفح الخفي (Incognito / Private Mode)
     graceSeconds: 3,            // تايمر مهلة الخروج وسحب الإشعارات بالثواني (0 = فوري)
     blockSplitScreen: true,     // منع تقسيم الشاشة والنافذة العائمة وإخفاء الأسئلة فوراً
     splitRepeatSeconds: 10,      // مدة تكرار المخالفة عند استمرار تقسيم الشاشة بالثواني (0 = قفل فوري بعد المهلة الأولى)
@@ -146,7 +147,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v48";
+  var FZ_RUNTIME_VERSION = "v49";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -580,6 +581,8 @@ window.FAYROZ_EXAM_CONFIG = {
       allowManualGroup: false,
       preventDuplicateCode: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.preventDuplicateCode !== false),
       deviceLockEnabled: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.deviceLockEnabled !== false),
+      blockIncognito: (cfg.antiCheatDefaults && cfg.antiCheatDefaults.blockIncognito !== false),
+      isIncognitoDetected: false,
       requireRegisteredCode: false,
       gradeRosterList: [],
       shortCertTitle: "",
@@ -4077,6 +4080,12 @@ window.FAYROZ_EXAM_CONFIG = {
           showBlockedDeviceOverlay();
           return;
         }
+        if (runtimeState.blockIncognito !== false && runtimeState.isIncognitoDetected) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          showIncognitoBlockOverlay();
+          return;
+        }
         if (runtimeState.smartLinkBlocked) {
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -4357,10 +4366,10 @@ window.FAYROZ_EXAM_CONFIG = {
               }, { merge: true }).catch(function () {});
             } catch (exNl) {}
 
-            // V46: قفل سحابي صارم ببصمة التليفون لنفس الامتحان ونفس الرابط (dlock_)
+            // V49: قفل سحابي بمعرّف الجهاز الفريد (deviceId) لنفس الامتحان — يمنع تكرار الدخول دون تعارض الهواتف المتشابهة في النوع!
             try {
-              if (devSave.deviceFingerprint) {
-                var dlockIdSave = "dlock_" + examId + "__" + devSave.deviceFingerprint;
+              if (devSave.deviceId && !/^DEV_TMP/.test(devSave.deviceId)) {
+                var dlockIdSave = "dlock_" + examId + "__" + devSave.deviceId;
                 if (activeDlockForSiblingUpdate || sibPass) {
                   fdb.collection(cols.settings).doc(dlockIdSave).set({
                     allowedSiblings: firebase.firestore.FieldValue.arrayUnion({
@@ -4522,8 +4531,7 @@ window.FAYROZ_EXAM_CONFIG = {
             if (nDoc.exists) {
               var nd = nDoc.data() || {};
               var curDev = getOrCreateDeviceInfo();
-              var sameDev = (nd.deviceId && nd.deviceId === curDev.deviceId) ||
-                            (nd.deviceFingerprint && curDev.deviceFingerprint && nd.deviceFingerprint === curDev.deviceFingerprint);
+              var sameDev = !!(nd.deviceId && nd.deviceId === curDev.deviceId);
               var isUnlocked = (nd.unlocked === true) ||
                                isStudentUnlockedByTeacher(codeKey, enteredName, nd.createdAtMs) ||
                                (nd.studentKey ? isStudentUnlockedByTeacher(nd.studentKey, enteredName, nd.createdAtMs) : false);
@@ -4645,7 +4653,7 @@ window.FAYROZ_EXAM_CONFIG = {
             return;
           }
           var curDevFp = getOrCreateDeviceInfo();
-          var fpKey = curDevFp.deviceFingerprint || "";
+          var fpKey = (curDevFp.deviceId && !/^DEV_TMP/.test(curDevFp.deviceId)) ? curDevFp.deviceId : "";
           var chosenGrpNow = (gSel && gSel.value) ? String(gSel.value).trim() : "";
 
           function evaluateDeviceLockObj(dlObj) {
@@ -4751,7 +4759,7 @@ window.FAYROZ_EXAM_CONFIG = {
               playWarningBeep();
               showAlertModal(
                 "🔒 هذا التليفون مسجّل لطالب آخر في نفس الامتحان!",
-                "بصمة هذا الهاتف مسجّلة بالفعل على هذا الاختبار باسم: <strong>" + escapeSafe(dlObj.studentName || dlObj.studentKey) + "</strong>" +
+                "هذا التليفون مسجّل بالفعل على هذا الاختبار باسم: <strong>" + escapeSafe(dlObj.studentName || dlObj.studentKey) + "</strong>" +
                 (dlObj.studentGroup ? (" (مجموعة: <strong>" + escapeSafe(dlObj.studentGroup) + "</strong>)") : "") + ".<br/><br/>" +
                 "🛡️ <strong>ممنوع الدخول على نفس الامتحان محاولة ثانية باسم أو كود مختلف من نفس التليفون</strong> (حتى من المتصفح الخفي أو متصفح آخر).<br/>" +
                 "👨‍👩‍👧‍👦 إذا كان لك <strong>أخ حقيقي في نفس الصف والمجموعة</strong>، اضغط بالأسفل لإرسال طلب إذن للأستاذ أو اطلب منه <strong>«تنشيط أخ داخل مجموعتك»</strong>.",
@@ -7992,12 +8000,6 @@ window.FAYROZ_EXAM_CONFIG = {
       try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return false; } catch (e) {}
       var dev = getOrCreateDeviceInfo();
       var hit = bd.devices[dev.deviceId] || null;
-      if (!hit && dev.deviceFingerprint) {
-        Object.keys(bd.devices).forEach(function (k) {
-          var item = bd.devices[k];
-          if (item && item.deviceFingerprint && item.deviceFingerprint === dev.deviceFingerprint) hit = item;
-        });
-      }
       if (hit) {
         runtimeState.deviceIsBlocked = true;
         showBlockedDeviceOverlay(hit.reason || "تم إلغاء وحظر دخول هذا الجهاز من قِبل الأستاذ.");
@@ -8329,18 +8331,123 @@ window.FAYROZ_EXAM_CONFIG = {
       return "FP_" + fnvHash36(raw);
     }
 
+    function readFzDeviceCookie() {
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)fz_dev_id=([^;]+)/);
+        return m ? decodeURIComponent(m[1]) : "";
+      } catch (e) { return ""; }
+    }
+
+    function writeFzDeviceCookie(val) {
+      try {
+        if (!val || /^DEV_TMP/.test(val)) return;
+        var exp = new Date(Date.now() + 730 * 86400000).toUTCString();
+        document.cookie = "fz_dev_id=" + encodeURIComponent(val) + "; expires=" + exp + "; path=/; SameSite=Lax";
+      } catch (e) {}
+    }
+
+    function syncDeviceIdWithIndexedDB(curId) {
+      try {
+        if (!window.indexedDB || !curId || /^DEV_TMP/.test(curId)) return;
+        var req = window.indexedDB.open("fayroz_device_persist_v1", 1);
+        req.onupgradeneeded = function (ev) {
+          var idb = ev.target.result;
+          if (!idb.objectStoreNames.contains("meta")) idb.createObjectStore("meta");
+        };
+        req.onsuccess = function (ev) {
+          try {
+            var idb = ev.target.result;
+            var tx = idb.transaction("meta", "readwrite");
+            var st = tx.objectStore("meta");
+            var g = st.get("deviceId");
+            g.onsuccess = function () {
+              var saved = (g.result && typeof g.result === "string") ? g.result.trim() : "";
+              if (saved && saved !== curId && !/^DEV_TMP/.test(saved)) {
+                try { localStorage.setItem("fayroz_device_id_v1", saved); } catch (e1) {}
+                writeFzDeviceCookie(saved);
+              } else if (!saved) {
+                try { st.put(curId, "deviceId"); } catch (e2) {}
+              }
+            };
+          } catch (eTx) {}
+        };
+      } catch (eIdb) {}
+    }
+
+    function detectIncognitoSafeAsync(cb) {
+      var done = false;
+      function finish(isInc) { if (!done) { done = true; cb(!!isInc); } }
+      setTimeout(function () { finish(false); }, 950);
+      try {
+        var ua = String(navigator.userAgent || "");
+        var isWebView = /;\s*wv\)|FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|Snapchat/i.test(ua);
+        try {
+          localStorage.setItem("__fz_inc_probe", "1");
+          localStorage.removeItem("__fz_inc_probe");
+        } catch (eLs) {
+          finish(true);
+          return;
+        }
+        var isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+        var isFirefox = /firefox|fxios/i.test(ua);
+        if ((isSafari || isFirefox) && navigator.storage && typeof navigator.storage.getDirectory === "function") {
+          navigator.storage.getDirectory().then(function () { finish(false); }).catch(function (err) {
+            var nm = String((err && err.name) || "");
+            finish(nm === "SecurityError" || nm === "InvalidStateError");
+          });
+          return;
+        }
+        var isChromium = !isWebView && !isSafari && !isFirefox && (/Chrome|Chromium|Edg|OPR|SamsungBrowser/i.test(ua) || !!window.chrome);
+        if (isChromium && navigator.storage && typeof navigator.storage.estimate === "function") {
+          navigator.storage.estimate().then(function (est) {
+            var q = Number(est && est.quota) || 0;
+            var heapLim = (window.performance && performance.memory && Number(performance.memory.jsHeapSizeLimit)) || 0;
+            var cap = heapLim > 0 ? Math.min(heapLim, 1073741824) : 900 * 1024 * 1024;
+            finish(q > 0 && q < cap);
+          }).catch(function () { finish(false); });
+          return;
+        }
+        finish(false);
+      } catch (e) { finish(false); }
+    }
+
+    function showIncognitoBlockOverlay() {
+      if (teacherMaster.active || isTeacherStudentSim) return;
+      try { if (typeof isTeacherPreview !== "undefined" && isTeacherPreview) return; } catch (e) {}
+      if (document.getElementById("fzIncognitoBlockOverlay")) return;
+      var wrap = document.createElement("div");
+      wrap.id = "fzIncognitoBlockOverlay";
+      wrap.className = "fz-blocked-dev-overlay";
+      wrap.innerHTML =
+        '<div class="fz-blocked-dev-card" style="border-color:#d97706;">' +
+          '<div style="font-size:2.7rem;margin-bottom:8px;">🕵️</div>' +
+          '<h3 style="color:#b45309;font-size:1.16rem;font-weight:900;margin-bottom:8px;">ممنوع فتح الاختبار من التصفح الخفي!</h3>' +
+          '<p style="color:#334155;font-size:0.9rem;font-weight:700;line-height:1.75;margin-bottom:14px;">' +
+            'تم اكتشاف أنك تستخدم وضع <strong>التصفح الخفي (Incognito / Private Mode)</strong>.<br/><br/>' +
+            '🛡️ <strong>للدخول للاختبار:</strong> أغلِق التبويب الخفي وافتح نفس الرابط في المتصفح العادي (<strong>Chrome</strong> أو <strong>Safari</strong>) حتى يتم حفظ إجاباتك ودرجتك بشكل آمن.' +
+          '</p>' +
+          '<button type="button" onclick="window.location.reload()" style="width:100%;padding:11px 16px;border:none;border-radius:13px;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;font-family:inherit;font-weight:900;font-size:0.9rem;cursor:pointer;">🔄 إعادة الفحص</button>' +
+        '</div>';
+      document.body.appendChild(wrap);
+    }
+
     function getOrCreateDeviceInfo() {
       var devId = "";
       try {
-        devId = localStorage.getItem("fayroz_device_id_v1") || "";
+        devId = localStorage.getItem("fayroz_device_id_v1") || readFzDeviceCookie() || "";
         if (!devId) {
           devId = "DEV_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 7).toUpperCase();
-          localStorage.setItem("fayroz_device_id_v1", devId);
+        }
+        localStorage.setItem("fayroz_device_id_v1", devId);
+        writeFzDeviceCookie(devId);
+        if (!window.__fzIdbDevSynced) {
+          window.__fzIdbDevSynced = true;
+          syncDeviceIdWithIndexedDB(devId);
         }
         if (!cachedDetailedModel) {
           cachedDetailedModel = localStorage.getItem("fayroz_device_model_v1") || "";
         }
-      } catch (e) { devId = "DEV_TMP"; }
+      } catch (e) { devId = readFzDeviceCookie() || "DEV_TMP"; }
 
       var ua = String(navigator.userAgent || "");
       var br = /SamsungBrowser/i.test(ua) ? "Samsung Internet"
@@ -9106,18 +9213,49 @@ window.FAYROZ_EXAM_CONFIG = {
     function applyDefaultCertVisibilityPolicy(resScr) {
       if (!resScr) return;
       var b = runtimeState.brandingDoc || {};
-      var hideDefault = (b.showDefaultCertToStudents === false);
+      var showDefEnabled = (b.showDefaultCertToStudents !== false);
+      var defMinPct = Math.max(0, Math.min(100, Number(b.defaultCertMinPct) || 0));
+      var infoDef = extractStudentResultSummaryFromDom();
+      var curPct = (infoDef && infoDef.pct !== null && !isNaN(infoDef.pct))
+        ? Number(infoDef.pct)
+        : ((runtimeState.savedCloudResultDoc && runtimeState.savedCloudResultDoc.percentage !== undefined && !isNaN(Number(runtimeState.savedCloudResultDoc.percentage)))
+            ? Number(runtimeState.savedCloudResultDoc.percentage)
+            : null);
+      var belowDefMin = (defMinPct > 0 && curPct !== null && curPct < defMinPct);
+      var hideDefault = (!showDefEnabled) || belowDefMin;
+
       var nativeBtn = findNativeCertTriggerBtn(resScr);
       var photoBtn = document.getElementById("fzAddPhotoDefaultCertBtn");
+      var savedBtn = document.getElementById("fzSavedResultCertBtn");
       var certBox = document.getElementById("certBox");
       if (hideDefault) {
         if (nativeBtn) nativeBtn.style.setProperty("display", "none", "important");
         if (photoBtn) photoBtn.style.setProperty("display", "none", "important");
+        if (savedBtn) savedBtn.style.setProperty("display", "none", "important");
         if (certBox) certBox.style.setProperty("display", "none", "important");
       } else {
         if (nativeBtn) nativeBtn.style.removeProperty("display");
         if (photoBtn) photoBtn.style.removeProperty("display");
+        if (savedBtn) savedBtn.style.removeProperty("display");
         if (certBox) certBox.style.removeProperty("display");
+      }
+
+      var oldNote = document.getElementById("fzDefaultCertMinPctNote");
+      if (showDefEnabled && belowDefMin) {
+        if (!oldNote) {
+          oldNote = document.createElement("div");
+          oldNote.id = "fzDefaultCertMinPctNote";
+          oldNote.className = "fz-custom-cert-card";
+          oldNote.style.cssText = "border-color:#f59e0b;background:linear-gradient(135deg,#fffbeb,#fefce8);padding:11px 14px;";
+          var anchorEl = document.getElementById("fzCustomCertBox") || document.getElementById("fzSafeExitBar");
+          if (anchorEl && anchorEl.parentNode === resScr) resScr.insertBefore(oldNote, anchorEl);
+          else resScr.appendChild(oldNote);
+        }
+        oldNote.innerHTML =
+          '<div style="font-weight:900; color:#92400e; font-size:0.93rem;">🏅 شهادة التقدير متاحة للحاصلين على ' + defMinPct + '% فأكثر</div>' +
+          '<div style="font-size:0.81rem; color:#475569; font-weight:700; margin-top:4px;">نسبتك الحالية (' + Math.round(curPct) + '%) — استمر في المراجعة وستحصل عليها في الاختبار القادم بإذن الله 💪</div>';
+      } else if (oldNote && oldNote.parentNode) {
+        oldNote.parentNode.removeChild(oldNote);
       }
     }
 
@@ -10655,6 +10793,15 @@ window.FAYROZ_EXAM_CONFIG = {
           if (typeof d.antiCheatWarningMsg === "string") antiCheat.warningMsg = d.antiCheatWarningMsg;
           if (typeof d.antiCheatLockMsg === "string") antiCheat.lockMsg = d.antiCheatLockMsg;
           if (typeof d.preventDuplicateCode === "boolean") runtimeState.preventDuplicateCode = d.preventDuplicateCode;
+          if (typeof d.blockIncognito === "boolean") {
+            runtimeState.blockIncognito = d.blockIncognito;
+            if (d.blockIncognito === false) {
+              var oldIncOv = document.getElementById("fzIncognitoBlockOverlay");
+              if (oldIncOv && oldIncOv.parentNode) oldIncOv.parentNode.removeChild(oldIncOv);
+            } else if (runtimeState.isIncognitoDetected) {
+              showIncognitoBlockOverlay();
+            }
+          }
           if (typeof d.deviceLockEnabled === "boolean") {
             runtimeState.deviceLockEnabled = d.deviceLockEnabled;
             if (d.deviceLockEnabled === false) {
@@ -10741,9 +10888,7 @@ window.FAYROZ_EXAM_CONFIG = {
                     if (maxDevSl > 0) {
                       var devSl = getOrCreateDeviceInfo();
                       var uIdsSl = Array.isArray(sd.usedDeviceIds) ? sd.usedDeviceIds : [];
-                      var uFpsSl = Array.isArray(sd.usedFingerprints) ? sd.usedFingerprints : [];
-                      var devAuthorized = (uIdsSl.indexOf(devSl.deviceId) !== -1) ||
-                        (devSl.deviceFingerprint && uFpsSl.indexOf(devSl.deviceFingerprint) !== -1);
+                      var devAuthorized = (uIdsSl.indexOf(devSl.deviceId) !== -1);
                       if (!devAuthorized) {
                         showSmartLinkBlockOverlay({ kind: "direct", title: "افتح الاختبار عبر الرابط الذكي الرسمي", msg: sd.customMsg || "" });
                         return;
@@ -10866,12 +11011,22 @@ window.FAYROZ_EXAM_CONFIG = {
           if (bDoc.exists) checkBlockedDevicesDoc(bDoc.data() || {});
         }).catch(function () {});
 
-        // 0.1) V46: تحميل قفل بصمة التليفون السحابي لهذا الامتحان (يعمل حتى في المتصفح الخفي أو متصفح ثانٍ على نفس الهاتف!)
+        // 0.1) V49: فحص التصفح الخفي (Incognito) + تحميل قفل الجهاز السحابي بمعرّف الجهاز الفريد (deviceId) بدون تعارض الموبايلات المتشابهة
+        if (!isTeacherStudentSim && !teacherMaster.active) {
+          try {
+            detectIncognitoSafeAsync(function (isInc) {
+              runtimeState.isIncognitoDetected = !!isInc;
+              if (isInc && runtimeState.blockIncognito !== false) {
+                showIncognitoBlockOverlay();
+              }
+            });
+          } catch (eIncBoot) {}
+        }
         if (examId && !isTeacherStudentSim && !teacherMaster.active) {
           try {
-            var bootDevFp = getOrCreateDeviceInfo().deviceFingerprint;
-            if (bootDevFp) {
-              fdb.collection(cols.settings).doc("dlock_" + examId + "__" + bootDevFp).get().then(function (dLockDoc) {
+            var bootDevId = getOrCreateDeviceInfo().deviceId;
+            if (bootDevId && !/^DEV_TMP/.test(bootDevId)) {
+              fdb.collection(cols.settings).doc("dlock_" + examId + "__" + bootDevId).get().then(function (dLockDoc) {
                 if (!dLockDoc.exists) return;
                 var dd = dLockDoc.data() || {};
                 if (dd.unlocked !== true && (dd.studentKey || dd.studentName)) {

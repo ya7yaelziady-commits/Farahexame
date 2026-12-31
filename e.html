@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=48"></script>
+  <script src="exam-config.js?v=49"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -232,15 +232,67 @@
         try { localStorage.setItem("fz_sl_defaults_cache_v1", JSON.stringify(defObj)); } catch (e) {}
       }
 
+      function readDevCookie() {
+        try {
+          var m = document.cookie.match(/(?:^|;\s*)fz_dev_id=([^;]+)/);
+          return m ? decodeURIComponent(m[1]) : "";
+        } catch (e) { return ""; }
+      }
+      function writeDevCookie(val) {
+        try {
+          if (!val) return;
+          var exp = new Date(Date.now() + 730 * 86400000).toUTCString();
+          document.cookie = "fz_dev_id=" + encodeURIComponent(val) + "; expires=" + exp + "; path=/; SameSite=Lax";
+        } catch (e) {}
+      }
+      function detectIncognitoFastAsync(cb) {
+        var done = false;
+        function finish(isInc) { if (!done) { done = true; cb(!!isInc); } }
+        setTimeout(function () { finish(false); }, 900);
+        try {
+          var ua = String(navigator.userAgent || "");
+          var isWebView = /;\s*wv\)|FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|Snapchat/i.test(ua);
+          try {
+            localStorage.setItem("__fz_inc_t", "1");
+            localStorage.removeItem("__fz_inc_t");
+          } catch (eLs) {
+            finish(true);
+            return;
+          }
+          var isSafari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+          var isFirefox = /firefox|fxios/i.test(ua);
+          if ((isSafari || isFirefox) && navigator.storage && typeof navigator.storage.getDirectory === "function") {
+            navigator.storage.getDirectory().then(function () { finish(false); }).catch(function (err) {
+              var nm = String((err && err.name) || "");
+              finish(nm === "SecurityError" || nm === "InvalidStateError");
+            });
+            return;
+          }
+          var isChromium = !isWebView && !isSafari && !isFirefox && (/Chrome|Chromium|Edg|OPR|SamsungBrowser/i.test(ua) || !!window.chrome);
+          if (isChromium && navigator.storage && typeof navigator.storage.estimate === "function") {
+            navigator.storage.estimate().then(function (est) {
+              var q = Number(est && est.quota) || 0;
+              var heapLim = (window.performance && performance.memory && Number(performance.memory.jsHeapSizeLimit)) || 0;
+              var cap = heapLim > 0 ? Math.min(heapLim, 1073741824) : 900 * 1024 * 1024;
+              finish(q > 0 && q < cap);
+            }).catch(function () { finish(false); });
+            return;
+          }
+          finish(false);
+        } catch (e) { finish(false); }
+      }
       function getOrCreateDeviceInfo() {
         var devId = "";
         try {
-          devId = localStorage.getItem("fayroz_device_id_v1") || "";
+          devId = localStorage.getItem("fayroz_device_id_v1") || readDevCookie() || "";
           if (!devId) {
             devId = "DEV_" + Date.now().toString(36).toUpperCase() + "_" + Math.random().toString(36).slice(2, 7).toUpperCase();
-            localStorage.setItem("fayroz_device_id_v1", devId);
           }
-        } catch (e) { devId = "DEV_TMP_" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
+          localStorage.setItem("fayroz_device_id_v1", devId);
+          writeDevCookie(devId);
+        } catch (e) {
+          devId = readDevCookie() || ("DEV_TMP_" + Math.random().toString(36).slice(2, 6).toUpperCase());
+        }
 
         var gpu = "";
         var gpuVendor = "";
@@ -393,7 +445,7 @@
 
         var gradeFolders = {
           sec2:  ["Sce2/Sh1/", "Sce2/She/", "Sce2/", "Sce2/U1/", "Sce2/U2/", "Sce2/U3/", "Sce2/U4/", "Sec2/Sh1/", "Sec2/She/", "Sec2/"],
-          sec3:  ["Sce3/", "Sce3/Sh1/", "Sce3/She/", "Sce3/U1/", "Sce3/U2/", "Sce3/U3/", "Sce3/U4/", "Sec3/", "Sec3/Sh1/"],
+          sec3:  ["Sce3/", "Sce3/Sh1/", "Sce3/She/", "Sce3/U1/", "Sce3/U2/", "Sce3/U3/", "Sce3/U4/", "Sce3/U5/", "Sec3/", "Sec3/Sh1/", "Sec3/U5/"],
           sec1:  ["Sec1/Sh1/", "Sec1/She/", "Sec1/", "Sec1/U1/", "Sec1/U2/", "Sec1/U3/", "Sec1/U4/"],
           prim5: ["Prim5/She/", "Prim5/Sh1/", "Prim5/", "Prim5/U1/", "Prim5/U2/", "Prim5/U3/", "Prim5/U4/"],
           prim6: ["Prim6/Sh1/", "Prim6/She/", "Prim6/", "Prim6/U1/", "Prim6/U2/", "Prim6/U3/", "Prim6/U4/"],
@@ -566,6 +618,7 @@
           if (subElT) subElT.textContent = "👑 وضع تجربة المعلم المعتمد — لن يُخصم جهاز من حد الرابط المسموح...";
         }
 
+        function runSmartLinkTransaction() {
         db.runTransaction(function (tx) {
           return tx.get(sRef).then(function (doc) {
             if (!doc.exists) return { _err: "not_found", d: null };
@@ -577,26 +630,19 @@
             if (!isTeacherBypass && expAt > 0 && Date.now() > expAt) return { _err: "expired", d: d };
 
             var usedIds = Array.isArray(d.usedDeviceIds) ? d.usedDeviceIds.slice() : [];
-            var usedFps = Array.isArray(d.usedFingerprints) ? d.usedFingerprints.slice() : [];
             var maxDev = Math.max(0, Number(d.maxDevices) || 0);
 
             if (!isTeacherBypass) {
-              var alreadyIn = (usedIds.indexOf(dev.deviceId) !== -1) ||
-                (dev.deviceFingerprint && usedFps.indexOf(dev.deviceFingerprint) !== -1) ||
-                (dev.legacyFingerprint && usedFps.indexOf(dev.legacyFingerprint) !== -1);
+              // V49: الاعتماد على معرّف الجهاز الفريد (deviceId) فقط لمنع تعارض الهواتف المتشابهة في النوع
+              var alreadyIn = (usedIds.indexOf(dev.deviceId) !== -1);
               if (!alreadyIn) {
-                var effectiveUsed = Math.max(usedIds.length, usedFps.length);
-                if (maxDev > 0 && effectiveUsed >= maxDev) {
+                if (maxDev > 0 && usedIds.length >= maxDev) {
                   return { _err: "device_limit", d: d };
                 }
                 usedIds.push(dev.deviceId);
-                if (dev.deviceFingerprint && usedFps.indexOf(dev.deviceFingerprint) === -1) {
-                  usedFps.push(dev.deviceFingerprint);
-                }
                 tx.update(sRef, {
                   usedDeviceIds: usedIds,
-                  usedFingerprints: usedFps,
-                  usedCount: Math.max(usedIds.length, usedFps.length),
+                  usedCount: usedIds.length,
                   lastUsedAtMs: Date.now()
                 });
               }
@@ -660,6 +706,25 @@
         }).catch(function () {
           showErr({ icon: "⚠️", title: "تعذر الاتصال بقاعدة البيانات", msg: "تأكد من اتصالك بالإنترنت وحاول فتح الرابط مجدداً." });
         });
+        } // end runSmartLinkTransaction
+
+        if (isTeacherBypass) {
+          runSmartLinkTransaction();
+        } else {
+          detectIncognitoFastAsync(function (isIncognito) {
+            if (isIncognito) {
+              showErr({
+                icon: "🕵️",
+                title: "ممنوع فتح الاختبار من التصفح الخفي!",
+                codeLabel: "كود الرابط: " + sCode,
+                msg: "تم اكتشاف أنك فتحت الرابط داخل وضع التصفح الخفي (Incognito / Private Mode).\n\nللحفاظ على درجتك وتطبيق نظام الحماية، يرجى إغلاق التصفح الخفي وفتح الرابط من المتصفح العادي (Chrome أو Safari).",
+                btnVisible: false
+              });
+              return;
+            }
+            runSmartLinkTransaction();
+          });
+        }
         });
         return;
       }

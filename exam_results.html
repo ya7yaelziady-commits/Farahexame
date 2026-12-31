@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=48"></script>
-  <script src="fayroz-certs.js?v=48" defer></script>
+  <script src="exam-config.js?v=49"></script>
+  <script src="fayroz-certs.js?v=49" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4119,6 +4119,38 @@
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(124, 58, 237, 0.14);
     }
+    .exam-date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+      line-height: 1.45;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .exam-date-pill.is-open {
+      background: linear-gradient(135deg, #e0f2fe, #dcfce7);
+      color: #0369a1 !important;
+      border: 1.5px solid #38bdf8;
+    }
+    .exam-date-pill.is-closed {
+      background: linear-gradient(135deg, #fef3c7, #ffe4e6);
+      color: #9f1239 !important;
+      border: 1.5px solid #fb7185;
+    }
+    body.dash-dark .exam-date-pill.is-open {
+      background: linear-gradient(135deg, #0c4a6e, #14532d) !important;
+      color: #7dd3fc !important;
+      border-color: #0284c7 !important;
+    }
+    body.dash-dark .exam-date-pill.is-closed {
+      background: linear-gradient(135deg, #451a03, #4c0519) !important;
+      color: #fda4af !important;
+      border-color: #e11d48 !important;
+    }
     .purple-dot {
       width: 9px;
       height: 9px;
@@ -4367,7 +4399,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v48 • محصّن ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v49 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -5085,7 +5117,11 @@
           </label>
           <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#92400e; background:#fffbeb; padding:7px 9px; border-radius:9px; border:1px solid #fcd34d;">
             <input type="checkbox" id="cpDeviceLockChk" style="width:17px;height:17px;accent-color:#d97706;" checked />
-            <span>📱 قفل الجهاز على طالب واحد في هذا الامتحان (دخول الأخ بإذنك من اللوحة أو كود سماح 4 أرقام)</span>
+            <span>📱 قفل الجهاز على طالب واحد بمعرّف فريد (بدون تعارض بين الموبايلات المتشابهة في النوع • دخول الأخ بإذنك أو كود 4 أرقام)</span>
+          </label>
+          <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#5b21b6; background:#f5f3ff; padding:7px 9px; border-radius:9px; border:1px solid #c4b5fd;">
+            <input type="checkbox" id="cpBlockIncognitoChk" style="width:17px;height:17px;accent-color:#7c3aed;" checked />
+            <span>🕵️ منع الدخول من التصفح الخفي (Incognito / Private Mode) لمنع التحايل على الدخول مرة واحدة</span>
           </label>
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; background:#f0fdfa; padding:7px 9px; border-radius:9px; border:1px solid #99f6e4;">
             <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:0.81rem; color:#0f766e; flex:1; min-width:210px;">
@@ -6834,37 +6870,70 @@
         </label>
       </div>
 
-      <!-- التحكم المرن بالشهادات الظاهرة للطالب (الشهادة القديمة عند أي درجة + الجديدة حسب النسبة) -->
-      <div style="display:flex; flex-direction:column; gap:7px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:13px; padding:9px 10px; margin-bottom:9px;">
-        <div style="font-size:0.8rem; font-weight:900; color:#0f766e;">☑️ اختر الشهادات التي تظهر للطالب بعد إنهاء الامتحان (والباقي يبقى متاحاً لك في اللوحة):</div>
+      <!-- التحكم المرن بالشهادات الظاهرة للطالب (نسبة مستقلة للشهادة العادية + نسبة مستقلة لشهادات الأستاذ) -->
+      <div style="display:flex; flex-direction:column; gap:8px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:13px; padding:10px; margin-bottom:9px;">
+        <div style="font-size:0.8rem; font-weight:900; color:#0f766e;">☑️ تحكّم بالكامل في ظهور الشهادة العادية وشهادات الأستاذ ونسبة ظهور كل منهما:</div>
         <div class="cp-two-col">
-          <label class="chk-row" style="margin:0; background:#fff; border-color:#fcd34d; color:#92400e;">
-            <input type="checkbox" id="csShowDefaultCertChk" checked />
-            <span>🏅 إظهار الشهادة القديمة الأصلية (تظهر للطالب عند أي درجة)</span>
-          </label>
-          <label class="chk-row" style="margin:0; background:#fff; border-color:#99f6e4; color:#0f766e;">
-            <input type="checkbox" id="csGlobalEnableChk" />
-            <span>📜 إظهار الشهادات الجديدة المحدّدة بعلامة (✓) أدناه للطالب</span>
-          </label>
+          <div style="background:#fff; border:1.5px solid #fcd34d; border-radius:11px; padding:8px 9px; display:flex; flex-direction:column; gap:6px;">
+            <label style="display:flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:900; color:#92400e; cursor:pointer;">
+              <input type="checkbox" id="csShowDefaultCertChk" style="width:16px;height:16px;accent-color:#d97706;" checked />
+              <span>🏅 إظهار الشهادة العادية الأصلية للطالب</span>
+            </label>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <span style="font-size:0.74rem; font-weight:900; color:#78350f;">🎯 تظهر عند نسبة:</span>
+              <select id="csDefaultCertMinPctSel" class="input" style="width:auto; padding:4px 7px; font-size:0.78rem;">
+                <option value="0">0% (للجميع)</option>
+                <option value="10">10% فأكثر</option>
+                <option value="20">20% فأكثر</option>
+                <option value="30">30% فأكثر</option>
+                <option value="40">40% فأكثر</option>
+                <option value="50">50% فأكثر</option>
+                <option value="60">60% فأكثر</option>
+                <option value="65">65% فأكثر</option>
+                <option value="70">70% فأكثر</option>
+                <option value="75">75% فأكثر</option>
+                <option value="80">80% فأكثر</option>
+                <option value="85">85% فأكثر</option>
+                <option value="90">90% فأكثر</option>
+                <option value="95">95% فأكثر</option>
+                <option value="100">100% فقط</option>
+                <option value="custom">✏️ مخصص...</option>
+              </select>
+              <input type="number" id="csDefaultCertMinPctCustom" class="input hidden" min="0" max="100" value="50" style="width:64px; padding:4px 6px; font-size:0.78rem; text-align:center;" placeholder="%" />
+            </div>
+          </div>
+
+          <div style="background:#fff; border:1.5px solid #99f6e4; border-radius:11px; padding:8px 9px; display:flex; flex-direction:column; gap:6px;">
+            <label style="display:flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:900; color:#0f766e; cursor:pointer;">
+              <input type="checkbox" id="csGlobalEnableChk" style="width:16px;height:16px;accent-color:#0f766e;" />
+              <span>📜 إظهار شهادات الأستاذ المحدّدة (✓) أدناه</span>
+            </label>
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <span style="font-size:0.74rem; font-weight:900; color:#0f766e;">🎯 تظهر عند نسبة:</span>
+              <select id="csMinPctSel" class="input" style="width:auto; padding:4px 7px; font-size:0.78rem;">
+                <option value="0">0% (للجميع)</option>
+                <option value="10">10% فأكثر</option>
+                <option value="20">20% فأكثر</option>
+                <option value="30">30% فأكثر</option>
+                <option value="40">40% فأكثر</option>
+                <option value="50">50% فأكثر</option>
+                <option value="60">60% فأكثر</option>
+                <option value="65">65% فأكثر</option>
+                <option value="70">70% فأكثر</option>
+                <option value="75">75% فأكثر</option>
+                <option value="80">80% فأكثر (للمتفوقين)</option>
+                <option value="85">85% فأكثر</option>
+                <option value="90">90% فأكثر (الامتياز)</option>
+                <option value="95">95% فأكثر</option>
+                <option value="100">100% فقط</option>
+                <option value="custom">✏️ مخصص...</option>
+              </select>
+              <input type="number" id="csMinPctCustom" class="input hidden" min="0" max="100" value="90" style="width:64px; padding:4px 6px; font-size:0.78rem; text-align:center;" placeholder="%" />
+            </div>
+          </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span style="font-size:0.76rem; font-weight:900; color:#0f766e; white-space:nowrap;">🎯 الحد الأدنى للنسبة (للشهادات الجديدة فقط):</span>
-            <select id="csMinPctSel" class="input" style="width:auto; padding:4px 8px; font-size:0.79rem;">
-              <option value="0">0% (للجميع)</option>
-              <option value="50">50% فأكثر</option>
-              <option value="60">60% فأكثر</option>
-              <option value="65">65% فأكثر</option>
-              <option value="70">70% فأكثر</option>
-              <option value="75">75% فأكثر</option>
-              <option value="80">80% فأكثر (للمتفوقين)</option>
-              <option value="85">85% فأكثر</option>
-              <option value="90">90% فأكثر (الامتياز)</option>
-              <option value="95">95% فأكثر</option>
-              <option value="100">100% (الدرجة النهائية فقط)</option>
-            </select>
-            <span id="csEnabledStudentSummaryPill" class="badge b-done">محدّد للطالب: 0</span>
-          </div>
+          <span id="csEnabledStudentSummaryPill" class="badge b-done">محدّد للطالب: 0</span>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             <button id="csSelectAllCertsBtn" type="button" class="btn btn-soft btn-sm">☑️ تحديد الكل</button>
             <button id="csClearAllCertsSelBtn" type="button" class="btn btn-soft btn-sm">☐ إلغاء التحديد</button>
@@ -6872,7 +6941,7 @@
           </div>
         </div>
         <div class="cs-pct-hint">
-          💡 <strong>توضيح:</strong> الشهادة القديمة الأصلية تظهر للطالب بأي درجة طالما عليها علامة (✓)، أما <strong>الحد الأدنى للنسبة</strong> أعلاه فيُطبّق على <strong>الشهادات الجديدة المخصصة/المدمجة فقط</strong>.
+          💡 <strong>مرونة كاملة:</strong> يمكنك تحديد نسبة مستقلة لظهور <strong>الشهادة العادية</strong> (مثلاً 50% أو 30% أو 10% أو أي رقم مخصص) ونسبة مستقلة أخرى لظهور <strong>شهادات الأستاذ المخصصة</strong> (مثلاً 90%).
         </div>
       </div>
 
@@ -7772,7 +7841,7 @@
           { id: "SH2", shortSub: "شامل 2", label: "SH2 • شامل الترم الثاني" }
         ]
       },
-      sec: { // الثانوي (sec1/sec2/sec3): ترم1 (U1, U2, SH1) | ترم2 (U3, U4, SH2)
+      sec: { // الثانوي (sec1/sec2): ترم1 (U1, U2, SH1) | ترم2 (U3, U4, SH2)
         term1: [
           { id: "U1", shortSub: "الوحدة الأولى", label: "U1 • الوحدة الأولى" },
           { id: "U2", shortSub: "الوحدة الثانية", label: "U2 • الوحدة الثانية" },
@@ -7783,8 +7852,33 @@
           { id: "U4", shortSub: "الوحدة الرابعة", label: "U4 • الوحدة الرابعة" },
           { id: "SH2", shortSub: "شامل ترم 2", label: "SH2 • شامل الترم الثاني" }
         ]
+      },
+      sec3: { // الصف الثالث الثانوي: سنة كاملة (5 أبواب U1..U5 + شامل المنهج SH1)
+        term1: [
+          { id: "U1", shortSub: "الباب الأول", label: "U1 • الباب الأول (العناصر الانتقالية)" },
+          { id: "U2", shortSub: "الباب الثاني", label: "U2 • الباب الثاني (التحليل الكيميائي)" },
+          { id: "U3", shortSub: "الباب الثالث", label: "U3 • الباب الثالث (الاتزان الكيميائي)" },
+          { id: "U4", shortSub: "الباب الرابع", label: "U4 • الباب الرابع (الكيمياء الكهربية)" },
+          { id: "U5", shortSub: "الباب الخامس", label: "U5 • الباب الخامس (الكيمياء العضوية)" },
+          { id: "SH1", shortSub: "شامل المنهج", label: "SH1 • شامل المنهج" }
+        ],
+        term2: [
+          { id: "U6", shortSub: "وحدة 6", label: "U6 • الوحدة السادسة" },
+          { id: "U7", shortSub: "وحدة 7", label: "U7 • الوحدة السابعة" },
+          { id: "U8", shortSub: "وحدة 8", label: "U8 • الوحدة الثامنة" },
+          { id: "SH2", shortSub: "شامل إضافي", label: "SH2 • شامل إضافي" }
+        ]
       }
     };
+
+    function isSec3Grade(gradeId, ex) {
+      const gid = String(gradeId || (ex && ex.gradeId) || "").toLowerCase();
+      const gObj = GRADES_MAP[gid];
+      const gName = String((gObj && gObj.name) || (gObj && gObj.shortName) || (ex && ex.gradeName) || "").trim();
+      if (/^(sec3|sce3|s3)$/.test(gid)) return true;
+      if (/(?:الثالث|التالت|3)\s*ثانو/.test(gName)) return true;
+      return false;
+    }
 
     function isSecondaryGrade(gradeId, ex) {
       const gid = String(gradeId || (ex && ex.gradeId) || "").toLowerCase();
@@ -7799,6 +7893,7 @@
     }
 
     function getTrackSchema(gradeId, ex) {
+      if (isSec3Grade(gradeId, ex)) return UNIT_SCHEMA_BY_TRACK.sec3;
       return isSecondaryGrade(gradeId, ex) ? UNIT_SCHEMA_BY_TRACK.sec : UNIT_SCHEMA_BY_TRACK.basic;
     }
 
@@ -7906,7 +8001,7 @@
       brandName: "", teacherName: "", teacherPhone: "", heroSubtitle: "", studentWaButtonMode: "confirm_no_score",
       teacherSignature: "", showOfficialStamp: true,
       customCertTemplate: "", customCertEnabled: false, customCertMinPct: 0,
-      activeCustomCertId: "", customCertIndex: [], showDefaultCertToStudents: true, enabledStudentCertIds: null, builtinCertLayouts: {}, hiddenBuiltinCertIds: [],
+      activeCustomCertId: "", customCertIndex: [], showDefaultCertToStudents: true, defaultCertMinPct: 0, enabledStudentCertIds: null, builtinCertLayouts: {}, hiddenBuiltinCertIds: [],
       customCertLayout: { nameX: 50, nameY: 46, nameSize: 46, nameColor: "#0f172a", showName: true, scoreX: 50, scoreY: 59, scoreSize: 32, scoreColor: "#0f766e", showScore: true, examX: 50, examY: 69, examSize: 24, examColor: "#334155", showExam: true, noteX: 50, noteY: 79, noteSize: 20, noteColor: "#475569", showNote: true, showDate: true, stampX: 18, stampY: 82, stampScale: 100, showStamp: true, photoX: 16, photoY: 34, photoSize: 165, photoColor: "#eab308", photoShape: "circle", showPhoto: false },
       smartLinkDefaults: {
         expiredMsg: "عذراً، انتهت صلاحية هذا الرابط ولم يعد متاحاً — يرجى التواصل مع الأستاذ يحيى علي الزيادي للحصول على رابط الاختبار.",
@@ -8550,15 +8645,15 @@
         return "SH1";
       }
 
-      // 2) الوحدات من U8 إلى U1
-      if (/(^|[\/_\-\s])(u8|unit8|unit_8|w8)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:الثامنه|التامنه|الثامن|8)\b/.test(norm)) return "U8";
-      if (/(^|[\/_\-\s])(u7|unit7|unit_7|w7)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:السابعه|السابع|7)\b/.test(norm)) return "U7";
-      if (/(^|[\/_\-\s])(u6|unit6|unit_6|w6)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:السادسه|السادس|6)\b/.test(norm)) return "U6";
-      if (/(^|[\/_\-\s])(u5|unit5|unit_5|w5)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:الخامسه|الخامس|5)\b/.test(norm)) return "U5";
-      if (/(^|[\/_\-\s])(u4|unit4|unit_4|w4|y4)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:الرابعه|الرابع|4)\b/.test(norm)) return "U4";
-      if (/(^|[\/_\-\s])(u3|unit3|unit_3|w3|y3)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:الثالثه|التالته|الثالث|3)\b/.test(norm)) return "U3";
-      if (/(^|[\/_\-\s])(u2|unit2|unit_2|w2|y2)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:الثانيه|التانيه|الثاني|2)\b/.test(norm)) return "U2";
-      if (/(^|[\/_\-\s])(u1|unit1|unit_1|w1|y1)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده)\s*(?:الاولي|الاول|1)\b/.test(norm)) return "U1";
+      // 2) الوحدات أو الأبواب من U8 إلى U1 (يشمل أبواب 3 ثانوي بالكامل)
+      if (/(^|[\/_\-\s])(u8|unit8|unit_8|w8)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:الثامنه|التامنه|الثامن|8)\b/.test(norm)) return "U8";
+      if (/(^|[\/_\-\s])(u7|unit7|unit_7|w7)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:السابعه|السابع|7)\b/.test(norm)) return "U7";
+      if (/(^|[\/_\-\s])(u6|unit6|unit_6|w6)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:السادسه|السادس|6)\b/.test(norm)) return "U6";
+      if (/(^|[\/_\-\s])(u5|unit5|unit_5|w5|ch5)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:الخامسه|الخامس|5)\b/.test(norm) || /الكيمياء العضويه/.test(norm)) return "U5";
+      if (/(^|[\/_\-\s])(u4|unit4|unit_4|w4|y4|ch4)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:الرابعه|الرابع|4)\b/.test(norm) || /الكيمياء الكهربيه/.test(norm)) return "U4";
+      if (/(^|[\/_\-\s])(u3|unit3|unit_3|w3|y3|ch3)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:الثالثه|التالته|الثالث|3)\b/.test(norm) || /الاتزان الكيميائي/.test(norm)) return "U3";
+      if (/(^|[\/_\-\s])(u2|unit2|unit_2|w2|y2|ch2)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:الثانيه|التانيه|الثاني|2)\b/.test(norm) || /التحليل الكيميائي/.test(norm)) return "U2";
+      if (/(^|[\/_\-\s])(u1|unit1|unit_1|w1|y1|ch1)([\/_\-\.\s]|$)/.test(rawLow) || /(?:الوحده|وحده|الباب|باب)\s*(?:الاولي|الاول|1)\b/.test(norm) || /العناصر الانتقاليه/.test(norm)) return "U1";
 
       // 3) شامل عام
       if (/(?:شامل|المنهج كامل|مراجعه عامه|نهايه العام)/.test(norm) || /(^|[\/_\-\s])(sh\d*|she|shamel|comprehensive|full|final)([\/_\-\.\s]|$)/.test(rawLow)) {
@@ -8611,25 +8706,150 @@
       };
     }
 
+    function getExamNaturalOrderKey(ex) {
+      if (!ex) return 999999;
+      const arNums = "٠١٢٣٤٥٦٧٨٩";
+      const toEng = (s) => String(s || "").replace(/[٠-٩]/g, d => String(arNums.indexOf(d)));
+      const srcFile = toEng(`${ex.fileName || ""} ${ex.filePath || ""} ${ex.examId || ""}`).toLowerCase();
+      // 1) أولوية قصوى لرقم الملف exam1..exam99 أو test1..test99
+      const mFile = srcFile.match(/(?:exam|test|quiz|model|shamel|lesson|part|ex)[_\-\s]*(\d{1,3})\b/);
+      if (mFile) return parseInt(mFile[1], 10);
+      // 2) أرقام واضحة في العنوان مثل (1) أو رقم 5
+      const titleEng = toEng(ex.examTitle || "");
+      const mParen = titleEng.match(/(?:رقم\s*\(?|\()(\d{1,3})\)?/);
+      if (mParen) return parseInt(mParen[1], 10);
+      // 3) الأعداد الترتيبية العربية في العنوان (الأول، الثاني، ... الحادي عشر)
+      const normT = normalizeArabic(titleEng);
+      const ordPairs = [
+        [/الحادي\s*عشر|الحاديه\s*عشر/, 11],
+        [/الثاني\s*عشر|التاني\s*عشر|الثانيه\s*عشر/, 12],
+        [/الثالث\s*عشر|التالت\s*عشر/, 13],
+        [/الرابع\s*عشر/, 14],
+        [/الخامس\s*عشر/, 15],
+        [/العاشر|العاشره/, 10],
+        [/التاسع|التاسعه/, 9],
+        [/الثامن|التامن|الثامنه/, 8],
+        [/السابع|السابعه/, 7],
+        [/السادس|السادسه/, 6],
+        [/الخامس|الخامسه/, 5],
+        [/الرابع|الرابعه/, 4],
+        [/الثالث|التالت|الثالثه|التالته/, 3],
+        [/الثاني|التاني|الثانيه|التانيه/, 2],
+        [/الاول|الاولي/, 1]
+      ];
+      for (const [reOrd, numVal] of ordPairs) {
+        if (reOrd.test(normT)) return numVal;
+      }
+      // 4) أي رقم في نهاية المعرّف
+      const mEnd = srcFile.match(/(\d{1,3})(?:\.html)?$/);
+      if (mEnd) return parseInt(mEnd[1], 10);
+      return 999999;
+    }
+
+    function compareExamsNaturally(a, b) {
+      const oa = getExamNaturalOrderKey(a);
+      const ob = getExamNaturalOrderKey(b);
+      if (oa !== ob) return oa - ob;
+      const fa = String((a && (a.fileName || a.examTitle || a.examId)) || "");
+      const fb = String((b && (b.fileName || b.examTitle || b.examId)) || "");
+      return fa.localeCompare(fb, "ar", { numeric: true, sensitivity: "base" });
+    }
+
+    function formatCompactArDate(ms) {
+      const n = Number(ms) || 0;
+      if (n <= 0) return "";
+      try {
+        const d = new Date(n);
+        if (isNaN(d.getTime())) return "";
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        return `${dd}/${mm}`;
+      } catch (e) { return ""; }
+    }
+
+    function formatFullArDateTime(ms) {
+      const n = Number(ms) || 0;
+      if (n <= 0) return "";
+      try {
+        const d = new Date(n);
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleString("ar-EG", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      } catch (e) { return ""; }
+    }
+
+    function getExamActivityDateInfo(ex, exRows) {
+      const rows = Array.isArray(exRows) ? exRows : [];
+      let lastSubMs = 0;
+      rows.forEach((r) => {
+        if (!r || isTeacherTestRow(r)) return;
+        const ts = Number(r.finishedAtMs) || Number(r.startedAtMs) || ((r.updatedAt && r.updatedAt.seconds) ? r.updatedAt.seconds * 1000 : 0);
+        if (ts > lastSubMs) lastSubMs = ts;
+      });
+      if (!lastSubMs && rows.length > 0) {
+        rows.forEach((r) => {
+          const ts = Number(r.finishedAtMs) || Number(r.startedAtMs) || ((r.updatedAt && r.updatedAt.seconds) ? r.updatedAt.seconds * 1000 : 0);
+          if (ts > lastSubMs) lastSubMs = ts;
+        });
+      }
+      const ended = isExamEndedNow(ex);
+      let closeMs = 0;
+      if (ended) {
+        if (ex && ex.scheduleEnd && !isNaN(Date.parse(ex.scheduleEnd))) {
+          closeMs = Date.parse(ex.scheduleEnd);
+        } else if (ex && Number(ex.closedAtMs) > 0) {
+          closeMs = Number(ex.closedAtMs);
+        }
+      }
+      const hasActivity = rows.length > 0 && lastSubMs > 0;
+      const lastFmt = hasActivity ? formatCompactArDate(lastSubMs) : "";
+      const closeFmt = closeMs > 0 ? formatCompactArDate(closeMs) : "";
+      const titleTip = hasActivity
+        ? (`آخر دخول للطلبة: ${formatFullArDateTime(lastSubMs)}` + (ended ? (closeMs > 0 ? ` • أُغلق: ${formatFullArDateTime(closeMs)}` : " • مغلق الآن") : " • الامتحان ما زال مفتوحاً"))
+        : "";
+      let optionText = "";
+      let badgeHtml = "";
+      if (hasActivity) {
+        if (ended) {
+          optionText = closeFmt ? `📅 امتحن ${lastFmt} ⬅️ قفل ${closeFmt}` : `📅 امتحن ${lastFmt} ⬅️ مغلق`;
+          badgeHtml = `<span class="exam-date-pill is-closed" title="${escapeHtml(titleTip)}">📅 امتحن: ${escapeHtml(lastFmt)} ⬅️ ${closeFmt ? ("قفل: " + escapeHtml(closeFmt)) : "مغلق"}</span>`;
+        } else {
+          optionText = `📅 امتحن ${lastFmt} ⬅️ لسه مفتوح`;
+          badgeHtml = `<span class="exam-date-pill is-open" title="${escapeHtml(titleTip)}">📅 امتحن: ${escapeHtml(lastFmt)} ⬅️ لسه مفتوح</span>`;
+        }
+      }
+      return { hasActivity, lastSubMs, closeMs, lastFmt, closeFmt, ended, optionText, badgeHtml, titleTip };
+    }
+
     function buildTermTabsForExams(examsList, gradeId) {
       const counts = { term1: 0, term2: 0 };
       examsList.forEach((ex) => {
         const cat = classifyExamTermAndUnit(ex, gradeId);
         counts[cat.termId] = (counts[cat.termId] || 0) + 1;
       });
-      return TERM_DEFS.map(t => ({ ...t, count: counts[t.id] || 0 }));
+      const isS3 = isSec3Grade(gradeId);
+      return TERM_DEFS.map(t => ({
+        ...t,
+        label: isS3 ? (t.id === "term1" ? "المنهج كاملاً (أبواب 1–5 + شامل)" : "وحدات إضافية") : t.label,
+        name: isS3 ? (t.id === "term1" ? "المنهج كاملاً" : "وحدات إضافية") : t.name,
+        count: counts[t.id] || 0
+      }));
     }
 
     function buildUnitTabsForTerm(examsList, gradeId, termId) {
       const schema = getTrackSchema(gradeId);
-      const baseUnits = schema[termId] || schema.term1;
+      const baseUnits = (schema[termId] || schema.term1).slice();
       const counts = {};
+      const extraMeta = {};
       examsList.forEach((ex) => {
         const cat = classifyExamTermAndUnit(ex, gradeId);
         if (cat.termId === termId) {
           counts[cat.unitId] = (counts[cat.unitId] || 0) + 1;
+          if (!baseUnits.some(u => u.id === cat.unitId) && !extraMeta[cat.unitId]) {
+            extraMeta[cat.unitId] = { id: cat.unitId, shortSub: cat.unitId, label: cat.label || cat.unitId };
+          }
         }
       });
+      Object.values(extraMeta).forEach(u => baseUnits.push(u));
       return baseUnits.map(u => ({ ...u, count: counts[u.id] || 0 }));
     }
 
@@ -9337,7 +9557,7 @@
           };
         }
       });
-      return Object.values(map).sort((a, b) => ((b.updatedAt && b.updatedAt.seconds) || 0) - ((a.updatedAt && a.updatedAt.seconds) || 0));
+      return Object.values(map).sort(compareExamsNaturally);
     }
 
     function renderStageAndGrades() {
@@ -9581,10 +9801,12 @@
           const st = getExamLiveStatus(ex);
           const stIcon = st.cls === "b-open" ? "🟢" : (st.cls === "b-sched" ? "⏰" : "🔴");
           const tmTxt = getExamTimerBadgeText(ex);
+          const actInfo = getExamActivityDateInfo(ex, exRows);
           const opt = document.createElement("option");
           opt.value = ex.examId;
           const stuCountOptTxt = exRows.length > 0 ? `🟣 ${exRows.length} طالب` : `0 طالب`;
-          opt.textContent = `${stIcon} ${ex.examTitle || ex.examId} (${stuCountOptTxt} • ${tmTxt})`;
+          const dateOptPart = actInfo.optionText ? ` • ${actInfo.optionText}` : "";
+          opt.textContent = `${stIcon} ${ex.examTitle || ex.examId} (${stuCountOptTxt}${dateOptPart} • ${tmTxt})`;
           examSel.appendChild(opt);
 
           // بطاقة اختيارية داخل الدرج
@@ -9592,10 +9814,10 @@
           const purpleStuMini = exRows.length > 0
             ? `<span class="purple-stu-pill"><span class="purple-dot"></span> ${exRows.length} طالب</span>`
             : `<span>👤 0 طالب</span>`;
-          let metaHtml = `${purpleStuMini}<span>${tmTxt}</span>`;
+          let metaHtml = `${purpleStuMini}${actInfo.badgeHtml}<span>${tmTxt}</span>`;
           if (savedRoster.length > 0) {
             const { absent } = computeRosterMatches(savedRoster, exRows);
-            metaHtml = `${purpleStuMini}<span style="color:#dc2626;">❌ غاب ${absent.length}</span><span>${tmTxt}</span>`;
+            metaHtml = `${purpleStuMini}${actInfo.badgeHtml}<span style="color:#dc2626;">❌ غاب ${absent.length}</span><span>${tmTxt}</span>`;
           }
           const card = document.createElement("div");
           card.className = "exam-mini-card" + (activeExamId === ex.examId ? " active" : "") + (exRows.length > 0 ? " has-students" : "");
@@ -9656,12 +9878,15 @@
         }
         if (qExtra) {
           const extras = [];
-          const selExStuCount = allSubmissions.filter(s =>
+          const selExRows = allSubmissions.filter(s =>
             s.gradeId === activeGradeId && s.examId === selectedEx.examId &&
             (activeGroup === "all" || rowMatchesSelectedGroup(s, activeGroup, activeGradeId))
-          ).length;
+          );
+          const selExStuCount = selExRows.length;
           if (selExStuCount > 0) {
             extras.push(`<span class="purple-stu-pill" title="عدد الطلاب الذين دخلوا هذا الاختبار"><span class="purple-dot"></span> ${selExStuCount} طالب</span>`);
+            const selActInfo = getExamActivityDateInfo(selectedEx, selExRows);
+            if (selActInfo.badgeHtml) extras.push(selActInfo.badgeHtml);
           }
           if (selectedEx.requireSmartLink === true) extras.push(`<span class="badge b-react">🔒 رابط ذكي فقط</span>`);
           if (selectedEx.portalVisibility && selectedEx.portalVisibility !== "hidden") extras.push(`<span class="badge b-done">🏫 على البوابة</span>`);
@@ -9815,6 +10040,8 @@
       if (dupChk) dupChk.checked = (ex.preventDuplicateCode !== false);
       const dlChk = document.getElementById("cpDeviceLockChk");
       if (dlChk) dlChk.checked = (ex.deviceLockEnabled !== false);
+      const incChk = document.getElementById("cpBlockIncognitoChk");
+      if (incChk) incChk.checked = (ex.blockIncognito !== false);
       const rslChk = document.getElementById("cpRequireSmartLinkChk");
       if (rslChk) rslChk.checked = (ex.requireSmartLink === true);
       const grSel = document.getElementById("cpAntiCheatGraceSel");
@@ -9939,7 +10166,7 @@
 
     document.getElementById("toggleExamClosedBtn").addEventListener("click", () => {
       const next = !((catalogById[activeExamId] || {}).isClosed === true);
-      updateSelectedExamCatalog({ isClosed: next }, next ? "🔒 تم إغلاق الاختبار ومنع الدخول" : "🔓 تم فتح الاختبار للطلاب");
+      updateSelectedExamCatalog({ isClosed: next, closedAtMs: next ? Date.now() : 0 }, next ? "🔒 تم إغلاق الاختبار ومنع الدخول" : "🔓 تم فتح الاختبار للطلاب");
     });
     document.querySelectorAll(".dur-preset").forEach((b) => {
       b.addEventListener("click", () => { document.getElementById("examDurationInput").value = b.getAttribute("data-min"); });
@@ -15960,6 +16187,7 @@
       const lockMsg = document.getElementById("cpAntiCheatLockMsg").value.trim();
       const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
+      const blockIncognito = document.getElementById("cpBlockIncognitoChk") ? document.getElementById("cpBlockIncognitoChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
       const blockSplitScreen = document.getElementById("cpBlockSplitScreenChk") ? document.getElementById("cpBlockSplitScreenChk").checked : true;
       const spRepSelEl = document.getElementById("cpSplitRepeatSel");
@@ -15972,7 +16200,7 @@
       const watermarkOpacity = (document.getElementById("cpWatermarkOpacitySel") && document.getElementById("cpWatermarkOpacitySel").value) || "medium";
       const spLbl = blockSplitScreen ? (splitRepeatSec === 0 ? " + قفل فوري لتقسيم الشاشة" : ` + منع تقسيم الشاشة (كل ${splitRepeatSec}ث)`) : "";
       updateSelectedExamCatalog(
-        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatBlockSplitScreen: blockSplitScreen, antiCheatSplitRepeatSeconds: splitRepeatSec, antiCheatForceFullscreen: forceFullscreen, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, watermarkEnabled, watermarkOpacity, requireSmartLink: !!(document.getElementById("cpRequireSmartLinkChk") && document.getElementById("cpRequireSmartLinkChk").checked) },
+        { antiCheatEnabled: enabled, antiCheatMaxWarnings: maxW, antiCheatGraceSeconds: graceSec, antiCheatLockOnCopy: lockOnCopy, antiCheatBlockSplitScreen: blockSplitScreen, antiCheatSplitRepeatSeconds: splitRepeatSec, antiCheatForceFullscreen: forceFullscreen, antiCheatWarningMsg: warnMsg, antiCheatLockMsg: lockMsg, preventDuplicateCode: preventDup, deviceLockEnabled: deviceLock, blockIncognito, watermarkEnabled, watermarkOpacity, requireSmartLink: !!(document.getElementById("cpRequireSmartLinkChk") && document.getElementById("cpRequireSmartLinkChk").checked) },
         enabled ? `🛡️ تم حفظ الحماية (القفل عند ${maxW}${spLbl}${forceFullscreen ? " + ملء الشاشة" : ""})` : "🔓 تم تحديث إعدادات الحماية"
       );
     });
@@ -15993,6 +16221,7 @@
       const lockMsg = document.getElementById("cpAntiCheatLockMsg").value.trim();
       const preventDup = document.getElementById("cpPreventDupCodeChk") ? document.getElementById("cpPreventDupCodeChk").checked : true;
       const deviceLock = document.getElementById("cpDeviceLockChk") ? document.getElementById("cpDeviceLockChk").checked : true;
+      const blockIncognito = document.getElementById("cpBlockIncognitoChk") ? document.getElementById("cpBlockIncognitoChk").checked : true;
       const lockOnCopy = document.getElementById("cpAntiCheatLockOnCopyChk") ? document.getElementById("cpAntiCheatLockOnCopyChk").checked : true;
       const blockSplitScreen = document.getElementById("cpBlockSplitScreenChk") ? document.getElementById("cpBlockSplitScreenChk").checked : true;
       const spRepSelEl = document.getElementById("cpSplitRepeatSel");
@@ -16031,6 +16260,7 @@
           antiCheatLockMsg: lockMsg,
           preventDuplicateCode: preventDup,
           deviceLockEnabled: deviceLock,
+          blockIncognito,
           watermarkEnabled,
           watermarkOpacity,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -18400,6 +18630,7 @@
       antiCheatForceFullscreen: false,
       preventDuplicateCode: true,
       deviceLockEnabled: true,
+      blockIncognito: true,
       antiCheatWarningMsg: "",
       antiCheatLockMsg: "",
       examAccessPin: "",
@@ -18573,6 +18804,7 @@
           antiCheatForceFullscreen: srcEx.antiCheatForceFullscreen === true,
           preventDuplicateCode: srcEx.preventDuplicateCode !== false,
           deviceLockEnabled: srcEx.deviceLockEnabled !== false,
+          blockIncognito: srcEx.blockIncognito !== false,
           watermarkEnabled: srcEx.watermarkEnabled !== false,
           antiCheatWarningMsg: srcEx.antiCheatWarningMsg || "",
           antiCheatLockMsg: srcEx.antiCheatLockMsg || "",
@@ -18929,11 +19161,10 @@
       allSubmissions.forEach((other) => {
         if (!other || other._docId === r._docId || other.examId !== r.examId || isTeacherTestRow(other)) return;
         const sameId = !!(r.deviceId && other.deviceId && other.deviceId === r.deviceId);
-        const sameFp = !!(r.deviceFingerprint && other.deviceFingerprint && other.deviceFingerprint === r.deviceFingerprint && r.deviceModel && other.deviceModel && r.deviceModel === other.deviceModel);
-        if (sameId || sameFp) {
+        if (sameId) {
           const oKey = normalizeCodeKey(other.studentKey || other.studentPhone || other._docId);
           if (oKey !== myKey) {
-            peers.push((other.studentName || oKey) + (!sameId && sameFp ? " (احتمال متصفح خفي)" : ""));
+            peers.push(other.studentName || oKey);
           }
         }
       });
@@ -19471,13 +19702,39 @@
       if (autoExpChk) autoExpChk.checked = (localStorage.getItem("fayroz_auto_export_certs_js") === "1");
       const defChk = document.getElementById("csShowDefaultCertChk");
       if (defChk) defChk.checked = showDef;
+      const presetPcts = ["0","10","20","30","40","50","60","65","70","75","80","85","90","95","100"];
+      const defMinPctVal = Math.max(0, Math.min(100, Number(brandingConfig.defaultCertMinPct) || 0));
+      const defMinSel = document.getElementById("csDefaultCertMinPctSel");
+      const defMinCust = document.getElementById("csDefaultCertMinPctCustom");
+      if (defMinSel && defMinCust) {
+        if (presetPcts.includes(String(defMinPctVal))) {
+          defMinSel.value = String(defMinPctVal);
+          defMinCust.classList.add("hidden");
+        } else {
+          defMinSel.value = "custom";
+          defMinCust.value = String(defMinPctVal);
+          defMinCust.classList.remove("hidden");
+        }
+      }
       document.getElementById("csGlobalEnableChk").checked = brandingConfig.customCertEnabled === true;
-      document.getElementById("csMinPctSel").value = String(Number(brandingConfig.customCertMinPct) || 0);
+      const custMinPctVal = Math.max(0, Math.min(100, Number(brandingConfig.customCertMinPct) || 0));
+      const custMinSel = document.getElementById("csMinPctSel");
+      const custMinCust = document.getElementById("csMinPctCustom");
+      if (custMinSel && custMinCust) {
+        if (presetPcts.includes(String(custMinPctVal))) {
+          custMinSel.value = String(custMinPctVal);
+          custMinCust.classList.add("hidden");
+        } else {
+          custMinSel.value = "custom";
+          custMinCust.value = String(custMinPctVal);
+          custMinCust.classList.remove("hidden");
+        }
+      }
       const sumPill = document.getElementById("csEnabledStudentSummaryPill");
       if (sumPill) {
         const parts = [];
-        if (showDef) parts.push("القديمة");
-        if (brandingConfig.customCertEnabled && enabledCount > 0) parts.push(`${enabledCount} جاهزة`);
+        if (showDef) parts.push(`العادية (${defMinPctVal > 0 ? "≥" + defMinPctVal + "%" : "للجميع"})`);
+        if (brandingConfig.customCertEnabled && enabledCount > 0) parts.push(`${enabledCount} مخصصة (${custMinPctVal > 0 ? "≥" + custMinPctVal + "%" : "للجميع"})`);
         sumPill.textContent = parts.length ? `يظهر للطالب: ${parts.join(" + ")}` : "لا تظهر شهادات للطالب حالياً";
         sumPill.className = "badge " + (parts.length ? "b-done" : "b-soft");
       }
@@ -20030,15 +20287,44 @@
       } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
     });
 
+    (function wireDualCertMinPctCustomInputs() {
+      const defSel = document.getElementById("csDefaultCertMinPctSel");
+      const defCust = document.getElementById("csDefaultCertMinPctCustom");
+      if (defSel && defCust) {
+        defSel.addEventListener("change", () => {
+          defCust.classList.toggle("hidden", defSel.value !== "custom");
+          if (defSel.value === "custom") defCust.focus();
+        });
+      }
+      const cSel = document.getElementById("csMinPctSel");
+      const cCust = document.getElementById("csMinPctCustom");
+      if (cSel && cCust) {
+        cSel.addEventListener("change", () => {
+          cCust.classList.toggle("hidden", cSel.value !== "custom");
+          if (cSel.value === "custom") cCust.focus();
+        });
+      }
+    })();
+
     document.getElementById("csSaveGlobalSettingsBtn").addEventListener("click", async () => {
       if (!db) return;
       const showDef = document.getElementById("csShowDefaultCertChk").checked;
+      const defSelEl = document.getElementById("csDefaultCertMinPctSel");
+      const defCustEl = document.getElementById("csDefaultCertMinPctCustom");
+      const defMinPct = (defSelEl && defSelEl.value === "custom")
+        ? Math.max(0, Math.min(100, parseInt((defCustEl && defCustEl.value) || "0", 10) || 0))
+        : Math.max(0, Math.min(100, parseInt((defSelEl && defSelEl.value) || "0", 10) || 0));
       const enabled = document.getElementById("csGlobalEnableChk").checked;
-      const minPct = Math.max(0, parseInt(document.getElementById("csMinPctSel").value, 10) || 0);
+      const cSelEl = document.getElementById("csMinPctSel");
+      const cCustEl = document.getElementById("csMinPctCustom");
+      const minPct = (cSelEl && cSelEl.value === "custom")
+        ? Math.max(0, Math.min(100, parseInt((cCustEl && cCustEl.value) || "0", 10) || 0))
+        : Math.max(0, Math.min(100, parseInt((cSelEl && cSelEl.value) || "0", 10) || 0));
       const selIds = Array.from(getEnabledStudentCertIdsSet());
       try {
         await db.collection(COLS.settings).doc("branding_v1").set({
           showDefaultCertToStudents: showDef,
+          defaultCertMinPct: defMinPct,
           customCertEnabled: enabled,
           enabledStudentCertIds: selIds,
           activeCustomCertId: selIds[0] || brandingConfig.activeCustomCertId || "",
@@ -20046,12 +20332,13 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         brandingConfig.showDefaultCertToStudents = showDef;
+        brandingConfig.defaultCertMinPct = defMinPct;
         brandingConfig.customCertEnabled = enabled;
         brandingConfig.enabledStudentCertIds = selIds;
         brandingConfig.customCertMinPct = minPct;
         renderCertStudioGallery();
         syncBrandingCertSummary();
-        showToast(`✅ تم حفظ إعدادات شهادات الطلاب (القديمة: ${showDef ? "ظاهرة" : "مخفية"} • الجاهزة المحددة: ${enabled ? selIds.length : 0})`, "success", 3800);
+        showToast(`✅ تم حفظ إعدادات الشهادات (العادية: ${showDef ? ("≥" + defMinPct + "%") : "مخفية"} • المخصصة: ${enabled ? (selIds.length + " عند ≥" + minPct + "%") : "موقوفة"})`, "success", 4200);
       } catch (err) { showToast("⚠️ تعذر الحفظ: " + err.message, "error"); }
     });
 
@@ -20318,16 +20605,19 @@
             lastSiblingAttemptStatus: newStatus
           }, { merge: true }).catch(() => {});
         }
-        if (newStatus === "approved" && reqObj.examId && reqObj.deviceFingerprint) {
-          db.collection(COLS.settings).doc(`dlock_${reqObj.examId}__${reqObj.deviceFingerprint}`).set({
-            allowedSiblings: firebase.firestore.FieldValue.arrayUnion({
-              studentName: reqObj.siblingName || "",
-              studentKey: String(reqObj.siblingKey || reqObj.siblingCode || "").trim().toUpperCase(),
-              studentGroup: reqObj.siblingGroup || "",
-              ts: Date.now()
-            }),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true }).catch(() => {});
+        if (newStatus === "approved" && reqObj.examId) {
+          const sibEntry = {
+            studentName: reqObj.siblingName || "",
+            studentKey: String(reqObj.siblingKey || reqObj.siblingCode || "").trim().toUpperCase(),
+            studentGroup: reqObj.siblingGroup || "",
+            ts: Date.now()
+          };
+          [reqObj.deviceId, reqObj.deviceFingerprint].filter(Boolean).forEach((dKey) => {
+            db.collection(COLS.settings).doc(`dlock_${reqObj.examId}__${String(dKey).trim()}`).set({
+              allowedSiblings: firebase.firestore.FieldValue.arrayUnion(sibEntry),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          });
         }
         showToast(
           newStatus === "approved"
@@ -20484,8 +20774,14 @@
       const uSel = document.getElementById("sibOtpUnitFilter");
       if (!uSel) return;
       const prev = uSel.value;
+      const isS3 = gFilter !== "all" && isSec3Grade(gFilter);
       const isSec = gFilter !== "all" && isSecondaryGrade(gFilter);
-      const units = isSec
+      const units = isS3
+        ? [
+            { id: "U1", l: "U1 (الباب الأول)" }, { id: "U2", l: "U2 (الباب الثاني)" }, { id: "U3", l: "U3 (الباب الثالث)" },
+            { id: "U4", l: "U4 (الباب الرابع)" }, { id: "U5", l: "U5 (الباب الخامس)" }, { id: "SH1", l: "SH1 (شامل المنهج)" }
+          ]
+        : isSec
         ? [
             { id: "U1", l: "U1 (وحدة 1)" }, { id: "U2", l: "U2 (وحدة 2)" }, { id: "SH1", l: "SH1 (شامل 1)" },
             { id: "U3", l: "U3 (وحدة 3)" }, { id: "U4", l: "U4 (وحدة 4)" }, { id: "SH2", l: "SH2 (شامل 2)" }
@@ -22638,7 +22934,7 @@
           </div>
           <div class="qh-card-meta">
             ${it.totalCount > 0
-              ? `<span class="purple-stu-pill"><span class="purple-dot"></span> دخلوا: ${it.totalCount} طالب</span>`
+              ? `<span class="purple-stu-pill"><span class="purple-dot"></span> دخلوا: ${it.totalCount} طالب</span>${getExamActivityDateInfo(it.ex, allSubmissions.filter(s => s.examId === it.examId && s.gradeId === it.gradeId)).badgeHtml}`
               : `<span>👥 دخلوا: <strong>0</strong></span>`}
             <span>✅ أنهوا: <strong>${it.doneCount}</strong></span>
             ${it.avgPct !== null ? `<span>📊 المتوسط: <strong>${it.avgPct}%</strong></span>` : ""}
@@ -23398,12 +23694,14 @@
                 unlockedAtMs: nowMs
               }, { merge: true });
             }
-            if (r.examId && r.deviceFingerprint) {
-              const dlId = `dlock_${r.examId}__${String(r.deviceFingerprint).trim()}`;
-              batch.set(db.collection(COLS.settings).doc(dlId), {
-                unlocked: true,
-                unlockedAtMs: nowMs
-              }, { merge: true });
+            if (r.examId) {
+              [r.deviceId, r.deviceFingerprint].filter(Boolean).forEach((dKey) => {
+                const dlId = `dlock_${r.examId}__${String(dKey).trim()}`;
+                batch.set(db.collection(COLS.settings).doc(dlId), {
+                  unlocked: true,
+                  unlockedAtMs: nowMs
+                }, { merge: true });
+              });
             }
           });
           await batch.commit();
@@ -23927,7 +24225,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v48";
+    const DASH_VERSION = "v49";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {
