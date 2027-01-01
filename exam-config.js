@@ -6,7 +6,7 @@
 // =========================================================================
 
 window.FAYROZ_EXAM_CONFIG = {
-  runtimeVersion: "v49",
+  runtimeVersion: "v50",
   firebaseConfig: {
     apiKey: "AIzaSyDt9cPi2ktJDp0UNfZ5IKCSN3rDOXc1UmU",
     authDomain: "fayroz-exams.firebaseapp.com",
@@ -147,7 +147,7 @@ window.FAYROZ_EXAM_CONFIG = {
 // =========================================================================
 (function initFayrozUniversalExamRuntime() {
   "use strict";
-  var FZ_RUNTIME_VERSION = "v49";
+  var FZ_RUNTIME_VERSION = "v50";
   window.FAYROZ_RUNTIME_VERSION = FZ_RUNTIME_VERSION;
 
   // التقاط مسار جذر المنصة تلقائياً من مسار exam-config.js لتحميل fayroz-certs.js عند الحاجة من أي مجلد فرعي
@@ -1716,106 +1716,82 @@ window.FAYROZ_EXAM_CONFIG = {
 
         var fdb = firebase.firestore();
         var otpDocId = "sibling_otp_" + rawOtp;
-        fdb.collection(cols.settings).doc(otpDocId).get().then(function (doc) {
-          if (!doc.exists) {
-            playWarningBeep();
-            errEl.textContent = "❌ كود السماح غير صحيح! تأكد من الكود الذي أرسله الأستاذ.";
-            errEl.style.display = "block";
-            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-            return;
-          }
-          var d = doc.data() || {};
-          if (d.used === true) {
-            playWarningBeep();
-            errEl.textContent = "❌ هذا الكود استُخدم من قبل وانتهت صلاحيته (يعمل مرة واحدة فقط).";
-            errEl.style.display = "block";
-            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-            return;
-          }
-          if (d.expiresAtMs && Date.now() > Number(d.expiresAtMs)) {
-            playWarningBeep();
-            errEl.textContent = "❌ انتهت مدة صلاحية هذا الكود، اطلب كوداً جديداً من الأستاذ.";
-            errEl.style.display = "block";
-            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-            return;
-          }
-          var scopeType = d.scopeType || (d.examId && d.examId !== "any" ? "single" : "any");
-          if (scopeType === "single") {
-            if (d.examId && d.examId !== "any" && d.examId !== examId) {
-              playWarningBeep();
-              errEl.textContent = "❌ هذا الكود مخصّص لامتحان آخر (" + (d.examTitle || d.examId) + ") وليس لهذا الاختبار.";
-              errEl.style.display = "block";
-              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-              return;
-            }
-          } else if (scopeType === "comprehensive") {
-            if (!isCurrentExamComprehensive()) {
-              playWarningBeep();
-              errEl.textContent = "❌ هذا الكود مخصّص للامتحانات الشاملة فقط وليس لامتحانات الوحدات.";
-              errEl.style.display = "block";
-              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-              return;
-            }
-            if (d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) {
-              playWarningBeep();
-              errEl.textContent = "❌ هذا الكود مخصّص للامتحانات الشاملة لصف دراسي آخر.";
-              errEl.style.display = "block";
-              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-              return;
-            }
-          } else if (scopeType === "grade") {
-            if (d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) {
-              playWarningBeep();
-              errEl.textContent = "❌ هذا الكود مخصّص لصف دراسي آخر وليس لهذا الصف.";
-              errEl.style.display = "block";
-              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-              return;
-            }
-          } else if (scopeType === "unit") {
-            var curUid = String((runtimeState.catalogDoc && runtimeState.catalogDoc.unitId) || examMeta.unitId || "").trim().toUpperCase();
-            var reqUid = String(d.unitId || "").trim().toUpperCase();
-            if ((d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) || (reqUid && curUid && reqUid !== curUid)) {
-              playWarningBeep();
-              errEl.textContent = "❌ هذا الكود مخصّص لوحدة دراسية أخرى (" + (reqUid || "") + ") وليس لهذه الوحدة.";
-              errEl.style.display = "block";
-              btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-              return;
-            }
-          }
+        var otpRef = fdb.collection(cols.settings).doc(otpDocId);
+        // V50: التحقق الذرّي (Transaction) لمنع استخدام نفس كود السماح مرتين في نفس اللحظة + إحكام فلتر الوحدة
+        function detectCurrentUnitIdStrict() {
+          var direct = String((runtimeState.catalogDoc && runtimeState.catalogDoc.unitId) || examMeta.unitId || "").trim().toUpperCase();
+          if (direct) return direct;
+          var hay = String((runtimeState.catalogDoc && (runtimeState.catalogDoc.filePath || runtimeState.catalogDoc.fileName)) || "") + " " + String(examId || "") + " " + String(window.location.pathname || "");
+          var mU = hay.match(/(?:^|[\/_\-\s])u([1-8])(?:[\/_\-\.\s]|$)/i);
+          if (mU) return "U" + mU[1];
+          var mSh = hay.match(/(?:^|[\/_\-\s])(sh[12]|she)(?:[\/_\-\.\s]|$)/i);
+          if (mSh) return mSh[1].toUpperCase() === "SHE" ? "SH1" : mSh[1].toUpperCase();
+          return isCurrentExamComprehensive() ? "SH1" : "";
+        }
 
-          var finalName = (d.lockedStudentName && String(d.lockedStudentName).trim()) || sName;
-          if (finalName.length < 4) {
-            errEl.textContent = "⚠️ من فضلك اكتب اسم الأخ ثلاثياً أولاً.";
-            errEl.style.display = "block";
-            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-            return;
-          }
-          if (normCodeKey(sCode).length < 2) {
-            errEl.textContent = "⚠️ من فضلك اكتب كود أو موبايل الأخ.";
-            errEl.style.display = "block";
-            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
-            return;
-          }
+        fdb.runTransaction(function (tx) {
+          return tx.get(otpRef).then(function (doc) {
+            if (!doc.exists) return { _err: "❌ كود السماح غير صحيح! تأكد من الكود الذي أرسله الأستاذ.", _beep: true };
+            var d = doc.data() || {};
+            if (d.used === true) return { _err: "❌ هذا الكود استُخدم من قبل وانتهت صلاحيته (يعمل مرة واحدة فقط).", _beep: true };
+            if (d.expiresAtMs && Date.now() > Number(d.expiresAtMs)) return { _err: "❌ انتهت مدة صلاحية هذا الكود، اطلب كوداً جديداً من الأستاذ.", _beep: true };
 
-          // إتلاف الكود فوراً (استخدام لمرة واحدة فقط)
-          fdb.collection(cols.settings).doc(otpDocId).set({
-            used: true,
-            usedByName: finalName,
-            usedByCode: sCode,
-            usedOnExamId: examId,
-            usedAtMs: Date.now(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true }).then(function () {
-            unlockAndReloadForApprovedSibling({
-              otpCode: rawOtp,
-              examId: examId,
-              studentName: finalName,
-              studentCode: sCode,
-              studentGroup: sGrp,
-              lockName: true,
-              lockCode: true,
-              expiresAtMs: Date.now() + 30 * 60 * 1000
-            });
+            var scopeType = d.scopeType || (d.examId && d.examId !== "any" ? "single" : "any");
+            if (scopeType === "single") {
+              if (d.examId && d.examId !== "any" && d.examId !== examId) {
+                return { _err: "❌ هذا الكود مخصّص لامتحان آخر (" + (d.examTitle || d.examId) + ") وليس لهذا الاختبار.", _beep: true };
+              }
+            } else if (scopeType === "comprehensive") {
+              if (!isCurrentExamComprehensive()) {
+                return { _err: "❌ هذا الكود مخصّص للامتحانات الشاملة فقط وليس لامتحانات الوحدات.", _beep: true };
+              }
+              if (d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) {
+                return { _err: "❌ هذا الكود مخصّص للامتحانات الشاملة لصف دراسي آخر.", _beep: true };
+              }
+            } else if (scopeType === "grade") {
+              if (d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) {
+                return { _err: "❌ هذا الكود مخصّص لصف دراسي آخر وليس لهذا الصف.", _beep: true };
+              }
+            } else if (scopeType === "unit") {
+              var curUid = detectCurrentUnitIdStrict();
+              var reqUid = String(d.unitId || "").trim().toUpperCase();
+              if ((d.gradeId && d.gradeId !== "all" && gradeId && d.gradeId !== gradeId) || (reqUid && (!curUid || reqUid !== curUid))) {
+                return { _err: "❌ هذا الكود مخصّص لوحدة دراسية أخرى (" + (reqUid || "") + ") وليس لهذه الوحدة.", _beep: true };
+              }
+            }
+
+            var finalName = (d.lockedStudentName && String(d.lockedStudentName).trim()) || sName;
+            if (finalName.length < 4) return { _err: "⚠️ من فضلك اكتب اسم الأخ ثلاثياً أولاً.", _beep: false };
+            if (normCodeKey(sCode).length < 2) return { _err: "⚠️ من فضلك اكتب كود أو موبايل الأخ.", _beep: false };
+
+            // إتلاف الكود ذرّياً داخل نفس المعاملة (يضمن العمل مرة واحدة فقط 100%)
+            tx.set(otpRef, {
+              used: true,
+              usedByName: finalName,
+              usedByCode: sCode,
+              usedOnExamId: examId,
+              usedAtMs: Date.now(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            return { _ok: true, finalName: finalName };
+          });
+        }).then(function (res) {
+          if (!res || !res._ok) {
+            if (res && res._beep) playWarningBeep();
+            errEl.textContent = (res && res._err) || "❌ تعذر التحقق من الكود.";
+            errEl.style.display = "block";
+            btn.disabled = false; btn.textContent = "🔓 تفعيل كود السماح وفتح الامتحان";
+            return;
+          }
+          unlockAndReloadForApprovedSibling({
+            otpCode: rawOtp,
+            examId: examId,
+            studentName: res.finalName,
+            studentCode: sCode,
+            studentGroup: sGrp,
+            lockName: true,
+            lockCode: true,
+            expiresAtMs: Date.now() + 30 * 60 * 1000
           });
         }).catch(function () {
           errEl.textContent = "⚠️ تعذر التحقق من الكود، حاول مرة أخرى.";
@@ -8402,7 +8378,7 @@ window.FAYROZ_EXAM_CONFIG = {
           navigator.storage.estimate().then(function (est) {
             var q = Number(est && est.quota) || 0;
             var heapLim = (window.performance && performance.memory && Number(performance.memory.jsHeapSizeLimit)) || 0;
-            var cap = heapLim > 0 ? Math.min(heapLim, 1073741824) : 900 * 1024 * 1024;
+            var cap = heapLim > 0 ? Math.min(Math.floor(heapLim * 0.65), 512 * 1024 * 1024) : 350 * 1024 * 1024;
             finish(q > 0 && q < cap);
           }).catch(function () { finish(false); });
           return;

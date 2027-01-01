@@ -11,8 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-  <script src="exam-config.js?v=49"></script>
-  <script src="fayroz-certs.js?v=49" defer></script>
+  <script src="exam-config.js?v=50"></script>
+  <script src="fayroz-certs.js?v=50" defer></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -4357,6 +4357,112 @@
     }
     @media (max-width: 520px) { .sc-rank-opts-grid { grid-template-columns: 1fr; } }
     body.dash-dark .sc-rank-ctrl-box { background: #29200e !important; border-color: #d97706 !important; }
+    /* ================= V50: SMART EXTEND AUTO-FOCUS + FILTERS + RESPONSIVE OTP ================= */
+    .sib-otp-filters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 540px) {
+      .sib-otp-filters-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .sib-otp-filters-grid > :first-child {
+        grid-column: span 2;
+      }
+    }
+    .tr-direct-card {
+      background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border: 2px solid #0d9488;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tr-direct-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tr-direct-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .tr-direct-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #475569;
+    }
+    .tr-picker-panel {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tr-filters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 440px) {
+      .tr-filters-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sl-list-filters {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 9px;
+    }
+    .sl-list-filters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    @media (max-width: 440px) {
+      .sl-list-filters-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .db-exam-chk-row.is-tr-selected {
+      border-color: #0f766e !important;
+      background: #f0fdfa !important;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.12);
+    }
+    body.dash-dark .tr-direct-card {
+      background: linear-gradient(135deg, #0f2928, #112a24) !important;
+      border-color: #0d9488 !important;
+    }
+    body.dash-dark .tr-direct-title { color: #f8fafc !important; }
+    body.dash-dark .tr-direct-meta { color: #94a3b8 !important; }
+    body.dash-dark .tr-picker-panel,
+    body.dash-dark .sl-list-filters {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dash-dark .db-exam-chk-row.is-tr-selected {
+      background: #132a2e !important;
+      border-color: #0d9488 !important;
+    }
   </style>
 </head>
 <body>
@@ -4399,7 +4505,7 @@
 
       <div class="hdr-utility-bar">
         <div class="hdr-meta-pills">
-          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v49 • محصّن ✓</span>
+          <span id="dashVersionPill" class="ver-pill" title="إصدار اللوحة ومحرك الامتحانات — اضغط لفحص التحديث">v50 • محصّن ✓</span>
           <button id="dashDeviceModePill" type="button" class="dev-pill" title="تعرّف تلقائي على نوع الشاشة (موبايل / تابلت / كمبيوتر) — اضغط للتبديل اليدوي أو التلقائي">📱 تلقائي</button>
         </div>
         <div class="hdr-actions-right">
@@ -7145,7 +7251,7 @@
           <label style="color:#0f766e;">🔑 إعداد وتوليد كود السماح لمرة واحدة:</label>
 
           <!-- فلاتر علوية للصف والوحدة ونوع الامتحان -->
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+          <div class="sib-otp-filters-grid">
             <div>
               <div style="font-size:0.72rem; font-weight:800; color:#475569; margin-bottom:3px;">🎓 الصف الدراسي:</div>
               <select id="sibOtpGradeFilter" class="nav-select"></select>
@@ -7349,7 +7455,19 @@
           </label>
           <button type="button" id="slClearRevokedUiBtn" class="btn btn-soft btn-sm">🧹 إخفاء المنتهية والموقوفة</button>
         </div>
-        <div id="slLinksListWrap" style="display:flex; flex-direction:column; gap:7px; max-height:52vh; overflow-y:auto;"></div>
+        <div id="slListFilterBar" class="sl-list-filters">
+          <input type="text" id="slListSearchInput" class="input" style="padding:6px 10px; font-size:0.81rem;" placeholder="🔎 ابحث بكود الرابط (مثل BDTKEN) أو اسم الامتحان أو المجموعة..." autocomplete="off" />
+          <div class="sl-list-filters-row">
+            <select id="slListGradeFilter" class="nav-select"><option value="all">🎓 كل الصفوف</option></select>
+            <select id="slListStatusFilter" class="nav-select">
+              <option value="all">📋 كل الحالات</option>
+              <option value="active">🟢 نشط فقط</option>
+              <option value="expired">⏰ منتهي فقط</option>
+              <option value="revoked">🚫 موقوف فقط</option>
+            </select>
+          </div>
+        </div>
+        <div id="slLinksListWrap" style="display:flex; flex-direction:column; gap:7px; max-height:48vh; overflow-y:auto;"></div>
       </div>
 
       <!-- تبويب 3: الرابط المختصر الدائم + QR + تخصيص الرسائل المرنة والزر -->
@@ -7606,11 +7724,43 @@
       </div>
       <div id="trSmartLinkTargetBanner" class="hidden" style="background:#fffbeb; border:1.5px solid #f59e0b; color:#92400e; border-radius:11px; padding:7px 10px; margin-bottom:9px; font-size:0.79rem; font-weight:900;"></div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-        <strong style="font-size:0.82rem; color:#0f172a;">1) حدّد الامتحان (أو الامتحانات) المراد إعادة تنشيطها:</strong>
-        <span id="trSelectedCountBadge" class="badge b-react">المحدد: 0</span>
+      <!-- 1) بطاقة التمديد المباشر الأوتوماتيك للامتحان المختار + زر اختياري لتغيير الامتحان -->
+      <div id="trDirectTargetCard" class="tr-direct-card">
+        <div class="tr-direct-head">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:0.74rem; font-weight:900; color:#0f766e; margin-bottom:2px;">1) الامتحان المستهدف بالتمديد الآن (تلقائي):</div>
+            <div id="trDirectTargetTitle" class="tr-direct-title">— اختر امتحاناً للتمديد —</div>
+          </div>
+          <span id="trSelectedCountBadge" class="badge b-react">المحدد: 0</span>
+        </div>
+        <div id="trDirectTargetMeta" class="tr-direct-meta"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; padding-top:4px; border-top:1px dashed #99f6e4;">
+          <span id="trDirectHintTxt" style="font-size:0.73rem; font-weight:800; color:#0f766e;">✅ جاهز للتمديد الفوري — اختر المدة من الأسفل واضغط تنشيط</span>
+          <button type="button" id="trTogglePickerBtn" class="btn btn-outline btn-sm">🔄 تغيير الامتحان أو إضافة امتحانات</button>
+        </div>
       </div>
-      <div id="trExamsChecklist" class="db-exam-checklist" style="max-height:175px; margin-bottom:10px;"></div>
+
+      <!-- قائمة اختيار/تغيير الامتحانات مع بحث وفلاتر (الصف + الوحدة + المجموعة + الحالة) -->
+      <div id="trPickerPanel" class="tr-picker-panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <strong style="font-size:0.8rem; color:#0f766e;">🔎 ابحث أو فلتر لاختيار / تغيير الامتحان:</strong>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <span id="trFilteredCountPill" class="badge b-soft">0 امتحان</span>
+            <button type="button" id="trClosePickerBtn" class="btn btn-soft btn-sm">✓ إخفاء القائمة</button>
+          </div>
+        </div>
+        <input type="text" id="trSearchInput" class="input" style="padding:7px 10px; font-size:0.82rem;" placeholder="🔎 ابحث باسم الامتحان أو المادة أو المسار..." autocomplete="off" />
+        <div class="tr-filters-grid">
+          <select id="trGradeFilter" class="nav-select"><option value="all">🎓 كل الصفوف</option></select>
+          <select id="trUnitFilter" class="nav-select"><option value="all">📚 كل الوحدات والشامل</option></select>
+          <select id="trGroupFilter" class="nav-select"><option value="all">👥 كل المجموعات</option></select>
+          <select id="trScopeFilter" class="nav-select">
+            <option value="ended" selected>🔴 المنتهية فقط (+ المحدد)</option>
+            <option value="all">📋 كل الامتحانات (مفتوحة ومنتهية)</option>
+          </select>
+        </div>
+        <div id="trExamsChecklist" class="db-exam-checklist" style="max-height:215px; margin-bottom:0;"></div>
+      </div>
 
       <div class="cp-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:10px;">
         <label style="color:#0f766e;">2) اختر مدة فتح الامتحان الآن:</label>
@@ -7626,7 +7776,7 @@
         </div>
         <div class="cp-inline" style="margin-top:4px;">
           <span style="font-size:0.78rem; font-weight:800; color:#334155;">أو مدة مخصصة:</span>
-          <input type="number" id="trCustomDurVal" class="input cp-num" min="1" max="720" value="90" />
+          <input type="number" id="trCustomDurVal" class="input cp-num" min="1" max="720" value="3" />
           <select id="trCustomDurUnit" class="nav-select" style="width:auto;">
             <option value="minutes">دقيقة</option>
             <option value="hours" selected>ساعة</option>
@@ -21055,7 +21205,7 @@
           scopeType,
           gradeId: targetGradeId,
           unitId: scopeType === "unit" ? unitIdChosen : "",
-          examId,
+          examId: exId,
           examTitle: exTitle,
           scopeLabel,
           durationMinutes,
@@ -21434,6 +21584,13 @@
       const slReqOnlyEl = document.getElementById("slRequireSmartOnlyChk");
       if (slReqOnlyEl) slReqOnlyEl.checked = (ex.requireSmartLink === true);
       populateSlGroupSelect(ex);
+      populateSlListGradeFilter();
+      const slSrchEl = document.getElementById("slListSearchInput");
+      if (slSrchEl) slSrchEl.value = "";
+      const slStEl = document.getElementById("slListStatusFilter");
+      if (slStEl) slStEl.value = "all";
+      const slGrEl = document.getElementById("slListGradeFilter");
+      if (slGrEl) slGrEl.value = "all";
       syncSlScheduleBoxForExam(ex);
       updateSlExpPreview();
       syncSlDefaultsForm();
@@ -21689,14 +21846,48 @@
         groups.map(g => `<option value="${escapeHtml(g)}">👥 ${escapeHtml(g)} فقط</option>`).join("");
     }
 
+    function populateSlListGradeFilter() {
+      const sel = document.getElementById("slListGradeFilter");
+      if (!sel) return;
+      const prev = sel.value || "all";
+      sel.innerHTML = `<option value="all">🎓 كل الصفوف</option>`;
+      STAGES.forEach((st) => {
+        const og = document.createElement("optgroup");
+        og.label = st.name;
+        st.grades.forEach((g) => {
+          const o = document.createElement("option");
+          o.value = g.id;
+          o.textContent = g.name;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
     function renderSmartLinksListUI() {
       const showAll = !!(document.getElementById("slShowAllExamsChk") && document.getElementById("slShowAllExamsChk").checked);
+      const qRaw = (document.getElementById("slListSearchInput") && document.getElementById("slListSearchInput").value || "").trim();
+      const qNorm = normalizeArabic(qRaw);
+      const gFilter = (document.getElementById("slListGradeFilter") && document.getElementById("slListGradeFilter").value) || "all";
+      const stFilter = (document.getElementById("slListStatusFilter") && document.getElementById("slListStatusFilter").value) || "all";
       const wrap = document.getElementById("slLinksListWrap");
       const now = Date.now();
       const targetEid = activeShortQrExam ? activeShortQrExam.examId : "";
       const visible = smartLinksList.filter((d) => {
         if (!d || d.hiddenInUi === true) return false;
         if (!showAll && targetEid && d.examId !== targetEid) return false;
+        if (gFilter !== "all" && d.gradeId !== gFilter) return false;
+        const isRev = d.status === "revoked" || d.status === "deleted";
+        const expMs0 = Number(d.expiresAtMs) || 0;
+        const isExp = !isRev && expMs0 > 0 && now > expMs0;
+        if (stFilter === "active" && (isRev || isExp)) return false;
+        if (stFilter === "expired" && !isExp) return false;
+        if (stFilter === "revoked" && !isRev) return false;
+        if (qNorm) {
+          const hay = normalizeArabic(`${d.code || ""} ${d.label || ""} ${d.examTitle || ""} ${d.examId || ""} ${d.gradeName || ""} ${d.lockedGroup || ""}`);
+          if (!hay.includes(qNorm)) return false;
+        }
         return true;
       });
       const activeCnt = smartLinksList.filter((d) => {
@@ -21857,6 +22048,14 @@
       document.getElementById("slMaxDevicesCustom").classList.toggle("hidden", e.target.value !== "custom");
     });
     document.getElementById("slShowAllExamsChk").addEventListener("change", renderSmartLinksListUI);
+    document.getElementById("slListSearchInput").addEventListener("input", renderSmartLinksListUI);
+    document.getElementById("slListGradeFilter").addEventListener("change", () => {
+      if (document.getElementById("slListGradeFilter").value !== "all") {
+        document.getElementById("slShowAllExamsChk").checked = true;
+      }
+      renderSmartLinksListUI();
+    });
+    document.getElementById("slListStatusFilter").addEventListener("change", renderSmartLinksListUI);
     document.getElementById("slClearRevokedUiBtn").addEventListener("click", async () => {
       if (!db) return;
       const now = Date.now();
@@ -23951,6 +24150,7 @@
     let trLastActivatedFirstId = "";
     let trLastActivatedFirstGrade = "";
     let trTargetSmartLinkCode = "";
+    let trPickerOpen = false;
 
     function toLocalDateTimeInputString(ms) {
       const d = new Date(ms);
@@ -23975,33 +24175,213 @@
       pill.textContent = `⏰ لمدة (${durLbl}) — سيُغلق تلقائياً عند: ${endStr}`;
     }
 
-    function renderTrChecklist() {
-      const wrap = document.getElementById("trExamsChecklist");
-      const allEnded = buildQuickExamStatsList().filter(it => it.ended || trSelectedExamIds.has(it.examId));
+    function populateTrGradeFilter() {
+      const sel = document.getElementById("trGradeFilter");
+      if (!sel) return;
+      const prev = sel.value || "all";
+      sel.innerHTML = `<option value="all">🎓 كل الصفوف</option>`;
+      STAGES.forEach((st) => {
+        const og = document.createElement("optgroup");
+        og.label = st.name;
+        st.grades.forEach((g) => {
+          const o = document.createElement("option");
+          o.value = g.id;
+          o.textContent = g.name;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function populateTrUnitAndGroupFilters() {
+      const gFilter = (document.getElementById("trGradeFilter") && document.getElementById("trGradeFilter").value) || "all";
+      const uSel = document.getElementById("trUnitFilter");
+      if (uSel) {
+        const prevU = uSel.value || "all";
+        const isS3 = gFilter !== "all" && isSec3Grade(gFilter);
+        const isSec = gFilter !== "all" && isSecondaryGrade(gFilter);
+        const units = isS3
+          ? [
+              { id: "U1", l: "U1 (الباب الأول)" }, { id: "U2", l: "U2 (الباب الثاني)" }, { id: "U3", l: "U3 (الباب الثالث)" },
+              { id: "U4", l: "U4 (الباب الرابع)" }, { id: "U5", l: "U5 (الباب الخامس)" }, { id: "SH1", l: "SH1 (شامل المنهج)" }
+            ]
+          : isSec
+          ? [
+              { id: "U1", l: "U1 (وحدة 1)" }, { id: "U2", l: "U2 (وحدة 2)" }, { id: "SH1", l: "SH1 (شامل 1)" },
+              { id: "U3", l: "U3 (وحدة 3)" }, { id: "U4", l: "U4 (وحدة 4)" }, { id: "SH2", l: "SH2 (شامل 2)" }
+            ]
+          : [
+              { id: "U1", l: "U1 (وحدة 1)" }, { id: "U2", l: "U2 (وحدة 2)" }, { id: "U3", l: "U3 (وحدة 3)" }, { id: "U4", l: "U4 (وحدة 4)" }, { id: "SH1", l: "SH1 (شامل 1)" },
+              { id: "U5", l: "U5 (وحدة 5)" }, { id: "U6", l: "U6 (وحدة 6)" }, { id: "U7", l: "U7 (وحدة 7)" }, { id: "U8", l: "U8 (وحدة 8)" }, { id: "SH2", l: "SH2 (شامل 2)" }
+            ];
+        uSel.innerHTML = `<option value="all">📚 كل الوحدات والشامل</option>` + units.map(u => `<option value="${u.id}">${u.l}</option>`).join("");
+        if (prevU && [...uSel.options].some(o => o.value === prevU)) uSel.value = prevU;
+      }
+
+      const grpSel = document.getElementById("trGroupFilter");
+      if (grpSel) {
+        const prevG = grpSel.value || "all";
+        const gSet = new Set();
+        if (gFilter !== "all") {
+          (groupsByGrade[gFilter] || ["أولاد", "بنات"]).forEach(g => { if (g) gSet.add(g); });
+        } else {
+          Object.values(groupsByGrade || {}).forEach(arr => {
+            if (Array.isArray(arr)) arr.forEach(g => { if (g) gSet.add(g); });
+          });
+          if (!gSet.size) { gSet.add("أولاد"); gSet.add("بنات"); }
+        }
+        smartLinksList.forEach((sl) => {
+          if (sl && sl.lockedGroup && (gFilter === "all" || sl.gradeId === gFilter)) gSet.add(sl.lockedGroup);
+        });
+        grpSel.innerHTML = `<option value="all">👥 كل المجموعات</option>` + [...gSet].map(g => `<option value="${escapeHtml(g)}">👥 ${escapeHtml(g)}</option>`).join("");
+        if (prevG && [...grpSel.options].some(o => o.value === prevG)) grpSel.value = prevG;
+      }
+    }
+
+    function getExamAssociatedGroupsSet(examIdVal) {
+      const s = new Set();
+      smartLinksList.forEach((sl) => {
+        if (sl && sl.examId === examIdVal && sl.lockedGroup && sl.status !== "deleted") {
+          s.add(normalizeArabic(sl.lockedGroup).replace(/^ال/, ""));
+        }
+      });
+      allSubmissions.forEach((r) => {
+        if (r && r.examId === examIdVal && r.studentGroup) {
+          s.add(normalizeArabic(r.studentGroup).replace(/^ال/, ""));
+        }
+      });
+      return s;
+    }
+
+    function setTrPickerVisible(show) {
+      trPickerOpen = !!show;
+      const panel = document.getElementById("trPickerPanel");
+      const toggleBtn = document.getElementById("trTogglePickerBtn");
+      if (panel) panel.classList.toggle("hidden", !trPickerOpen);
+      if (toggleBtn) {
+        toggleBtn.textContent = trPickerOpen ? "▲ إخفاء قائمة الامتحانات" : "🔄 تغيير الامتحان أو إضافة امتحانات";
+      }
+    }
+
+    function renderTrDirectSummary(allStats) {
+      const titleEl = document.getElementById("trDirectTargetTitle");
+      const metaEl = document.getElementById("trDirectTargetMeta");
+      const hintEl = document.getElementById("trDirectHintTxt");
+      const slBanner = document.getElementById("trSmartLinkTargetBanner");
+      const statsList = allStats || buildQuickExamStatsList();
+      const selectedItems = [...trSelectedExamIds].map(id => statsList.find(x => x.examId === id)).filter(Boolean);
+
       document.getElementById("trSelectedCountBadge").textContent = `المحدد: ${trSelectedExamIds.size}`;
       document.getElementById("trExecuteBtn").disabled = trSelectedExamIds.size === 0;
-      if (!allEnded.length) {
-        wrap.innerHTML = `<div class="empty-state" style="padding:12px;">لا توجد امتحانات منتهية حالياً.</div>`;
+
+      const slObj = trTargetSmartLinkCode ? smartLinksByCode[trTargetSmartLinkCode] : null;
+      const slMatchesSelected = !!(slObj && trSelectedExamIds.has(slObj.examId));
+      if (slBanner) {
+        if (trTargetSmartLinkCode && slMatchesSelected) {
+          const gTag = (slObj && slObj.lockedGroup) ? ` • مجموعة: ${slObj.lockedGroup}` : "";
+          slBanner.textContent = `🔗 تمديد مباشر لنفس الرابط الذكي القديم بكود (${trTargetSmartLinkCode}${gTag}) + إعادة فتح امتحانه تلقائياً`;
+          slBanner.classList.remove("hidden");
+        } else {
+          slBanner.classList.add("hidden");
+        }
+      }
+
+      if (!selectedItems.length) {
+        if (titleEl) titleEl.textContent = "لم يتم تحديد أي امتحان بعد — اختر امتحاناً من القائمة أدناه";
+        if (metaEl) metaEl.innerHTML = "";
+        if (hintEl) hintEl.textContent = "⚠️ حدّد امتحاناً واحداً على الأقل لتفعيل زر التمديد";
         return;
       }
-      wrap.innerHTML = allEnded.map((it) => {
+
+      if (selectedItems.length === 1) {
+        const it = selectedItems[0];
+        if (titleEl) titleEl.textContent = it.ex.examTitle || it.examId;
+        const stBadge = it.ended ? `<span class="badge b-closed">🔴 منتهي</span>` : `<span class="badge b-done">🟢 مفتوح</span>`;
+        const grpBadge = (slMatchesSelected && slObj && slObj.lockedGroup) ? `<span class="badge b-prog">👥 ${escapeHtml(slObj.lockedGroup)} فقط</span>` : "";
+        const codeBadge = (slMatchesSelected && trTargetSmartLinkCode) ? `<span class="badge b-react" dir="ltr">🔗 ${escapeHtml(trTargetSmartLinkCode)}</span>` : "";
+        if (metaEl) {
+          metaEl.innerHTML = `${stBadge} <span class="badge b-exc">🎓 ${escapeHtml(it.gradeShort)}</span> <span class="badge b-soft">📚 ${escapeHtml(it.unitId)}</span> ${grpBadge} ${codeBadge} <span class="badge b-soft">👥 دخلوا: ${it.totalCount}</span>`;
+        }
+        if (hintEl) hintEl.textContent = "✅ جاهز للتمديد الفوري — اختر المدة من الأسفل أو اضغط «تغيير الامتحان»";
+      } else {
+        if (titleEl) titleEl.textContent = `تم تحديد (${selectedItems.length}) امتحانات للتمديد معاً دفعة واحدة`;
+        if (metaEl) {
+          metaEl.innerHTML = selectedItems.slice(0, 4).map(it =>
+            `<span class="badge b-exc">${escapeHtml(it.gradeShort)}: ${escapeHtml((it.ex.examTitle || it.examId).slice(0, 26))}</span>`
+          ).join(" ") + (selectedItems.length > 4 ? `<span class="badge b-soft">+${selectedItems.length - 4} أخرى</span>` : "");
+        }
+        if (hintEl) hintEl.textContent = `✅ سيتم تمديد الـ (${selectedItems.length}) امتحانات المحددة معاً بنفس المدة`;
+      }
+    }
+
+    function renderTrChecklist() {
+      const wrap = document.getElementById("trExamsChecklist");
+      const allStats = buildQuickExamStatsList();
+      renderTrDirectSummary(allStats);
+
+      const qNorm = normalizeArabic((document.getElementById("trSearchInput") && document.getElementById("trSearchInput").value) || "");
+      const gFilter = (document.getElementById("trGradeFilter") && document.getElementById("trGradeFilter").value) || "all";
+      const uFilter = (document.getElementById("trUnitFilter") && document.getElementById("trUnitFilter").value) || "all";
+      const grpFilter = (document.getElementById("trGroupFilter") && document.getElementById("trGroupFilter").value) || "all";
+      const scopeFilter = (document.getElementById("trScopeFilter") && document.getElementById("trScopeFilter").value) || "ended";
+      const grpNorm = grpFilter !== "all" ? normalizeArabic(grpFilter).replace(/^ال/, "") : "";
+
+      let list = allStats.filter((it) => {
+        const isSel = trSelectedExamIds.has(it.examId);
+        if (scopeFilter === "ended" && !it.ended && !isSel) return false;
+        if (gFilter !== "all" && it.gradeId !== gFilter) return false;
+        if (uFilter !== "all" && it.unitId !== uFilter) return false;
+        if (grpNorm) {
+          const examGrps = getExamAssociatedGroupsSet(it.examId);
+          if (!examGrps.has(grpNorm)) return false;
+        }
+        if (qNorm) {
+          const hay = normalizeArabic(`${it.ex.examTitle || ""} ${it.examId || ""} ${it.gradeShort || ""} ${it.unitId || ""} ${it.ex.filePath || ""} ${it.ex.fileName || ""}`);
+          if (!hay.includes(qNorm)) return false;
+        }
+        return true;
+      });
+
+      // تثبيت الامتحانات المحددة أولاً في أعلى القائمة، ثم الأحدث نشاطاً
+      list.sort((a, b) => {
+        const aSel = trSelectedExamIds.has(a.examId) ? 1 : 0;
+        const bSel = trSelectedExamIds.has(b.examId) ? 1 : 0;
+        if (aSel !== bSel) return bSel - aSel;
+        return (b.latestActivityMs || 0) - (a.latestActivityMs || 0);
+      });
+
+      const cntPill = document.getElementById("trFilteredCountPill");
+      if (cntPill) cntPill.textContent = `${list.length} امتحان`;
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:12px;">لا توجد امتحانات مطابقة لهذا الفلتر — جرّب اختيار «كل الامتحانات» أو تغيير الصف/المجموعة.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map((it) => {
         const chk = trSelectedExamIds.has(it.examId);
+        const stTxt = it.ended ? "🔴 منتهي" : "🟢 مفتوح";
+        const linkedGrps = [...new Set(smartLinksList.filter(sl => sl && sl.examId === it.examId && sl.lockedGroup && sl.status !== "deleted").map(sl => sl.lockedGroup))];
+        const grpTxt = linkedGrps.length ? ` • 👥 ${linkedGrps.slice(0, 2).join("، ")}` : "";
         return `
-          <label class="db-exam-chk-row">
+          <label class="db-exam-chk-row ${chk ? "is-tr-selected" : ""}">
             <div class="db-exam-chk-left">
               <input type="checkbox" class="row-chk tr-ex-chk" value="${escapeHtml(it.examId)}" ${chk ? "checked" : ""} />
               <div style="min-width:0;">
                 <div class="db-exam-chk-title">${escapeHtml(it.ex.examTitle || it.examId)}</div>
-                <div class="sub-txt">${escapeHtml(it.gradeShort)} • ${escapeHtml(it.unitId)} • دخلوا: ${it.totalCount}</div>
+                <div class="sub-txt">${stTxt} • ${escapeHtml(it.gradeShort)} • ${escapeHtml(it.unitId)} • دخلوا: ${it.totalCount}${escapeHtml(grpTxt)}</div>
               </div>
             </div>
           </label>`;
       }).join("");
+
       wrap.querySelectorAll(".tr-ex-chk").forEach((c) => {
         c.addEventListener("change", () => {
           if (c.checked) trSelectedExamIds.add(c.value); else trSelectedExamIds.delete(c.value);
-          document.getElementById("trSelectedCountBadge").textContent = `المحدد: ${trSelectedExamIds.size}`;
-          document.getElementById("trExecuteBtn").disabled = trSelectedExamIds.size === 0;
+          const row = c.closest(".db-exam-chk-row");
+          if (row) row.classList.toggle("is-tr-selected", c.checked);
+          renderTrDirectSummary();
         });
       });
     }
@@ -24014,24 +24394,55 @@
       trLastActivatedFirstId = "";
       trLastActivatedFirstGrade = "";
       document.querySelectorAll("#trDurGrid .tr-dur-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-hours") === "2"));
+      const custValEl = document.getElementById("trCustomDurVal");
+      if (custValEl) custValEl.value = "3";
+      const custUnitEl = document.getElementById("trCustomDurUnit");
+      if (custUnitEl) custUnitEl.value = "hours";
       const extChk = document.getElementById("trExtendOldLinksChk");
       if (extChk) extChk.checked = true;
       document.getElementById("trBumpAttemptsChk").checked = false;
       document.getElementById("trPinActiveChk").checked = true;
       document.getElementById("trDoneWaBox").classList.add("hidden");
-      const slBanner = document.getElementById("trSmartLinkTargetBanner");
-      if (slBanner) {
-        if (trTargetSmartLinkCode) {
-          slBanner.textContent = `🔗 تمديد مباشر لنفس الرابط الذكي القديم بكود (${trTargetSmartLinkCode}) + إعادة فتح امتحانه تلقائياً`;
-          slBanner.classList.remove("hidden");
-        } else {
-          slBanner.classList.add("hidden");
-        }
+
+      // تهيئة الفلاتر تلقائياً على نفس صف الامتحان المستهدف (أو الصف النشط)
+      populateTrGradeFilter();
+      const firstId = [...trSelectedExamIds][0] || "";
+      const firstEx = firstId ? (catalogById[firstId] || getAllCatalogExamsFlat().find(x => x.examId === firstId)) : null;
+      const gSel = document.getElementById("trGradeFilter");
+      if (gSel) {
+        const initGrade = (firstEx && firstEx.gradeId) || (qhSelectedGrade && qhSelectedGrade !== "all" ? qhSelectedGrade : (activeGradeId || "all"));
+        gSel.value = [...gSel.options].some(o => o.value === initGrade) ? initGrade : "all";
       }
+      populateTrUnitAndGroupFilters();
+      const srch = document.getElementById("trSearchInput");
+      if (srch) srch.value = "";
+      const uSel = document.getElementById("trUnitFilter");
+      if (uSel) uSel.value = "all";
+      const grpSel = document.getElementById("trGroupFilter");
+      if (grpSel) grpSel.value = "all";
+      const scSel = document.getElementById("trScopeFilter");
+      if (scSel) scSel.value = (firstEx && !isExamEndedNow(firstEx)) ? "all" : "ended";
+
+      // وضع التمديد المباشر الأوتوماتيك عند فتحه من امتحان/رابط محدد، وفتح القائمة فقط لو لم يتم تحديد امتحان
+      setTrPickerVisible(trSelectedExamIds.size === 0);
       renderTrChecklist();
       updateTrClosingPreview();
       timedReactivateModal.classList.remove("hidden");
     }
+
+    document.getElementById("trTogglePickerBtn").addEventListener("click", () => {
+      setTrPickerVisible(!trPickerOpen);
+      if (trPickerOpen) renderTrChecklist();
+    });
+    document.getElementById("trClosePickerBtn").addEventListener("click", () => setTrPickerVisible(false));
+    document.getElementById("trSearchInput").addEventListener("input", renderTrChecklist);
+    document.getElementById("trGradeFilter").addEventListener("change", () => {
+      populateTrUnitAndGroupFilters();
+      renderTrChecklist();
+    });
+    document.getElementById("trUnitFilter").addEventListener("change", renderTrChecklist);
+    document.getElementById("trGroupFilter").addEventListener("change", renderTrChecklist);
+    document.getElementById("trScopeFilter").addEventListener("change", renderTrChecklist);
 
     const qStatusBadgeEl = document.getElementById("quickStatusBadge");
     if (qStatusBadgeEl) {
@@ -24121,7 +24532,9 @@
             const candidateLinks = smartLinksList.filter((sl) => {
               if (!sl || !sl.code || sl.examId !== eid) return false;
               if (sl.status === "revoked" || sl.status === "deleted") return false;
-              if (trTargetSmartLinkCode) return String(sl.code).toUpperCase() === trTargetSmartLinkCode;
+              if (trTargetSmartLinkCode && smartLinksByCode[trTargetSmartLinkCode] && smartLinksByCode[trTargetSmartLinkCode].examId === eid) {
+                return String(sl.code).toUpperCase() === trTargetSmartLinkCode;
+              }
               return true;
             });
             if (candidateLinks.length) {
@@ -24225,7 +24638,7 @@
 
 
     // ================= V24 VERSION BADGE, AUTO DEVICE LAYOUT, DARK MODE & COLLAPSIBLE NAV =================
-    const DASH_VERSION = "v49";
+    const DASH_VERSION = "v50";
     let userDeviceLayoutPref = localStorage.getItem("fayroz_device_layout_pref_v1") || "auto"; // "auto" | "mobile" | "tablet" | "desktop"
 
     function detectDeviceCategoryAuto() {

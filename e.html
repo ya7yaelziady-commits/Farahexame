@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="exam-config.js?v=49"></script>
+  <script src="exam-config.js?v=50"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -273,7 +273,7 @@
             navigator.storage.estimate().then(function (est) {
               var q = Number(est && est.quota) || 0;
               var heapLim = (window.performance && performance.memory && Number(performance.memory.jsHeapSizeLimit)) || 0;
-              var cap = heapLim > 0 ? Math.min(heapLim, 1073741824) : 900 * 1024 * 1024;
+              var cap = heapLim > 0 ? Math.min(Math.floor(heapLim * 0.65), 512 * 1024 * 1024) : 350 * 1024 * 1024;
               finish(q > 0 && q < cap);
             }).catch(function () { finish(false); });
             return;
